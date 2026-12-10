@@ -41,9 +41,9 @@ who are looking at it):
 ```yaml
 action: script.announce
 data:
-  message: "Bea: See you at 5"
+  message: "Anna: See you at 5"
   notification_type: chat_private   # chat_group for groups and the wall
-  to: [person.tamas]
+  to: [person.ben]
   speaker: false
   url: /family-chat/<conversation_id>
   tag: family_chat_<conversation_id>

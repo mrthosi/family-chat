@@ -22,7 +22,7 @@ describe("helpers", () => {
     expect(isEmojiOnly("ok 👍")).toBe(false);
   });
   it("builds initials", () => {
-    expect(initials("Kiss Lili")).toBe("KL");
+    expect(initials("Kiss Clara")).toBe("KC");
     expect(initials("roli")).toBe("R");
   });
 });
@@ -31,7 +31,7 @@ describe("i18n", () => {
   it("follows Hungarian and falls back to English", () => {
     expect(resolveLanguage("hu")).toBe("hu");
     expect(resolveLanguage("de-AT")).toBe("en");
-    expect(translator("hu")("typing_one", { name: "Bea" })).toBe("Bea éppen ír…");
+    expect(translator("hu")("typing_one", { name: "Anna" })).toBe("Anna éppen ír…");
     expect(translator("fr")("send")).toBe("Send");
   });
 });
