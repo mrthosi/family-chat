@@ -130,7 +130,7 @@ async def test_no_notification_while_viewing(
     conversation_id = (
         await _cmd(admin, {"type": "family_chat/direct/open", "user_id": hass_read_only_user.id})
     )["result"]["id"]
-    sub = await _cmd(kid, {"type": "family_chat/subscribe"})
+    await _cmd(kid, {"type": "family_chat/subscribe"})
     viewing = await _cmd(
         kid,
         {"type": "family_chat/viewing", "conversation_id": conversation_id},
