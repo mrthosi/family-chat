@@ -1,0 +1,32 @@
+"""Runtime data shared by the Family Chat modules."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from typing import TYPE_CHECKING, Any
+
+from homeassistant.core import HomeAssistant
+
+from .const import DOMAIN
+
+if TYPE_CHECKING:
+    from .manager import ChatManager
+    from .media import LinkSigner, MediaStore
+    from .notify import Notifier
+
+
+@dataclass(slots=True)
+class FamilyChatData:
+    """Objects created at setup and used by views, commands and services."""
+
+    manager: ChatManager
+    media: MediaStore
+    signer: LinkSigner
+    notifier: Notifier
+    max_upload_bytes: int
+    options: dict[str, Any] = field(default_factory=dict)
+
+
+def get_data(hass: HomeAssistant) -> FamilyChatData | None:
+    """Return the runtime data, or None if the integration is not loaded."""
+    return hass.data.get(DOMAIN)

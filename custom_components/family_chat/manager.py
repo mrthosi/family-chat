@@ -1,0 +1,726 @@
+"""Business logic for Family Chat.
+
+Every operation that touches a conversation goes through
+``_conversation_for`` which enforces membership. Nothing outside this module
+talks to the store directly.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+from dataclasses import dataclass, field
+import hashlib
+import logging
+import time
+from typing import Any
+import uuid
+
+from homeassistant.core import Event, HomeAssistant, callback
+from homeassistant.helpers.dispatcher import async_dispatcher_send
+from homeassistant.helpers.event import TrackStates, async_track_state_change_filtered
+
+from .const import (
+    DEFAULT_PAGE_SIZE,
+    EVENT_MESSAGE_RECEIVED,
+    EVENT_REACTION,
+    EVENT_READ,
+    KIND_DIRECT,
+    KIND_GROUP,
+    KIND_SYSTEM,
+    KIND_WALL,
+    MAX_ATTACHMENTS_PER_MESSAGE,
+    MAX_GROUP_NAME_LENGTH,
+    MAX_PAGE_SIZE,
+    MAX_REACTION_LENGTH,
+    MAX_TEXT_LENGTH,
+    SIGNAL_UNREAD_CHANGED,
+    SYSTEM_SENDER_ID,
+    WALL_CONVERSATION_ID,
+)
+from .store import ChatStore, Conversation
+
+_LOGGER = logging.getLogger(__name__)
+
+# How long a typing indicator stays visible without a refresh.
+TYPING_TTL = 6.0
+
+
+class ChatError(Exception):
+    """An error that is reported to the client with a code."""
+
+    def __init__(self, code: str, message: str) -> None:
+        """Initialise with a machine readable code."""
+        super().__init__(message)
+        self.code = code
+
+
+class NotFound(ChatError):
+    """The object does not exist or the user may not see it."""
+
+    def __init__(self, what: str = "conversation") -> None:
+        """Initialise."""
+        super().__init__("not_found", f"{what} not found")
+
+
+class Forbidden(ChatError):
+    """The user may not perform this action."""
+
+    def __init__(self, message: str = "not allowed") -> None:
+        """Initialise."""
+        super().__init__("forbidden", message)
+
+
+class InvalidInput(ChatError):
+    """The request is malformed."""
+
+    def __init__(self, message: str) -> None:
+        """Initialise."""
+        super().__init__("invalid", message)
+
+
+@dataclass(slots=True)
+class Participant:
+    """A Home Assistant user who can chat."""
+
+    user_id: str
+    name: str
+    person_entity_id: str
+    picture: str | None
+    is_admin: bool
+
+    def as_dict(self) -> dict[str, Any]:
+        """Return a JSON-serialisable representation."""
+        return {
+            "user_id": self.user_id,
+            "name": self.name,
+            "person": self.person_entity_id,
+            "picture": self.picture,
+        }
+
+
+@dataclass(slots=True)
+class Subscriber:
+    """A connected client that receives live updates."""
+
+    user_id: str
+    send: Callable[[dict[str, Any]], None]
+    viewing: str | None = None
+    language: str | None = None
+
+
+@dataclass(slots=True)
+class _Runtime:
+    subscribers: dict[int, Subscriber] = field(default_factory=dict)
+    typing: dict[tuple[str, str], float] = field(default_factory=dict)
+    next_subscriber_id: int = 1
+
+
+def direct_key(user_a: str, user_b: str) -> str:
+    """Return a stable key for the direct conversation of two users."""
+    first, second = sorted((user_a, user_b))
+    return hashlib.sha256(f"{first}|{second}".encode()).hexdigest()[:32]
+
+
+class ChatManager:
+    """Coordinates storage, permissions and live updates."""
+
+    def __init__(
+        self,
+        hass: HomeAssistant,
+        store: ChatStore,
+        *,
+        excluded_users: list[str] | None = None,
+        system_name: str = "Home",
+    ) -> None:
+        """Initialise the manager."""
+        self.hass = hass
+        self.store = store
+        self.excluded_users = set(excluded_users or [])
+        self.system_name = system_name
+        self.participants: dict[str, Participant] = {}
+        self._rt = _Runtime()
+        self._unsub_persons: Callable[[], None] | None = None
+        # Called after a message is stored: (conversation, message, sender_id)
+        self.message_listeners: list[Callable[[Conversation, dict[str, Any]], Any]] = []
+        # Called after a read pointer moves: (conversation_id, user_id)
+        self.read_listeners: list[Callable[[str, str], Any]] = []
+
+    # -- lifecycle ---------------------------------------------------------
+
+    async def async_start(self) -> None:
+        """Load participants and make sure the family wall exists."""
+        await self.async_refresh_participants()
+
+        @callback
+        def _persons_changed(event: Event) -> None:
+            self.hass.async_create_task(self.async_refresh_participants())
+
+        self._unsub_persons = async_track_state_change_filtered(
+            self.hass, TrackStates(False, set(), {"person"}), _persons_changed
+        ).async_remove
+
+    @callback
+    def async_stop(self) -> None:
+        """Stop listening for changes."""
+        if self._unsub_persons:
+            self._unsub_persons()
+            self._unsub_persons = None
+        self._rt.subscribers.clear()
+
+    async def _run(self, func: Callable[..., Any], *args: Any) -> Any:
+        return await self.hass.async_add_executor_job(func, *args)
+
+    # -- participants ------------------------------------------------------
+
+    async def async_refresh_participants(self) -> None:
+        """Rebuild the participant list from person entities."""
+        participants: dict[str, Participant] = {}
+        for state in self.hass.states.async_all("person"):
+            user_id = state.attributes.get("user_id")
+            if not user_id or user_id in self.excluded_users:
+                continue
+            user = await self.hass.auth.async_get_user(user_id)
+            if user is None or not user.is_active or user.system_generated:
+                continue
+            participants[user_id] = Participant(
+                user_id=user_id,
+                name=str(state.attributes.get("friendly_name") or user.name or "?"),
+                person_entity_id=state.entity_id,
+                picture=state.attributes.get("entity_picture"),
+                is_admin=user.is_admin,
+            )
+        changed = participants.keys() != self.participants.keys() or any(
+            p.as_dict() != self.participants[uid].as_dict()
+            for uid, p in participants.items()
+            if uid in self.participants
+        )
+        self.participants = participants
+        await self._sync_wall()
+        if changed:
+            self._broadcast_all({"type": "participants", "participants": self.participants_list()})
+
+    def participants_list(self) -> list[dict[str, Any]]:
+        """Return participants as dicts, plus the virtual system sender."""
+        result = [p.as_dict() for p in self.participants.values()]
+        result.append(
+            {"user_id": SYSTEM_SENDER_ID, "name": self.system_name, "person": None, "picture": None}
+        )
+        return result
+
+    def is_participant(self, user_id: str) -> bool:
+        """Return True if the user may use the chat."""
+        return user_id in self.participants
+
+    def display_name(self, user_id: str) -> str:
+        """Return a user's display name."""
+        if user_id == SYSTEM_SENDER_ID:
+            return self.system_name
+        participant = self.participants.get(user_id)
+        return participant.name if participant else "?"
+
+    async def _sync_wall(self) -> None:
+        """Make every participant an active member of the family wall."""
+        wall = await self._run(self.store.get_conversation, WALL_CONVERSATION_ID)
+        if wall is None:
+            await self._run(
+                lambda: self.store.create_conversation(
+                    WALL_CONVERSATION_ID, KIND_WALL, None, None, list(self.participants)
+                )
+            )
+            return
+        for user_id in self.participants:
+            member = wall.member(user_id)
+            if member is None or not member.active:
+                await self._run(self.store.add_member, WALL_CONVERSATION_ID, user_id)
+        for user_id in wall.active_member_ids():
+            if user_id not in self.participants:
+                await self._run(self.store.remove_member, WALL_CONVERSATION_ID, user_id)
+
+    # -- access control ----------------------------------------------------
+
+    def ensure_participant(self, user_id: str) -> None:
+        """Raise Forbidden unless the user may use the chat."""
+        if not self.is_participant(user_id):
+            raise Forbidden("user is not a chat participant")
+
+    _require_participant = ensure_participant
+
+    async def _conversation_for(self, user_id: str, conversation_id: str) -> Conversation:
+        """Return the conversation if the user is an active member."""
+        self._require_participant(user_id)
+        conversation = await self._run(self.store.get_conversation, conversation_id)
+        if conversation is None:
+            raise NotFound()
+        member = conversation.member(user_id)
+        if member is None or not member.active:
+            raise NotFound()
+        return conversation
+
+    # -- queries -----------------------------------------------------------
+
+    async def async_bootstrap(self, user_id: str) -> dict[str, Any]:
+        """Return everything the client needs to render its first screen."""
+        self._require_participant(user_id)
+        return {
+            "me": user_id,
+            "is_admin": self.participants[user_id].is_admin,
+            "participants": self.participants_list(),
+            "online": self.online_users(),
+            "conversations": await self.async_list_conversations(user_id),
+            "prefs": await self._run(self.store.get_prefs, user_id),
+        }
+
+    async def async_list_conversations(self, user_id: str) -> list[dict[str, Any]]:
+        """Return the user's conversations with unread counts and previews."""
+        self._require_participant(user_id)
+
+        def _load() -> list[dict[str, Any]]:
+            unread = self.store.unread_counts(user_id)
+            result = []
+            for conversation in self.store.conversations_for_user(user_id):
+                member = conversation.member(user_id)
+                assert member is not None
+                result.append(
+                    self._conversation_dict(
+                        conversation,
+                        unread.get(conversation.id, 0),
+                        self.store.last_message(conversation.id, member.joined_at),
+                    )
+                )
+            return result
+
+        return await self._run(_load)
+
+    async def async_get_conversation(self, user_id: str, conversation_id: str) -> dict[str, Any]:
+        """Return a single conversation summary."""
+        conversation = await self._conversation_for(user_id, conversation_id)
+        member = conversation.member(user_id)
+        assert member is not None
+        unread = await self._run(self.store.unread_counts, user_id)
+        last = await self._run(self.store.last_message, conversation_id, member.joined_at)
+        return self._conversation_dict(conversation, unread.get(conversation_id, 0), last)
+
+    def _conversation_dict(
+        self,
+        conversation: Conversation,
+        unread: int,
+        last_message: dict[str, Any] | None,
+    ) -> dict[str, Any]:
+        return {
+            "id": conversation.id,
+            "kind": conversation.kind,
+            "name": conversation.name,
+            "created_by": conversation.created_by,
+            "created_at": conversation.created_at,
+            "updated_at": conversation.updated_at,
+            "members": [m.as_dict() for m in conversation.members.values() if m.active],
+            "unread": unread,
+            "last_message": last_message,
+        }
+
+    async def async_list_messages(
+        self,
+        user_id: str,
+        conversation_id: str,
+        before_id: int | None = None,
+        after_id: int | None = None,
+        limit: int = DEFAULT_PAGE_SIZE,
+    ) -> list[dict[str, Any]]:
+        """Return a page of messages visible to the user."""
+        conversation = await self._conversation_for(user_id, conversation_id)
+        member = conversation.member(user_id)
+        assert member is not None
+        limit = max(1, min(limit, MAX_PAGE_SIZE))
+        return await self._run(
+            lambda: self.store.list_messages(conversation_id, member.joined_at, before_id, after_id, limit)
+        )
+
+    async def async_total_unread(self, user_id: str) -> int:
+        """Return the total number of unread messages for a user."""
+        counts = await self._run(self.store.unread_counts, user_id)
+        return sum(counts.values())
+
+    # -- conversations -----------------------------------------------------
+
+    async def async_open_direct(self, user_id: str, other_id: str) -> dict[str, Any]:
+        """Return the direct conversation with another user, creating it if needed."""
+        self._require_participant(user_id)
+        if other_id == user_id or not self.is_participant(other_id):
+            raise InvalidInput("invalid direct chat partner")
+        key = direct_key(user_id, other_id)
+        conversation = await self._run(self.store.find_direct, key)
+        if conversation is None:
+            conversation = await self._run(
+                lambda: self.store.create_conversation(
+                    uuid.uuid4().hex, KIND_DIRECT, None, user_id, [user_id, other_id], key
+                )
+            )
+            self._broadcast_conversation(conversation.id, conversation.active_member_ids())
+        return await self.async_get_conversation(user_id, conversation.id)
+
+    async def async_create_group(self, user_id: str, name: str, member_ids: list[str]) -> dict[str, Any]:
+        """Create a group; any participant may do this."""
+        self._require_participant(user_id)
+        name = self._clean_group_name(name)
+        members = [user_id] + [m for m in member_ids if m != user_id]
+        unknown = [m for m in members if not self.is_participant(m)]
+        if unknown:
+            raise InvalidInput("unknown members")
+        if len(members) < 2:
+            raise InvalidInput("a group needs at least two members")
+        conversation = await self._run(
+            lambda: self.store.create_conversation(uuid.uuid4().hex, KIND_GROUP, name, user_id, members)
+        )
+        self._broadcast_conversation(conversation.id, members)
+        return await self.async_get_conversation(user_id, conversation.id)
+
+    async def async_update_group(
+        self,
+        user_id: str,
+        conversation_id: str,
+        name: str | None = None,
+        add_members: list[str] | None = None,
+    ) -> dict[str, Any]:
+        """Rename a group or add members; any member may do this."""
+        conversation = await self._conversation_for(user_id, conversation_id)
+        if conversation.kind != KIND_GROUP:
+            raise Forbidden("only groups can be changed")
+        if name is not None:
+            await self._run(self.store.rename_conversation, conversation_id, self._clean_group_name(name))
+        for new_member in add_members or []:
+            if not self.is_participant(new_member):
+                raise InvalidInput("unknown member")
+            await self._run(self.store.add_member, conversation_id, new_member)
+        updated = await self._run(self.store.get_conversation, conversation_id)
+        self._broadcast_conversation(conversation_id, updated.active_member_ids())
+        return await self.async_get_conversation(user_id, conversation_id)
+
+    async def async_leave_group(self, user_id: str, conversation_id: str) -> None:
+        """Leave a group. The family wall cannot be left."""
+        conversation = await self._conversation_for(user_id, conversation_id)
+        if conversation.kind != KIND_GROUP:
+            raise Forbidden("only groups can be left")
+        await self._run(self.store.remove_member, conversation_id, user_id)
+        self._broadcast_conversation(conversation_id, conversation.active_member_ids())
+
+    async def async_delete_group(self, user_id: str, conversation_id: str) -> list[str]:
+        """Delete a group; admin only. Return attachment ids for cleanup."""
+        conversation = await self._conversation_for(user_id, conversation_id)
+        if not self.participants[user_id].is_admin:
+            raise Forbidden("only an administrator can delete a group")
+        if conversation.kind != KIND_GROUP:
+            raise Forbidden("only groups can be deleted")
+        attachment_ids = await self._run(self.store.delete_conversation, conversation_id)
+        for member_id in conversation.active_member_ids():
+            self._send_to_user(
+                member_id, {"type": "conversation_removed", "conversation_id": conversation_id}
+            )
+        return attachment_ids
+
+    async def async_set_muted(self, user_id: str, conversation_id: str, muted: bool) -> None:
+        """Mute or unmute notifications for a conversation."""
+        await self._conversation_for(user_id, conversation_id)
+        await self._run(self.store.set_muted, conversation_id, user_id, muted)
+        self._broadcast_conversation(conversation_id, [user_id])
+
+    @staticmethod
+    def _clean_group_name(name: str) -> str:
+        name = " ".join(name.split())
+        if not name:
+            raise InvalidInput("group name is required")
+        return name[:MAX_GROUP_NAME_LENGTH]
+
+    # -- messages ----------------------------------------------------------
+
+    async def async_send_message(
+        self,
+        user_id: str,
+        conversation_id: str,
+        text: str,
+        reply_to: int | None = None,
+        attachment_ids: list[str] | None = None,
+    ) -> dict[str, Any]:
+        """Store and distribute a message from a participant."""
+        conversation = await self._conversation_for(user_id, conversation_id)
+        if conversation.kind == KIND_SYSTEM:
+            raise Forbidden("this conversation is read-only")
+        return await self._post(conversation, user_id, text, reply_to, attachment_ids or [])
+
+    async def async_send_system_message(
+        self,
+        conversation_id: str,
+        text: str,
+        attachment_ids: list[str] | None = None,
+    ) -> dict[str, Any]:
+        """Store and distribute a message from the virtual system sender."""
+        conversation = await self._run(self.store.get_conversation, conversation_id)
+        if conversation is None:
+            raise NotFound()
+        return await self._post(conversation, SYSTEM_SENDER_ID, text, None, attachment_ids or [])
+
+    async def async_system_conversation(self, user_id: str) -> str:
+        """Return the id of the user's private conversation with the system sender."""
+        if not self.is_participant(user_id):
+            raise InvalidInput("unknown recipient")
+        key = direct_key(SYSTEM_SENDER_ID, user_id)
+        conversation = await self._run(self.store.find_direct, key)
+        if conversation is None:
+            conversation = await self._run(
+                lambda: self.store.create_conversation(
+                    uuid.uuid4().hex, KIND_SYSTEM, None, None, [user_id], key
+                )
+            )
+            self._broadcast_conversation(conversation.id, [user_id])
+        return conversation.id
+
+    async def _post(
+        self,
+        conversation: Conversation,
+        sender_id: str,
+        text: str,
+        reply_to: int | None,
+        attachment_ids: list[str],
+    ) -> dict[str, Any]:
+        text = (text or "").strip()
+        if len(text) > MAX_TEXT_LENGTH:
+            raise InvalidInput("message is too long")
+        if len(attachment_ids) > MAX_ATTACHMENTS_PER_MESSAGE:
+            raise InvalidInput("too many attachments")
+        if not text and not attachment_ids:
+            raise InvalidInput("message is empty")
+        for attachment_id in attachment_ids:
+            attachment = await self._run(self.store.get_attachment, attachment_id)
+            if (
+                attachment is None
+                or attachment["message_id"] is not None
+                or attachment["conversation_id"] != conversation.id
+                or (sender_id != SYSTEM_SENDER_ID and attachment["uploader_id"] != sender_id)
+            ):
+                raise InvalidInput("invalid attachment")
+        if reply_to is not None:
+            original = await self._run(self.store.get_message, reply_to)
+            if original is None or original["conversation_id"] != conversation.id:
+                raise InvalidInput("invalid reply target")
+
+        message_id = await self._run(
+            lambda: self.store.add_message(conversation.id, sender_id, text, reply_to, attachment_ids)
+        )
+        message = await self._run(self.store.get_message, message_id)
+        assert message is not None
+        self._clear_typing(conversation.id, sender_id)
+        self._broadcast_to(
+            conversation.active_member_ids(),
+            {"type": "message", "conversation_id": conversation.id, "message": message},
+        )
+        self.hass.bus.async_fire(
+            EVENT_MESSAGE_RECEIVED,
+            {
+                "conversation_id": conversation.id,
+                "conversation_kind": conversation.kind,
+                "conversation_name": conversation.name,
+                "message_id": message_id,
+                "sender_id": sender_id,
+                "sender_name": self.display_name(sender_id),
+                "text": text,
+                "attachments": len(attachment_ids),
+                "recipients": [m for m in conversation.active_member_ids() if m != sender_id],
+            },
+        )
+        async_dispatcher_send(self.hass, SIGNAL_UNREAD_CHANGED)
+        for listener in self.message_listeners:
+            try:
+                result = listener(conversation, message)
+                if hasattr(result, "__await__"):
+                    await result
+            except Exception:  # A broken listener must not lose the message.
+                _LOGGER.exception("Message listener failed")
+        return message
+
+    async def async_react(
+        self, user_id: str, conversation_id: str, message_id: int, emoji: str | None
+    ) -> None:
+        """Set or clear the user's reaction to a message."""
+        conversation = await self._conversation_for(user_id, conversation_id)
+        message = await self._run(self.store.get_message, message_id)
+        if message is None or message["conversation_id"] != conversation_id or message["deleted"]:
+            raise NotFound("message")
+        member = conversation.member(user_id)
+        assert member is not None
+        if message["created_at"] < member.joined_at:
+            raise NotFound("message")
+        if emoji is not None:
+            emoji = emoji.strip()
+            if not emoji or len(emoji) > MAX_REACTION_LENGTH:
+                raise InvalidInput("invalid reaction")
+        await self._run(self.store.set_reaction, message_id, user_id, emoji or None)
+        self._broadcast_to(
+            conversation.active_member_ids(),
+            {
+                "type": "reaction",
+                "conversation_id": conversation_id,
+                "message_id": message_id,
+                "user_id": user_id,
+                "emoji": emoji or None,
+            },
+        )
+        self.hass.bus.async_fire(
+            EVENT_REACTION,
+            {
+                "conversation_id": conversation_id,
+                "message_id": message_id,
+                "user_id": user_id,
+                "emoji": emoji or None,
+            },
+        )
+
+    async def async_mark_read(self, user_id: str, conversation_id: str, message_id: int | None = None) -> int:
+        """Mark messages as read up to message_id (default: the newest)."""
+        conversation = await self._conversation_for(user_id, conversation_id)
+        if message_id is None:
+            message_id = await self._run(self.store.latest_message_id, conversation_id)
+        member = conversation.member(user_id)
+        assert member is not None
+        if message_id <= member.last_read_id:
+            return member.last_read_id
+        last_read = await self._run(self.store.mark_read, conversation_id, user_id, message_id)
+        self._broadcast_to(
+            conversation.active_member_ids(),
+            {
+                "type": "read",
+                "conversation_id": conversation_id,
+                "user_id": user_id,
+                "last_read_id": last_read,
+            },
+        )
+        self.hass.bus.async_fire(
+            EVENT_READ,
+            {"conversation_id": conversation_id, "user_id": user_id, "last_read_id": last_read},
+        )
+        async_dispatcher_send(self.hass, SIGNAL_UNREAD_CHANGED)
+        for listener in self.read_listeners:
+            listener(conversation_id, user_id)
+        return last_read
+
+    async def async_typing(self, user_id: str, conversation_id: str) -> None:
+        """Broadcast a typing indicator to the other members."""
+        conversation = await self._conversation_for(user_id, conversation_id)
+        self._rt.typing[(conversation_id, user_id)] = time.monotonic() + TYPING_TTL
+        self._broadcast_to(
+            [m for m in conversation.active_member_ids() if m != user_id],
+            {"type": "typing", "conversation_id": conversation_id, "user_id": user_id},
+        )
+
+    def _clear_typing(self, conversation_id: str, user_id: str) -> None:
+        self._rt.typing.pop((conversation_id, user_id), None)
+
+    # -- attachments -------------------------------------------------------
+
+    async def async_check_upload(self, user_id: str, conversation_id: str) -> None:
+        """Raise unless the user may upload into the conversation."""
+        await self._conversation_for(user_id, conversation_id)
+
+    async def async_attachment_for(self, user_id: str, attachment_id: str) -> dict[str, Any]:
+        """Return attachment metadata if the user may see it."""
+        attachment = await self._run(self.store.get_attachment, attachment_id)
+        if attachment is None:
+            raise NotFound("attachment")
+        conversation = await self._conversation_for(user_id, attachment["conversation_id"])
+        if attachment["message_id"] is None:
+            # Not sent yet: only the uploader may see it.
+            if attachment["uploader_id"] != user_id:
+                raise NotFound("attachment")
+            return attachment
+        member = conversation.member(user_id)
+        assert member is not None
+        message = await self._run(self.store.get_message, attachment["message_id"])
+        if message is None or message["deleted"] or message["created_at"] < member.joined_at:
+            raise NotFound("attachment")
+        return attachment
+
+    # -- preferences -------------------------------------------------------
+
+    async def async_update_prefs(self, user_id: str, changes: dict[str, Any]) -> dict[str, Any]:
+        """Store user preferences (theme, language)."""
+        self._require_participant(user_id)
+        return await self._run(self.store.update_prefs, user_id, changes)
+
+    async def async_language_for(self, user_id: str) -> str | None:
+        """Return the last language a user's client reported."""
+        for sub in self._rt.subscribers.values():
+            if sub.user_id == user_id and sub.language:
+                return sub.language
+        prefs = await self._run(self.store.get_prefs, user_id)
+        return prefs.get("language")
+
+    # -- live updates ------------------------------------------------------
+
+    @callback
+    def async_subscribe(
+        self, user_id: str, send: Callable[[dict[str, Any]], None], language: str | None
+    ) -> int:
+        """Register a client; return a subscription id."""
+        self._require_participant(user_id)
+        was_online = user_id in self.online_users()
+        sub_id = self._rt.next_subscriber_id
+        self._rt.next_subscriber_id += 1
+        self._rt.subscribers[sub_id] = Subscriber(user_id, send, language=language)
+        if not was_online:
+            self._broadcast_all({"type": "presence", "user_id": user_id, "online": True})
+        return sub_id
+
+    @callback
+    def async_unsubscribe(self, sub_id: int) -> None:
+        """Remove a client."""
+        sub = self._rt.subscribers.pop(sub_id, None)
+        if sub and sub.user_id not in self.online_users():
+            self._broadcast_all({"type": "presence", "user_id": sub.user_id, "online": False})
+
+    @callback
+    def async_set_viewing(self, sub_id: int, conversation_id: str | None) -> None:
+        """Record which conversation a client has open and visible."""
+        sub = self._rt.subscribers.get(sub_id)
+        if sub is not None:
+            sub.viewing = conversation_id
+
+    def is_viewing(self, user_id: str, conversation_id: str) -> bool:
+        """Return True if the user has the conversation open on any client."""
+        return any(
+            sub.user_id == user_id and sub.viewing == conversation_id for sub in self._rt.subscribers.values()
+        )
+
+    def online_users(self) -> list[str]:
+        """Return users with at least one connected client."""
+        return sorted({sub.user_id for sub in self._rt.subscribers.values()})
+
+    def _send_to_user(self, user_id: str, payload: dict[str, Any]) -> None:
+        self._broadcast_to([user_id], payload)
+
+    def _broadcast_to(self, user_ids: list[str], payload: dict[str, Any]) -> None:
+        targets = set(user_ids)
+        for sub in list(self._rt.subscribers.values()):
+            if sub.user_id in targets:
+                self._safe_send(sub, payload)
+
+    def _broadcast_all(self, payload: dict[str, Any]) -> None:
+        for sub in list(self._rt.subscribers.values()):
+            self._safe_send(sub, payload)
+
+    @staticmethod
+    def _safe_send(sub: Subscriber, payload: dict[str, Any]) -> None:
+        try:
+            sub.send(payload)
+        except Exception:  # A dead connection must not break the others.
+            _LOGGER.debug("Failed to deliver update to a client", exc_info=True)
+
+    def _broadcast_conversation(self, conversation_id: str, user_ids: list[str]) -> None:
+        """Tell clients that a conversation changed; they refetch it."""
+        self._broadcast_to(user_ids, {"type": "conversation_changed", "conversation_id": conversation_id})
+
+    # -- maintenance -------------------------------------------------------
+
+    async def async_purge(self, retention_days: int) -> list[str]:
+        """Delete messages older than the retention period."""
+        now = time.time()
+        older_than = now - retention_days * 86400 if retention_days > 0 else 0.0
+        # Uploads that were never sent are dropped after a day.
+        return await self._run(self.store.purge, older_than, now - 86400)

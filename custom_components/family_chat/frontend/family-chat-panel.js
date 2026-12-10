@@ -1,0 +1,2639 @@
+/**
+ * @license
+ * Copyright 2019 Google LLC
+ * SPDX-License-Identifier: BSD-3-Clause
+ */
+const V = globalThis, Y = V.ShadowRoot && (V.ShadyCSS === void 0 || V.ShadyCSS.nativeShadow) && "adoptedStyleSheets" in Document.prototype && "replace" in CSSStyleSheet.prototype, J = Symbol(), it = /* @__PURE__ */ new WeakMap();
+let $t = class {
+  constructor(t, e, i) {
+    if (this._$cssResult$ = !0, i !== J) throw Error("CSSResult is not constructable. Use `unsafeCSS` or `css` instead.");
+    this.cssText = t, this.t = e;
+  }
+  get styleSheet() {
+    let t = this.o;
+    const e = this.t;
+    if (Y && t === void 0) {
+      const i = e !== void 0 && e.length === 1;
+      i && (t = it.get(e)), t === void 0 && ((this.o = t = new CSSStyleSheet()).replaceSync(this.cssText), i && it.set(e, t));
+    }
+    return t;
+  }
+  toString() {
+    return this.cssText;
+  }
+};
+const Ht = (n) => new $t(typeof n == "string" ? n : n + "", void 0, J), xt = (n, ...t) => {
+  const e = n.length === 1 ? n[0] : t.reduce((i, s, r) => i + ((a) => {
+    if (a._$cssResult$ === !0) return a.cssText;
+    if (typeof a == "number") return a;
+    throw Error("Value passed to 'css' function must be a 'css' function result: " + a + ". Use 'unsafeCSS' to pass non-literal values, but take care to ensure page security.");
+  })(s) + n[r + 1], n[0]);
+  return new $t(e, n, J);
+}, Pt = (n, t) => {
+  if (Y) n.adoptedStyleSheets = t.map((e) => e instanceof CSSStyleSheet ? e : e.styleSheet);
+  else for (const e of t) {
+    const i = document.createElement("style"), s = V.litNonce;
+    s !== void 0 && i.setAttribute("nonce", s), i.textContent = e.cssText, n.appendChild(i);
+  }
+}, st = Y ? (n) => n : (n) => n instanceof CSSStyleSheet ? ((t) => {
+  let e = "";
+  for (const i of t.cssRules) e += i.cssText;
+  return Ht(e);
+})(n) : n;
+/**
+ * @license
+ * Copyright 2017 Google LLC
+ * SPDX-License-Identifier: BSD-3-Clause
+ */
+const { is: Rt, defineProperty: Ut, getOwnPropertyDescriptor: Ot, getOwnPropertyNames: Vt, getOwnPropertySymbols: jt, getPrototypeOf: Nt } = Object, D = globalThis, nt = D.trustedTypes, Dt = nt ? nt.emptyScript : "", It = D.reactiveElementPolyfillSupport, z = (n, t) => n, W = { toAttribute(n, t) {
+  switch (t) {
+    case Boolean:
+      n = n ? Dt : null;
+      break;
+    case Object:
+    case Array:
+      n = n == null ? n : JSON.stringify(n);
+  }
+  return n;
+}, fromAttribute(n, t) {
+  let e = n;
+  switch (t) {
+    case Boolean:
+      e = n !== null;
+      break;
+    case Number:
+      e = n === null ? null : Number(n);
+      break;
+    case Object:
+    case Array:
+      try {
+        e = JSON.parse(n);
+      } catch {
+        e = null;
+      }
+  }
+  return e;
+} }, yt = (n, t) => !Rt(n, t), rt = { attribute: !0, type: String, converter: W, reflect: !1, useDefault: !1, hasChanged: yt };
+Symbol.metadata ??= Symbol("metadata"), D.litPropertyMetadata ??= /* @__PURE__ */ new WeakMap();
+let M = class extends HTMLElement {
+  static addInitializer(t) {
+    this._$Ei(), (this.l ??= []).push(t);
+  }
+  static get observedAttributes() {
+    return this.finalize(), this._$Eh && [...this._$Eh.keys()];
+  }
+  static createProperty(t, e = rt) {
+    if (e.state && (e.attribute = !1), this._$Ei(), this.prototype.hasOwnProperty(t) && ((e = Object.create(e)).wrapped = !0), this.elementProperties.set(t, e), !e.noAccessor) {
+      const i = Symbol(), s = this.getPropertyDescriptor(t, i, e);
+      s !== void 0 && Ut(this.prototype, t, s);
+    }
+  }
+  static getPropertyDescriptor(t, e, i) {
+    const { get: s, set: r } = Ot(this.prototype, t) ?? { get() {
+      return this[e];
+    }, set(a) {
+      this[e] = a;
+    } };
+    return { get: s, set(a) {
+      const c = s?.call(this);
+      r?.call(this, a), this.requestUpdate(t, c, i);
+    }, configurable: !0, enumerable: !0 };
+  }
+  static getPropertyOptions(t) {
+    return this.elementProperties.get(t) ?? rt;
+  }
+  static _$Ei() {
+    if (this.hasOwnProperty(z("elementProperties"))) return;
+    const t = Nt(this);
+    t.finalize(), t.l !== void 0 && (this.l = [...t.l]), this.elementProperties = new Map(t.elementProperties);
+  }
+  static finalize() {
+    if (this.hasOwnProperty(z("finalized"))) return;
+    if (this.finalized = !0, this._$Ei(), this.hasOwnProperty(z("properties"))) {
+      const e = this.properties, i = [...Vt(e), ...jt(e)];
+      for (const s of i) this.createProperty(s, e[s]);
+    }
+    const t = this[Symbol.metadata];
+    if (t !== null) {
+      const e = litPropertyMetadata.get(t);
+      if (e !== void 0) for (const [i, s] of e) this.elementProperties.set(i, s);
+    }
+    this._$Eh = /* @__PURE__ */ new Map();
+    for (const [e, i] of this.elementProperties) {
+      const s = this._$Eu(e, i);
+      s !== void 0 && this._$Eh.set(s, e);
+    }
+    this.elementStyles = this.finalizeStyles(this.styles);
+  }
+  static finalizeStyles(t) {
+    const e = [];
+    if (Array.isArray(t)) {
+      const i = new Set(t.flat(1 / 0).reverse());
+      for (const s of i) e.unshift(st(s));
+    } else t !== void 0 && e.push(st(t));
+    return e;
+  }
+  static _$Eu(t, e) {
+    const i = e.attribute;
+    return i === !1 ? void 0 : typeof i == "string" ? i : typeof t == "string" ? t.toLowerCase() : void 0;
+  }
+  constructor() {
+    super(), this._$Ep = void 0, this.isUpdatePending = !1, this.hasUpdated = !1, this._$Em = null, this._$Ev();
+  }
+  _$Ev() {
+    this._$ES = new Promise((t) => this.enableUpdating = t), this._$AL = /* @__PURE__ */ new Map(), this._$E_(), this.requestUpdate(), this.constructor.l?.forEach((t) => t(this));
+  }
+  addController(t) {
+    (this._$EO ??= /* @__PURE__ */ new Set()).add(t), this.renderRoot !== void 0 && this.isConnected && t.hostConnected?.();
+  }
+  removeController(t) {
+    this._$EO?.delete(t);
+  }
+  _$E_() {
+    const t = /* @__PURE__ */ new Map(), e = this.constructor.elementProperties;
+    for (const i of e.keys()) this.hasOwnProperty(i) && (t.set(i, this[i]), delete this[i]);
+    t.size > 0 && (this._$Ep = t);
+  }
+  createRenderRoot() {
+    const t = this.shadowRoot ?? this.attachShadow(this.constructor.shadowRootOptions);
+    return Pt(t, this.constructor.elementStyles), t;
+  }
+  connectedCallback() {
+    this.renderRoot ??= this.createRenderRoot(), this.enableUpdating(!0), this._$EO?.forEach((t) => t.hostConnected?.());
+  }
+  enableUpdating(t) {
+  }
+  disconnectedCallback() {
+    this._$EO?.forEach((t) => t.hostDisconnected?.());
+  }
+  attributeChangedCallback(t, e, i) {
+    this._$AK(t, i);
+  }
+  _$ET(t, e) {
+    const i = this.constructor.elementProperties.get(t), s = this.constructor._$Eu(t, i);
+    if (s !== void 0 && i.reflect === !0) {
+      const r = (i.converter?.toAttribute !== void 0 ? i.converter : W).toAttribute(e, i.type);
+      this._$Em = t, r == null ? this.removeAttribute(s) : this.setAttribute(s, r), this._$Em = null;
+    }
+  }
+  _$AK(t, e) {
+    const i = this.constructor, s = i._$Eh.get(t);
+    if (s !== void 0 && this._$Em !== s) {
+      const r = i.getPropertyOptions(s), a = typeof r.converter == "function" ? { fromAttribute: r.converter } : r.converter?.fromAttribute !== void 0 ? r.converter : W;
+      this._$Em = s;
+      const c = a.fromAttribute(e, r.type);
+      this[s] = c ?? this._$Ej?.get(s) ?? c, this._$Em = null;
+    }
+  }
+  requestUpdate(t, e, i, s = !1, r) {
+    if (t !== void 0) {
+      const a = this.constructor;
+      if (s === !1 && (r = this[t]), i ??= a.getPropertyOptions(t), !((i.hasChanged ?? yt)(r, e) || i.useDefault && i.reflect && r === this._$Ej?.get(t) && !this.hasAttribute(a._$Eu(t, i)))) return;
+      this.C(t, e, i);
+    }
+    this.isUpdatePending === !1 && (this._$ES = this._$EP());
+  }
+  C(t, e, { useDefault: i, reflect: s, wrapped: r }, a) {
+    i && !(this._$Ej ??= /* @__PURE__ */ new Map()).has(t) && (this._$Ej.set(t, a ?? e ?? this[t]), r !== !0 || a !== void 0) || (this._$AL.has(t) || (this.hasUpdated || i || (e = void 0), this._$AL.set(t, e)), s === !0 && this._$Em !== t && (this._$Eq ??= /* @__PURE__ */ new Set()).add(t));
+  }
+  async _$EP() {
+    this.isUpdatePending = !0;
+    try {
+      await this._$ES;
+    } catch (e) {
+      Promise.reject(e);
+    }
+    const t = this.scheduleUpdate();
+    return t != null && await t, !this.isUpdatePending;
+  }
+  scheduleUpdate() {
+    return this.performUpdate();
+  }
+  performUpdate() {
+    if (!this.isUpdatePending) return;
+    if (!this.hasUpdated) {
+      if (this.renderRoot ??= this.createRenderRoot(), this._$Ep) {
+        for (const [s, r] of this._$Ep) this[s] = r;
+        this._$Ep = void 0;
+      }
+      const i = this.constructor.elementProperties;
+      if (i.size > 0) for (const [s, r] of i) {
+        const { wrapped: a } = r, c = this[s];
+        a !== !0 || this._$AL.has(s) || c === void 0 || this.C(s, void 0, r, c);
+      }
+    }
+    let t = !1;
+    const e = this._$AL;
+    try {
+      t = this.shouldUpdate(e), t ? (this.willUpdate(e), this._$EO?.forEach((i) => i.hostUpdate?.()), this.update(e)) : this._$EM();
+    } catch (i) {
+      throw t = !1, this._$EM(), i;
+    }
+    t && this._$AE(e);
+  }
+  willUpdate(t) {
+  }
+  _$AE(t) {
+    this._$EO?.forEach((e) => e.hostUpdated?.()), this.hasUpdated || (this.hasUpdated = !0, this.firstUpdated(t)), this.updated(t);
+  }
+  _$EM() {
+    this._$AL = /* @__PURE__ */ new Map(), this.isUpdatePending = !1;
+  }
+  get updateComplete() {
+    return this.getUpdateComplete();
+  }
+  getUpdateComplete() {
+    return this._$ES;
+  }
+  shouldUpdate(t) {
+    return !0;
+  }
+  update(t) {
+    this._$Eq &&= this._$Eq.forEach((e) => this._$ET(e, this[e])), this._$EM();
+  }
+  updated(t) {
+  }
+  firstUpdated(t) {
+  }
+};
+M.elementStyles = [], M.shadowRootOptions = { mode: "open" }, M[z("elementProperties")] = /* @__PURE__ */ new Map(), M[z("finalized")] = /* @__PURE__ */ new Map(), It?.({ ReactiveElement: M }), (D.reactiveElementVersions ??= []).push("2.1.2");
+/**
+ * @license
+ * Copyright 2017 Google LLC
+ * SPDX-License-Identifier: BSD-3-Clause
+ */
+const Q = globalThis, at = (n) => n, j = Q.trustedTypes, ot = j ? j.createPolicy("lit-html", { createHTML: (n) => n }) : void 0, wt = "$lit$", v = `lit$${Math.random().toFixed(9).slice(2)}$`, kt = "?" + v, Bt = `<${kt}>`, k = document, P = () => k.createComment(""), R = (n) => n === null || typeof n != "object" && typeof n != "function", X = Array.isArray, Gt = (n) => X(n) || typeof n?.[Symbol.iterator] == "function", G = `[ 	
+\f\r]`, T = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, ct = /-->/g, lt = />/g, $ = RegExp(`>|${G}(?:([^\\s"'>=/]+)(${G}*=${G}*(?:[^ 	
+\f\r"'\`<>=]|("|')|))|$)`, "g"), dt = /'/g, ht = /"/g, At = /^(?:script|style|textarea|title)$/i, Mt = (n) => (t, ...e) => ({ _$litType$: n, strings: t, values: e }), l = Mt(1), Ft = Mt(2), A = Symbol.for("lit-noChange"), d = Symbol.for("lit-nothing"), pt = /* @__PURE__ */ new WeakMap(), w = k.createTreeWalker(k, 129);
+function St(n, t) {
+  if (!X(n) || !n.hasOwnProperty("raw")) throw Error("invalid template strings array");
+  return ot !== void 0 ? ot.createHTML(t) : t;
+}
+const Wt = (n, t) => {
+  const e = n.length - 1, i = [];
+  let s, r = t === 2 ? "<svg>" : t === 3 ? "<math>" : "", a = T;
+  for (let c = 0; c < e; c++) {
+    const o = n[c];
+    let p, u, h = -1, _ = 0;
+    for (; _ < o.length && (a.lastIndex = _, u = a.exec(o), u !== null); ) _ = a.lastIndex, a === T ? u[1] === "!--" ? a = ct : u[1] !== void 0 ? a = lt : u[2] !== void 0 ? (At.test(u[2]) && (s = RegExp("</" + u[2], "g")), a = $) : u[3] !== void 0 && (a = $) : a === $ ? u[0] === ">" ? (a = s ?? T, h = -1) : u[1] === void 0 ? h = -2 : (h = a.lastIndex - u[2].length, p = u[1], a = u[3] === void 0 ? $ : u[3] === '"' ? ht : dt) : a === ht || a === dt ? a = $ : a === ct || a === lt ? a = T : (a = $, s = void 0);
+    const f = a === $ && n[c + 1].startsWith("/>") ? " " : "";
+    r += a === T ? o + Bt : h >= 0 ? (i.push(p), o.slice(0, h) + wt + o.slice(h) + v + f) : o + v + (h === -2 ? c : f);
+  }
+  return [St(n, r + (n[e] || "<?>") + (t === 2 ? "</svg>" : t === 3 ? "</math>" : "")), i];
+};
+class U {
+  constructor({ strings: t, _$litType$: e }, i) {
+    let s;
+    this.parts = [];
+    let r = 0, a = 0;
+    const c = t.length - 1, o = this.parts, [p, u] = Wt(t, e);
+    if (this.el = U.createElement(p, i), w.currentNode = this.el.content, e === 2 || e === 3) {
+      const h = this.el.content.firstChild;
+      h.replaceWith(...h.childNodes);
+    }
+    for (; (s = w.nextNode()) !== null && o.length < c; ) {
+      if (s.nodeType === 1) {
+        if (s.hasAttributes()) for (const h of s.getAttributeNames()) if (h.endsWith(wt)) {
+          const _ = u[a++], f = s.getAttribute(h).split(v), g = /([.?@])?(.*)/.exec(_);
+          o.push({ type: 1, index: r, name: g[2], strings: f, ctor: g[1] === "." ? Kt : g[1] === "?" ? qt : g[1] === "@" ? Yt : I }), s.removeAttribute(h);
+        } else h.startsWith(v) && (o.push({ type: 6, index: r }), s.removeAttribute(h));
+        if (At.test(s.tagName)) {
+          const h = s.textContent.split(v), _ = h.length - 1;
+          if (_ > 0) {
+            s.textContent = j ? j.emptyScript : "";
+            for (let f = 0; f < _; f++) s.append(h[f], P()), w.nextNode(), o.push({ type: 2, index: ++r });
+            s.append(h[_], P());
+          }
+        }
+      } else if (s.nodeType === 8) if (s.data === kt) o.push({ type: 2, index: r });
+      else {
+        let h = -1;
+        for (; (h = s.data.indexOf(v, h + 1)) !== -1; ) o.push({ type: 7, index: r }), h += v.length - 1;
+      }
+      r++;
+    }
+  }
+  static createElement(t, e) {
+    const i = k.createElement("template");
+    return i.innerHTML = t, i;
+  }
+}
+function C(n, t, e = n, i) {
+  if (t === A) return t;
+  let s = i !== void 0 ? e._$Co?.[i] : e._$Cl;
+  const r = R(t) ? void 0 : t._$litDirective$;
+  return s?.constructor !== r && (s?._$AO?.(!1), r === void 0 ? s = void 0 : (s = new r(n), s._$AT(n, e, i)), i !== void 0 ? (e._$Co ??= [])[i] = s : e._$Cl = s), s !== void 0 && (t = C(n, s._$AS(n, t.values), s, i)), t;
+}
+class Zt {
+  constructor(t, e) {
+    this._$AV = [], this._$AN = void 0, this._$AD = t, this._$AM = e;
+  }
+  get parentNode() {
+    return this._$AM.parentNode;
+  }
+  get _$AU() {
+    return this._$AM._$AU;
+  }
+  u(t) {
+    const { el: { content: e }, parts: i } = this._$AD, s = (t?.creationScope ?? k).importNode(e, !0);
+    w.currentNode = s;
+    let r = w.nextNode(), a = 0, c = 0, o = i[0];
+    for (; o !== void 0; ) {
+      if (a === o.index) {
+        let p;
+        o.type === 2 ? p = new E(r, r.nextSibling, this, t) : o.type === 1 ? p = new o.ctor(r, o.name, o.strings, this, t) : o.type === 6 && (p = new Jt(r, this, t)), this._$AV.push(p), o = i[++c];
+      }
+      a !== o?.index && (r = w.nextNode(), a++);
+    }
+    return w.currentNode = k, s;
+  }
+  p(t) {
+    let e = 0;
+    for (const i of this._$AV) i !== void 0 && (i.strings !== void 0 ? (i._$AI(t, i, e), e += i.strings.length - 2) : i._$AI(t[e])), e++;
+  }
+}
+class E {
+  get _$AU() {
+    return this._$AM?._$AU ?? this._$Cv;
+  }
+  constructor(t, e, i, s) {
+    this.type = 2, this._$AH = d, this._$AN = void 0, this._$AA = t, this._$AB = e, this._$AM = i, this.options = s, this._$Cv = s?.isConnected ?? !0;
+  }
+  get parentNode() {
+    let t = this._$AA.parentNode;
+    const e = this._$AM;
+    return e !== void 0 && t?.nodeType === 11 && (t = e.parentNode), t;
+  }
+  get startNode() {
+    return this._$AA;
+  }
+  get endNode() {
+    return this._$AB;
+  }
+  _$AI(t, e = this) {
+    t = C(this, t, e), R(t) ? t === d || t == null || t === "" ? (this._$AH !== d && this._$AR(), this._$AH = d) : t !== this._$AH && t !== A && this._(t) : t._$litType$ !== void 0 ? this.$(t) : t.nodeType !== void 0 ? this.T(t) : Gt(t) ? this.k(t) : this._(t);
+  }
+  O(t) {
+    return this._$AA.parentNode.insertBefore(t, this._$AB);
+  }
+  T(t) {
+    this._$AH !== t && (this._$AR(), this._$AH = this.O(t));
+  }
+  _(t) {
+    this._$AH !== d && R(this._$AH) ? this._$AA.nextSibling.data = t : this.T(k.createTextNode(t)), this._$AH = t;
+  }
+  $(t) {
+    const { values: e, _$litType$: i } = t, s = typeof i == "number" ? this._$AC(t) : (i.el === void 0 && (i.el = U.createElement(St(i.h, i.h[0]), this.options)), i);
+    if (this._$AH?._$AD === s) this._$AH.p(e);
+    else {
+      const r = new Zt(s, this), a = r.u(this.options);
+      r.p(e), this.T(a), this._$AH = r;
+    }
+  }
+  _$AC(t) {
+    let e = pt.get(t.strings);
+    return e === void 0 && pt.set(t.strings, e = new U(t)), e;
+  }
+  k(t) {
+    X(this._$AH) || (this._$AH = [], this._$AR());
+    const e = this._$AH;
+    let i, s = 0;
+    for (const r of t) s === e.length ? e.push(i = new E(this.O(P()), this.O(P()), this, this.options)) : i = e[s], i._$AI(r), s++;
+    s < e.length && (this._$AR(i && i._$AB.nextSibling, s), e.length = s);
+  }
+  _$AR(t = this._$AA.nextSibling, e) {
+    for (this._$AP?.(!1, !0, e); t !== this._$AB; ) {
+      const i = at(t).nextSibling;
+      at(t).remove(), t = i;
+    }
+  }
+  setConnected(t) {
+    this._$AM === void 0 && (this._$Cv = t, this._$AP?.(t));
+  }
+}
+class I {
+  get tagName() {
+    return this.element.tagName;
+  }
+  get _$AU() {
+    return this._$AM._$AU;
+  }
+  constructor(t, e, i, s, r) {
+    this.type = 1, this._$AH = d, this._$AN = void 0, this.element = t, this.name = e, this._$AM = s, this.options = r, i.length > 2 || i[0] !== "" || i[1] !== "" ? (this._$AH = Array(i.length - 1).fill(new String()), this.strings = i) : this._$AH = d;
+  }
+  _$AI(t, e = this, i, s) {
+    const r = this.strings;
+    let a = !1;
+    if (r === void 0) t = C(this, t, e, 0), a = !R(t) || t !== this._$AH && t !== A, a && (this._$AH = t);
+    else {
+      const c = t;
+      let o, p;
+      for (t = r[0], o = 0; o < r.length - 1; o++) p = C(this, c[i + o], e, o), p === A && (p = this._$AH[o]), a ||= !R(p) || p !== this._$AH[o], p === d ? t = d : t !== d && (t += (p ?? "") + r[o + 1]), this._$AH[o] = p;
+    }
+    a && !s && this.j(t);
+  }
+  j(t) {
+    t === d ? this.element.removeAttribute(this.name) : this.element.setAttribute(this.name, t ?? "");
+  }
+}
+class Kt extends I {
+  constructor() {
+    super(...arguments), this.type = 3;
+  }
+  j(t) {
+    this.element[this.name] = t === d ? void 0 : t;
+  }
+}
+class qt extends I {
+  constructor() {
+    super(...arguments), this.type = 4;
+  }
+  j(t) {
+    this.element.toggleAttribute(this.name, !!t && t !== d);
+  }
+}
+class Yt extends I {
+  constructor(t, e, i, s, r) {
+    super(t, e, i, s, r), this.type = 5;
+  }
+  _$AI(t, e = this) {
+    if ((t = C(this, t, e, 0) ?? d) === A) return;
+    const i = this._$AH, s = t === d && i !== d || t.capture !== i.capture || t.once !== i.once || t.passive !== i.passive, r = t !== d && (i === d || s);
+    s && this.element.removeEventListener(this.name, this, i), r && this.element.addEventListener(this.name, this, t), this._$AH = t;
+  }
+  handleEvent(t) {
+    typeof this._$AH == "function" ? this._$AH.call(this.options?.host ?? this.element, t) : this._$AH.handleEvent(t);
+  }
+}
+class Jt {
+  constructor(t, e, i) {
+    this.element = t, this.type = 6, this._$AN = void 0, this._$AM = e, this.options = i;
+  }
+  get _$AU() {
+    return this._$AM._$AU;
+  }
+  _$AI(t) {
+    C(this, t);
+  }
+}
+const Qt = { I: E }, Xt = Q.litHtmlPolyfillSupport;
+Xt?.(U, E), (Q.litHtmlVersions ??= []).push("3.3.3");
+const te = (n, t, e) => {
+  const i = e?.renderBefore ?? t;
+  let s = i._$litPart$;
+  if (s === void 0) {
+    const r = e?.renderBefore ?? null;
+    i._$litPart$ = s = new E(t.insertBefore(P(), r), r, void 0, e ?? {});
+  }
+  return s._$AI(n), s;
+};
+/**
+ * @license
+ * Copyright 2017 Google LLC
+ * SPDX-License-Identifier: BSD-3-Clause
+ */
+const tt = globalThis;
+let H = class extends M {
+  constructor() {
+    super(...arguments), this.renderOptions = { host: this }, this._$Do = void 0;
+  }
+  createRenderRoot() {
+    const t = super.createRenderRoot();
+    return this.renderOptions.renderBefore ??= t.firstChild, t;
+  }
+  update(t) {
+    const e = this.render();
+    this.hasUpdated || (this.renderOptions.isConnected = this.isConnected), super.update(t), this._$Do = te(e, this.renderRoot, this.renderOptions);
+  }
+  connectedCallback() {
+    super.connectedCallback(), this._$Do?.setConnected(!0);
+  }
+  disconnectedCallback() {
+    super.disconnectedCallback(), this._$Do?.setConnected(!1);
+  }
+  render() {
+    return A;
+  }
+};
+H._$litElement$ = !0, H.finalized = !0, tt.litElementHydrateSupport?.({ LitElement: H });
+const ee = tt.litElementPolyfillSupport;
+ee?.({ LitElement: H });
+(tt.litElementVersions ??= []).push("4.2.2");
+/**
+ * @license
+ * Copyright 2017 Google LLC
+ * SPDX-License-Identifier: BSD-3-Clause
+ */
+const ie = { CHILD: 2 }, se = (n) => (...t) => ({ _$litDirective$: n, values: t });
+let ne = class {
+  constructor(t) {
+  }
+  get _$AU() {
+    return this._$AM._$AU;
+  }
+  _$AT(t, e, i) {
+    this._$Ct = t, this._$AM = e, this._$Ci = i;
+  }
+  _$AS(t, e) {
+    return this.update(t, e);
+  }
+  update(t, e) {
+    return this.render(...e);
+  }
+};
+/**
+ * @license
+ * Copyright 2020 Google LLC
+ * SPDX-License-Identifier: BSD-3-Clause
+ */
+const { I: re } = Qt, ut = (n) => n, _t = () => document.createComment(""), L = (n, t, e) => {
+  const i = n._$AA.parentNode, s = t === void 0 ? n._$AB : t._$AA;
+  if (e === void 0) {
+    const r = i.insertBefore(_t(), s), a = i.insertBefore(_t(), s);
+    e = new re(r, a, n, n.options);
+  } else {
+    const r = e._$AB.nextSibling, a = e._$AM, c = a !== n;
+    if (c) {
+      let o;
+      e._$AQ?.(n), e._$AM = n, e._$AP !== void 0 && (o = n._$AU) !== a._$AU && e._$AP(o);
+    }
+    if (r !== s || c) {
+      let o = e._$AA;
+      for (; o !== r; ) {
+        const p = ut(o).nextSibling;
+        ut(i).insertBefore(o, s), o = p;
+      }
+    }
+  }
+  return e;
+}, x = (n, t, e = n) => (n._$AI(t, e), n), ae = {}, oe = (n, t = ae) => n._$AH = t, ce = (n) => n._$AH, F = (n) => {
+  n._$AR(), n._$AA.remove();
+};
+/**
+ * @license
+ * Copyright 2017 Google LLC
+ * SPDX-License-Identifier: BSD-3-Clause
+ */
+const ft = (n, t, e) => {
+  const i = /* @__PURE__ */ new Map();
+  for (let s = t; s <= e; s++) i.set(n[s], s);
+  return i;
+}, le = se(class extends ne {
+  constructor(n) {
+    if (super(n), n.type !== ie.CHILD) throw Error("repeat() can only be used in text expressions");
+  }
+  dt(n, t, e) {
+    let i;
+    e === void 0 ? e = t : t !== void 0 && (i = t);
+    const s = [], r = [];
+    let a = 0;
+    for (const c of n) s[a] = i ? i(c, a) : a, r[a] = e(c, a), a++;
+    return { values: r, keys: s };
+  }
+  render(n, t, e) {
+    return this.dt(n, t, e).values;
+  }
+  update(n, [t, e, i]) {
+    const s = ce(n), { values: r, keys: a } = this.dt(t, e, i);
+    if (!Array.isArray(s)) return this.ut = a, r;
+    const c = this.ut ??= [], o = [];
+    let p, u, h = 0, _ = s.length - 1, f = 0, g = r.length - 1;
+    for (; h <= _ && f <= g; ) if (s[h] === null) h++;
+    else if (s[_] === null) _--;
+    else if (c[h] === a[f]) o[f] = x(s[h], r[f]), h++, f++;
+    else if (c[_] === a[g]) o[g] = x(s[_], r[g]), _--, g--;
+    else if (c[h] === a[g]) o[g] = x(s[h], r[g]), L(n, o[g + 1], s[h]), h++, g--;
+    else if (c[_] === a[f]) o[f] = x(s[_], r[f]), L(n, s[h], s[_]), _--, f++;
+    else if (p === void 0 && (p = ft(a, f, g), u = ft(c, h, _)), p.has(c[h])) if (p.has(c[_])) {
+      const b = u.get(a[f]), B = b !== void 0 ? s[b] : null;
+      if (B === null) {
+        const et = L(n, s[h]);
+        x(et, r[f]), o[f] = et;
+      } else o[f] = x(B, r[f]), L(n, s[h], B), s[b] = null;
+      f++;
+    } else F(s[_]), _--;
+    else F(s[h]), h++;
+    for (; f <= g; ) {
+      const b = L(n, o[g + 1]);
+      x(b, r[f]), o[f++] = b;
+    }
+    for (; h <= _; ) {
+      const b = s[h++];
+      b !== null && F(b);
+    }
+    return this.ut = a, oe(n, o), A;
+  }
+});
+class de {
+  constructor(t) {
+    this.hass = t;
+  }
+  call(t, e = {}) {
+    return this.hass().connection.sendMessagePromise({ type: `family_chat/${t}`, ...e });
+  }
+  bootstrap() {
+    return this.call("bootstrap");
+  }
+  /** Subscribe to live updates. Resolves with the unsubscribe function. */
+  subscribe(t, e) {
+    return this.hass().connection.subscribeMessage(e, {
+      type: "family_chat/subscribe",
+      language: t
+    });
+  }
+  /** Tell the server which conversation is visible, to suppress its pushes. */
+  viewing(t) {
+    return this.call("viewing", { conversation_id: t });
+  }
+  conversations() {
+    return this.call("conversations/list");
+  }
+  conversation(t) {
+    return this.call("conversations/get", { conversation_id: t });
+  }
+  messages(t, e = {}) {
+    return this.call("messages/list", { conversation_id: t, ...e });
+  }
+  send(t, e, i, s) {
+    return this.call("messages/send", {
+      conversation_id: t,
+      text: e,
+      reply_to: i,
+      attachment_ids: s
+    });
+  }
+  react(t, e, i) {
+    return this.call("messages/react", { conversation_id: t, message_id: e, emoji: i });
+  }
+  markRead(t, e) {
+    return this.call("messages/read", {
+      conversation_id: t,
+      ...e ? { message_id: e } : {}
+    });
+  }
+  typing(t) {
+    return this.call("typing", { conversation_id: t });
+  }
+  openDirect(t) {
+    return this.call("direct/open", { user_id: t });
+  }
+  createGroup(t, e) {
+    return this.call("groups/create", { name: t, members: e });
+  }
+  updateGroup(t, e) {
+    return this.call("groups/update", { conversation_id: t, ...e });
+  }
+  leaveGroup(t) {
+    return this.call("groups/leave", { conversation_id: t });
+  }
+  deleteGroup(t) {
+    return this.call("groups/delete", { conversation_id: t });
+  }
+  mute(t, e) {
+    return this.call("conversations/mute", { conversation_id: t, muted: e });
+  }
+  setTheme(t) {
+    return this.call("prefs/set", { theme: t });
+  }
+  /** Upload a file (and optional JPEG thumbnail) into a conversation. */
+  async upload(t, e, i, s) {
+    const r = new FormData();
+    r.append("conversation_id", t), s.width && r.append("width", String(Math.round(s.width))), s.height && r.append("height", String(Math.round(s.height))), s.duration && r.append("duration", String(s.duration)), s.thumbnail && r.append("thumbnail", s.thumbnail, "thumb.jpg"), r.append("file", e, i);
+    const a = await this.hass().fetchWithAuth("/api/family_chat/upload", { method: "POST", body: r });
+    if (!a.ok) {
+      let c = String(a.status);
+      try {
+        c = (await a.json()).error ?? c;
+      } catch {
+      }
+      throw new Error(c);
+    }
+    return a.json();
+  }
+}
+const Ct = {
+  title: "Family Chat",
+  family_wall: "Family wall",
+  home: "Home",
+  new_chat: "New chat",
+  new_group: "New group",
+  group_name: "Group name",
+  create: "Create",
+  cancel: "Cancel",
+  save: "Save",
+  members: "Members",
+  add_members: "Add members",
+  leave_group: "Leave group",
+  delete_group: "Delete group",
+  confirm_delete: "Delete this group and all of its messages for everyone?",
+  confirm_leave: "Leave this group?",
+  mute: "Mute notifications",
+  unmute: "Unmute notifications",
+  muted: "Muted",
+  settings: "Settings",
+  theme: "Theme",
+  theme_classic: "Classic",
+  theme_green: "Green",
+  theme_midnight: "Midnight",
+  message_placeholder: "Message",
+  read_only: "Messages from your home. You can't reply here.",
+  send: "Send",
+  camera: "Camera",
+  gallery: "Photos and files",
+  reply: "Reply",
+  copy: "Copy",
+  copied: "Copied",
+  replying_to: "Replying to {name}",
+  you: "You",
+  photo: "Photo",
+  video: "Video",
+  file: "File",
+  deleted_message: "Message deleted",
+  no_messages: "No messages yet. Say hi!",
+  no_conversations: "No conversations yet.",
+  typing_one: "{name} is typing…",
+  typing_many: "{names} are typing…",
+  seen: "Seen",
+  seen_by: "Seen by {names}",
+  delivered: "Delivered",
+  online: "Online",
+  today: "Today",
+  yesterday: "Yesterday",
+  load_older: "Load older messages",
+  uploading: "Uploading…",
+  upload_failed: "Upload failed",
+  too_large: "The file is too large",
+  send_failed: "Could not send the message",
+  not_participant: "Your user is not linked to a person, so you can't use Family Chat.",
+  error: "Something went wrong",
+  back: "Back",
+  info: "Details",
+  people: "People",
+  groups: "Groups",
+  search_people: "Choose people"
+}, he = {
+  title: "Családi chat",
+  family_wall: "Családi fal",
+  home: "Otthon",
+  new_chat: "Új beszélgetés",
+  new_group: "Új csoport",
+  group_name: "Csoport neve",
+  create: "Létrehozás",
+  cancel: "Mégse",
+  save: "Mentés",
+  members: "Tagok",
+  add_members: "Tagok hozzáadása",
+  leave_group: "Kilépés a csoportból",
+  delete_group: "Csoport törlése",
+  confirm_delete: "Törlöd a csoportot és minden üzenetét mindenkinél?",
+  confirm_leave: "Kilépsz a csoportból?",
+  mute: "Értesítések némítása",
+  unmute: "Értesítések visszakapcsolása",
+  muted: "Némítva",
+  settings: "Beállítások",
+  theme: "Téma",
+  theme_classic: "Klasszikus",
+  theme_green: "Zöld",
+  theme_midnight: "Éjfél",
+  message_placeholder: "Üzenet",
+  read_only: "Az otthonod üzenetei. Ide nem lehet válaszolni.",
+  send: "Küldés",
+  camera: "Kamera",
+  gallery: "Fotók és fájlok",
+  reply: "Válasz",
+  copy: "Másolás",
+  copied: "Másolva",
+  replying_to: "Válasz neki: {name}",
+  you: "Te",
+  photo: "Fénykép",
+  video: "Videó",
+  file: "Fájl",
+  deleted_message: "Törölt üzenet",
+  no_messages: "Még nincs üzenet. Köszönj be!",
+  no_conversations: "Még nincs beszélgetés.",
+  typing_one: "{name} éppen ír…",
+  typing_many: "{names} éppen írnak…",
+  seen: "Látta",
+  seen_by: "Látta: {names}",
+  delivered: "Kézbesítve",
+  online: "Elérhető",
+  today: "Ma",
+  yesterday: "Tegnap",
+  load_older: "Korábbi üzenetek",
+  uploading: "Feltöltés…",
+  upload_failed: "A feltöltés nem sikerült",
+  too_large: "A fájl túl nagy",
+  send_failed: "Az üzenetet nem sikerült elküldeni",
+  not_participant: "A felhasználód nincs személyhez kötve, ezért nem használhatod a Családi chatet.",
+  error: "Hiba történt",
+  back: "Vissza",
+  info: "Részletek",
+  people: "Emberek",
+  groups: "Csoportok",
+  search_people: "Válassz embereket"
+}, Et = { en: Ct, hu: he };
+function Tt(n) {
+  const t = (n ?? "en").toLowerCase().split("-")[0];
+  return t in Et ? t : "en";
+}
+function gt(n) {
+  const t = Et[Tt(n)];
+  return (e, i) => {
+    let s = t[e] ?? Ct[e] ?? e;
+    if (i)
+      for (const [r, a] of Object.entries(i))
+        s = s.replaceAll(`{${r}}`, a);
+    return s;
+  };
+}
+const pe = {
+  back: "M20,11V13H8L13.5,18.5L12.08,19.92L4.16,12L12.08,4.08L13.5,5.5L8,11H20Z",
+  menu: "M3,6H21V8H3V6M3,11H21V13H3V11M3,16H21V18H3V16Z",
+  send: "M2,21L23,12L2,3V10L17,12L2,14V21Z",
+  camera: "M4,4H7L9,2H15L17,4H20A2,2 0 0,1 22,6V18A2,2 0 0,1 20,20H4A2,2 0 0,1 2,18V6A2,2 0 0,1 4,4M12,7A5,5 0 0,0 7,12A5,5 0 0,0 12,17A5,5 0 0,0 17,12A5,5 0 0,0 12,7M12,9A3,3 0 0,1 15,12A3,3 0 0,1 12,15A3,3 0 0,1 9,12A3,3 0 0,1 12,9Z",
+  plus: "M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z",
+  compose: "M5,3C3.89,3 3,3.89 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V12H19V19H5V5H12V3H5M17.78,4C17.61,4 17.43,4.07 17.3,4.2L16.08,5.41L18.58,7.91L19.8,6.7C20.06,6.44 20.06,6 19.8,5.75L18.25,4.2C18.12,4.07 17.95,4 17.78,4M15.37,6.12L8,13.5V16H10.5L17.87,8.62L15.37,6.12Z",
+  dots: "M12,16A2,2 0 0,1 14,18A2,2 0 0,1 12,20A2,2 0 0,1 10,18A2,2 0 0,1 12,16M12,10A2,2 0 0,1 14,12A2,2 0 0,1 12,14A2,2 0 0,1 10,12A2,2 0 0,1 12,10M12,4A2,2 0 0,1 14,6A2,2 0 0,1 12,8A2,2 0 0,1 10,6A2,2 0 0,1 12,4Z",
+  close: "M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z",
+  play: "M8,5.14V19.14L19,12.14L8,5.14Z",
+  file: "M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20Z",
+  group: "M12,5.5A3.5,3.5 0 0,1 15.5,9A3.5,3.5 0 0,1 12,12.5A3.5,3.5 0 0,1 8.5,9A3.5,3.5 0 0,1 12,5.5M5,8C5.56,8 6.08,8.15 6.53,8.42C6.38,9.85 6.8,11.27 7.66,12.38C7.16,13.34 6.16,14 5,14A3,3 0 0,1 2,11A3,3 0 0,1 5,8M19,8A3,3 0 0,1 22,11A3,3 0 0,1 19,14C17.84,14 16.84,13.34 16.34,12.38C17.2,11.27 17.62,9.85 17.47,8.42C17.92,8.15 18.44,8 19,8M5.5,18.25C5.5,16.18 8.41,14.5 12,14.5C15.59,14.5 18.5,16.18 18.5,18.25V20H5.5V18.25M0,20V18.5C0,17.11 1.89,15.94 4.45,15.6C3.86,16.28 3.5,17.22 3.5,18.25V20H0M24,20H20.5V18.25C20.5,17.22 20.14,16.28 19.55,15.6C22.11,15.94 24,17.11 24,18.5V20Z",
+  home: "M10,20V14H14V20H19V12H22L12,3L2,12H5V20H10Z",
+  bellOff: "M20.84,22.73L18.11,20H3V19L5,17V11C5,9.86 5.29,8.73 5.83,7.72L1.11,3L2.39,1.73L22.11,21.46L20.84,22.73M19,15.8V11C19,7.9 16.97,5.17 14,4.29C14,4.19 14,4.1 14,4A2,2 0 0,0 12,2A2,2 0 0,0 10,4C10,4.1 10,4.19 10,4.29C9.39,4.47 8.8,4.74 8.26,5.09L19,15.8M12,23A2,2 0 0,0 14,21H10A2,2 0 0,0 12,23Z"
+};
+function m(n) {
+  return Ft`<svg viewBox="0 0 24 24" aria-hidden="true"><path d=${pe[n]}></path></svg>`;
+}
+const ue = xt`
+  :host {
+    --fc-font: var(--ha-font-family-body, Roboto, "Segoe UI", system-ui, sans-serif);
+    --fc-radius: 18px;
+    --fc-bg: #ffffff;
+    --fc-surface: #f2f2f7;
+    --fc-header-bg: rgba(249, 249, 251, 0.94);
+    --fc-header-fg: #111;
+    --fc-text: #111;
+    --fc-muted: #8a8a8e;
+    --fc-divider: rgba(60, 60, 67, 0.15);
+    --fc-accent: #0a84ff;
+    --fc-out-bg: #0a84ff;
+    --fc-out-fg: #fff;
+    --fc-in-bg: #e9e9eb;
+    --fc-in-fg: #111;
+    --fc-chat-bg: #ffffff;
+    --fc-chat-pattern: none;
+    --fc-chat-pattern-size: 18px 18px;
+    --fc-composer-bg: var(--fc-header-bg);
+    --fc-unread: #0a84ff;
+    --fc-danger: #ff3b30;
+  }
+  :host([dark]) {
+    --fc-bg: #000;
+    --fc-surface: #1c1c1e;
+    --fc-header-bg: rgba(22, 22, 24, 0.94);
+    --fc-header-fg: #f5f5f7;
+    --fc-text: #f5f5f7;
+    --fc-muted: #8d8d93;
+    --fc-divider: rgba(84, 84, 88, 0.45);
+    --fc-in-bg: #26252a;
+    --fc-in-fg: #f5f5f7;
+    --fc-chat-bg: #000;
+  }
+
+  :host([theme="green"]) {
+    --fc-radius: 10px;
+    --fc-header-bg: #008069;
+    --fc-header-fg: #fff;
+    --fc-accent: #00a884;
+    --fc-out-bg: #d9fdd3;
+    --fc-out-fg: #111b21;
+    --fc-in-bg: #ffffff;
+    --fc-in-fg: #111b21;
+    --fc-chat-bg: #efeae2;
+    --fc-chat-pattern: radial-gradient(rgba(0, 0, 0, 0.035) 1.2px, transparent 1.3px);
+    --fc-composer-bg: #f0f2f5;
+    --fc-unread: #25d366;
+  }
+  :host([theme="green"][dark]) {
+    --fc-header-bg: #202c33;
+    --fc-header-fg: #e9edef;
+    --fc-bg: #111b21;
+    --fc-surface: #202c33;
+    --fc-text: #e9edef;
+    --fc-out-bg: #005c4b;
+    --fc-out-fg: #e9edef;
+    --fc-in-bg: #202c33;
+    --fc-in-fg: #e9edef;
+    --fc-chat-bg: #0b141a;
+    --fc-chat-pattern: radial-gradient(rgba(255, 255, 255, 0.03) 1.2px, transparent 1.3px);
+    --fc-composer-bg: #202c33;
+  }
+
+  :host([theme="midnight"]) {
+    --fc-radius: 20px;
+    --fc-bg: #0d0f1a;
+    --fc-surface: #171a2b;
+    --fc-header-bg: rgba(13, 15, 26, 0.92);
+    --fc-header-fg: #eef0ff;
+    --fc-text: #eef0ff;
+    --fc-muted: #8b90b0;
+    --fc-divider: rgba(140, 150, 220, 0.18);
+    --fc-accent: #8b7cff;
+    --fc-out-bg: linear-gradient(135deg, #7b5cff, #c053ff);
+    --fc-out-fg: #fff;
+    --fc-in-bg: #23273d;
+    --fc-in-fg: #eef0ff;
+    --fc-chat-bg: #0d0f1a;
+    --fc-chat-pattern: radial-gradient(circle at 20% 0%, rgba(123, 92, 255, 0.12), transparent 45%);
+    --fc-chat-pattern-size: 100% 100%;
+    --fc-unread: #c053ff;
+  }
+`, _e = xt`
+  :host {
+    display: block;
+    height: 100%;
+    font-family: var(--fc-font);
+    color: var(--fc-text);
+    background: var(--fc-bg);
+    -webkit-tap-highlight-color: transparent;
+  }
+  * {
+    box-sizing: border-box;
+  }
+  button {
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+  }
+  .app {
+    display: flex;
+    height: 100%;
+    overflow: hidden;
+  }
+  .pane-list {
+    width: 340px;
+    flex-shrink: 0;
+    border-right: 1px solid var(--fc-divider);
+    display: flex;
+    flex-direction: column;
+    background: var(--fc-bg);
+  }
+  .pane-chat {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    position: relative;
+  }
+  :host([narrow]) .pane-list {
+    width: 100%;
+    border-right: none;
+  }
+  .empty-pane {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--fc-muted);
+    background: var(--fc-chat-bg);
+  }
+
+  header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 56px;
+    padding: 6px 8px;
+    padding-top: max(6px, env(safe-area-inset-top));
+    background: var(--fc-header-bg);
+    color: var(--fc-header-fg);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--fc-divider);
+    position: relative;
+    z-index: 2;
+  }
+  header h1 {
+    font-size: 20px;
+    font-weight: 700;
+    margin: 0 8px;
+    flex: 1;
+  }
+  header .title {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-align: left;
+  }
+  header .title .name {
+    font-weight: 600;
+    font-size: 16px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  header .title .sub {
+    font-size: 12px;
+    opacity: 0.75;
+  }
+  .icon-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .icon-btn:hover {
+    background: rgba(127, 127, 127, 0.12);
+  }
+  .icon-btn svg {
+    width: 24px;
+    height: 24px;
+    fill: currentColor;
+  }
+
+  /* conversation list */
+  .list {
+    flex: 1;
+    overflow-y: auto;
+  }
+  .conv {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 10px 14px;
+    text-align: left;
+  }
+  .conv:hover,
+  .conv.active {
+    background: var(--fc-surface);
+  }
+  .conv .body {
+    flex: 1;
+    min-width: 0;
+    border-bottom: 1px solid var(--fc-divider);
+    padding-bottom: 10px;
+  }
+  .conv .row {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .conv .name {
+    flex: 1;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .conv .time {
+    font-size: 12px;
+    color: var(--fc-muted);
+  }
+  .conv .preview {
+    flex: 1;
+    font-size: 14px;
+    color: var(--fc-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-top: 2px;
+  }
+  .conv.unread .preview {
+    color: var(--fc-text);
+    font-weight: 500;
+  }
+  .badge {
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: 10px;
+    background: var(--fc-unread);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .people-strip {
+    display: flex;
+    gap: 14px;
+    padding: 12px 14px 6px;
+    overflow-x: auto;
+  }
+  .person {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    font-size: 12px;
+    width: 58px;
+    flex-shrink: 0;
+  }
+  .person span {
+    max-width: 58px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* avatars */
+  .avatar {
+    position: relative;
+    border-radius: 50%;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-weight: 600;
+    background-size: cover;
+    background-position: center;
+  }
+  .avatar.online::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 28%;
+    height: 28%;
+    border-radius: 50%;
+    background: #34c759;
+    border: 2px solid var(--fc-bg);
+  }
+  .avatar svg {
+    width: 60%;
+    height: 60%;
+    fill: #fff;
+  }
+
+  /* chat */
+  .messages {
+    flex: 1;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 8px 10px 4px;
+    background-color: var(--fc-chat-bg);
+    background-image: var(--fc-chat-pattern);
+    background-size: var(--fc-chat-pattern-size);
+  }
+  .day {
+    text-align: center;
+    margin: 14px 0 8px;
+  }
+  .day span {
+    font-size: 12px;
+    color: var(--fc-muted);
+    background: var(--fc-surface);
+    padding: 3px 10px;
+    border-radius: 10px;
+  }
+  .msg {
+    display: flex;
+    align-items: flex-end;
+    gap: 6px;
+    margin-top: 2px;
+  }
+  .msg.first {
+    margin-top: 10px;
+  }
+  .msg.out {
+    flex-direction: row-reverse;
+  }
+  .msg .avatar-slot {
+    width: 28px;
+    flex-shrink: 0;
+  }
+  .stack {
+    display: flex;
+    flex-direction: column;
+    max-width: min(78%, 520px);
+    min-width: 0;
+  }
+  .msg.out .stack {
+    align-items: flex-end;
+  }
+  .sender {
+    font-size: 12px;
+    color: var(--fc-muted);
+    margin: 0 12px 2px;
+  }
+  .bubble {
+    position: relative;
+    padding: 7px 12px;
+    border-radius: var(--fc-radius);
+    background: var(--fc-in-bg);
+    color: var(--fc-in-fg);
+    line-height: 1.35;
+    font-size: 16px;
+    overflow-wrap: anywhere;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    box-shadow: 0 1px 0.5px rgba(0, 0, 0, 0.08);
+  }
+  .msg.out .bubble {
+    background: var(--fc-out-bg);
+    color: var(--fc-out-fg);
+  }
+  .bubble .text {
+    white-space: pre-wrap;
+  }
+  .bubble a {
+    color: inherit;
+    text-decoration: underline;
+  }
+  .bubble.emoji {
+    background: none !important;
+    box-shadow: none;
+    font-size: 40px;
+    line-height: 1.1;
+    padding: 0 4px;
+  }
+  .bubble.deleted {
+    font-style: italic;
+    opacity: 0.6;
+  }
+  .bubble .meta {
+    float: right;
+    font-size: 11px;
+    opacity: 0.65;
+    margin: 6px 0 -4px 10px;
+  }
+  .quote {
+    border-left: 3px solid var(--fc-accent);
+    background: rgba(127, 127, 127, 0.14);
+    border-radius: 8px;
+    padding: 4px 8px;
+    margin: 0 0 4px;
+    font-size: 13px;
+    opacity: 0.9;
+    max-height: 60px;
+    overflow: hidden;
+    cursor: pointer;
+  }
+  .msg.out .quote {
+    border-left-color: currentColor;
+  }
+  .quote b {
+    display: block;
+    font-size: 12px;
+  }
+  .media-grid {
+    display: grid;
+    gap: 3px;
+    border-radius: var(--fc-radius);
+    overflow: hidden;
+    margin-bottom: 2px;
+    max-width: 320px;
+  }
+  .media-grid.multi {
+    grid-template-columns: 1fr 1fr;
+  }
+  .media-item {
+    position: relative;
+    display: block;
+    background: rgba(127, 127, 127, 0.2);
+    min-height: 80px;
+  }
+  .media-item img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    max-height: 360px;
+    object-fit: cover;
+  }
+  .media-grid.multi .media-item img {
+    aspect-ratio: 1;
+  }
+  .media-item .play {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .media-item .play svg {
+    width: 52px;
+    height: 52px;
+    fill: rgba(255, 255, 255, 0.92);
+    filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.5));
+  }
+  .media-item .duration {
+    position: absolute;
+    right: 6px;
+    bottom: 6px;
+    color: #fff;
+    font-size: 12px;
+    background: rgba(0, 0, 0, 0.5);
+    padding: 1px 6px;
+    border-radius: 8px;
+  }
+  .file-chip {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+    color: inherit;
+  }
+  .file-chip svg {
+    width: 28px;
+    height: 28px;
+    fill: currentColor;
+    flex-shrink: 0;
+  }
+  .file-chip small {
+    display: block;
+    opacity: 0.7;
+  }
+  .reactions {
+    display: flex;
+    gap: 3px;
+    margin-top: -6px;
+    padding: 0 8px;
+    z-index: 1;
+    position: relative;
+  }
+  .reaction {
+    background: var(--fc-surface);
+    border: 1px solid var(--fc-divider);
+    border-radius: 12px;
+    font-size: 13px;
+    padding: 1px 6px;
+    line-height: 18px;
+  }
+  .reaction.mine {
+    border-color: var(--fc-accent);
+  }
+  .receipt {
+    font-size: 11px;
+    color: var(--fc-muted);
+    margin: 2px 6px 0;
+  }
+  .typing {
+    font-size: 13px;
+    color: var(--fc-muted);
+    padding: 4px 16px;
+    min-height: 22px;
+    background: var(--fc-chat-bg);
+  }
+  .load-older {
+    display: block;
+    margin: 8px auto;
+    font-size: 13px;
+    color: var(--fc-accent);
+  }
+  .placeholder {
+    text-align: center;
+    color: var(--fc-muted);
+    margin-top: 40px;
+  }
+
+  /* composer */
+  .composer {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 6px 8px;
+    padding-bottom: max(6px, env(safe-area-inset-bottom));
+    background: var(--fc-composer-bg);
+    border-top: 1px solid var(--fc-divider);
+  }
+  .composer .row {
+    display: flex;
+    align-items: flex-end;
+    gap: 4px;
+  }
+  .composer textarea {
+    flex: 1;
+    resize: none;
+    border: 1px solid var(--fc-divider);
+    border-radius: 20px;
+    padding: 9px 14px;
+    font: inherit;
+    font-size: 16px;
+    line-height: 20px;
+    max-height: 140px;
+    background: var(--fc-bg);
+    color: var(--fc-text);
+    outline: none;
+  }
+  .composer .send {
+    background: var(--fc-accent);
+    color: #fff;
+  }
+  .composer .send:disabled {
+    opacity: 0.4;
+  }
+  .composer .icon-btn {
+    color: var(--fc-accent);
+  }
+  .composer .send.icon-btn {
+    color: #fff;
+  }
+  .reply-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    border-left: 3px solid var(--fc-accent);
+    padding: 2px 8px;
+  }
+  .reply-bar div {
+    flex: 1;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .pending {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+  }
+  .pending .item {
+    position: relative;
+    width: 64px;
+    height: 64px;
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--fc-surface);
+    flex-shrink: 0;
+    font-size: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 2px;
+  }
+  .pending img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .pending .remove {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.6);
+    color: #fff;
+    font-size: 13px;
+    line-height: 20px;
+  }
+  .read-only {
+    text-align: center;
+    font-size: 13px;
+    color: var(--fc-muted);
+    padding: 12px;
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
+    background: var(--fc-header-bg);
+  }
+
+  /* overlays */
+  .scrim {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.35);
+    z-index: 10;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  :host(:not([narrow])) .scrim {
+    align-items: center;
+  }
+  .sheet {
+    background: var(--fc-bg);
+    color: var(--fc-text);
+    width: 100%;
+    max-width: 440px;
+    max-height: 85vh;
+    overflow-y: auto;
+    border-radius: 16px 16px 0 0;
+    padding: 16px;
+    padding-bottom: max(16px, env(safe-area-inset-bottom));
+  }
+  :host(:not([narrow])) .sheet {
+    border-radius: 16px;
+  }
+  .sheet h2 {
+    font-size: 18px;
+    margin: 0 0 12px;
+  }
+  .sheet h3 {
+    font-size: 13px;
+    text-transform: uppercase;
+    color: var(--fc-muted);
+    margin: 16px 0 6px;
+  }
+  .sheet input[type="text"] {
+    width: 100%;
+    padding: 10px 12px;
+    font: inherit;
+    border-radius: 10px;
+    border: 1px solid var(--fc-divider);
+    background: var(--fc-surface);
+    color: var(--fc-text);
+  }
+  .option {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 8px 4px;
+    text-align: left;
+  }
+  .option input {
+    width: 20px;
+    height: 20px;
+    accent-color: var(--fc-accent);
+  }
+  .option.danger {
+    color: var(--fc-danger);
+  }
+  .actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 16px;
+  }
+  .btn {
+    padding: 9px 18px;
+    border-radius: 20px;
+    font-weight: 600;
+  }
+  .btn.primary {
+    background: var(--fc-accent);
+    color: #fff;
+  }
+  .btn.primary:disabled {
+    opacity: 0.4;
+  }
+  .theme-row {
+    display: flex;
+    gap: 10px;
+  }
+  .theme-swatch {
+    flex: 1;
+    border-radius: 12px;
+    border: 2px solid var(--fc-divider);
+    padding: 10px;
+    text-align: center;
+    font-size: 13px;
+  }
+  .theme-swatch.selected {
+    border-color: var(--fc-accent);
+  }
+  .theme-swatch .demo {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-bottom: 6px;
+  }
+  .theme-swatch .demo i {
+    height: 12px;
+    border-radius: 6px;
+    width: 70%;
+  }
+  .theme-swatch .demo i:last-child {
+    align-self: flex-end;
+  }
+
+  .context {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    background: rgba(0, 0, 0, 0.25);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+  .context .emojis {
+    background: var(--fc-bg);
+    border-radius: 28px;
+    padding: 6px 10px;
+    display: flex;
+    gap: 4px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+  }
+  .context .emojis button {
+    font-size: 28px;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+  }
+  .context .emojis button.mine {
+    background: var(--fc-surface);
+  }
+  .context .menu {
+    background: var(--fc-bg);
+    border-radius: 14px;
+    min-width: 200px;
+    overflow: hidden;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+  }
+  .context .menu button {
+    display: block;
+    width: 100%;
+    text-align: left;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--fc-divider);
+  }
+  .viewer {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    background: #000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .viewer img,
+  .viewer video {
+    max-width: 100%;
+    max-height: 100%;
+  }
+  .viewer .close {
+    position: absolute;
+    top: max(10px, env(safe-area-inset-top));
+    right: 10px;
+    color: #fff;
+  }
+  .toast {
+    position: absolute;
+    left: 50%;
+    bottom: 90px;
+    transform: translateX(-50%);
+    background: rgba(30, 30, 30, 0.92);
+    color: #fff;
+    padding: 8px 16px;
+    border-radius: 18px;
+    font-size: 14px;
+    z-index: 30;
+  }
+`, fe = /\bhttps?:\/\/[^\s<>"']+[^\s<>"'.,;:!?)\]]/gi;
+function ge(n) {
+  const t = [];
+  let e = 0;
+  for (const i of n.matchAll(fe)) {
+    const s = i.index ?? 0;
+    s > e && t.push({ text: n.slice(e, s) }), t.push({ text: i[0], href: i[0] }), e = s + i[0].length;
+  }
+  return e < n.length && t.push({ text: n.slice(e) }), t;
+}
+function me(n) {
+  const t = n.trim();
+  return !t || t.length > 24 ? !1 : /^(?:\p{Extended_Pictographic}(?:️|‍\p{Extended_Pictographic}|\p{Emoji_Modifier})*\s*){1,3}$/u.test(t);
+}
+function be(n) {
+  const t = n.trim().split(/\s+/).filter(Boolean);
+  return t.length ? (t[0][0] + (t.length > 1 ? t[t.length - 1][0] : "")).toUpperCase() : "?";
+}
+const mt = ["#e57373", "#f06292", "#ba68c8", "#7986cb", "#4fc3f7", "#4db6ac", "#81c784", "#ffb74d", "#a1887f"];
+function bt(n) {
+  let t = 0;
+  for (const e of n) t = t * 31 + e.charCodeAt(0) >>> 0;
+  return mt[t % mt.length];
+}
+function S(n, t) {
+  const e = new Date(n * 1e3), i = new Date(t * 1e3);
+  return e.getFullYear() === i.getFullYear() && e.getMonth() === i.getMonth() && e.getDate() === i.getDate();
+}
+function Lt(n, t) {
+  return new Intl.DateTimeFormat(t, { hour: "2-digit", minute: "2-digit" }).format(new Date(n * 1e3));
+}
+function ve(n, t, e = Date.now()) {
+  const i = new Date(n * 1e3), s = (e - i.getTime()) / 864e5;
+  return S(n, e / 1e3) ? Lt(n, t) : s < 6 ? new Intl.DateTimeFormat(t, { weekday: "short" }).format(i) : new Intl.DateTimeFormat(t, { month: "short", day: "numeric" }).format(i);
+}
+function $e(n, t, e, i, s = Date.now()) {
+  return S(n, s / 1e3) ? e : S(n, s / 1e3 - 86400) ? i : new Intl.DateTimeFormat(t, { weekday: "long", month: "long", day: "numeric" }).format(new Date(n * 1e3));
+}
+function xe(n) {
+  return n < 1024 ? `${n} B` : n < 1024 * 1024 ? `${(n / 1024).toFixed(0)} KB` : `${(n / 1024 / 1024).toFixed(1)} MB`;
+}
+function ye(n) {
+  if (!n) return "";
+  const t = Math.round(n);
+  return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`;
+}
+const we = 2048, zt = 480;
+function Z(n, t) {
+  return new Promise(
+    (e, i) => n.toBlob((s) => s ? e(s) : i(new Error("encode")), "image/jpeg", t)
+  );
+}
+function K(n, t, e, i) {
+  const s = Math.min(1, i / Math.max(t, e)), r = document.createElement("canvas");
+  return r.width = Math.max(1, Math.round(t * s)), r.height = Math.max(1, Math.round(e * s)), r.getContext("2d").drawImage(n, 0, 0, r.width, r.height), r;
+}
+function ke(n, t) {
+  const e = n.lastIndexOf(".");
+  return (e > 0 ? n.slice(0, e) : n || "photo") + t;
+}
+async function Ae(n) {
+  if (n.type.startsWith("image/") && n.type !== "image/gif")
+    try {
+      const t = await createImageBitmap(n, { imageOrientation: "from-image" }), e = K(t, t.width, t.height, we), i = K(t, t.width, t.height, zt);
+      t.close();
+      const s = await Z(e, 0.85), r = s.size >= n.size && n.type === "image/jpeg";
+      return {
+        file: r ? n : s,
+        filename: r ? n.name : ke(n.name, ".jpg"),
+        width: e.width,
+        height: e.height,
+        thumbnail: await Z(i, 0.75),
+        previewUrl: URL.createObjectURL(s)
+      };
+    } catch {
+      return { file: n, filename: n.name };
+    }
+  if (n.type.startsWith("video/"))
+    try {
+      return { file: n, filename: n.name, ...await Me(n) };
+    } catch {
+      return { file: n, filename: n.name };
+    }
+  return { file: n, filename: n.name };
+}
+function Me(n) {
+  return new Promise((t, e) => {
+    const i = URL.createObjectURL(n), s = document.createElement("video");
+    s.muted = !0, s.playsInline = !0, s.preload = "metadata";
+    const r = () => {
+      URL.revokeObjectURL(i), e(new Error("video"));
+    }, a = window.setTimeout(r, 8e3);
+    s.onerror = () => {
+      window.clearTimeout(a), r();
+    }, s.onloadedmetadata = () => {
+      s.currentTime = Math.min(0.5, (s.duration || 1) / 2);
+    }, s.onseeked = async () => {
+      window.clearTimeout(a);
+      try {
+        const c = K(s, s.videoWidth, s.videoHeight, zt), o = await Z(c, 0.75);
+        t({
+          width: s.videoWidth,
+          height: s.videoHeight,
+          duration: Number.isFinite(s.duration) ? s.duration : void 0,
+          thumbnail: o,
+          previewUrl: URL.createObjectURL(o)
+        });
+      } catch (c) {
+        e(c);
+      } finally {
+        URL.revokeObjectURL(i);
+      }
+    }, s.src = i;
+  });
+}
+const vt = "/family-chat", Se = ["❤️", "👍", "😂", "😮", "😢", "🙏"], Ce = 3e3, Ee = 6e3, Te = 450, O = 40, y = "system", N = class N extends H {
+  constructor() {
+    super(...arguments), this.narrow = !1, this._boot = null, this._error = null, this._conversations = /* @__PURE__ */ new Map(), this._messages = /* @__PURE__ */ new Map(), this._hasOlder = /* @__PURE__ */ new Map(), this._typing = /* @__PURE__ */ new Map(), this._online = /* @__PURE__ */ new Set(), this._replyTo = null, this._pending = [], this._draft = "", this._sheet = null, this._context = null, this._viewer = null, this._toast = null, this._api = new de(() => this.hass), this._lastTypingSent = 0, this._pendingKey = 0, this._stickToBottom = !0, this._language = "en", this._t = gt("en"), this._started = !1, this._onReconnect = async () => {
+      try {
+        await this._bootstrap();
+        const t = this._currentId;
+        if (t) {
+          const e = this._messages.get(t), i = e?.[e.length - 1]?.id;
+          i ? await this._loadNewer(t, i) : await this._loadMessages(t);
+        }
+        this._lastViewing = void 0, this._reportViewing();
+      } catch (t) {
+        this._handleBootError(t);
+      }
+    }, this._onVisibility = () => {
+      this._reportViewing(), document.visibilityState === "visible" && this._currentId && this._markRead(this._currentId);
+    };
+  }
+  // -- lifecycle ---------------------------------------------------------
+  connectedCallback() {
+    super.connectedCallback(), document.addEventListener("visibilitychange", this._onVisibility), this.hass && this._start();
+  }
+  disconnectedCallback() {
+    super.disconnectedCallback(), document.removeEventListener("visibilitychange", this._onVisibility), this.hass?.connection.removeEventListener("ready", this._onReconnect), this._unsubscribe?.(), this._unsubscribe = void 0, window.clearInterval(this._typingTimer);
+  }
+  willUpdate(t) {
+    if (t.has("hass") && this.hass) {
+      const e = Tt(this.hass.locale?.language ?? this.hass.language);
+      (e !== this._language || !t.get("hass")) && (this._language = e, this._t = gt(e));
+      const i = !!this.hass.themes?.darkMode;
+      this.toggleAttribute("dark", i), !t.get("hass") && this.isConnected && this._start();
+    }
+  }
+  updated(t) {
+    if (t.has("route") || t.has("_boot")) {
+      const e = this._currentId;
+      e && this._boot && !this._messages.has(e) && this._loadMessages(e), e && this._boot && this._markRead(e), this._reportViewing(), t.has("route") && (this._stickToBottom = !0, this._replyTo = null);
+    }
+    this._stickToBottom && this._scrollToBottom();
+  }
+  async _start() {
+    if (!this._started) {
+      this._started = !0, this.hass.connection.addEventListener("ready", this._onReconnect), this._typingTimer = window.setInterval(() => this._expireTyping(), 1e3);
+      try {
+        await this._bootstrap(), this._unsubscribe = await this._api.subscribe(this._language, (t) => this._onEvent(t));
+      } catch (t) {
+        this._handleBootError(t);
+      }
+    }
+  }
+  async _bootstrap() {
+    const t = await this._api.bootstrap();
+    this._conversations = new Map(t.conversations.map((e) => [e.id, e])), this._online = new Set(t.online), this.setAttribute("theme", t.prefs.theme ?? "classic"), this._boot = t, this._error = null;
+  }
+  _handleBootError(t) {
+    const e = t?.code;
+    this._error = e === "forbidden" ? this._t("not_participant") : this._t("error"), this._started = !1;
+  }
+  // -- derived state -----------------------------------------------------
+  get _me() {
+    return this._boot?.me ?? "";
+  }
+  get _currentId() {
+    return (this.route?.path ?? "").replace(/^\//, "").split("/")[0] || null;
+  }
+  get _current() {
+    const t = this._currentId;
+    return t ? this._conversations.get(t) : void 0;
+  }
+  _participant(t) {
+    return this._boot?.participants.find((e) => e.user_id === t);
+  }
+  _name(t) {
+    return t === this._me ? this._t("you") : t === y ? this._participant(y)?.name ?? this._t("home") : this._participant(t)?.name ?? "?";
+  }
+  _firstName(t) {
+    return this._name(t).split(" ")[0];
+  }
+  _otherMember(t) {
+    return t.members.find((e) => e.user_id !== this._me)?.user_id;
+  }
+  _title(t) {
+    switch (t.kind) {
+      case "wall":
+        return this._t("family_wall");
+      case "system":
+        return this._participant(y)?.name ?? this._t("home");
+      case "direct": {
+        const e = this._otherMember(t);
+        return e ? this._name(e) : "?";
+      }
+      default:
+        return t.name ?? "?";
+    }
+  }
+  _sortedConversations() {
+    return [...this._conversations.values()].sort((t, e) => t.kind === "wall" ? -1 : e.kind === "wall" ? 1 : e.updated_at - t.updated_at);
+  }
+  _isMuted(t) {
+    return !!t.members.find((e) => e.user_id === this._me)?.muted;
+  }
+  // -- data loading ------------------------------------------------------
+  async _loadMessages(t) {
+    try {
+      const e = await this._api.messages(t, { limit: O });
+      this._messages = new Map(this._messages).set(t, e), this._hasOlder = new Map(this._hasOlder).set(t, e.length === O), this._conversations.has(t) || await this._refreshConversation(t);
+    } catch {
+      this._showToast(this._t("error"));
+    }
+  }
+  async _loadNewer(t, e) {
+    const i = await this._api.messages(t, { after_id: e, limit: 100 });
+    for (const s of i) this._addMessage(s);
+  }
+  async _loadOlder() {
+    const t = this._currentId, e = t ? this._messages.get(t) : void 0;
+    if (!t || !e?.length) return;
+    const i = this.renderRoot.querySelector(".messages"), s = i ? i.scrollHeight - i.scrollTop : 0, r = await this._api.messages(t, { before_id: e[0].id, limit: O });
+    this._messages = new Map(this._messages).set(t, [...r, ...e]), this._hasOlder = new Map(this._hasOlder).set(t, r.length === O), this._stickToBottom = !1, await this.updateComplete, i && (i.scrollTop = i.scrollHeight - s);
+  }
+  async _refreshConversation(t) {
+    try {
+      const e = await this._api.conversation(t);
+      this._conversations = new Map(this._conversations).set(t, e);
+    } catch {
+      this._removeConversation(t);
+    }
+  }
+  _removeConversation(t) {
+    const e = new Map(this._conversations);
+    e.delete(t), this._conversations = e, this._currentId === t && this._navigate(null);
+  }
+  // -- live events -------------------------------------------------------
+  _onEvent(t) {
+    switch (t.type) {
+      case "message":
+        this._addMessage(t.message);
+        break;
+      case "reaction":
+        this._updateMessage(t.conversation_id, t.message_id, (e) => {
+          const i = { ...e.reactions };
+          return t.emoji ? i[t.user_id] = t.emoji : delete i[t.user_id], { ...e, reactions: i };
+        });
+        break;
+      case "read":
+        this._updateConversation(t.conversation_id, (e) => ({
+          ...e,
+          unread: t.user_id === this._me ? 0 : e.unread,
+          members: e.members.map(
+            (i) => i.user_id === t.user_id ? { ...i, last_read_id: t.last_read_id } : i
+          )
+        }));
+        break;
+      case "typing": {
+        const e = new Map(this._typing), i = new Map(e.get(t.conversation_id) ?? []);
+        i.set(t.user_id, Date.now() + Ee), e.set(t.conversation_id, i), this._typing = e;
+        break;
+      }
+      case "presence": {
+        const e = new Set(this._online);
+        t.online ? e.add(t.user_id) : e.delete(t.user_id), this._online = e;
+        break;
+      }
+      case "participants":
+        this._boot && (this._boot = { ...this._boot, participants: t.participants });
+        break;
+      case "conversation_changed":
+        this._refreshConversation(t.conversation_id);
+        break;
+      case "conversation_removed":
+        this._removeConversation(t.conversation_id);
+        break;
+    }
+  }
+  _addMessage(t) {
+    const e = t.conversation_id, i = this._messages.get(e);
+    if (i) {
+      if (i.some((o) => o.id === t.id)) return;
+      this._messages = new Map(this._messages).set(e, [...i, t].sort((o, p) => o.id - p.id));
+    }
+    const s = this._typing.get(e);
+    if (s?.has(t.sender_id)) {
+      const o = new Map(s);
+      o.delete(t.sender_id), this._typing = new Map(this._typing).set(e, o);
+    }
+    if (!this._conversations.get(e)) {
+      this._refreshConversation(e);
+      return;
+    }
+    const a = this._currentId === e && document.visibilityState === "visible", c = t.sender_id === this._me;
+    this._updateConversation(e, (o) => ({
+      ...o,
+      last_message: t,
+      updated_at: t.created_at,
+      unread: c || a ? 0 : o.unread + 1
+    })), a && !c && this._markRead(e, t.id), c && (this._stickToBottom = !0);
+  }
+  _updateMessage(t, e, i) {
+    const s = this._messages.get(t);
+    s && (this._messages = new Map(this._messages).set(
+      t,
+      s.map((r) => r.id === e ? i(r) : r)
+    ));
+  }
+  _updateConversation(t, e) {
+    const i = this._conversations.get(t);
+    i && (this._conversations = new Map(this._conversations).set(t, e(i)));
+  }
+  _expireTyping() {
+    const t = Date.now();
+    let e = !1;
+    const i = /* @__PURE__ */ new Map();
+    for (const [s, r] of this._typing) {
+      const a = new Map([...r].filter(([, c]) => c > t));
+      a.size !== r.size && (e = !0), a.size && i.set(s, a);
+    }
+    e && (this._typing = i);
+  }
+  // -- actions -----------------------------------------------------------
+  _navigate(t) {
+    const e = t ? `${vt}/${t}` : vt;
+    window.location.pathname !== e && (window.history.pushState(null, "", e), window.dispatchEvent(new CustomEvent("location-changed", { detail: { replace: !1 } })));
+  }
+  _reportViewing() {
+    if (!this._boot) return;
+    const e = document.visibilityState === "visible" ? this._currentId : null;
+    e !== this._lastViewing && (this._lastViewing = e, this._api.viewing(e).catch(() => {
+    }));
+  }
+  async _markRead(t, e) {
+    const i = this._conversations.get(t);
+    !i || document.visibilityState !== "visible" || !e && i.unread === 0 || (this._updateConversation(t, (s) => ({ ...s, unread: 0 })), await this._api.markRead(t, e).catch(() => {
+    }));
+  }
+  async _openDirect(t) {
+    try {
+      const e = await this._api.openDirect(t);
+      this._conversations = new Map(this._conversations).set(e.id, e), this._sheet = null, this._navigate(e.id);
+    } catch {
+      this._showToast(this._t("error"));
+    }
+  }
+  async _createGroup(t, e) {
+    try {
+      const i = await this._api.createGroup(t, [...e]);
+      this._conversations = new Map(this._conversations).set(i.id, i), this._sheet = null, this._navigate(i.id);
+    } catch {
+      this._showToast(this._t("error"));
+    }
+  }
+  async _send() {
+    const t = this._currentId;
+    if (!t) return;
+    const e = this._draft.trim();
+    if (this._pending.some((o) => o.state === "uploading")) return;
+    const i = this._pending.filter((o) => o.state === "done").map((o) => o.attachmentId);
+    if (!e && !i.length) return;
+    const s = this._replyTo?.id ?? null, r = this._draft, a = this._pending;
+    this._draft = "", this._pending = [], this._replyTo = null, this._stickToBottom = !0;
+    const c = this.renderRoot.querySelector("textarea");
+    c && (c.style.height = "");
+    try {
+      const o = await this._api.send(t, e, s, i);
+      this._addMessage(o);
+      for (const p of a) p.prepared.previewUrl && URL.revokeObjectURL(p.prepared.previewUrl);
+    } catch {
+      this._draft = r, this._pending = a, this._showToast(this._t("send_failed"));
+    }
+  }
+  _onInput(t) {
+    const e = t.target;
+    this._draft = e.value, e.style.height = "auto", e.style.height = `${Math.min(e.scrollHeight, 140)}px`;
+    const i = this._currentId, s = Date.now();
+    i && this._draft && s - this._lastTypingSent > Ce && (this._lastTypingSent = s, this._api.typing(i).catch(() => {
+    }));
+  }
+  _onKeyDown(t) {
+    t.key === "Enter" && !t.shiftKey && !this.narrow && !t.isComposing && (t.preventDefault(), this._send());
+  }
+  async _onFiles(t) {
+    const e = t.target, i = [...e.files ?? []];
+    e.value = "";
+    const s = this._currentId;
+    if (s)
+      for (const r of i) {
+        const a = ++this._pendingKey, c = await Ae(r), o = { key: a, prepared: c, state: "uploading" };
+        this._pending = [...this._pending, o], this._api.upload(s, c.file, c.filename, c).then((p) => this._setPending(a, { state: "done", attachmentId: p.id })).catch((p) => {
+          this._setPending(a, { state: "error" }), this._showToast(p.message === "too_large" ? this._t("too_large") : this._t("upload_failed"));
+        });
+      }
+  }
+  _setPending(t, e) {
+    this._pending = this._pending.map((i) => i.key === t ? { ...i, ...e } : i);
+  }
+  _removePending(t) {
+    const e = this._pending.find((i) => i.key === t);
+    e?.prepared.previewUrl && URL.revokeObjectURL(e.prepared.previewUrl), this._pending = this._pending.filter((i) => i.key !== t);
+  }
+  async _react(t, e) {
+    this._context = null;
+    const s = t.reactions[this._me] === e ? null : e;
+    try {
+      await this._api.react(t.conversation_id, t.id, s);
+    } catch {
+      this._showToast(this._t("error"));
+    }
+  }
+  async _copy(t) {
+    this._context = null;
+    try {
+      await navigator.clipboard.writeText(t.text), this._showToast(this._t("copied"));
+    } catch {
+      this._showToast(this._t("error"));
+    }
+  }
+  _startReply(t) {
+    this._context = null, this._replyTo = t, this.updateComplete.then(() => this.renderRoot.querySelector("textarea")?.focus());
+  }
+  _showToast(t) {
+    this._toast = t, window.clearTimeout(this._toastTimer), this._toastTimer = window.setTimeout(() => this._toast = null, 2500);
+  }
+  _scrollToBottom() {
+    const t = this.renderRoot.querySelector(".messages");
+    t && (t.scrollTop = t.scrollHeight);
+  }
+  _onScroll(t) {
+    const e = t.target;
+    this._stickToBottom = e.scrollHeight - e.scrollTop - e.clientHeight < 80;
+  }
+  _pressStart(t, e) {
+    t.deleted || e.button > 0 || (window.clearTimeout(this._longPressTimer), this._longPressTimer = window.setTimeout(() => {
+      this._context = t, navigator.vibrate?.(10);
+    }, Te));
+  }
+  _pressEnd() {
+    window.clearTimeout(this._longPressTimer);
+  }
+  async _setTheme(t) {
+    this.setAttribute("theme", t), this._boot && (this._boot = { ...this._boot, prefs: { ...this._boot.prefs, theme: t } }), await this._api.setTheme(t).catch(() => {
+    });
+  }
+  _toggleMenu() {
+    this.dispatchEvent(new CustomEvent("hass-toggle-menu", { bubbles: !0, composed: !0 }));
+  }
+  // -- rendering: shared -------------------------------------------------
+  _avatar(t, e) {
+    const i = this._participant(t), s = t !== this._me && this._online.has(t), r = `width:${e}px;height:${e}px;font-size:${Math.round(e * 0.4)}px;`;
+    return t === y ? l`<span class="avatar" style="${r}background:#8e8e93">${m("home")}</span>` : i?.picture ? l`<span
+        class="avatar ${s ? "online" : ""}"
+        style="${r}background-image:url('${encodeURI(i.picture)}')"
+      ></span>` : l`<span class="avatar ${s ? "online" : ""}" style="${r}background:${bt(t)}"
+      >${be(i?.name ?? "?")}</span
+    >`;
+  }
+  _conversationAvatar(t, e) {
+    if (t.kind === "direct") {
+      const s = this._otherMember(t);
+      if (s) return this._avatar(s, e);
+    }
+    if (t.kind === "system") return this._avatar(y, e);
+    const i = t.kind === "wall" ? "var(--fc-accent)" : bt(t.id);
+    return l`<span class="avatar" style="width:${e}px;height:${e}px;background:${i}"
+      >${m("group")}</span
+    >`;
+  }
+  _preview(t) {
+    if (!t) return "";
+    if (t.deleted) return this._t("deleted_message");
+    let e = t.text;
+    if (!e && t.attachments.length) {
+      const i = t.attachments[0].mime;
+      e = i.startsWith("image/") ? `📷 ${this._t("photo")}` : i.startsWith("video/") ? `🎥 ${this._t("video")}` : `📎 ${this._t("file")}`;
+    }
+    return e;
+  }
+  // -- rendering: top level ---------------------------------------------
+  render() {
+    if (this._error)
+      return l`<div class="app"><div class="empty-pane">${this._error}</div></div>`;
+    if (!this._boot)
+      return l`<div class="app"><div class="empty-pane"></div></div>`;
+    const t = this._current, e = !this.narrow || !t, i = !this.narrow || !!t;
+    return l`
+      <div class="app">
+        ${e ? this._renderList() : d}
+        ${i ? l`<div class="pane-chat">
+              ${t ? this._renderChat(t) : l`<div class="empty-pane">${this._t("title")}</div>`}
+            </div>` : d}
+      </div>
+      ${this._sheet ? this._renderSheet(this._sheet) : d} ${this._context ? this._renderContext(this._context) : d}
+      ${this._viewer ? this._renderViewer(this._viewer) : d}
+      ${this._toast ? l`<div class="toast">${this._toast}</div>` : d}
+    `;
+  }
+  _renderList() {
+    const t = this._sortedConversations(), e = (this._boot?.participants ?? []).filter((i) => i.user_id !== this._me && i.user_id !== y);
+    return l`
+      <div class="pane-list">
+        <header>
+          ${this.narrow ? l`<button class="icon-btn" @click=${this._toggleMenu} aria-label="Menu">${m("menu")}</button>` : d}
+          <h1>${this._t("title")}</h1>
+          <button class="icon-btn" @click=${() => this._sheet = { kind: "settings" }} aria-label=${this._t("settings")}>
+            ${m("dots")}
+          </button>
+          <button class="icon-btn" @click=${() => this._sheet = { kind: "new" }} aria-label=${this._t("new_chat")}>
+            ${m("compose")}
+          </button>
+        </header>
+        <div class="list">
+          <div class="people-strip">
+            ${e.map(
+      (i) => l`<button class="person" @click=${() => this._openDirect(i.user_id)}>
+                ${this._avatar(i.user_id, 52)}<span>${i.name.split(" ")[0]}</span>
+              </button>`
+    )}
+          </div>
+          ${t.length ? le(
+      t,
+      (i) => i.id,
+      (i) => this._renderConversationRow(i)
+    ) : l`<p class="placeholder">${this._t("no_conversations")}</p>`}
+        </div>
+      </div>
+    `;
+  }
+  _renderConversationRow(t) {
+    const e = t.last_message, i = this._typing.get(t.id);
+    let s = this._preview(e);
+    e && t.kind !== "direct" && t.kind !== "system" && !e.deleted && (s = `${this._firstName(e.sender_id)}: ${s}`), i?.size && (s = this._t("typing_one", { name: this._firstName([...i.keys()][0]) }));
+    const r = this._currentId === t.id;
+    return l`
+      <button
+        class="conv ${t.unread ? "unread" : ""} ${r ? "active" : ""}"
+        @click=${() => this._navigate(t.id)}
+      >
+        ${this._conversationAvatar(t, 50)}
+        <div class="body">
+          <div class="row">
+            <span class="name">${this._title(t)}</span>
+            <span class="time">${e ? ve(e.created_at, this._language) : ""}</span>
+          </div>
+          <div class="row">
+            <span class="preview">${s}</span>
+            ${this._isMuted(t) ? l`<span class="time" style="width:16px">${m("bellOff")}</span>` : d}
+            ${t.unread ? l`<span class="badge">${t.unread}</span>` : d}
+          </div>
+        </div>
+      </button>
+    `;
+  }
+  // -- rendering: chat ---------------------------------------------------
+  _renderChat(t) {
+    const e = this._messages.get(t.id), i = [...this._typing.get(t.id)?.keys() ?? []].filter((r) => r !== this._me);
+    let s = "";
+    if (t.kind === "direct") {
+      const r = this._otherMember(t);
+      r && this._online.has(r) && (s = this._t("online"));
+    } else (t.kind === "group" || t.kind === "wall") && (s = t.members.map((r) => this._firstName(r.user_id)).join(", "));
+    return l`
+      <header>
+        ${this.narrow ? l`<button class="icon-btn" @click=${() => this._navigate(null)} aria-label=${this._t("back")}>
+              ${m("back")}
+            </button>` : d}
+        <button
+          class="title"
+          @click=${() => this._sheet = { kind: "info", addSelected: null, rename: null }}
+          aria-label=${this._t("info")}
+        >
+          ${this._conversationAvatar(t, 36)}
+          <div style="min-width:0">
+            <div class="name">${this._title(t)}</div>
+            ${s ? l`<div class="sub">${s}</div>` : d}
+          </div>
+        </button>
+      </header>
+      <div class="messages" @scroll=${this._onScroll}>
+        ${this._hasOlder.get(t.id) ? l`<button class="load-older" @click=${this._loadOlder}>${this._t("load_older")}</button>` : d}
+        ${e === void 0 ? d : e.length ? this._renderMessages(t, e) : l`<p class="placeholder">${this._t("no_messages")}</p>`}
+      </div>
+      <div class="typing">
+        ${i.length === 1 ? this._t("typing_one", { name: this._firstName(i[0]) }) : i.length > 1 ? this._t("typing_many", { names: i.map((r) => this._firstName(r)).join(", ") }) : ""}
+      </div>
+      ${t.kind === "system" ? l`<div class="read-only">${this._t("read_only")}</div>` : this._renderComposer()}
+    `;
+  }
+  _renderMessages(t, e) {
+    const i = [], s = t.kind !== "direct" && t.kind !== "system", r = [...e].reverse().find((a) => a.sender_id === this._me);
+    return e.forEach((a, c) => {
+      const o = e[c - 1], p = e[c + 1];
+      (!o || !S(o.created_at, a.created_at)) && i.push(
+        l`<div class="day">
+            <span>${$e(a.created_at, this._language, this._t("today"), this._t("yesterday"))}</span>
+          </div>`
+      );
+      const u = !o || o.sender_id !== a.sender_id || a.created_at - o.created_at > 300 || !S(o.created_at, a.created_at), h = !p || p.sender_id !== a.sender_id || p.created_at - a.created_at > 300 || !S(p.created_at, a.created_at);
+      if (i.push(this._renderMessage(t, a, e, { first: u, last: h, showNames: s })), a === r) {
+        const _ = this._receipt(t, a);
+        _ && i.push(l`<div class="receipt" style="text-align:right">${_}</div>`);
+      }
+    }), i;
+  }
+  _receipt(t, e) {
+    const i = t.members.filter((s) => s.user_id !== this._me && s.last_read_id >= e.id);
+    return t.kind === "direct" ? i.length ? this._t("seen") : this._t("delivered") : i.length ? i.length === t.members.length - 1 ? this._t("seen") : this._t("seen_by", { names: i.map((s) => this._firstName(s.user_id)).join(", ") }) : this._t("delivered");
+  }
+  _renderMessage(t, e, i, s) {
+    const r = e.sender_id === this._me, a = !e.deleted && !e.attachments.length && !e.reply_to && me(e.text), c = e.reply_to ? i.find((u) => u.id === e.reply_to) : void 0, o = e.attachments.filter((u) => u.mime.startsWith("image/") || u.mime.startsWith("video/")), p = e.attachments.filter((u) => !o.includes(u));
+    return l`
+      <div
+        class="msg ${r ? "out" : "in"} ${s.first ? "first" : ""}"
+        @pointerdown=${(u) => this._pressStart(e, u)}
+        @pointerup=${this._pressEnd}
+        @pointerleave=${this._pressEnd}
+        @pointercancel=${this._pressEnd}
+        @contextmenu=${(u) => {
+      u.preventDefault(), e.deleted || (this._context = e);
+    }}
+      >
+        ${!r && t.kind !== "direct" ? l`<div class="avatar-slot">${s.last ? this._avatar(e.sender_id, 28) : d}</div>` : d}
+        <div class="stack">
+          ${s.first && s.showNames && !r ? l`<div class="sender">${this._name(e.sender_id)}</div>` : d}
+          ${o.length ? this._renderMedia(o) : d}
+          ${e.deleted ? l`<div class="bubble deleted">${this._t("deleted_message")}</div>` : e.text || p.length || e.reply_to ? l`<div class="bubble ${a ? "emoji" : ""}">
+                  ${e.reply_to ? l`<div class="quote">
+                        <b>${c ? this._name(c.sender_id) : ""}</b>${c ? this._preview(c) : "…"}
+                      </div>` : d}
+                  ${p.map((u) => this._renderFile(u))}
+                  ${e.text ? l`<span class="text">${ge(e.text).map(
+      (u) => u.href ? l`<a href=${u.href} target="_blank" rel="noopener noreferrer">${u.text}</a>` : u.text
+    )}</span>` : d}
+                  ${a ? d : l`<span class="meta">${Lt(e.created_at, this._language)}</span>`}
+                </div>` : d}
+          ${this._renderReactions(e)}
+        </div>
+      </div>
+    `;
+  }
+  _renderMedia(t) {
+    return l`<div class="media-grid ${t.length > 1 ? "multi" : ""}">
+      ${t.map((e) => {
+      const i = e.mime.startsWith("video/"), s = e.thumb_url ?? (i ? void 0 : e.url), r = e.width && e.height && t.length === 1 ? `aspect-ratio:${e.width}/${e.height}` : "";
+      return l`<button class="media-item" style=${r} @click=${() => this._viewer = e}>
+          ${s ? l`<img src=${s} loading="lazy" alt="" />` : d}
+          ${i ? l`<span class="play">${m("play")}</span
+                ><span class="duration">${ye(e.duration)}</span>` : d}
+        </button>`;
+    })}
+    </div>`;
+  }
+  _renderFile(t) {
+    return l`<a class="file-chip" href=${t.url ?? "#"} target="_blank" rel="noopener" download=${t.filename}>
+      ${m("file")}
+      <span>${t.filename}<small>${xe(t.size)}</small></span>
+    </a>`;
+  }
+  _renderReactions(t) {
+    const e = /* @__PURE__ */ new Map();
+    for (const s of Object.values(t.reactions)) e.set(s, (e.get(s) ?? 0) + 1);
+    if (!e.size) return d;
+    const i = t.reactions[this._me];
+    return l`<div class="reactions">
+      ${[...e].map(
+      ([s, r]) => l`<button class="reaction ${s === i ? "mine" : ""}" @click=${() => this._react(t, s)}>
+            ${s}${r > 1 ? ` ${r}` : ""}
+          </button>`
+    )}
+    </div>`;
+  }
+  _renderComposer() {
+    const e = !this._pending.some((i) => i.state === "uploading") && (!!this._draft.trim() || this._pending.some((i) => i.state === "done"));
+    return l`
+      <div class="composer">
+        ${this._replyTo ? l`<div class="reply-bar">
+              <div>
+                <b>${this._t("replying_to", { name: this._name(this._replyTo.sender_id) })}</b><br />${this._preview(this._replyTo)}
+              </div>
+              <button class="icon-btn" @click=${() => this._replyTo = null} aria-label=${this._t("cancel")}>
+                ${m("close")}
+              </button>
+            </div>` : d}
+        ${this._pending.length ? l`<div class="pending">
+              ${this._pending.map(
+      (i) => l`<div class="item">
+                  ${i.prepared.previewUrl ? l`<img src=${i.prepared.previewUrl} alt="" />` : i.prepared.filename}
+                  ${i.state === "uploading" ? l`<span style="position:relative">${this._t("uploading")}</span>` : d}
+                  ${i.state === "error" ? l`<span style="position:relative">⚠️</span>` : d}
+                  <button class="remove" @click=${() => this._removePending(i.key)}>×</button>
+                </div>`
+    )}
+            </div>` : d}
+        <div class="row">
+          <label class="icon-btn" aria-label=${this._t("camera")} title=${this._t("camera")}>
+            ${m("camera")}
+            <input type="file" accept="image/*,video/*" capture="environment" hidden @change=${this._onFiles} />
+          </label>
+          <label class="icon-btn" aria-label=${this._t("gallery")} title=${this._t("gallery")}>
+            ${m("plus")}
+            <input type="file" multiple hidden @change=${this._onFiles} />
+          </label>
+          <textarea
+            rows="1"
+            .value=${this._draft}
+            placeholder=${this._t("message_placeholder")}
+            @input=${this._onInput}
+            @keydown=${this._onKeyDown}
+          ></textarea>
+          <button class="icon-btn send" ?disabled=${!e} @click=${this._send} aria-label=${this._t("send")}>
+            ${m("send")}
+          </button>
+        </div>
+      </div>
+    `;
+  }
+  // -- rendering: overlays -------------------------------------------------
+  _renderContext(t) {
+    const e = t.reactions[this._me], i = this._current?.kind !== "system";
+    return l`<div class="context" @click=${() => this._context = null}>
+      <div class="emojis" @click=${(s) => s.stopPropagation()}>
+        ${Se.map(
+      (s) => l`<button class=${s === e ? "mine" : ""} @click=${() => this._react(t, s)}>${s}</button>`
+    )}
+      </div>
+      <div class="menu" @click=${(s) => s.stopPropagation()}>
+        ${i ? l`<button @click=${() => this._startReply(t)}>${this._t("reply")}</button>` : d}
+        ${t.text ? l`<button @click=${() => this._copy(t)}>${this._t("copy")}</button>` : d}
+      </div>
+    </div>`;
+  }
+  _renderViewer(t) {
+    const e = t.mime.startsWith("video/");
+    return l`<div class="viewer" @click=${() => this._viewer = null}>
+      ${e ? l`<video src=${t.url ?? ""} controls autoplay playsinline @click=${(i) => i.stopPropagation()}></video>` : l`<img src=${t.url ?? ""} alt="" />`}
+      <button class="icon-btn close" aria-label=${this._t("cancel")}>${m("close")}</button>
+    </div>`;
+  }
+  _renderSheet(t) {
+    let e;
+    switch (t.kind) {
+      case "new":
+        e = this._renderNewSheet();
+        break;
+      case "group":
+        e = this._renderGroupSheet(t);
+        break;
+      case "info":
+        e = this._renderInfoSheet(t);
+        break;
+      case "settings":
+        e = this._renderSettingsSheet();
+        break;
+    }
+    return l`<div class="scrim" @click=${() => this._sheet = null}>
+      <div class="sheet" @click=${(i) => i.stopPropagation()}>${e}</div>
+    </div>`;
+  }
+  _others() {
+    return (this._boot?.participants ?? []).filter((t) => t.user_id !== this._me && t.user_id !== y);
+  }
+  _renderNewSheet() {
+    return l`
+      <h2>${this._t("new_chat")}</h2>
+      <button class="option" @click=${() => this._sheet = { kind: "group", selected: /* @__PURE__ */ new Set(), name: "" }}>
+        <span class="avatar" style="width:40px;height:40px;background:var(--fc-accent)">${m("group")}</span>
+        <b>${this._t("new_group")}</b>
+      </button>
+      <h3>${this._t("people")}</h3>
+      ${this._others().map(
+      (t) => l`<button class="option" @click=${() => this._openDirect(t.user_id)}>
+          ${this._avatar(t.user_id, 40)} ${t.name}
+        </button>`
+    )}
+    `;
+  }
+  _renderGroupSheet(t) {
+    const e = t.name.trim().length > 0 && t.selected.size > 0;
+    return l`
+      <h2>${this._t("new_group")}</h2>
+      <input
+        type="text"
+        maxlength="64"
+        placeholder=${this._t("group_name")}
+        .value=${t.name}
+        @input=${(i) => this._sheet = { ...t, name: i.target.value }}
+      />
+      <h3>${this._t("search_people")}</h3>
+      ${this._personPicker(this._others(), t.selected, (i) => this._sheet = { ...t, selected: i })}
+      <div class="actions">
+        <button class="btn" @click=${() => this._sheet = null}>${this._t("cancel")}</button>
+        <button class="btn primary" ?disabled=${!e} @click=${() => this._createGroup(t.name, t.selected)}>
+          ${this._t("create")}
+        </button>
+      </div>
+    `;
+  }
+  _personPicker(t, e, i) {
+    return t.map(
+      (s) => l`<label class="option">
+        <input
+          type="checkbox"
+          .checked=${e.has(s.user_id)}
+          @change=${(r) => {
+        const a = new Set(e);
+        r.target.checked ? a.add(s.user_id) : a.delete(s.user_id), i(a);
+      }}
+        />
+        ${this._avatar(s.user_id, 36)} ${s.name}
+      </label>`
+    );
+  }
+  _renderInfoSheet(t) {
+    const e = this._current;
+    if (!e) return l``;
+    const i = this._isMuted(e), s = e.kind === "group", r = new Set(e.members.map((c) => c.user_id)), a = this._others().filter((c) => !r.has(c.user_id));
+    return l`
+      <h2>${this._title(e)}</h2>
+      ${s && t.rename !== null ? l`<input
+              type="text"
+              maxlength="64"
+              .value=${t.rename}
+              @input=${(c) => this._sheet = { ...t, rename: c.target.value }}
+            />
+            <div class="actions">
+              <button class="btn" @click=${() => this._sheet = { ...t, rename: null }}>${this._t("cancel")}</button>
+              <button
+                class="btn primary"
+                ?disabled=${!t.rename.trim()}
+                @click=${async () => {
+      await this._api.updateGroup(e.id, { name: t.rename }).catch(() => this._showToast(this._t("error"))), this._sheet = { ...t, rename: null };
+    }}
+              >
+                ${this._t("save")}
+              </button>
+            </div>` : d}
+      ${e.kind !== "system" ? l`<h3>${this._t("members")}</h3>
+            ${e.members.map(
+      (c) => l`<div class="option">${this._avatar(c.user_id, 36)} ${this._name(c.user_id)}</div>`
+    )}` : d}
+      ${s && t.addSelected !== null ? l`<h3>${this._t("add_members")}</h3>
+            ${this._personPicker(a, t.addSelected, (c) => this._sheet = { ...t, addSelected: c })}
+            <div class="actions">
+              <button class="btn" @click=${() => this._sheet = { ...t, addSelected: null }}>${this._t("cancel")}</button>
+              <button
+                class="btn primary"
+                ?disabled=${!t.addSelected.size}
+                @click=${async () => {
+      await this._api.updateGroup(e.id, { add_members: [...t.addSelected] }).catch(() => this._showToast(this._t("error"))), this._sheet = { ...t, addSelected: null };
+    }}
+              >
+                ${this._t("save")}
+              </button>
+            </div>` : d}
+      <h3>${this._t("settings")}</h3>
+      <button
+        class="option"
+        @click=${async () => {
+      await this._api.mute(e.id, !i).catch(() => this._showToast(this._t("error")));
+    }}
+      >
+        ${m("bellOff")} ${i ? this._t("unmute") : this._t("mute")}
+      </button>
+      ${s ? l`
+            <button class="option" @click=${() => this._sheet = { ...t, rename: e.name ?? "" }}>
+              ${m("compose")} ${this._t("group_name")}
+            </button>
+            ${a.length ? l`<button class="option" @click=${() => this._sheet = { ...t, addSelected: /* @__PURE__ */ new Set() }}>
+                  ${m("plus")} ${this._t("add_members")}
+                </button>` : d}
+            <button
+              class="option danger"
+              @click=${async () => {
+      window.confirm(this._t("confirm_leave")) && (await this._api.leaveGroup(e.id).catch(() => this._showToast(this._t("error"))), this._sheet = null, this._removeConversation(e.id));
+    }}
+            >
+              ${this._t("leave_group")}
+            </button>
+            ${this._boot?.is_admin ? l`<button
+                  class="option danger"
+                  @click=${async () => {
+      window.confirm(this._t("confirm_delete")) && (await this._api.deleteGroup(e.id).catch(() => this._showToast(this._t("error"))), this._sheet = null, this._removeConversation(e.id));
+    }}
+                >
+                  ${this._t("delete_group")}
+                </button>` : d}
+          ` : d}
+    `;
+  }
+  _renderSettingsSheet() {
+    const t = this.getAttribute("theme") ?? "classic", e = [
+      { id: "classic", label: this._t("theme_classic"), colors: ["#ffffff", "#e9e9eb", "#0a84ff"] },
+      { id: "green", label: this._t("theme_green"), colors: ["#efeae2", "#ffffff", "#d9fdd3"] },
+      { id: "midnight", label: this._t("theme_midnight"), colors: ["#0d0f1a", "#23273d", "#8b5cff"] }
+    ];
+    return l`
+      <h2>${this._t("settings")}</h2>
+      <h3>${this._t("theme")}</h3>
+      <div class="theme-row">
+        ${e.map(
+      (i) => l`<button
+            class="theme-swatch ${t === i.id ? "selected" : ""}"
+            style="background:${i.colors[0]};color:${i.id === "midnight" ? "#eef0ff" : "#111"}"
+            @click=${() => this._setTheme(i.id)}
+          >
+            <div class="demo"><i style="background:${i.colors[1]}"></i><i style="background:${i.colors[2]}"></i></div>
+            ${i.label}
+          </button>`
+    )}
+      </div>
+    `;
+  }
+};
+N.styles = [ue, _e], N.properties = {
+  hass: { attribute: !1 },
+  narrow: { type: Boolean, reflect: !0 },
+  route: { attribute: !1 },
+  panel: { attribute: !1 },
+  _boot: { state: !0 },
+  _error: { state: !0 },
+  _conversations: { state: !0 },
+  _messages: { state: !0 },
+  _typing: { state: !0 },
+  _online: { state: !0 },
+  _replyTo: { state: !0 },
+  _pending: { state: !0 },
+  _draft: { state: !0 },
+  _sheet: { state: !0 },
+  _context: { state: !0 },
+  _viewer: { state: !0 },
+  _toast: { state: !0 },
+  _hasOlder: { state: !0 }
+};
+let q = N;
+customElements.get("family-chat-panel") || customElements.define("family-chat-panel", q);
+export {
+  q as FamilyChatPanel
+};

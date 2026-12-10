@@ -1,0 +1,188 @@
+// Pure helpers: formatting, link detection and client-side media processing.
+
+const URL_RE = /\bhttps?:\/\/[^\s<>"']+[^\s<>"'.,;:!?)\]]/gi;
+
+export type TextPart = { text: string; href?: string };
+
+/** Split text into plain parts and http(s) links. Rendering stays escaped. */
+export function linkify(text: string): TextPart[] {
+  const parts: TextPart[] = [];
+  let last = 0;
+  for (const match of text.matchAll(URL_RE)) {
+    const start = match.index ?? 0;
+    if (start > last) parts.push({ text: text.slice(last, start) });
+    parts.push({ text: match[0], href: match[0] });
+    last = start + match[0].length;
+  }
+  if (last < text.length) parts.push({ text: text.slice(last) });
+  return parts;
+}
+
+/** True if the text is only one to three emoji (shown larger, without a bubble). */
+export function isEmojiOnly(text: string): boolean {
+  const trimmed = text.trim();
+  if (!trimmed || trimmed.length > 24) return false;
+  const emoji = /^(?:\p{Extended_Pictographic}(?:️|‍\p{Extended_Pictographic}|\p{Emoji_Modifier})*\s*){1,3}$/u;
+  return emoji.test(trimmed);
+}
+
+export function initials(name: string): string {
+  const words = name.trim().split(/\s+/).filter(Boolean);
+  if (!words.length) return "?";
+  return (words[0][0] + (words.length > 1 ? words[words.length - 1][0] : "")).toUpperCase();
+}
+
+const AVATAR_COLORS = ["#e57373", "#f06292", "#ba68c8", "#7986cb", "#4fc3f7", "#4db6ac", "#81c784", "#ffb74d", "#a1887f"];
+
+export function avatarColor(id: string): string {
+  let hash = 0;
+  for (const ch of id) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
+  return AVATAR_COLORS[hash % AVATAR_COLORS.length];
+}
+
+export function sameDay(a: number, b: number): boolean {
+  const x = new Date(a * 1000);
+  const y = new Date(b * 1000);
+  return x.getFullYear() === y.getFullYear() && x.getMonth() === y.getMonth() && x.getDate() === y.getDate();
+}
+
+export function formatTime(ts: number, locale: string): string {
+  return new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit" }).format(new Date(ts * 1000));
+}
+
+/** Short label for the conversation list: time today, weekday this week, else date. */
+export function formatListTime(ts: number, locale: string, now = Date.now()): string {
+  const date = new Date(ts * 1000);
+  const ageDays = (now - date.getTime()) / 86400000;
+  if (sameDay(ts, now / 1000)) return formatTime(ts, locale);
+  if (ageDays < 6) return new Intl.DateTimeFormat(locale, { weekday: "short" }).format(date);
+  return new Intl.DateTimeFormat(locale, { month: "short", day: "numeric" }).format(date);
+}
+
+export function formatDay(ts: number, locale: string, today: string, yesterday: string, now = Date.now()): string {
+  if (sameDay(ts, now / 1000)) return today;
+  if (sameDay(ts, now / 1000 - 86400)) return yesterday;
+  return new Intl.DateTimeFormat(locale, { weekday: "long", month: "long", day: "numeric" }).format(new Date(ts * 1000));
+}
+
+export function formatSize(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;
+  return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
+}
+
+export function formatDuration(seconds: number | null): string {
+  if (!seconds) return "";
+  const s = Math.round(seconds);
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+}
+
+// --- media processing -------------------------------------------------------
+
+const MAX_IMAGE_EDGE = 2048;
+const THUMB_EDGE = 480;
+
+export interface PreparedFile {
+  file: Blob;
+  filename: string;
+  width?: number;
+  height?: number;
+  duration?: number;
+  thumbnail?: Blob;
+  previewUrl?: string;
+}
+
+function canvasToJpeg(canvas: HTMLCanvasElement, quality: number): Promise<Blob> {
+  return new Promise((resolve, reject) =>
+    canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("encode"))), "image/jpeg", quality),
+  );
+}
+
+function drawScaled(source: CanvasImageSource, width: number, height: number, maxEdge: number): HTMLCanvasElement {
+  const scale = Math.min(1, maxEdge / Math.max(width, height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.round(width * scale));
+  canvas.height = Math.max(1, Math.round(height * scale));
+  canvas.getContext("2d")!.drawImage(source, 0, 0, canvas.width, canvas.height);
+  return canvas;
+}
+
+function renamed(filename: string, ext: string): string {
+  const dot = filename.lastIndexOf(".");
+  return (dot > 0 ? filename.slice(0, dot) : filename || "photo") + ext;
+}
+
+/** Downscale photos to keep uploads fast; make a poster frame for videos. */
+export async function prepareFile(file: File): Promise<PreparedFile> {
+  if (file.type.startsWith("image/") && file.type !== "image/gif") {
+    try {
+      const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" } as ImageBitmapOptions);
+      const full = drawScaled(bitmap, bitmap.width, bitmap.height, MAX_IMAGE_EDGE);
+      const thumb = drawScaled(bitmap, bitmap.width, bitmap.height, THUMB_EDGE);
+      bitmap.close();
+      const encoded = await canvasToJpeg(full, 0.85);
+      // Keep the original if re-encoding would not make it smaller.
+      const useOriginal = encoded.size >= file.size && file.type === "image/jpeg";
+      return {
+        file: useOriginal ? file : encoded,
+        filename: useOriginal ? file.name : renamed(file.name, ".jpg"),
+        width: full.width,
+        height: full.height,
+        thumbnail: await canvasToJpeg(thumb, 0.75),
+        previewUrl: URL.createObjectURL(encoded),
+      };
+    } catch {
+      // The browser cannot decode it (e.g. HEIC on Android): send as is.
+      return { file, filename: file.name };
+    }
+  }
+  if (file.type.startsWith("video/")) {
+    try {
+      return { file, filename: file.name, ...(await videoPoster(file)) };
+    } catch {
+      return { file, filename: file.name };
+    }
+  }
+  return { file, filename: file.name };
+}
+
+function videoPoster(file: File): Promise<Omit<PreparedFile, "file" | "filename">> {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const video = document.createElement("video");
+    video.muted = true;
+    video.playsInline = true;
+    video.preload = "metadata";
+    const fail = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error("video"));
+    };
+    const timer = window.setTimeout(fail, 8000);
+    video.onerror = () => {
+      window.clearTimeout(timer);
+      fail();
+    };
+    video.onloadedmetadata = () => {
+      video.currentTime = Math.min(0.5, (video.duration || 1) / 2);
+    };
+    video.onseeked = async () => {
+      window.clearTimeout(timer);
+      try {
+        const canvas = drawScaled(video, video.videoWidth, video.videoHeight, THUMB_EDGE);
+        const thumbnail = await canvasToJpeg(canvas, 0.75);
+        resolve({
+          width: video.videoWidth,
+          height: video.videoHeight,
+          duration: Number.isFinite(video.duration) ? video.duration : undefined,
+          thumbnail,
+          previewUrl: URL.createObjectURL(thumbnail),
+        });
+      } catch (err) {
+        reject(err);
+      } finally {
+        URL.revokeObjectURL(url);
+      }
+    };
+    video.src = url;
+  });
+}

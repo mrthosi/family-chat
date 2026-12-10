@@ -1,0 +1,59 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Family Chat",
+        "description": "Set up the family messenger. Every Home Assistant user linked to a person can chat."
+      }
+    },
+    "abort": {
+      "already_configured": "Family Chat is already set up."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Family Chat options",
+        "data": {
+          "excluded_users": "Users who cannot chat",
+          "notify_script": "Notification script",
+          "clear_on_read": "Remove phone notifications when read",
+          "system_name": "Name of the automation sender",
+          "retention_days": "Keep messages for (days, 0 = forever)",
+          "max_upload_mb": "Maximum upload size (MB)"
+        },
+        "data_description": {
+          "notify_script": "Called for every new message, e.g. script.announce.",
+          "clear_on_read": "Calls the script with message clear_notification when a conversation is read on another device."
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "unread": {
+        "name": "Unread messages"
+      }
+    }
+  },
+  "services": {
+    "send_message": {
+      "name": "Send message",
+      "description": "Send a chat message from an automation.",
+      "fields": {
+        "to": {
+          "name": "To",
+          "description": "People to message. Leave empty to post on the family wall."
+        },
+        "conversation_id": {
+          "name": "Conversation",
+          "description": "Send into an existing conversation instead."
+        },
+        "message": {
+          "name": "Message",
+          "description": "Text of the message."
+        }
+      }
+    }
+  }
+}

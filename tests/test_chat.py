@@ -1,0 +1,322 @@
+"""Integration tests: WebSocket API, permissions, notifications, media, service."""
+
+from __future__ import annotations
+
+from typing import Any
+
+import aiohttp
+from homeassistant.core import Context, HomeAssistant, ServiceCall
+from pytest_homeassistant_custom_component.common import MockUser
+
+from custom_components.family_chat.const import DOMAIN, WALL_CONVERSATION_ID
+from custom_components.family_chat.models import get_data
+
+
+async def _ws(hass_ws_client, hass: HomeAssistant, token: str | None = None):
+    return await (hass_ws_client(hass, token) if token else hass_ws_client(hass))
+
+
+async def _cmd(client, payload: dict[str, Any]) -> dict[str, Any]:
+    await client.send_json_auto_id(payload)
+    return await _receive(client)
+
+
+async def _receive(client) -> dict[str, Any]:
+    """Return the next message, skipping presence updates."""
+    while True:
+        msg = await client.receive_json()
+        if msg.get("type") == "event" and msg["event"].get("type") == "presence":
+            continue
+        return msg
+
+
+async def test_bootstrap_and_wall(
+    hass: HomeAssistant, setup_chat, hass_ws_client, hass_admin_user: MockUser
+) -> None:
+    """Both people see the family wall."""
+    client = await _ws(hass_ws_client, hass)
+    result = await _cmd(client, {"type": "family_chat/bootstrap"})
+    assert result["success"], result
+    data = result["result"]
+    assert data["me"] == hass_admin_user.id
+    assert data["is_admin"] is True
+    assert {p["name"] for p in data["participants"]} == {"Admin", "Kid", "Home"}
+    wall = [c for c in data["conversations"] if c["id"] == WALL_CONVERSATION_ID]
+    assert wall and len(wall[0]["members"]) == 2
+
+
+async def test_direct_chat_flow_and_notification(
+    hass: HomeAssistant,
+    setup_chat,
+    hass_ws_client,
+    hass_admin_user: MockUser,
+    hass_read_only_user: MockUser,
+    hass_read_only_access_token: str,
+    announce_calls: list[ServiceCall],
+) -> None:
+    """Send, react, read and get notified through script.announce."""
+    admin = await _ws(hass_ws_client, hass)
+    kid = await _ws(hass_ws_client, hass, hass_read_only_access_token)
+
+    opened = await _cmd(admin, {"type": "family_chat/direct/open", "user_id": hass_read_only_user.id})
+    assert opened["success"], opened
+    conversation_id = opened["result"]["id"]
+
+    # Kid subscribes to live updates.
+    sub = await _cmd(kid, {"type": "family_chat/subscribe", "language": "hu"})
+    assert sub["success"]
+    sub_id = sub["id"]
+
+    sent = await _cmd(
+        admin, {"type": "family_chat/messages/send", "conversation_id": conversation_id, "text": "Szia!"}
+    )
+    assert sent["success"], sent
+    message_id = sent["result"]["id"]
+
+    event = await _receive(kid)
+    assert event["id"] == sub_id
+    assert event["event"]["type"] == "message"
+    assert event["event"]["message"]["text"] == "Szia!"
+
+    await hass.async_block_till_done()
+    assert len(announce_calls) == 1
+    payload = announce_calls[0].data
+    assert payload["notification_type"] == "chat_private"
+    assert payload["to"] == ["person.kid"]
+    assert payload["message"] == "Admin: Szia!"
+    assert payload["tag"] == f"family_chat_{conversation_id}"
+    assert payload["url"] == f"/family-chat/{conversation_id}"
+    assert payload["alert_once"] is False
+    # Kid's client reported Hungarian, so the buttons are Hungarian.
+    assert payload["notification_actions"][0]["title"] == "Válasz"
+    assert payload["notification_actions"][0]["behavior"] == "textInput"
+
+    await kid.send_json_auto_id(
+        {
+            "type": "family_chat/messages/react",
+            "conversation_id": conversation_id,
+            "message_id": message_id,
+            "emoji": "❤️",
+        }
+    )
+    # The live event and the command result may arrive in either order.
+    replies = [await _receive(kid), await _receive(kid)]
+    assert {r["type"] for r in replies} == {"event", "result"}
+    assert all(r["success"] for r in replies if r["type"] == "result")
+    assert [r["event"]["type"] for r in replies if r["type"] == "event"] == ["reaction"]
+
+    unread = hass.states.get("sensor.family_chat_kid_unread_messages")
+    assert unread is not None and unread.state == "1"
+
+    await kid.send_json_auto_id({"type": "family_chat/messages/read", "conversation_id": conversation_id})
+    replies = [await _receive(kid), await _receive(kid)]
+    read = next(r for r in replies if r["type"] == "result")
+    assert read["result"]["last_read_id"] == message_id
+    await hass.async_block_till_done()
+    assert hass.states.get("sensor.family_chat_kid_unread_messages").state == "0"
+
+
+async def test_no_notification_while_viewing(
+    hass: HomeAssistant,
+    setup_chat,
+    hass_ws_client,
+    hass_read_only_user: MockUser,
+    hass_read_only_access_token: str,
+    announce_calls: list[ServiceCall],
+) -> None:
+    """A person looking at the conversation gets no push."""
+    admin = await _ws(hass_ws_client, hass)
+    kid = await _ws(hass_ws_client, hass, hass_read_only_access_token)
+    conversation_id = (
+        await _cmd(admin, {"type": "family_chat/direct/open", "user_id": hass_read_only_user.id})
+    )["result"]["id"]
+    await _cmd(kid, {"type": "family_chat/subscribe"})
+    viewing = await _cmd(
+        kid,
+        {"type": "family_chat/viewing", "conversation_id": conversation_id},
+    )
+    assert viewing["success"]
+    await _cmd(admin, {"type": "family_chat/messages/send", "conversation_id": conversation_id, "text": "x"})
+    await hass.async_block_till_done()
+    assert announce_calls == []
+
+
+async def test_outsider_cannot_read(
+    hass: HomeAssistant,
+    setup_chat,
+    hass_ws_client,
+    hass_admin_user: MockUser,
+    hass_read_only_access_token: str,
+) -> None:
+    """A group the kid is not in is invisible to them."""
+    data = get_data(hass)
+    # Add a third participant so the admin can make a group without the kid.
+    third = await hass.auth.async_create_user("Third")
+    hass.states.async_set("person.third", "home", {"user_id": third.id, "friendly_name": "Third"})
+    await hass.async_block_till_done()
+    await data.manager.async_refresh_participants()
+
+    admin = await _ws(hass_ws_client, hass)
+    group = await _cmd(admin, {"type": "family_chat/groups/create", "name": "Parents", "members": [third.id]})
+    assert group["success"], group
+    group_id = group["result"]["id"]
+
+    kid = await _ws(hass_ws_client, hass, hass_read_only_access_token)
+    for payload in (
+        {"type": "family_chat/messages/list", "conversation_id": group_id},
+        {"type": "family_chat/messages/send", "conversation_id": group_id, "text": "hi"},
+        {"type": "family_chat/groups/delete", "conversation_id": group_id},
+    ):
+        result = await _cmd(kid, payload)
+        assert not result["success"]
+        assert result["error"]["code"] == "not_found"
+
+
+async def test_only_admin_deletes_group(
+    hass: HomeAssistant,
+    setup_chat,
+    hass_ws_client,
+    hass_admin_user: MockUser,
+    hass_read_only_access_token: str,
+) -> None:
+    """Anyone can create a group; only an administrator can delete it."""
+    kid = await _ws(hass_ws_client, hass, hass_read_only_access_token)
+    group = await _cmd(
+        kid, {"type": "family_chat/groups/create", "name": "Games", "members": [hass_admin_user.id]}
+    )
+    assert group["success"], group
+    group_id = group["result"]["id"]
+    denied = await _cmd(kid, {"type": "family_chat/groups/delete", "conversation_id": group_id})
+    assert denied["error"]["code"] == "forbidden"
+    admin = await _ws(hass_ws_client, hass)
+    allowed = await _cmd(admin, {"type": "family_chat/groups/delete", "conversation_id": group_id})
+    assert allowed["success"], allowed
+
+
+async def test_wall_cannot_be_left(hass: HomeAssistant, setup_chat, hass_ws_client) -> None:
+    """The family wall is permanent."""
+    admin = await _ws(hass_ws_client, hass)
+    result = await _cmd(admin, {"type": "family_chat/groups/leave", "conversation_id": WALL_CONVERSATION_ID})
+    assert result["error"]["code"] == "forbidden"
+
+
+async def test_reply_from_notification(
+    hass: HomeAssistant,
+    setup_chat,
+    hass_read_only_user: MockUser,
+    hass_admin_user: MockUser,
+) -> None:
+    """The Reply button posts the typed text as the phone's owner."""
+    manager = get_data(hass).manager
+    conversation = await manager.async_open_direct(hass_admin_user.id, hass_read_only_user.id)
+    hass.bus.async_fire(
+        "mobile_app_notification_action",
+        {"action": f"FAMILY_CHAT_REPLY_{conversation['id']}", "reply_text": "On my way"},
+        context=Context(user_id=hass_read_only_user.id),
+    )
+    await hass.async_block_till_done()
+    messages = await manager.async_list_messages(hass_admin_user.id, conversation["id"])
+    assert [(m["sender_id"], m["text"]) for m in messages] == [(hass_read_only_user.id, "On my way")]
+
+
+async def test_upload_and_media_access(
+    hass: HomeAssistant,
+    setup_chat,
+    hass_client,
+    hass_client_no_auth,
+    hass_ws_client,
+    hass_read_only_user: MockUser,
+    announce_calls: list[ServiceCall],
+) -> None:
+    """Upload a photo, send it, fetch it via signed URL and via the push link."""
+    admin_ws = await _ws(hass_ws_client, hass)
+    conversation_id = (
+        await _cmd(admin_ws, {"type": "family_chat/direct/open", "user_id": hass_read_only_user.id})
+    )["result"]["id"]
+
+    client = await hass_client()
+    form = aiohttp.FormData()
+    form.add_field("conversation_id", conversation_id)
+    form.add_field("width", "2")
+    form.add_field("height", "1")
+    form.add_field("thumbnail", b"thumb", filename="t.jpg", content_type="image/jpeg")
+    form.add_field("file", b"\xff\xd8photo", filename="../../evil.jpg", content_type="image/jpeg")
+    response = await client.post("/api/family_chat/upload", data=form)
+    assert response.status == 200, await response.text()
+    uploaded = await response.json()
+    assert uploaded["filename"] == "evil.jpg"
+
+    sent = await _cmd(
+        admin_ws,
+        {
+            "type": "family_chat/messages/send",
+            "conversation_id": conversation_id,
+            "attachment_ids": [uploaded["id"]],
+        },
+    )
+    assert sent["success"], sent
+    attachment = sent["result"]["attachments"][0]
+    assert attachment["width"] == 2
+
+    no_auth = await hass_client_no_auth()
+    media = await no_auth.get(attachment["url"])
+    assert media.status == 200
+    assert await media.read() == b"\xff\xd8photo"
+    assert media.headers["X-Content-Type-Options"] == "nosniff"
+    thumb = await no_auth.get(attachment["thumb_url"])
+    assert await thumb.read() == b"thumb"
+
+    # Unsigned access is refused.
+    assert (await no_auth.get(f"/api/family_chat/media/{uploaded['id']}")).status == 401
+
+    await hass.async_block_till_done()
+    push_url = announce_calls[-1].data["image"]
+    assert announce_calls[-1].data["message"] == "Admin: 📷 Photo"
+    push = await no_auth.get(push_url)
+    assert push.status == 200 and await push.read() == b"thumb"
+    tampered = push_url[:-1] + ("0" if push_url[-1] != "0" else "1")
+    assert (await no_auth.get(tampered)).status == 404
+
+
+async def test_upload_rejects_non_member(hass: HomeAssistant, setup_chat, hass_client) -> None:
+    """Uploading into an unknown conversation fails before storing bytes."""
+    client = await hass_client()
+    form = aiohttp.FormData()
+    form.add_field("conversation_id", "nope")
+    form.add_field("file", b"data", filename="a.txt", content_type="text/plain")
+    response = await client.post("/api/family_chat/upload", data=form)
+    assert response.status == 403
+
+
+async def test_service_send_message(
+    hass: HomeAssistant,
+    setup_chat,
+    hass_read_only_user: MockUser,
+    announce_calls: list[ServiceCall],
+) -> None:
+    """Automations post as the Home sender, to the wall or to a person."""
+    response = await hass.services.async_call(
+        DOMAIN, "send_message", {"message": "Dinner is ready"}, blocking=True, return_response=True
+    )
+    assert response["messages"][0]["conversation_id"] == WALL_CONVERSATION_ID
+    response = await hass.services.async_call(
+        DOMAIN,
+        "send_message",
+        {"to": ["person.kid"], "message": "Car charged"},
+        blocking=True,
+        return_response=True,
+    )
+    manager = get_data(hass).manager
+    conversation_id = response["messages"][0]["conversation_id"]
+    messages = await manager.async_list_messages(hass_read_only_user.id, conversation_id)
+    assert messages[0]["sender_id"] == "system"
+    await hass.async_block_till_done()
+    assert announce_calls[-1].data["message"] == "Home: Car charged"
+    assert "notification_actions" not in announce_calls[-1].data
+    # The kid cannot write into the read-only system conversation.
+    try:
+        await manager.async_send_message(hass_read_only_user.id, conversation_id, "hi")
+    except Exception as err:
+        assert getattr(err, "code", None) == "forbidden"
+    else:
+        raise AssertionError("expected forbidden")

@@ -1,3 +1,94 @@
 # Family Chat
 
-A private family messenger for Home Assistant.
+A private messenger for the household, built into Home Assistant. It opens as a
+sidebar panel, so everyone uses it from the Home Assistant companion app on
+their phone.
+
+| Conversations | Classic | Green | Midnight |
+|---|---|---|---|
+| ![](docs/list-classic.png) | ![](docs/chat-classic.png) | ![](docs/chat-green.png) | ![](docs/chat-midnight.png) |
+
+## Features
+
+- Direct chats, groups and a family wall that includes everyone
+- Replies, emoji reactions, read receipts, typing indicator, online status
+- Photos, videos and files; take a photo or video straight from the composer
+- Phone notifications with a **Reply** button, delivered through your own
+  notification script (default `script.announce`), so do-not-disturb, quiet
+  hours and routing stay in one place
+- No notification while you are looking at the conversation
+- Three themes (Classic, Green, Midnight), each following Home Assistant's
+  light/dark mode
+- English and Hungarian UI, following the user's Home Assistant language
+- `sensor.family_chat_<person>_unread_messages` for every participant
+- `family_chat.send_message` action and `family_chat_*` events for automations
+
+## Installation (HACS)
+
+1. HACS → ⋮ → *Custom repositories* → add this repository as *Integration*.
+2. Install **Family Chat** and restart Home Assistant.
+3. *Settings → Devices & services → Add integration → Family Chat*.
+
+Every active Home Assistant user that is linked to a `person` can chat.
+Administrators can exclude users in the integration options.
+
+## Notifications
+
+For each new message the integration calls the configured script once per
+recipient (skipping the sender, people who muted the conversation and people
+who are looking at it):
+
+```yaml
+action: script.announce
+data:
+  message: "Anna: See you at 5"
+  notification_type: chat_private   # chat_group for groups and the wall
+  to: [person.ben]
+  speaker: false
+  url: /family-chat/<conversation_id>
+  tag: family_chat_<conversation_id>
+  alert_once: false                 # true for follow-ups within 60 seconds
+  image: /api/family_chat/push/...  # signed preview link, if there is a photo
+  notification_actions:
+    - action: FAMILY_CHAT_REPLY_<conversation_id>
+      title: Reply
+      behavior: textInput
+    - action: FAMILY_CHAT_READ_<conversation_id>
+      title: Mark as read
+```
+
+The integration listens for `mobile_app_notification_action` and posts the
+typed reply as the phone's owner.
+
+## Automations
+
+```yaml
+action: family_chat.send_message
+data:
+  to: person.lili        # omit to post on the family wall
+  message: The car is fully charged.
+```
+
+Called from an automation, the message comes from the virtual **Home** sender
+into a read-only conversation. Called by a person from the UI, it is sent as
+that person.
+
+Events: `family_chat_message_received`, `family_chat_reaction`,
+`family_chat_read`.
+
+## Data
+
+Everything lives in `<config>/family_chat/`: `chat.db` (SQLite) and `media/`.
+Messages older than the retention period (default 365 days) are removed.
+Removing the integration keeps the data.
+
+## Development
+
+```bash
+pip install -r requirements_test.txt ruff
+pytest
+cd frontend && npm ci && npm test && npm run build
+```
+
+The built panel (`custom_components/family_chat/frontend/family-chat-panel.js`)
+is committed so HACS can install it; CI checks that it matches the source.

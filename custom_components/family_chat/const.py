@@ -1,0 +1,80 @@
+"""Constants for the Family Chat integration."""
+
+from __future__ import annotations
+
+from typing import Final
+
+DOMAIN: Final = "family_chat"
+NAME: Final = "Family Chat"
+
+# Storage locations, relative to the Home Assistant config directory.
+DATA_DIR: Final = "family_chat"
+DB_FILENAME: Final = "chat.db"
+MEDIA_DIR: Final = "media"
+
+# Frontend
+PANEL_URL_PATH: Final = "family-chat"
+PANEL_ELEMENT: Final = "family-chat-panel"
+PANEL_ICON: Final = "mdi:forum"
+STATIC_URL: Final = "/family_chat_static"
+PANEL_FILENAME: Final = "family-chat-panel.js"
+
+# HTTP endpoints
+URL_UPLOAD: Final = "/api/family_chat/upload"
+URL_MEDIA: Final = "/api/family_chat/media/{attachment_id}"
+URL_MEDIA_THUMB: Final = "/api/family_chat/media/{attachment_id}/thumb"
+URL_PUSH_IMAGE: Final = "/api/family_chat/push/{attachment_id}/{expires}/{signature}"
+
+# Conversation kinds
+KIND_DIRECT: Final = "direct"
+KIND_GROUP: Final = "group"
+KIND_WALL: Final = "wall"
+KIND_SYSTEM: Final = "system"
+
+WALL_CONVERSATION_ID: Final = "wall"
+
+# Virtual sender used for messages sent by automations.
+SYSTEM_SENDER_ID: Final = "system"
+
+# Options
+CONF_EXCLUDED_USERS: Final = "excluded_users"
+CONF_NOTIFY_SCRIPT: Final = "notify_script"
+CONF_RETENTION_DAYS: Final = "retention_days"
+CONF_MAX_UPLOAD_MB: Final = "max_upload_mb"
+CONF_SYSTEM_NAME: Final = "system_name"
+CONF_CLEAR_ON_READ: Final = "clear_on_read"
+
+DEFAULT_NOTIFY_SCRIPT: Final = "script.announce"
+DEFAULT_RETENTION_DAYS: Final = 365
+DEFAULT_MAX_UPLOAD_MB: Final = 100
+DEFAULT_SYSTEM_NAME: Final = "Home"
+DEFAULT_CLEAR_ON_READ: Final = False
+
+# Limits
+MAX_TEXT_LENGTH: Final = 8000
+MAX_GROUP_NAME_LENGTH: Final = 64
+MAX_ATTACHMENTS_PER_MESSAGE: Final = 10
+MAX_PAGE_SIZE: Final = 100
+DEFAULT_PAGE_SIZE: Final = 40
+MAX_REACTION_LENGTH: Final = 16
+
+# Notification behaviour
+NOTIFICATION_ACTION_REPLY: Final = "FAMILY_CHAT_REPLY_"
+NOTIFICATION_ACTION_READ: Final = "FAMILY_CHAT_READ_"
+NOTIFICATION_TAG_PREFIX: Final = "family_chat_"
+# Repeated notifications for the same conversation within this window are
+# delivered silently (alert_once) to avoid buzzing the phone for every message
+# of a burst.
+NOTIFICATION_BURST_SECONDS: Final = 60
+PUSH_IMAGE_TTL_SECONDS: Final = 7 * 24 * 3600
+MEDIA_URL_TTL_SECONDS: Final = 24 * 3600
+
+# Events fired on the Home Assistant bus
+EVENT_MESSAGE_RECEIVED: Final = "family_chat_message_received"
+EVENT_REACTION: Final = "family_chat_reaction"
+EVENT_READ: Final = "family_chat_read"
+
+# Dispatcher signal: unread counters changed
+SIGNAL_UNREAD_CHANGED: Final = "family_chat_unread_changed"
+
+SERVICE_SEND_MESSAGE: Final = "send_message"

@@ -1,0 +1,59 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Family Chat",
+        "description": "A családi üzenetküldő beállítása. Minden személyhez kötött Home Assistant felhasználó cseveghet."
+      }
+    },
+    "abort": {
+      "already_configured": "A Family Chat már be van állítva."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Family Chat beállítások",
+        "data": {
+          "excluded_users": "Kizárt felhasználók",
+          "notify_script": "Értesítési script",
+          "clear_on_read": "Telefonos értesítés törlése olvasáskor",
+          "system_name": "Az automatizálások feladójának neve",
+          "retention_days": "Üzenetek megőrzése (nap, 0 = örökre)",
+          "max_upload_mb": "Maximális feltöltési méret (MB)"
+        },
+        "data_description": {
+          "notify_script": "Minden új üzenetnél meghívódik, pl. script.announce.",
+          "clear_on_read": "Ha a beszélgetést máshol elolvassák, a scriptet clear_notification üzenettel hívja."
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "unread": {
+        "name": "Olvasatlan üzenetek"
+      }
+    }
+  },
+  "services": {
+    "send_message": {
+      "name": "Üzenet küldése",
+      "description": "Csevegőüzenet küldése automatizálásból.",
+      "fields": {
+        "to": {
+          "name": "Címzett",
+          "description": "Kinek szól. Üresen hagyva a családi falra kerül."
+        },
+        "conversation_id": {
+          "name": "Beszélgetés",
+          "description": "Küldés egy meglévő beszélgetésbe."
+        },
+        "message": {
+          "name": "Üzenet",
+          "description": "Az üzenet szövege."
+        }
+      }
+    }
+  }
+}

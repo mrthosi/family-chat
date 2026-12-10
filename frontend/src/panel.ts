@@ -1,0 +1,1254 @@
+import { LitElement, html, nothing, type PropertyValues, type TemplateResult } from "lit";
+import { repeat } from "lit/directives/repeat.js";
+import { ChatApi } from "./api";
+import { translator, resolveLanguage, type Translate } from "./i18n";
+import { icon } from "./icons";
+import { layoutStyles, themeStyles } from "./styles";
+import type {
+  Attachment,
+  Bootstrap,
+  Conversation,
+  HomeAssistant,
+  LiveEvent,
+  Message,
+  Participant,
+  Theme,
+} from "./types";
+import {
+  avatarColor,
+  formatDay,
+  formatDuration,
+  formatListTime,
+  formatSize,
+  formatTime,
+  initials,
+  isEmojiOnly,
+  linkify,
+  prepareFile,
+  sameDay,
+  type PreparedFile,
+} from "./util";
+
+const PANEL_PATH = "/family-chat";
+const QUICK_REACTIONS = ["❤️", "👍", "😂", "😮", "😢", "🙏"];
+const TYPING_SEND_INTERVAL = 3000;
+const TYPING_SHOW_MS = 6000;
+const LONG_PRESS_MS = 450;
+const PAGE_SIZE = 40;
+const SYSTEM_ID = "system";
+
+interface PendingUpload {
+  key: number;
+  prepared: PreparedFile;
+  state: "uploading" | "done" | "error";
+  attachmentId?: string;
+}
+
+type Sheet =
+  | { kind: "new" }
+  | { kind: "group"; selected: Set<string>; name: string }
+  | { kind: "info"; addSelected: Set<string> | null; rename: string | null }
+  | { kind: "settings" };
+
+interface Route {
+  prefix: string;
+  path: string;
+}
+
+/**
+ * The Family Chat sidebar panel.
+ *
+ * Holds all client state; rendering is split into small methods. Narrow
+ * screens show either the list or the open conversation, wide screens show
+ * both side by side.
+ */
+export class FamilyChatPanel extends LitElement {
+  static styles = [themeStyles, layoutStyles];
+
+  static properties = {
+    hass: { attribute: false },
+    narrow: { type: Boolean, reflect: true },
+    route: { attribute: false },
+    panel: { attribute: false },
+    _boot: { state: true },
+    _error: { state: true },
+    _conversations: { state: true },
+    _messages: { state: true },
+    _typing: { state: true },
+    _online: { state: true },
+    _replyTo: { state: true },
+    _pending: { state: true },
+    _draft: { state: true },
+    _sheet: { state: true },
+    _context: { state: true },
+    _viewer: { state: true },
+    _toast: { state: true },
+    _hasOlder: { state: true },
+  };
+
+  hass!: HomeAssistant;
+  narrow = false;
+  route?: Route;
+  panel?: unknown;
+
+  private _boot: Bootstrap | null = null;
+  private _error: string | null = null;
+  private _conversations = new Map<string, Conversation>();
+  private _messages = new Map<string, Message[]>();
+  private _hasOlder = new Map<string, boolean>();
+  private _typing = new Map<string, Map<string, number>>();
+  private _online = new Set<string>();
+  private _replyTo: Message | null = null;
+  private _pending: PendingUpload[] = [];
+  private _draft = "";
+  private _sheet: Sheet | null = null;
+  private _context: Message | null = null;
+  private _viewer: Attachment | null = null;
+  private _toast: string | null = null;
+
+  private _api = new ChatApi(() => this.hass);
+  private _unsubscribe?: () => Promise<void>;
+  private _lastTypingSent = 0;
+  private _pendingKey = 0;
+  private _stickToBottom = true;
+  private _longPressTimer?: number;
+  private _toastTimer?: number;
+  private _typingTimer?: number;
+  private _lastViewing: string | null | undefined;
+  private _language = "en";
+  private _t: Translate = translator("en");
+
+  // -- lifecycle ---------------------------------------------------------
+
+  connectedCallback(): void {
+    super.connectedCallback();
+    document.addEventListener("visibilitychange", this._onVisibility);
+    if (this.hass) void this._start();
+  }
+
+  disconnectedCallback(): void {
+    super.disconnectedCallback();
+    document.removeEventListener("visibilitychange", this._onVisibility);
+    this.hass?.connection.removeEventListener("ready", this._onReconnect);
+    void this._unsubscribe?.();
+    this._unsubscribe = undefined;
+    window.clearInterval(this._typingTimer);
+  }
+
+  protected willUpdate(changed: PropertyValues): void {
+    if (changed.has("hass") && this.hass) {
+      const language = resolveLanguage(this.hass.locale?.language ?? this.hass.language);
+      if (language !== this._language || !changed.get("hass")) {
+        this._language = language;
+        this._t = translator(language);
+      }
+      const dark = !!this.hass.themes?.darkMode;
+      this.toggleAttribute("dark", dark);
+      if (!changed.get("hass") && this.isConnected) void this._start();
+    }
+  }
+
+  protected updated(changed: PropertyValues): void {
+    if (changed.has("route") || changed.has("_boot")) {
+      const id = this._currentId;
+      if (id && this._boot && !this._messages.has(id)) void this._loadMessages(id);
+      if (id && this._boot) void this._markRead(id);
+      this._reportViewing();
+      if (changed.has("route")) {
+        this._stickToBottom = true;
+        this._replyTo = null;
+      }
+    }
+    if (this._stickToBottom) this._scrollToBottom();
+  }
+
+  private _started = false;
+
+  private async _start(): Promise<void> {
+    if (this._started) return;
+    this._started = true;
+    this.hass.connection.addEventListener("ready", this._onReconnect);
+    this._typingTimer = window.setInterval(() => this._expireTyping(), 1000);
+    try {
+      await this._bootstrap();
+      this._unsubscribe = await this._api.subscribe(this._language, (event) => this._onEvent(event));
+    } catch (err) {
+      this._handleBootError(err);
+    }
+  }
+
+  private async _bootstrap(): Promise<void> {
+    const boot = await this._api.bootstrap();
+    this._conversations = new Map(boot.conversations.map((c) => [c.id, c]));
+    this._online = new Set(boot.online);
+    this.setAttribute("theme", boot.prefs.theme ?? "classic");
+    this._boot = boot;
+    this._error = null;
+  }
+
+  private _handleBootError(err: unknown): void {
+    const code = (err as { code?: string })?.code;
+    this._error = code === "forbidden" ? this._t("not_participant") : this._t("error");
+    this._started = false;
+  }
+
+  private _onReconnect = async (): Promise<void> => {
+    // The websocket library resubscribes automatically; refresh state that
+    // may have changed while we were offline.
+    try {
+      await this._bootstrap();
+      const id = this._currentId;
+      if (id) {
+        const list = this._messages.get(id);
+        const last = list?.[list.length - 1]?.id;
+        if (last) await this._loadNewer(id, last);
+        else await this._loadMessages(id);
+      }
+      this._lastViewing = undefined;
+      this._reportViewing();
+    } catch (err) {
+      this._handleBootError(err);
+    }
+  };
+
+  private _onVisibility = (): void => {
+    this._reportViewing();
+    if (document.visibilityState === "visible" && this._currentId) void this._markRead(this._currentId);
+  };
+
+  // -- derived state -----------------------------------------------------
+
+  private get _me(): string {
+    return this._boot?.me ?? "";
+  }
+
+  private get _currentId(): string | null {
+    const path = this.route?.path ?? "";
+    const id = path.replace(/^\//, "").split("/")[0];
+    return id || null;
+  }
+
+  private get _current(): Conversation | undefined {
+    const id = this._currentId;
+    return id ? this._conversations.get(id) : undefined;
+  }
+
+  private _participant(userId: string): Participant | undefined {
+    return this._boot?.participants.find((p) => p.user_id === userId);
+  }
+
+  private _name(userId: string): string {
+    if (userId === this._me) return this._t("you");
+    if (userId === SYSTEM_ID) return this._participant(SYSTEM_ID)?.name ?? this._t("home");
+    return this._participant(userId)?.name ?? "?";
+  }
+
+  private _firstName(userId: string): string {
+    return this._name(userId).split(" ")[0];
+  }
+
+  private _otherMember(conversation: Conversation): string | undefined {
+    return conversation.members.find((m) => m.user_id !== this._me)?.user_id;
+  }
+
+  private _title(conversation: Conversation): string {
+    switch (conversation.kind) {
+      case "wall":
+        return this._t("family_wall");
+      case "system":
+        return this._participant(SYSTEM_ID)?.name ?? this._t("home");
+      case "direct": {
+        const other = this._otherMember(conversation);
+        return other ? this._name(other) : "?";
+      }
+      default:
+        return conversation.name ?? "?";
+    }
+  }
+
+  private _sortedConversations(): Conversation[] {
+    return [...this._conversations.values()].sort((a, b) => {
+      // The family wall stays on top; the rest by latest activity.
+      if (a.kind === "wall") return -1;
+      if (b.kind === "wall") return 1;
+      return b.updated_at - a.updated_at;
+    });
+  }
+
+  private _isMuted(conversation: Conversation): boolean {
+    return !!conversation.members.find((m) => m.user_id === this._me)?.muted;
+  }
+
+  // -- data loading ------------------------------------------------------
+
+  private async _loadMessages(id: string): Promise<void> {
+    try {
+      const page = await this._api.messages(id, { limit: PAGE_SIZE });
+      this._messages = new Map(this._messages).set(id, page);
+      this._hasOlder = new Map(this._hasOlder).set(id, page.length === PAGE_SIZE);
+      if (!this._conversations.has(id)) await this._refreshConversation(id);
+    } catch {
+      this._showToast(this._t("error"));
+    }
+  }
+
+  private async _loadNewer(id: string, afterId: number): Promise<void> {
+    const newer = await this._api.messages(id, { after_id: afterId, limit: 100 });
+    for (const message of newer) this._addMessage(message);
+  }
+
+  private async _loadOlder(): Promise<void> {
+    const id = this._currentId;
+    const list = id ? this._messages.get(id) : undefined;
+    if (!id || !list?.length) return;
+    const scroller = this.renderRoot.querySelector(".messages");
+    const before = scroller ? scroller.scrollHeight - scroller.scrollTop : 0;
+    const page = await this._api.messages(id, { before_id: list[0].id, limit: PAGE_SIZE });
+    this._messages = new Map(this._messages).set(id, [...page, ...list]);
+    this._hasOlder = new Map(this._hasOlder).set(id, page.length === PAGE_SIZE);
+    this._stickToBottom = false;
+    await this.updateComplete;
+    if (scroller) scroller.scrollTop = scroller.scrollHeight - before;
+  }
+
+  private async _refreshConversation(id: string): Promise<void> {
+    try {
+      const conversation = await this._api.conversation(id);
+      this._conversations = new Map(this._conversations).set(id, conversation);
+    } catch {
+      // Not visible to us any more.
+      this._removeConversation(id);
+    }
+  }
+
+  private _removeConversation(id: string): void {
+    const next = new Map(this._conversations);
+    next.delete(id);
+    this._conversations = next;
+    if (this._currentId === id) this._navigate(null);
+  }
+
+  // -- live events -------------------------------------------------------
+
+  private _onEvent(event: LiveEvent): void {
+    switch (event.type) {
+      case "message":
+        this._addMessage(event.message);
+        break;
+      case "reaction":
+        this._updateMessage(event.conversation_id, event.message_id, (m) => {
+          const reactions = { ...m.reactions };
+          if (event.emoji) reactions[event.user_id] = event.emoji;
+          else delete reactions[event.user_id];
+          return { ...m, reactions };
+        });
+        break;
+      case "read":
+        this._updateConversation(event.conversation_id, (c) => ({
+          ...c,
+          unread: event.user_id === this._me ? 0 : c.unread,
+          members: c.members.map((m) =>
+            m.user_id === event.user_id ? { ...m, last_read_id: event.last_read_id } : m,
+          ),
+        }));
+        break;
+      case "typing": {
+        const typing = new Map(this._typing);
+        const conv = new Map(typing.get(event.conversation_id) ?? []);
+        conv.set(event.user_id, Date.now() + TYPING_SHOW_MS);
+        typing.set(event.conversation_id, conv);
+        this._typing = typing;
+        break;
+      }
+      case "presence": {
+        const online = new Set(this._online);
+        if (event.online) online.add(event.user_id);
+        else online.delete(event.user_id);
+        this._online = online;
+        break;
+      }
+      case "participants":
+        if (this._boot) this._boot = { ...this._boot, participants: event.participants };
+        break;
+      case "conversation_changed":
+        void this._refreshConversation(event.conversation_id);
+        break;
+      case "conversation_removed":
+        this._removeConversation(event.conversation_id);
+        break;
+    }
+  }
+
+  private _addMessage(message: Message): void {
+    const id = message.conversation_id;
+    const list = this._messages.get(id);
+    if (list) {
+      if (list.some((m) => m.id === message.id)) return;
+      this._messages = new Map(this._messages).set(id, [...list, message].sort((a, b) => a.id - b.id));
+    }
+    // Stop showing "typing" for the sender.
+    const typing = this._typing.get(id);
+    if (typing?.has(message.sender_id)) {
+      const conv = new Map(typing);
+      conv.delete(message.sender_id);
+      this._typing = new Map(this._typing).set(id, conv);
+    }
+    const conversation = this._conversations.get(id);
+    if (!conversation) {
+      void this._refreshConversation(id);
+      return;
+    }
+    const viewing = this._currentId === id && document.visibilityState === "visible";
+    const mine = message.sender_id === this._me;
+    this._updateConversation(id, (c) => ({
+      ...c,
+      last_message: message,
+      updated_at: message.created_at,
+      unread: mine || viewing ? 0 : c.unread + 1,
+    }));
+    if (viewing && !mine) void this._markRead(id, message.id);
+    if (mine) this._stickToBottom = true;
+  }
+
+  private _updateMessage(conversationId: string, messageId: number, fn: (m: Message) => Message): void {
+    const list = this._messages.get(conversationId);
+    if (!list) return;
+    this._messages = new Map(this._messages).set(
+      conversationId,
+      list.map((m) => (m.id === messageId ? fn(m) : m)),
+    );
+  }
+
+  private _updateConversation(id: string, fn: (c: Conversation) => Conversation): void {
+    const conversation = this._conversations.get(id);
+    if (conversation) this._conversations = new Map(this._conversations).set(id, fn(conversation));
+  }
+
+  private _expireTyping(): void {
+    const now = Date.now();
+    let changed = false;
+    const next = new Map<string, Map<string, number>>();
+    for (const [conv, users] of this._typing) {
+      const alive = new Map([...users].filter(([, until]) => until > now));
+      if (alive.size !== users.size) changed = true;
+      if (alive.size) next.set(conv, alive);
+    }
+    if (changed) this._typing = next;
+  }
+
+  // -- actions -----------------------------------------------------------
+
+  private _navigate(conversationId: string | null): void {
+    const path = conversationId ? `${PANEL_PATH}/${conversationId}` : PANEL_PATH;
+    if (window.location.pathname === path) return;
+    window.history.pushState(null, "", path);
+    window.dispatchEvent(new CustomEvent("location-changed", { detail: { replace: false } }));
+  }
+
+  private _reportViewing(): void {
+    if (!this._boot) return;
+    const visible = document.visibilityState === "visible";
+    const viewing = visible ? this._currentId : null;
+    if (viewing === this._lastViewing) return;
+    this._lastViewing = viewing;
+    void this._api.viewing(viewing).catch(() => undefined);
+  }
+
+  private async _markRead(id: string, messageId?: number): Promise<void> {
+    const conversation = this._conversations.get(id);
+    if (!conversation || document.visibilityState !== "visible") return;
+    if (!messageId && conversation.unread === 0) return;
+    this._updateConversation(id, (c) => ({ ...c, unread: 0 }));
+    await this._api.markRead(id, messageId).catch(() => undefined);
+  }
+
+  private async _openDirect(userId: string): Promise<void> {
+    try {
+      const conversation = await this._api.openDirect(userId);
+      this._conversations = new Map(this._conversations).set(conversation.id, conversation);
+      this._sheet = null;
+      this._navigate(conversation.id);
+    } catch {
+      this._showToast(this._t("error"));
+    }
+  }
+
+  private async _createGroup(name: string, members: Set<string>): Promise<void> {
+    try {
+      const conversation = await this._api.createGroup(name, [...members]);
+      this._conversations = new Map(this._conversations).set(conversation.id, conversation);
+      this._sheet = null;
+      this._navigate(conversation.id);
+    } catch {
+      this._showToast(this._t("error"));
+    }
+  }
+
+  private async _send(): Promise<void> {
+    const id = this._currentId;
+    if (!id) return;
+    const text = this._draft.trim();
+    if (this._pending.some((p) => p.state === "uploading")) return;
+    const attachmentIds = this._pending.filter((p) => p.state === "done").map((p) => p.attachmentId!);
+    if (!text && !attachmentIds.length) return;
+    const replyTo = this._replyTo?.id ?? null;
+    const previousDraft = this._draft;
+    const previousPending = this._pending;
+    this._draft = "";
+    this._pending = [];
+    this._replyTo = null;
+    this._stickToBottom = true;
+    const textarea = this.renderRoot.querySelector("textarea");
+    if (textarea) textarea.style.height = "";
+    try {
+      const message = await this._api.send(id, text, replyTo, attachmentIds);
+      this._addMessage(message);
+      for (const item of previousPending) if (item.prepared.previewUrl) URL.revokeObjectURL(item.prepared.previewUrl);
+    } catch {
+      this._draft = previousDraft;
+      this._pending = previousPending;
+      this._showToast(this._t("send_failed"));
+    }
+  }
+
+  private _onInput(ev: Event): void {
+    const textarea = ev.target as HTMLTextAreaElement;
+    this._draft = textarea.value;
+    textarea.style.height = "auto";
+    textarea.style.height = `${Math.min(textarea.scrollHeight, 140)}px`;
+    const id = this._currentId;
+    const now = Date.now();
+    if (id && this._draft && now - this._lastTypingSent > TYPING_SEND_INTERVAL) {
+      this._lastTypingSent = now;
+      void this._api.typing(id).catch(() => undefined);
+    }
+  }
+
+  private _onKeyDown(ev: KeyboardEvent): void {
+    // Enter sends on desktop; on phones the keyboard's return adds a line.
+    if (ev.key === "Enter" && !ev.shiftKey && !this.narrow && !ev.isComposing) {
+      ev.preventDefault();
+      void this._send();
+    }
+  }
+
+  private async _onFiles(ev: Event): Promise<void> {
+    const input = ev.target as HTMLInputElement;
+    const files = [...(input.files ?? [])];
+    input.value = "";
+    const id = this._currentId;
+    if (!id) return;
+    for (const file of files) {
+      const key = ++this._pendingKey;
+      const prepared = await prepareFile(file);
+      const item: PendingUpload = { key, prepared, state: "uploading" };
+      this._pending = [...this._pending, item];
+      this._api
+        .upload(id, prepared.file, prepared.filename, prepared)
+        .then((result) => this._setPending(key, { state: "done", attachmentId: result.id }))
+        .catch((err: Error) => {
+          this._setPending(key, { state: "error" });
+          this._showToast(err.message === "too_large" ? this._t("too_large") : this._t("upload_failed"));
+        });
+    }
+  }
+
+  private _setPending(key: number, changes: Partial<PendingUpload>): void {
+    this._pending = this._pending.map((p) => (p.key === key ? { ...p, ...changes } : p));
+  }
+
+  private _removePending(key: number): void {
+    const item = this._pending.find((p) => p.key === key);
+    if (item?.prepared.previewUrl) URL.revokeObjectURL(item.prepared.previewUrl);
+    this._pending = this._pending.filter((p) => p.key !== key);
+  }
+
+  private async _react(message: Message, emoji: string): Promise<void> {
+    this._context = null;
+    const current = message.reactions[this._me];
+    const next = current === emoji ? null : emoji;
+    try {
+      await this._api.react(message.conversation_id, message.id, next);
+    } catch {
+      this._showToast(this._t("error"));
+    }
+  }
+
+  private async _copy(message: Message): Promise<void> {
+    this._context = null;
+    try {
+      await navigator.clipboard.writeText(message.text);
+      this._showToast(this._t("copied"));
+    } catch {
+      this._showToast(this._t("error"));
+    }
+  }
+
+  private _startReply(message: Message): void {
+    this._context = null;
+    this._replyTo = message;
+    void this.updateComplete.then(() => this.renderRoot.querySelector("textarea")?.focus());
+  }
+
+  private _showToast(text: string): void {
+    this._toast = text;
+    window.clearTimeout(this._toastTimer);
+    this._toastTimer = window.setTimeout(() => (this._toast = null), 2500);
+  }
+
+  private _scrollToBottom(): void {
+    const scroller = this.renderRoot.querySelector(".messages");
+    if (scroller) scroller.scrollTop = scroller.scrollHeight;
+  }
+
+  private _onScroll(ev: Event): void {
+    const el = ev.target as HTMLElement;
+    this._stickToBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
+  }
+
+  private _pressStart(message: Message, ev: PointerEvent): void {
+    if (message.deleted || ev.button > 0) return;
+    window.clearTimeout(this._longPressTimer);
+    this._longPressTimer = window.setTimeout(() => {
+      this._context = message;
+      navigator.vibrate?.(10);
+    }, LONG_PRESS_MS);
+  }
+
+  private _pressEnd(): void {
+    window.clearTimeout(this._longPressTimer);
+  }
+
+  private async _setTheme(theme: Theme): Promise<void> {
+    this.setAttribute("theme", theme);
+    if (this._boot) this._boot = { ...this._boot, prefs: { ...this._boot.prefs, theme } };
+    await this._api.setTheme(theme).catch(() => undefined);
+  }
+
+  private _toggleMenu(): void {
+    this.dispatchEvent(new CustomEvent("hass-toggle-menu", { bubbles: true, composed: true }));
+  }
+
+  // -- rendering: shared -------------------------------------------------
+
+  private _avatar(userId: string, size: number): TemplateResult {
+    const participant = this._participant(userId);
+    const online = userId !== this._me && this._online.has(userId);
+    const style = `width:${size}px;height:${size}px;font-size:${Math.round(size * 0.4)}px;`;
+    if (userId === SYSTEM_ID) {
+      return html`<span class="avatar" style="${style}background:#8e8e93">${icon("home")}</span>`;
+    }
+    if (participant?.picture) {
+      return html`<span
+        class="avatar ${online ? "online" : ""}"
+        style="${style}background-image:url('${encodeURI(participant.picture)}')"
+      ></span>`;
+    }
+    return html`<span class="avatar ${online ? "online" : ""}" style="${style}background:${avatarColor(userId)}"
+      >${initials(participant?.name ?? "?")}</span
+    >`;
+  }
+
+  private _conversationAvatar(conversation: Conversation, size: number): TemplateResult {
+    if (conversation.kind === "direct") {
+      const other = this._otherMember(conversation);
+      if (other) return this._avatar(other, size);
+    }
+    if (conversation.kind === "system") return this._avatar(SYSTEM_ID, size);
+    const color = conversation.kind === "wall" ? "var(--fc-accent)" : avatarColor(conversation.id);
+    return html`<span class="avatar" style="width:${size}px;height:${size}px;background:${color}"
+      >${icon("group")}</span
+    >`;
+  }
+
+  private _preview(message: Message | null): string {
+    if (!message) return "";
+    if (message.deleted) return this._t("deleted_message");
+    let text = message.text;
+    if (!text && message.attachments.length) {
+      const mime = message.attachments[0].mime;
+      text = mime.startsWith("image/")
+        ? `📷 ${this._t("photo")}`
+        : mime.startsWith("video/")
+          ? `🎥 ${this._t("video")}`
+          : `📎 ${this._t("file")}`;
+    }
+    return text;
+  }
+
+  // -- rendering: top level ---------------------------------------------
+
+  protected render(): TemplateResult {
+    if (this._error) {
+      return html`<div class="app"><div class="empty-pane">${this._error}</div></div>`;
+    }
+    if (!this._boot) {
+      return html`<div class="app"><div class="empty-pane"></div></div>`;
+    }
+    const current = this._current;
+    const showList = !this.narrow || !current;
+    const showChat = !this.narrow || !!current;
+    return html`
+      <div class="app">
+        ${showList ? this._renderList() : nothing}
+        ${showChat
+          ? html`<div class="pane-chat">
+              ${current ? this._renderChat(current) : html`<div class="empty-pane">${this._t("title")}</div>`}
+            </div>`
+          : nothing}
+      </div>
+      ${this._sheet ? this._renderSheet(this._sheet) : nothing} ${this._context ? this._renderContext(this._context) : nothing}
+      ${this._viewer ? this._renderViewer(this._viewer) : nothing}
+      ${this._toast ? html`<div class="toast">${this._toast}</div>` : nothing}
+    `;
+  }
+
+  private _renderList(): TemplateResult {
+    const conversations = this._sortedConversations();
+    const people = (this._boot?.participants ?? []).filter((p) => p.user_id !== this._me && p.user_id !== SYSTEM_ID);
+    return html`
+      <div class="pane-list">
+        <header>
+          ${this.narrow
+            ? html`<button class="icon-btn" @click=${this._toggleMenu} aria-label="Menu">${icon("menu")}</button>`
+            : nothing}
+          <h1>${this._t("title")}</h1>
+          <button class="icon-btn" @click=${() => (this._sheet = { kind: "settings" })} aria-label=${this._t("settings")}>
+            ${icon("dots")}
+          </button>
+          <button class="icon-btn" @click=${() => (this._sheet = { kind: "new" })} aria-label=${this._t("new_chat")}>
+            ${icon("compose")}
+          </button>
+        </header>
+        <div class="list">
+          <div class="people-strip">
+            ${people.map(
+              (p) => html`<button class="person" @click=${() => this._openDirect(p.user_id)}>
+                ${this._avatar(p.user_id, 52)}<span>${p.name.split(" ")[0]}</span>
+              </button>`,
+            )}
+          </div>
+          ${conversations.length
+            ? repeat(
+                conversations,
+                (c) => c.id,
+                (c) => this._renderConversationRow(c),
+              )
+            : html`<p class="placeholder">${this._t("no_conversations")}</p>`}
+        </div>
+      </div>
+    `;
+  }
+
+  private _renderConversationRow(conversation: Conversation): TemplateResult {
+    const last = conversation.last_message;
+    const typing = this._typing.get(conversation.id);
+    let preview = this._preview(last);
+    if (last && conversation.kind !== "direct" && conversation.kind !== "system" && !last.deleted) {
+      preview = `${this._firstName(last.sender_id)}: ${preview}`;
+    }
+    if (typing?.size) {
+      preview = this._t("typing_one", { name: this._firstName([...typing.keys()][0]) });
+    }
+    const active = this._currentId === conversation.id;
+    return html`
+      <button
+        class="conv ${conversation.unread ? "unread" : ""} ${active ? "active" : ""}"
+        @click=${() => this._navigate(conversation.id)}
+      >
+        ${this._conversationAvatar(conversation, 50)}
+        <div class="body">
+          <div class="row">
+            <span class="name">${this._title(conversation)}</span>
+            <span class="time">${last ? formatListTime(last.created_at, this._language) : ""}</span>
+          </div>
+          <div class="row">
+            <span class="preview">${preview}</span>
+            ${this._isMuted(conversation) ? html`<span class="time" style="width:16px">${icon("bellOff")}</span>` : nothing}
+            ${conversation.unread ? html`<span class="badge">${conversation.unread}</span>` : nothing}
+          </div>
+        </div>
+      </button>
+    `;
+  }
+
+  // -- rendering: chat ---------------------------------------------------
+
+  private _renderChat(conversation: Conversation): TemplateResult {
+    const messages = this._messages.get(conversation.id);
+    const typing = [...(this._typing.get(conversation.id)?.keys() ?? [])].filter((u) => u !== this._me);
+    let subtitle = "";
+    if (conversation.kind === "direct") {
+      const other = this._otherMember(conversation);
+      if (other && this._online.has(other)) subtitle = this._t("online");
+    } else if (conversation.kind === "group" || conversation.kind === "wall") {
+      subtitle = conversation.members.map((m) => this._firstName(m.user_id)).join(", ");
+    }
+    return html`
+      <header>
+        ${this.narrow
+          ? html`<button class="icon-btn" @click=${() => this._navigate(null)} aria-label=${this._t("back")}>
+              ${icon("back")}
+            </button>`
+          : nothing}
+        <button
+          class="title"
+          @click=${() => (this._sheet = { kind: "info", addSelected: null, rename: null })}
+          aria-label=${this._t("info")}
+        >
+          ${this._conversationAvatar(conversation, 36)}
+          <div style="min-width:0">
+            <div class="name">${this._title(conversation)}</div>
+            ${subtitle ? html`<div class="sub">${subtitle}</div>` : nothing}
+          </div>
+        </button>
+      </header>
+      <div class="messages" @scroll=${this._onScroll}>
+        ${this._hasOlder.get(conversation.id)
+          ? html`<button class="load-older" @click=${this._loadOlder}>${this._t("load_older")}</button>`
+          : nothing}
+        ${messages === undefined
+          ? nothing
+          : messages.length
+            ? this._renderMessages(conversation, messages)
+            : html`<p class="placeholder">${this._t("no_messages")}</p>`}
+      </div>
+      <div class="typing">
+        ${typing.length === 1
+          ? this._t("typing_one", { name: this._firstName(typing[0]) })
+          : typing.length > 1
+            ? this._t("typing_many", { names: typing.map((u) => this._firstName(u)).join(", ") })
+            : ""}
+      </div>
+      ${conversation.kind === "system"
+        ? html`<div class="read-only">${this._t("read_only")}</div>`
+        : this._renderComposer()}
+    `;
+  }
+
+  private _renderMessages(conversation: Conversation, messages: Message[]): TemplateResult[] {
+    const out: TemplateResult[] = [];
+    const showNames = conversation.kind !== "direct" && conversation.kind !== "system";
+    const lastOwn = [...messages].reverse().find((m) => m.sender_id === this._me);
+    messages.forEach((message, index) => {
+      const prev = messages[index - 1];
+      const next = messages[index + 1];
+      if (!prev || !sameDay(prev.created_at, message.created_at)) {
+        out.push(
+          html`<div class="day">
+            <span>${formatDay(message.created_at, this._language, this._t("today"), this._t("yesterday"))}</span>
+          </div>`,
+        );
+      }
+      const first =
+        !prev || prev.sender_id !== message.sender_id || message.created_at - prev.created_at > 300 || !sameDay(prev.created_at, message.created_at);
+      const last =
+        !next || next.sender_id !== message.sender_id || next.created_at - message.created_at > 300 || !sameDay(next.created_at, message.created_at);
+      out.push(this._renderMessage(conversation, message, messages, { first, last, showNames }));
+      if (message === lastOwn) {
+        const receipt = this._receipt(conversation, message);
+        if (receipt) out.push(html`<div class="receipt" style="text-align:right">${receipt}</div>`);
+      }
+    });
+    return out;
+  }
+
+  private _receipt(conversation: Conversation, message: Message): string {
+    const readers = conversation.members.filter((m) => m.user_id !== this._me && m.last_read_id >= message.id);
+    if (conversation.kind === "direct") return readers.length ? this._t("seen") : this._t("delivered");
+    if (!readers.length) return this._t("delivered");
+    if (readers.length === conversation.members.length - 1) return this._t("seen");
+    return this._t("seen_by", { names: readers.map((m) => this._firstName(m.user_id)).join(", ") });
+  }
+
+  private _renderMessage(
+    conversation: Conversation,
+    message: Message,
+    all: Message[],
+    opts: { first: boolean; last: boolean; showNames: boolean },
+  ): TemplateResult {
+    const out = message.sender_id === this._me;
+    const emojiOnly = !message.deleted && !message.attachments.length && !message.reply_to && isEmojiOnly(message.text);
+    const quoted = message.reply_to ? all.find((m) => m.id === message.reply_to) : undefined;
+    const media = message.attachments.filter((a) => a.mime.startsWith("image/") || a.mime.startsWith("video/"));
+    const files = message.attachments.filter((a) => !media.includes(a));
+    return html`
+      <div
+        class="msg ${out ? "out" : "in"} ${opts.first ? "first" : ""}"
+        @pointerdown=${(ev: PointerEvent) => this._pressStart(message, ev)}
+        @pointerup=${this._pressEnd}
+        @pointerleave=${this._pressEnd}
+        @pointercancel=${this._pressEnd}
+        @contextmenu=${(ev: Event) => {
+          ev.preventDefault();
+          if (!message.deleted) this._context = message;
+        }}
+      >
+        ${!out && conversation.kind !== "direct"
+          ? html`<div class="avatar-slot">${opts.last ? this._avatar(message.sender_id, 28) : nothing}</div>`
+          : nothing}
+        <div class="stack">
+          ${opts.first && opts.showNames && !out ? html`<div class="sender">${this._name(message.sender_id)}</div>` : nothing}
+          ${media.length ? this._renderMedia(media) : nothing}
+          ${message.deleted
+            ? html`<div class="bubble deleted">${this._t("deleted_message")}</div>`
+            : message.text || files.length || message.reply_to
+              ? html`<div class="bubble ${emojiOnly ? "emoji" : ""}">
+                  ${message.reply_to
+                    ? html`<div class="quote">
+                        <b>${quoted ? this._name(quoted.sender_id) : ""}</b>${quoted ? this._preview(quoted) : "…"}
+                      </div>`
+                    : nothing}
+                  ${files.map((f) => this._renderFile(f))}
+                  ${message.text
+                    ? html`<span class="text">${linkify(message.text).map((part) =>
+                        part.href
+                          ? html`<a href=${part.href} target="_blank" rel="noopener noreferrer">${part.text}</a>`
+                          : part.text,
+                      )}</span>`
+                    : nothing}
+                  ${emojiOnly ? nothing : html`<span class="meta">${formatTime(message.created_at, this._language)}</span>`}
+                </div>`
+              : nothing}
+          ${this._renderReactions(message)}
+        </div>
+      </div>
+    `;
+  }
+
+  private _renderMedia(items: Attachment[]): TemplateResult {
+    return html`<div class="media-grid ${items.length > 1 ? "multi" : ""}">
+      ${items.map((a) => {
+        const isVideo = a.mime.startsWith("video/");
+        const src = a.thumb_url ?? (isVideo ? undefined : a.url);
+        const ratio = a.width && a.height && items.length === 1 ? `aspect-ratio:${a.width}/${a.height}` : "";
+        return html`<button class="media-item" style=${ratio} @click=${() => (this._viewer = a)}>
+          ${src ? html`<img src=${src} loading="lazy" alt="" />` : nothing}
+          ${isVideo
+            ? html`<span class="play">${icon("play")}</span
+                ><span class="duration">${formatDuration(a.duration)}</span>`
+            : nothing}
+        </button>`;
+      })}
+    </div>`;
+  }
+
+  private _renderFile(file: Attachment): TemplateResult {
+    return html`<a class="file-chip" href=${file.url ?? "#"} target="_blank" rel="noopener" download=${file.filename}>
+      ${icon("file")}
+      <span>${file.filename}<small>${formatSize(file.size)}</small></span>
+    </a>`;
+  }
+
+  private _renderReactions(message: Message): TemplateResult | typeof nothing {
+    const counts = new Map<string, number>();
+    for (const emoji of Object.values(message.reactions)) counts.set(emoji, (counts.get(emoji) ?? 0) + 1);
+    if (!counts.size) return nothing;
+    const mine = message.reactions[this._me];
+    return html`<div class="reactions">
+      ${[...counts].map(
+        ([emoji, count]) =>
+          html`<button class="reaction ${emoji === mine ? "mine" : ""}" @click=${() => this._react(message, emoji)}>
+            ${emoji}${count > 1 ? ` ${count}` : ""}
+          </button>`,
+      )}
+    </div>`;
+  }
+
+  private _renderComposer(): TemplateResult {
+    const uploading = this._pending.some((p) => p.state === "uploading");
+    const canSend = !uploading && (!!this._draft.trim() || this._pending.some((p) => p.state === "done"));
+    return html`
+      <div class="composer">
+        ${this._replyTo
+          ? html`<div class="reply-bar">
+              <div>
+                <b>${this._t("replying_to", { name: this._name(this._replyTo.sender_id) })}</b><br />${this._preview(this._replyTo)}
+              </div>
+              <button class="icon-btn" @click=${() => (this._replyTo = null)} aria-label=${this._t("cancel")}>
+                ${icon("close")}
+              </button>
+            </div>`
+          : nothing}
+        ${this._pending.length
+          ? html`<div class="pending">
+              ${this._pending.map(
+                (p) => html`<div class="item">
+                  ${p.prepared.previewUrl ? html`<img src=${p.prepared.previewUrl} alt="" />` : p.prepared.filename}
+                  ${p.state === "uploading" ? html`<span style="position:relative">${this._t("uploading")}</span>` : nothing}
+                  ${p.state === "error" ? html`<span style="position:relative">⚠️</span>` : nothing}
+                  <button class="remove" @click=${() => this._removePending(p.key)}>×</button>
+                </div>`,
+              )}
+            </div>`
+          : nothing}
+        <div class="row">
+          <label class="icon-btn" aria-label=${this._t("camera")} title=${this._t("camera")}>
+            ${icon("camera")}
+            <input type="file" accept="image/*,video/*" capture="environment" hidden @change=${this._onFiles} />
+          </label>
+          <label class="icon-btn" aria-label=${this._t("gallery")} title=${this._t("gallery")}>
+            ${icon("plus")}
+            <input type="file" multiple hidden @change=${this._onFiles} />
+          </label>
+          <textarea
+            rows="1"
+            .value=${this._draft}
+            placeholder=${this._t("message_placeholder")}
+            @input=${this._onInput}
+            @keydown=${this._onKeyDown}
+          ></textarea>
+          <button class="icon-btn send" ?disabled=${!canSend} @click=${this._send} aria-label=${this._t("send")}>
+            ${icon("send")}
+          </button>
+        </div>
+      </div>
+    `;
+  }
+
+  // -- rendering: overlays -------------------------------------------------
+
+  private _renderContext(message: Message): TemplateResult {
+    const mine = message.reactions[this._me];
+    const canReply = this._current?.kind !== "system";
+    return html`<div class="context" @click=${() => (this._context = null)}>
+      <div class="emojis" @click=${(ev: Event) => ev.stopPropagation()}>
+        ${QUICK_REACTIONS.map(
+          (emoji) =>
+            html`<button class=${emoji === mine ? "mine" : ""} @click=${() => this._react(message, emoji)}>${emoji}</button>`,
+        )}
+      </div>
+      <div class="menu" @click=${(ev: Event) => ev.stopPropagation()}>
+        ${canReply ? html`<button @click=${() => this._startReply(message)}>${this._t("reply")}</button>` : nothing}
+        ${message.text ? html`<button @click=${() => this._copy(message)}>${this._t("copy")}</button>` : nothing}
+      </div>
+    </div>`;
+  }
+
+  private _renderViewer(attachment: Attachment): TemplateResult {
+    const isVideo = attachment.mime.startsWith("video/");
+    return html`<div class="viewer" @click=${() => (this._viewer = null)}>
+      ${isVideo
+        ? html`<video src=${attachment.url ?? ""} controls autoplay playsinline @click=${(ev: Event) => ev.stopPropagation()}></video>`
+        : html`<img src=${attachment.url ?? ""} alt="" />`}
+      <button class="icon-btn close" aria-label=${this._t("cancel")}>${icon("close")}</button>
+    </div>`;
+  }
+
+  private _renderSheet(sheet: Sheet): TemplateResult {
+    let body: TemplateResult;
+    switch (sheet.kind) {
+      case "new":
+        body = this._renderNewSheet();
+        break;
+      case "group":
+        body = this._renderGroupSheet(sheet);
+        break;
+      case "info":
+        body = this._renderInfoSheet(sheet);
+        break;
+      case "settings":
+        body = this._renderSettingsSheet();
+        break;
+    }
+    return html`<div class="scrim" @click=${() => (this._sheet = null)}>
+      <div class="sheet" @click=${(ev: Event) => ev.stopPropagation()}>${body}</div>
+    </div>`;
+  }
+
+  private _others(): Participant[] {
+    return (this._boot?.participants ?? []).filter((p) => p.user_id !== this._me && p.user_id !== SYSTEM_ID);
+  }
+
+  private _renderNewSheet(): TemplateResult {
+    return html`
+      <h2>${this._t("new_chat")}</h2>
+      <button class="option" @click=${() => (this._sheet = { kind: "group", selected: new Set(), name: "" })}>
+        <span class="avatar" style="width:40px;height:40px;background:var(--fc-accent)">${icon("group")}</span>
+        <b>${this._t("new_group")}</b>
+      </button>
+      <h3>${this._t("people")}</h3>
+      ${this._others().map(
+        (p) => html`<button class="option" @click=${() => this._openDirect(p.user_id)}>
+          ${this._avatar(p.user_id, 40)} ${p.name}
+        </button>`,
+      )}
+    `;
+  }
+
+  private _renderGroupSheet(sheet: Extract<Sheet, { kind: "group" }>): TemplateResult {
+    const valid = sheet.name.trim().length > 0 && sheet.selected.size > 0;
+    return html`
+      <h2>${this._t("new_group")}</h2>
+      <input
+        type="text"
+        maxlength="64"
+        placeholder=${this._t("group_name")}
+        .value=${sheet.name}
+        @input=${(ev: Event) => (this._sheet = { ...sheet, name: (ev.target as HTMLInputElement).value })}
+      />
+      <h3>${this._t("search_people")}</h3>
+      ${this._personPicker(this._others(), sheet.selected, (selected) => (this._sheet = { ...sheet, selected }))}
+      <div class="actions">
+        <button class="btn" @click=${() => (this._sheet = null)}>${this._t("cancel")}</button>
+        <button class="btn primary" ?disabled=${!valid} @click=${() => this._createGroup(sheet.name, sheet.selected)}>
+          ${this._t("create")}
+        </button>
+      </div>
+    `;
+  }
+
+  private _personPicker(
+    people: Participant[],
+    selected: Set<string>,
+    onChange: (selected: Set<string>) => void,
+  ): TemplateResult[] {
+    return people.map(
+      (p) => html`<label class="option">
+        <input
+          type="checkbox"
+          .checked=${selected.has(p.user_id)}
+          @change=${(ev: Event) => {
+            const next = new Set(selected);
+            if ((ev.target as HTMLInputElement).checked) next.add(p.user_id);
+            else next.delete(p.user_id);
+            onChange(next);
+          }}
+        />
+        ${this._avatar(p.user_id, 36)} ${p.name}
+      </label>`,
+    );
+  }
+
+  private _renderInfoSheet(sheet: Extract<Sheet, { kind: "info" }>): TemplateResult {
+    const conversation = this._current;
+    if (!conversation) return html``;
+    const muted = this._isMuted(conversation);
+    const isGroup = conversation.kind === "group";
+    const memberIds = new Set(conversation.members.map((m) => m.user_id));
+    const addable = this._others().filter((p) => !memberIds.has(p.user_id));
+    return html`
+      <h2>${this._title(conversation)}</h2>
+      ${isGroup && sheet.rename !== null
+        ? html`<input
+              type="text"
+              maxlength="64"
+              .value=${sheet.rename}
+              @input=${(ev: Event) => (this._sheet = { ...sheet, rename: (ev.target as HTMLInputElement).value })}
+            />
+            <div class="actions">
+              <button class="btn" @click=${() => (this._sheet = { ...sheet, rename: null })}>${this._t("cancel")}</button>
+              <button
+                class="btn primary"
+                ?disabled=${!sheet.rename.trim()}
+                @click=${async () => {
+                  await this._api.updateGroup(conversation.id, { name: sheet.rename! }).catch(() => this._showToast(this._t("error")));
+                  this._sheet = { ...sheet, rename: null };
+                }}
+              >
+                ${this._t("save")}
+              </button>
+            </div>`
+        : nothing}
+      ${conversation.kind !== "system"
+        ? html`<h3>${this._t("members")}</h3>
+            ${conversation.members.map(
+              (m) => html`<div class="option">${this._avatar(m.user_id, 36)} ${this._name(m.user_id)}</div>`,
+            )}`
+        : nothing}
+      ${isGroup && sheet.addSelected !== null
+        ? html`<h3>${this._t("add_members")}</h3>
+            ${this._personPicker(addable, sheet.addSelected, (addSelected) => (this._sheet = { ...sheet, addSelected }))}
+            <div class="actions">
+              <button class="btn" @click=${() => (this._sheet = { ...sheet, addSelected: null })}>${this._t("cancel")}</button>
+              <button
+                class="btn primary"
+                ?disabled=${!sheet.addSelected.size}
+                @click=${async () => {
+                  await this._api
+                    .updateGroup(conversation.id, { add_members: [...sheet.addSelected!] })
+                    .catch(() => this._showToast(this._t("error")));
+                  this._sheet = { ...sheet, addSelected: null };
+                }}
+              >
+                ${this._t("save")}
+              </button>
+            </div>`
+        : nothing}
+      <h3>${this._t("settings")}</h3>
+      <button
+        class="option"
+        @click=${async () => {
+          await this._api.mute(conversation.id, !muted).catch(() => this._showToast(this._t("error")));
+        }}
+      >
+        ${icon("bellOff")} ${muted ? this._t("unmute") : this._t("mute")}
+      </button>
+      ${isGroup
+        ? html`
+            <button class="option" @click=${() => (this._sheet = { ...sheet, rename: conversation.name ?? "" })}>
+              ${icon("compose")} ${this._t("group_name")}
+            </button>
+            ${addable.length
+              ? html`<button class="option" @click=${() => (this._sheet = { ...sheet, addSelected: new Set() })}>
+                  ${icon("plus")} ${this._t("add_members")}
+                </button>`
+              : nothing}
+            <button
+              class="option danger"
+              @click=${async () => {
+                if (!window.confirm(this._t("confirm_leave"))) return;
+                await this._api.leaveGroup(conversation.id).catch(() => this._showToast(this._t("error")));
+                this._sheet = null;
+                this._removeConversation(conversation.id);
+              }}
+            >
+              ${this._t("leave_group")}
+            </button>
+            ${this._boot?.is_admin
+              ? html`<button
+                  class="option danger"
+                  @click=${async () => {
+                    if (!window.confirm(this._t("confirm_delete"))) return;
+                    await this._api.deleteGroup(conversation.id).catch(() => this._showToast(this._t("error")));
+                    this._sheet = null;
+                    this._removeConversation(conversation.id);
+                  }}
+                >
+                  ${this._t("delete_group")}
+                </button>`
+              : nothing}
+          `
+        : nothing}
+    `;
+  }
+
+  private _renderSettingsSheet(): TemplateResult {
+    const current = (this.getAttribute("theme") as Theme) ?? "classic";
+    const themes: { id: Theme; label: string; colors: [string, string, string] }[] = [
+      { id: "classic", label: this._t("theme_classic"), colors: ["#ffffff", "#e9e9eb", "#0a84ff"] },
+      { id: "green", label: this._t("theme_green"), colors: ["#efeae2", "#ffffff", "#d9fdd3"] },
+      { id: "midnight", label: this._t("theme_midnight"), colors: ["#0d0f1a", "#23273d", "#8b5cff"] },
+    ];
+    return html`
+      <h2>${this._t("settings")}</h2>
+      <h3>${this._t("theme")}</h3>
+      <div class="theme-row">
+        ${themes.map(
+          (theme) => html`<button
+            class="theme-swatch ${current === theme.id ? "selected" : ""}"
+            style="background:${theme.colors[0]};color:${theme.id === "midnight" ? "#eef0ff" : "#111"}"
+            @click=${() => this._setTheme(theme.id)}
+          >
+            <div class="demo"><i style="background:${theme.colors[1]}"></i><i style="background:${theme.colors[2]}"></i></div>
+            ${theme.label}
+          </button>`,
+        )}
+      </div>
+    `;
+  }
+}
+
+if (!customElements.get("family-chat-panel")) {
+  customElements.define("family-chat-panel", FamilyChatPanel);
+}
