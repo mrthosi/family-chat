@@ -1,0 +1,254 @@
+"""Phone notifications for new messages.
+
+Family Chat never pushes to phones directly. It calls a notification script
+(by default ``script.announce``) which owns routing, do-not-disturb, quiet
+hours and logging. This module builds that call and handles the reply and
+mark-as-read buttons of the notification.
+"""
+
+from __future__ import annotations
+
+import logging
+import time
+from typing import Any
+
+from homeassistant.core import Event, HomeAssistant, callback
+
+from .const import (
+    KIND_DIRECT,
+    KIND_SYSTEM,
+    KIND_WALL,
+    NOTIFICATION_ACTION_READ,
+    NOTIFICATION_ACTION_REPLY,
+    NOTIFICATION_BURST_SECONDS,
+    NOTIFICATION_TAG_PREFIX,
+    PANEL_URL_PATH,
+    PUSH_IMAGE_TTL_SECONDS,
+    URL_PUSH_IMAGE,
+)
+from .manager import ChatError, ChatManager
+from .media import LinkSigner
+from .store import Conversation
+
+_LOGGER = logging.getLogger(__name__)
+
+EVENT_NOTIFICATION_ACTION = "mobile_app_notification_action"
+
+# Strings that end up on the phone. The UI itself is translated in the
+# frontend; these are the few texts the backend has to produce.
+STRINGS: dict[str, dict[str, str]] = {
+    "en": {
+        "photo": "📷 Photo",
+        "video": "🎥 Video",
+        "file": "📎 File",
+        "wall": "Family wall",
+        "reply": "Reply",
+        "mark_read": "Mark as read",
+    },
+    "hu": {
+        "photo": "📷 Fénykép",
+        "video": "🎥 Videó",
+        "file": "📎 Fájl",
+        "wall": "Családi fal",
+        "reply": "Válasz",
+        "mark_read": "Olvasottnak jelöl",
+    },
+}
+
+
+def strings_for(language: str | None) -> dict[str, str]:
+    """Return notification strings for a language, falling back to English."""
+    base = (language or "en").split("-")[0].lower()
+    return STRINGS.get(base, STRINGS["en"])
+
+
+def describe_attachments(attachments: list[dict[str, Any]], strings: dict[str, str]) -> str:
+    """Return a short text for a message that has attachments."""
+    if not attachments:
+        return ""
+    mime = attachments[0]["mime"]
+    if mime.startswith("image/"):
+        label = strings["photo"]
+    elif mime.startswith("video/"):
+        label = strings["video"]
+    else:
+        label = strings["file"]
+    return f"{label} ×{len(attachments)}" if len(attachments) > 1 else label
+
+
+class Notifier:
+    """Sends notifications through the configured script."""
+
+    def __init__(
+        self,
+        hass: HomeAssistant,
+        manager: ChatManager,
+        signer: LinkSigner,
+        script_entity_id: str,
+        clear_on_read: bool,
+    ) -> None:
+        """Initialise the notifier."""
+        self.hass = hass
+        self.manager = manager
+        self.signer = signer
+        self.script_entity_id = script_entity_id
+        self.clear_on_read = clear_on_read
+        # (user_id, conversation_id) -> time of the last notification
+        self._last_sent: dict[tuple[str, str], float] = {}
+        self._unsub: Any = None
+
+    @callback
+    def async_start(self) -> None:
+        """Hook into the manager and listen for notification buttons."""
+        self.manager.message_listeners.append(self.async_on_message)
+        self.manager.read_listeners.append(self.async_on_read)
+        self._unsub = self.hass.bus.async_listen(EVENT_NOTIFICATION_ACTION, self._async_on_action)
+
+    @callback
+    def async_stop(self) -> None:
+        """Stop listening."""
+        if self._unsub:
+            self._unsub()
+            self._unsub = None
+
+    @property
+    def _script(self) -> tuple[str, str] | None:
+        domain, _, service = self.script_entity_id.partition(".")
+        if not domain or not service:
+            return None
+        return domain, service
+
+    @staticmethod
+    def tag_for(conversation_id: str) -> str:
+        """Return the notification tag of a conversation."""
+        return f"{NOTIFICATION_TAG_PREFIX}{conversation_id}"
+
+    def _title(self, conversation: Conversation, sender_id: str, strings: dict[str, str]) -> str:
+        sender = self.manager.display_name(sender_id)
+        if conversation.kind in (KIND_DIRECT, KIND_SYSTEM):
+            return sender
+        group = strings["wall"] if conversation.kind == KIND_WALL else (conversation.name or "")
+        return f"{sender} ({group})" if group else sender
+
+    def _image_url(self, message: dict[str, Any]) -> str | None:
+        for attachment in message.get("attachments", []):
+            if attachment["has_thumb"] or attachment["mime"] in ("image/jpeg", "image/png", "image/webp"):
+                expires = int(time.time()) + PUSH_IMAGE_TTL_SECONDS
+                return URL_PUSH_IMAGE.format(
+                    attachment_id=attachment["id"],
+                    expires=expires,
+                    signature=self.signer.sign(attachment["id"], expires),
+                )
+        return None
+
+    async def build_payload(
+        self, conversation: Conversation, message: dict[str, Any], recipient_id: str
+    ) -> dict[str, Any] | None:
+        """Return the script data for one recipient, or None to skip."""
+        participant = self.manager.participants.get(recipient_id)
+        if participant is None:
+            return None
+        strings = strings_for(await self.manager.async_language_for(recipient_id))
+        text = message["text"] or describe_attachments(message["attachments"], strings)
+        if message["text"] and message["attachments"]:
+            text = f"{describe_attachments(message['attachments'], strings)} {text}"
+        key = (recipient_id, conversation.id)
+        now = time.monotonic()
+        in_burst = now - self._last_sent.get(key, -1e9) < NOTIFICATION_BURST_SECONDS
+        self._last_sent[key] = now
+        payload: dict[str, Any] = {
+            "message": f"{self._title(conversation, message['sender_id'], strings)}: {text}",
+            "notification_type": "chat_private"
+            if conversation.kind in (KIND_DIRECT, KIND_SYSTEM)
+            else "chat_group",
+            "to": [participant.person_entity_id],
+            "speaker": False,
+            "url": f"/{PANEL_URL_PATH}/{conversation.id}",
+            "tag": self.tag_for(conversation.id),
+            "alert_once": in_burst,
+        }
+        if conversation.kind != KIND_SYSTEM:
+            payload["notification_actions"] = [
+                {
+                    "action": f"{NOTIFICATION_ACTION_REPLY}{conversation.id}",
+                    "title": strings["reply"],
+                    "behavior": "textInput",
+                },
+                {
+                    "action": f"{NOTIFICATION_ACTION_READ}{conversation.id}",
+                    "title": strings["mark_read"],
+                },
+            ]
+        if image := self._image_url(message):
+            payload["image"] = image
+        return payload
+
+    async def async_on_message(self, conversation: Conversation, message: dict[str, Any]) -> None:
+        """Notify every member who is not the sender, not muted and not looking."""
+        script = self._script
+        if script is None or not self.hass.services.has_service(*script):
+            _LOGGER.debug("Notification script %s is not available", self.script_entity_id)
+            return
+        for member in conversation.members.values():
+            if (
+                not member.active
+                or member.muted
+                or member.user_id == message["sender_id"]
+                or self.manager.is_viewing(member.user_id, conversation.id)
+            ):
+                continue
+            payload = await self.build_payload(conversation, message, member.user_id)
+            if payload is None:
+                continue
+            await self._call(script, payload)
+
+    async def _call(self, script: tuple[str, str], payload: dict[str, Any]) -> None:
+        try:
+            await self.hass.services.async_call(*script, payload, blocking=False)
+        except Exception:  # Delivery problems must not affect the chat.
+            _LOGGER.exception("Calling %s failed", self.script_entity_id)
+
+    @callback
+    def async_on_read(self, conversation_id: str, user_id: str) -> None:
+        """Remove the conversation's notification after it was read elsewhere."""
+        key = (user_id, conversation_id)
+        if key not in self._last_sent:
+            return
+        del self._last_sent[key]
+        script = self._script
+        participant = self.manager.participants.get(user_id)
+        if not self.clear_on_read or script is None or participant is None:
+            return
+        if not self.hass.services.has_service(*script):
+            return
+        self.hass.async_create_task(
+            self._call(
+                script,
+                {
+                    "message": "clear_notification",
+                    "notification_type": "chat_private",
+                    "to": [participant.person_entity_id],
+                    "speaker": False,
+                    "tag": self.tag_for(conversation_id),
+                },
+            )
+        )
+
+    async def _async_on_action(self, event: Event) -> None:
+        """Handle the Reply and Mark as read buttons."""
+        action = str(event.data.get("action", ""))
+        user_id = event.context.user_id
+        if not user_id or not action.startswith((NOTIFICATION_ACTION_REPLY, NOTIFICATION_ACTION_READ)):
+            return
+        try:
+            if action.startswith(NOTIFICATION_ACTION_REPLY):
+                conversation_id = action.removeprefix(NOTIFICATION_ACTION_REPLY)
+                reply = str(event.data.get("reply_text") or "").strip()
+                if reply:
+                    await self.manager.async_send_message(user_id, conversation_id, reply)
+                await self.manager.async_mark_read(user_id, conversation_id)
+            else:
+                conversation_id = action.removeprefix(NOTIFICATION_ACTION_READ)
+                await self.manager.async_mark_read(user_id, conversation_id)
+        except ChatError as err:
+            _LOGGER.warning("Ignoring notification action %s: %s", action, err)

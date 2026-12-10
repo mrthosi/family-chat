@@ -1,0 +1,254 @@
+"""Family Chat: a private messenger for the household, built into Home Assistant."""
+
+from __future__ import annotations
+
+from datetime import timedelta
+import json
+import logging
+from pathlib import Path
+from typing import Any
+
+from homeassistant.components import frontend, panel_custom
+from homeassistant.components.http import StaticPathConfig
+from homeassistant.config_entries import ConfigEntry
+from homeassistant.const import Platform
+from homeassistant.core import HomeAssistant, ServiceCall, ServiceResponse, SupportsResponse
+from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
+from homeassistant.helpers import config_validation as cv
+from homeassistant.helpers.event import async_track_time_interval
+import voluptuous as vol
+
+from .const import (
+    CONF_CLEAR_ON_READ,
+    CONF_EXCLUDED_USERS,
+    CONF_MAX_UPLOAD_MB,
+    CONF_NOTIFY_SCRIPT,
+    CONF_RETENTION_DAYS,
+    CONF_SYSTEM_NAME,
+    DATA_DIR,
+    DB_FILENAME,
+    DEFAULT_CLEAR_ON_READ,
+    DEFAULT_MAX_UPLOAD_MB,
+    DEFAULT_NOTIFY_SCRIPT,
+    DEFAULT_RETENTION_DAYS,
+    DEFAULT_SYSTEM_NAME,
+    DOMAIN,
+    MEDIA_DIR,
+    NAME,
+    PANEL_ELEMENT,
+    PANEL_FILENAME,
+    PANEL_ICON,
+    PANEL_URL_PATH,
+    SERVICE_SEND_MESSAGE,
+    STATIC_URL,
+    WALL_CONVERSATION_ID,
+)
+from .http import async_register_views
+from .manager import ChatError, ChatManager
+from .media import LinkSigner, MediaStore
+from .models import FamilyChatData
+from .notify import Notifier
+from .store import ChatStore
+from .websocket_api import async_register_commands
+
+_LOGGER = logging.getLogger(__name__)
+
+PLATFORMS: list[Platform] = [Platform.SENSOR]
+CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
+
+SEND_MESSAGE_SCHEMA = vol.Schema(
+    {
+        vol.Exclusive("to", "target"): vol.All(cv.ensure_list, [cv.string]),
+        vol.Exclusive("conversation_id", "target"): cv.string,
+        vol.Required("message"): cv.string,
+    }
+)
+
+# Views and commands can only be registered once per Home Assistant run.
+_GLOBALS_REGISTERED = "family_chat_globals_registered"
+
+
+def _options(entry: ConfigEntry) -> dict[str, Any]:
+    return {
+        CONF_EXCLUDED_USERS: entry.options.get(CONF_EXCLUDED_USERS, []),
+        CONF_NOTIFY_SCRIPT: entry.options.get(CONF_NOTIFY_SCRIPT, DEFAULT_NOTIFY_SCRIPT),
+        CONF_RETENTION_DAYS: entry.options.get(CONF_RETENTION_DAYS, DEFAULT_RETENTION_DAYS),
+        CONF_MAX_UPLOAD_MB: entry.options.get(CONF_MAX_UPLOAD_MB, DEFAULT_MAX_UPLOAD_MB),
+        CONF_SYSTEM_NAME: entry.options.get(CONF_SYSTEM_NAME, DEFAULT_SYSTEM_NAME),
+        CONF_CLEAR_ON_READ: entry.options.get(CONF_CLEAR_ON_READ, DEFAULT_CLEAR_ON_READ),
+    }
+
+
+def _frontend_version() -> str:
+    manifest = json.loads((Path(__file__).parent / "manifest.json").read_text())
+    return str(manifest.get("version", "0"))
+
+
+async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+    """Set up Family Chat from a config entry."""
+    options = _options(entry)
+    data_dir = Path(hass.config.path(DATA_DIR))
+    store = ChatStore(str(data_dir / DB_FILENAME))
+    media = MediaStore(data_dir / MEDIA_DIR)
+
+    def _prepare() -> bytes:
+        data_dir.mkdir(parents=True, exist_ok=True)
+        data_dir.chmod(0o700)
+        media.ensure()
+        media.cleanup_partials()
+        store.open()
+        return LinkSigner.load_or_create_secret(data_dir / "link.key")
+
+    try:
+        secret = await hass.async_add_executor_job(_prepare)
+    except OSError as err:
+        _LOGGER.error("Cannot open Family Chat storage in %s: %s", data_dir, err)
+        return False
+
+    signer = LinkSigner(secret)
+    manager = ChatManager(
+        hass,
+        store,
+        excluded_users=options[CONF_EXCLUDED_USERS],
+        system_name=options[CONF_SYSTEM_NAME],
+    )
+    notifier = Notifier(hass, manager, signer, options[CONF_NOTIFY_SCRIPT], options[CONF_CLEAR_ON_READ])
+    hass.data[DOMAIN] = FamilyChatData(
+        manager=manager,
+        media=media,
+        signer=signer,
+        notifier=notifier,
+        max_upload_bytes=int(options[CONF_MAX_UPLOAD_MB]) * 1024 * 1024,
+        options=options,
+    )
+
+    await manager.async_start()
+    notifier.async_start()
+
+    if not hass.data.get(_GLOBALS_REGISTERED):
+        hass.data[_GLOBALS_REGISTERED] = True
+        async_register_views(hass)
+        async_register_commands(hass)
+        await hass.http.async_register_static_paths(
+            [StaticPathConfig(STATIC_URL, str(Path(__file__).parent / "frontend"), False)]
+        )
+    await _async_register_panel(hass)
+    _register_services(hass)
+
+    async def _purge(_now: Any = None) -> None:
+        removed = await manager.async_purge(int(options[CONF_RETENTION_DAYS]))
+        if removed:
+            await hass.async_add_executor_job(media.delete, removed)
+            _LOGGER.debug("Removed %d expired attachments", len(removed))
+
+    entry.async_on_unload(async_track_time_interval(hass, _purge, timedelta(hours=6)))
+    entry.async_create_background_task(hass, _purge(), "family_chat_purge")
+    entry.async_on_unload(entry.add_update_listener(_async_reload))
+
+    await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    return True
+
+
+async def _async_register_panel(hass: HomeAssistant) -> None:
+    if PANEL_URL_PATH in hass.data.get(frontend.DATA_PANELS, {}):
+        return
+    await panel_custom.async_register_panel(
+        hass,
+        frontend_url_path=PANEL_URL_PATH,
+        webcomponent_name=PANEL_ELEMENT,
+        sidebar_title=NAME,
+        sidebar_icon=PANEL_ICON,
+        module_url=f"{STATIC_URL}/{PANEL_FILENAME}?v={await hass.async_add_executor_job(_frontend_version)}",
+        embed_iframe=False,
+        require_admin=False,
+    )
+
+
+def _register_services(hass: HomeAssistant) -> None:
+    if hass.services.has_service(DOMAIN, SERVICE_SEND_MESSAGE):
+        return
+
+    async def send_message(call: ServiceCall) -> ServiceResponse:
+        """Send a message from an automation or script.
+
+        When called by a chat participant from the UI the message is sent as
+        that person; otherwise it comes from the virtual "Home" sender.
+        """
+        data: FamilyChatData | None = hass.data.get(DOMAIN)
+        if data is None:
+            raise HomeAssistantError("Family Chat is not loaded")
+        manager = data.manager
+        caller = call.context.user_id
+        as_user = caller if caller and manager.is_participant(caller) else None
+        text = call.data["message"]
+        targets: list[str] = []
+        if conversation_id := call.data.get("conversation_id"):
+            targets = [conversation_id]
+        else:
+            recipients = call.data.get("to") or ["wall"]
+            for recipient in recipients:
+                if recipient in ("wall", "family", "all"):
+                    targets.append(WALL_CONVERSATION_ID)
+                    continue
+                user_id = _resolve_user(manager, recipient)
+                if user_id is None:
+                    raise ServiceValidationError(f"Unknown recipient: {recipient}")
+                if as_user and as_user != user_id:
+                    conversation = await manager.async_open_direct(as_user, user_id)
+                    targets.append(conversation["id"])
+                else:
+                    targets.append(await manager.async_system_conversation(user_id))
+        sent = []
+        try:
+            for target in dict.fromkeys(targets):
+                if as_user:
+                    message = await manager.async_send_message(as_user, target, text)
+                else:
+                    message = await manager.async_send_system_message(target, text)
+                sent.append({"conversation_id": target, "message_id": message["id"]})
+        except ChatError as err:
+            raise ServiceValidationError(str(err)) from err
+        return {"messages": sent}
+
+    hass.services.async_register(
+        DOMAIN,
+        SERVICE_SEND_MESSAGE,
+        send_message,
+        schema=SEND_MESSAGE_SCHEMA,
+        supports_response=SupportsResponse.OPTIONAL,
+    )
+
+
+def _resolve_user(manager: ChatManager, recipient: str) -> str | None:
+    """Accept a person entity id, a user id or a display name."""
+    recipient = recipient.strip()
+    for participant in manager.participants.values():
+        if (
+            recipient
+            in (
+                participant.person_entity_id,
+                participant.user_id,
+            )
+            or recipient.casefold() == participant.name.casefold()
+        ):
+            return participant.user_id
+    return None
+
+
+async def _async_reload(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    await hass.config_entries.async_reload(entry.entry_id)
+
+
+async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+    """Unload a config entry. Data on disk is kept."""
+    unloaded = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+    if not unloaded:
+        return False
+    data: FamilyChatData | None = hass.data.pop(DOMAIN, None)
+    if data is not None:
+        data.notifier.async_stop()
+        data.manager.async_stop()
+        await hass.async_add_executor_job(data.manager.store.close)
+    frontend.async_remove_panel(hass, PANEL_URL_PATH, warn_if_unknown=False)
+    hass.services.async_remove(DOMAIN, SERVICE_SEND_MESSAGE)
+    return True

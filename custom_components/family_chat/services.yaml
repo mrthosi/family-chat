@@ -1,0 +1,17 @@
+send_message:
+  fields:
+    to:
+      example: "person.lili"
+      selector:
+        entity:
+          domain: person
+          multiple: true
+    conversation_id:
+      selector:
+        text:
+    message:
+      required: true
+      example: "The car is fully charged."
+      selector:
+        text:
+          multiline: true

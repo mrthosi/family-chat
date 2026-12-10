@@ -1,0 +1,120 @@
+import type { Bootstrap, Conversation, HomeAssistant, LiveEvent, Message, Theme } from "./types";
+
+/** Thin typed wrapper around the family_chat WebSocket commands. */
+export class ChatApi {
+  constructor(private hass: () => HomeAssistant) {}
+
+  private call<T>(type: string, data: Record<string, unknown> = {}): Promise<T> {
+    return this.hass().connection.sendMessagePromise<T>({ type: `family_chat/${type}`, ...data });
+  }
+
+  bootstrap(): Promise<Bootstrap> {
+    return this.call("bootstrap");
+  }
+
+  /** Subscribe to live updates. Resolves with the unsubscribe function. */
+  subscribe(language: string, onEvent: (event: LiveEvent) => void): Promise<() => Promise<void>> {
+    return this.hass().connection.subscribeMessage<LiveEvent>(onEvent, {
+      type: "family_chat/subscribe",
+      language,
+    });
+  }
+
+  /** Tell the server which conversation is visible, to suppress its pushes. */
+  viewing(conversationId: string | null): Promise<void> {
+    return this.call("viewing", { conversation_id: conversationId });
+  }
+
+  conversations(): Promise<Conversation[]> {
+    return this.call("conversations/list");
+  }
+
+  conversation(conversationId: string): Promise<Conversation> {
+    return this.call("conversations/get", { conversation_id: conversationId });
+  }
+
+  messages(conversationId: string, opts: { before_id?: number; after_id?: number; limit?: number } = {}): Promise<Message[]> {
+    return this.call("messages/list", { conversation_id: conversationId, ...opts });
+  }
+
+  send(conversationId: string, text: string, replyTo: number | null, attachmentIds: string[]): Promise<Message> {
+    return this.call("messages/send", {
+      conversation_id: conversationId,
+      text,
+      reply_to: replyTo,
+      attachment_ids: attachmentIds,
+    });
+  }
+
+  react(conversationId: string, messageId: number, emoji: string | null): Promise<void> {
+    return this.call("messages/react", { conversation_id: conversationId, message_id: messageId, emoji });
+  }
+
+  markRead(conversationId: string, messageId?: number): Promise<{ last_read_id: number }> {
+    return this.call("messages/read", {
+      conversation_id: conversationId,
+      ...(messageId ? { message_id: messageId } : {}),
+    });
+  }
+
+  typing(conversationId: string): Promise<void> {
+    return this.call("typing", { conversation_id: conversationId });
+  }
+
+  openDirect(userId: string): Promise<Conversation> {
+    return this.call("direct/open", { user_id: userId });
+  }
+
+  createGroup(name: string, members: string[]): Promise<Conversation> {
+    return this.call("groups/create", { name, members });
+  }
+
+  updateGroup(conversationId: string, changes: { name?: string; add_members?: string[] }): Promise<Conversation> {
+    return this.call("groups/update", { conversation_id: conversationId, ...changes });
+  }
+
+  leaveGroup(conversationId: string): Promise<void> {
+    return this.call("groups/leave", { conversation_id: conversationId });
+  }
+
+  deleteGroup(conversationId: string): Promise<void> {
+    return this.call("groups/delete", { conversation_id: conversationId });
+  }
+
+  mute(conversationId: string, muted: boolean): Promise<void> {
+    return this.call("conversations/mute", { conversation_id: conversationId, muted });
+  }
+
+  setTheme(theme: Theme): Promise<void> {
+    return this.call("prefs/set", { theme });
+  }
+
+  /** Upload a file (and optional JPEG thumbnail) into a conversation. */
+  async upload(
+    conversationId: string,
+    file: Blob,
+    filename: string,
+    meta: { width?: number; height?: number; duration?: number; thumbnail?: Blob },
+  ): Promise<{ id: string }> {
+    const form = new FormData();
+    // Text fields must come before the files: the server authorises the
+    // upload before it accepts any bytes.
+    form.append("conversation_id", conversationId);
+    if (meta.width) form.append("width", String(Math.round(meta.width)));
+    if (meta.height) form.append("height", String(Math.round(meta.height)));
+    if (meta.duration) form.append("duration", String(meta.duration));
+    if (meta.thumbnail) form.append("thumbnail", meta.thumbnail, "thumb.jpg");
+    form.append("file", file, filename);
+    const response = await this.hass().fetchWithAuth("/api/family_chat/upload", { method: "POST", body: form });
+    if (!response.ok) {
+      let code = String(response.status);
+      try {
+        code = (await response.json()).error ?? code;
+      } catch {
+        // Keep the status code.
+      }
+      throw new Error(code);
+    }
+    return response.json();
+  }
+}

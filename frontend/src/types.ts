@@ -1,0 +1,96 @@
+// Shapes returned by the family_chat WebSocket API.
+
+export interface Participant {
+  user_id: string;
+  name: string;
+  person: string | null;
+  picture: string | null;
+}
+
+export interface Member {
+  user_id: string;
+  joined_at: number;
+  left_at: number | null;
+  muted: boolean;
+  last_read_id: number;
+}
+
+export interface Attachment {
+  id: string;
+  mime: string;
+  size: number;
+  filename: string;
+  width: number | null;
+  height: number | null;
+  duration: number | null;
+  has_thumb: boolean;
+  url?: string;
+  thumb_url?: string;
+}
+
+export interface Message {
+  id: number;
+  conversation_id: string;
+  sender_id: string;
+  created_at: number;
+  text: string;
+  reply_to: number | null;
+  edited_at: number | null;
+  deleted: boolean;
+  reactions: Record<string, string>;
+  attachments: Attachment[];
+}
+
+export type ConversationKind = "direct" | "group" | "wall" | "system";
+
+export interface Conversation {
+  id: string;
+  kind: ConversationKind;
+  name: string | null;
+  created_by: string | null;
+  created_at: number;
+  updated_at: number;
+  members: Member[];
+  unread: number;
+  last_message: Message | null;
+}
+
+export interface Bootstrap {
+  me: string;
+  is_admin: boolean;
+  participants: Participant[];
+  online: string[];
+  conversations: Conversation[];
+  prefs: { theme?: Theme; language?: string };
+}
+
+export type Theme = "classic" | "green" | "midnight";
+
+export type LiveEvent =
+  | { type: "message"; conversation_id: string; message: Message }
+  | { type: "reaction"; conversation_id: string; message_id: number; user_id: string; emoji: string | null }
+  | { type: "read"; conversation_id: string; user_id: string; last_read_id: number }
+  | { type: "typing"; conversation_id: string; user_id: string }
+  | { type: "presence"; user_id: string; online: boolean }
+  | { type: "participants"; participants: Participant[] }
+  | { type: "conversation_changed"; conversation_id: string }
+  | { type: "conversation_removed"; conversation_id: string };
+
+// The subset of the Home Assistant frontend object this panel uses.
+export interface HomeAssistant {
+  connection: {
+    sendMessagePromise<T>(msg: Record<string, unknown>): Promise<T>;
+    subscribeMessage<T>(
+      callback: (msg: T) => void,
+      msg: Record<string, unknown>,
+    ): Promise<() => Promise<void>>;
+    addEventListener(event: string, cb: () => void): void;
+    removeEventListener(event: string, cb: () => void): void;
+  };
+  language: string;
+  locale?: { language: string };
+  themes?: { darkMode?: boolean };
+  user?: { id: string; name: string; is_admin: boolean };
+  fetchWithAuth(path: string, init?: RequestInit): Promise<Response>;
+  hassUrl(path?: string): string;
+}
