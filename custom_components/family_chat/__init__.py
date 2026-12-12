@@ -114,6 +114,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         store,
         excluded_users=options[CONF_EXCLUDED_USERS],
         system_name=options[CONF_SYSTEM_NAME],
+        media=media,
     )
     notifier = Notifier(
         hass,

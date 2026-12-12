@@ -37,6 +37,7 @@ export interface Message {
   reply_to: number | null;
   edited_at: number | null;
   deleted: boolean;
+  extra: { forwarded?: boolean } | null;
   reactions: Record<string, string>;
   attachments: Attachment[];
 }
@@ -68,6 +69,7 @@ export type Theme = "classic" | "green" | "midnight";
 
 export type LiveEvent =
   | { type: "message"; conversation_id: string; message: Message }
+  | { type: "message_updated"; conversation_id: string; message: Message }
   | { type: "reaction"; conversation_id: string; message_id: number; user_id: string; emoji: string | null }
   | { type: "read"; conversation_id: string; user_id: string; last_read_id: number }
   | { type: "typing"; conversation_id: string; user_id: string }

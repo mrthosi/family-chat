@@ -59,6 +59,8 @@ MAX_ATTACHMENTS_PER_MESSAGE: Final = 10
 MAX_PAGE_SIZE: Final = 100
 DEFAULT_PAGE_SIZE: Final = 40
 MAX_REACTION_LENGTH: Final = 16
+# Own messages can be edited for this long after sending.
+EDIT_WINDOW_SECONDS: Final = 15 * 60
 
 # Notification behaviour
 NOTIFICATION_ACTION_REPLY: Final = "FAMILY_CHAT_REPLY_"

@@ -98,6 +98,9 @@ def async_register_commands(hass: HomeAssistant) -> None:
         ws_list_messages,
         ws_send_message,
         ws_react,
+        ws_edit_message,
+        ws_delete_message,
+        ws_forward_message,
         ws_mark_read,
         ws_typing,
         ws_open_direct,
@@ -135,7 +138,7 @@ async def ws_subscribe(hass, connection, msg, data: FamilyChatData) -> None:
 
     @callback
     def forward(payload: dict[str, Any]) -> None:
-        if payload.get("type") == "message":
+        if payload.get("type") in ("message", "message_updated"):
             payload = {**payload, "message": sign_attachments(hass, connection, payload["message"])}
         connection.send_message(websocket_api.event_message(msg_id, payload))
 
@@ -242,6 +245,59 @@ async def ws_send_message(hass, connection, msg, data: FamilyChatData) -> None:
         msg["text"],
         msg.get("reply_to"),
         msg["attachment_ids"],
+    )
+    connection.send_result(msg["id"], sign_attachments(hass, connection, message))
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "family_chat/messages/edit",
+        vol.Required("conversation_id"): str,
+        vol.Required("message_id"): vol.Coerce(int),
+        vol.Required("text"): str,
+    }
+)
+@websocket_api.async_response
+@_chat_command
+async def ws_edit_message(hass, connection, msg, data: FamilyChatData) -> None:
+    """Edit an own message."""
+    message = await data.manager.async_edit_message(
+        connection.user.id, msg["conversation_id"], msg["message_id"], msg["text"]
+    )
+    connection.send_result(msg["id"], sign_attachments(hass, connection, message))
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "family_chat/messages/delete",
+        vol.Required("conversation_id"): str,
+        vol.Required("message_id"): vol.Coerce(int),
+    }
+)
+@websocket_api.async_response
+@_chat_command
+async def ws_delete_message(hass, connection, msg, data: FamilyChatData) -> None:
+    """Delete an own message for everyone."""
+    message = await data.manager.async_delete_message(
+        connection.user.id, msg["conversation_id"], msg["message_id"]
+    )
+    connection.send_result(msg["id"], message)
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "family_chat/messages/forward",
+        vol.Required("conversation_id"): str,
+        vol.Required("message_id"): vol.Coerce(int),
+        vol.Required("target_id"): str,
+    }
+)
+@websocket_api.async_response
+@_chat_command
+async def ws_forward_message(hass, connection, msg, data: FamilyChatData) -> None:
+    """Forward a message to another conversation."""
+    message = await data.manager.async_forward_message(
+        connection.user.id, msg["conversation_id"], msg["message_id"], msg["target_id"]
     )
     connection.send_result(msg["id"], sign_attachments(hass, connection, message))
 
