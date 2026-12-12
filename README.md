@@ -15,6 +15,9 @@ their phone.
 - Direct chats, groups and a family wall that includes everyone
 - Replies, emoji reactions, read receipts, typing indicator, online status
 - Photos, videos and files; take a photo or video straight from the composer
+- Edit, delete and forward messages; paste images from the clipboard
+- Long-press a chat in the list to mark it read or unread, mute it, or hide it
+  from your own list (messages are kept; it comes back with the next message)
 - Phone notifications with a **Reply** button, delivered through your own
   notification script (default `script.announce`), so do-not-disturb, quiet
   hours and routing stay in one place

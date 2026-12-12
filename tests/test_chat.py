@@ -523,3 +523,46 @@ async def test_forward_requires_membership_of_both(
         },
     )
     assert result["error"]["code"] == "not_found"
+
+
+async def test_hide_and_mark_unread(
+    hass: HomeAssistant,
+    setup_chat,
+    hass_ws_client,
+    hass_read_only_user: MockUser,
+    hass_read_only_access_token: str,
+) -> None:
+    """Hiding is per user and undone by a new message; unread is a flag."""
+    admin = await _ws(hass_ws_client, hass)
+    kid = await _ws(hass_ws_client, hass, hass_read_only_access_token)
+    hidden = await _cmd(
+        admin, {"type": "family_chat/conversations/hide", "conversation_id": WALL_CONVERSATION_ID}
+    )
+    assert hidden["error"]["code"] == "forbidden"
+
+    opened = await _cmd(admin, {"type": "family_chat/direct/open", "user_id": hass_read_only_user.id})
+    cid = opened["result"]["id"]
+    await _cmd(admin, {"type": "family_chat/messages/send", "conversation_id": cid, "text": "Hi"})
+
+    assert (await _cmd(kid, {"type": "family_chat/conversations/hide", "conversation_id": cid}))["success"]
+    convs = (await _cmd(kid, {"type": "family_chat/conversations/list"}))["result"]
+    conv = next(c for c in convs if c["id"] == cid)
+    assert conv["hidden"] and conv["unread"] == 0
+    assert (await get_data(hass).manager.async_total_unread(hass_read_only_user.id)) == 0
+
+    # Admin still sees it; a new message brings it back for the kid.
+    get = {"type": "family_chat/conversations/get", "conversation_id": cid}
+    admin_conv = (await _cmd(admin, get))["result"]
+    assert not admin_conv["hidden"]
+    assert all("hidden" not in m for m in admin_conv["members"])
+    await _cmd(admin, {"type": "family_chat/messages/send", "conversation_id": cid, "text": "Back"})
+    conv = (await _cmd(kid, {"type": "family_chat/conversations/get", "conversation_id": cid}))["result"]
+    assert not conv["hidden"] and conv["unread"] == 2
+
+    assert (await _cmd(kid, {"type": "family_chat/messages/read", "conversation_id": cid}))["success"]
+    assert (await _cmd(kid, {"type": "family_chat/messages/unread", "conversation_id": cid}))["success"]
+    conv = (await _cmd(kid, {"type": "family_chat/conversations/get", "conversation_id": cid}))["result"]
+    assert conv["unread"] == 1 and conv["marked_unread"]
+    assert (await _cmd(kid, {"type": "family_chat/messages/read", "conversation_id": cid}))["success"]
+    conv = (await _cmd(kid, {"type": "family_chat/conversations/get", "conversation_id": cid}))["result"]
+    assert conv["unread"] == 0

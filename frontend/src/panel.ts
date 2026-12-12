@@ -85,6 +85,7 @@ export class FamilyChatPanel extends LitElement {
     _draft: { state: true },
     _sheet: { state: true },
     _context: { state: true },
+    _convMenu: { state: true },
     _viewer: { state: true },
     _toast: { state: true },
     _hasOlder: { state: true },
@@ -108,6 +109,8 @@ export class FamilyChatPanel extends LitElement {
   private _draft = "";
   private _sheet: Sheet | null = null;
   private _context: Message | null = null;
+  private _convMenu: Conversation | null = null;
+  private _suppressRowClick = false;
   private _viewer: Attachment | null = null;
   private _toast: string | null = null;
 
@@ -273,7 +276,7 @@ export class FamilyChatPanel extends LitElement {
   }
 
   private _sortedConversations(): Conversation[] {
-    return [...this._conversations.values()].sort((a, b) => {
+    return [...this._conversations.values()].filter((c) => !c.hidden).sort((a, b) => {
       // The family wall stays on top; the rest by latest activity.
       if (a.kind === "wall") return -1;
       if (b.kind === "wall") return 1;
@@ -356,6 +359,7 @@ export class FamilyChatPanel extends LitElement {
         this._updateConversation(event.conversation_id, (c) => ({
           ...c,
           unread: event.user_id === this._me ? 0 : c.unread,
+          marked_unread: event.user_id === this._me ? false : c.marked_unread,
           members: c.members.map((m) =>
             m.user_id === event.user_id ? { ...m, last_read_id: event.last_read_id } : m,
           ),
@@ -414,6 +418,8 @@ export class FamilyChatPanel extends LitElement {
       last_message: message,
       updated_at: message.created_at,
       unread: mine || viewing ? 0 : c.unread + 1,
+      hidden: false,
+      marked_unread: mine || viewing ? false : c.marked_unread,
     }));
     if (viewing && !mine) void this._markRead(id, message.id);
     if (mine) this._stickToBottom = true;
@@ -474,7 +480,7 @@ export class FamilyChatPanel extends LitElement {
     const conversation = this._conversations.get(id);
     if (!conversation || document.visibilityState !== "visible") return;
     if (!messageId && conversation.unread === 0) return;
-    this._updateConversation(id, (c) => ({ ...c, unread: 0 }));
+    this._updateConversation(id, (c) => ({ ...c, unread: 0, marked_unread: false }));
     await this._api.markRead(id, messageId).catch(() => undefined);
   }
 
@@ -713,6 +719,77 @@ export class FamilyChatPanel extends LitElement {
     window.clearTimeout(this._longPressTimer);
   }
 
+  private _rowPressStart(conversation: Conversation, ev: PointerEvent): void {
+    if (ev.button > 0) return;
+    this._suppressRowClick = false;
+    window.clearTimeout(this._longPressTimer);
+    this._longPressTimer = window.setTimeout(() => {
+      this._suppressRowClick = true;
+      this._convMenu = conversation;
+      navigator.vibrate?.(10);
+    }, LONG_PRESS_MS);
+  }
+
+  private _rowClick(conversation: Conversation): void {
+    if (this._suppressRowClick) {
+      this._suppressRowClick = false;
+      return;
+    }
+    this._navigate(conversation.id);
+  }
+
+  private async _hideConversation(conversation: Conversation): Promise<void> {
+    this._convMenu = null;
+    this._updateConversation(conversation.id, (c) => ({ ...c, hidden: true, unread: 0 }));
+    if (this._currentId === conversation.id) this._navigate(null);
+    try {
+      await this._api.hide(conversation.id);
+      this._showToast(this._t("chat_hidden"));
+    } catch {
+      this._showToast(this._t("error"));
+      void this._refreshConversation(conversation.id);
+    }
+  }
+
+  private async _toggleUnread(conversation: Conversation): Promise<void> {
+    this._convMenu = null;
+    try {
+      if (conversation.unread) {
+        this._updateConversation(conversation.id, (c) => ({ ...c, unread: 0, marked_unread: false }));
+        await this._api.markRead(conversation.id);
+      } else {
+        this._updateConversation(conversation.id, (c) => ({ ...c, unread: 1, marked_unread: true }));
+        if (this._currentId === conversation.id) this._navigate(null);
+        await this._api.markUnread(conversation.id);
+      }
+    } catch {
+      this._showToast(this._t("error"));
+      void this._refreshConversation(conversation.id);
+    }
+  }
+
+  private async _toggleMuteFromMenu(conversation: Conversation): Promise<void> {
+    this._convMenu = null;
+    await this._api.mute(conversation.id, !this._isMuted(conversation)).catch(() => this._showToast(this._t("error")));
+  }
+
+  private _renderConversationMenu(conversation: Conversation): TemplateResult {
+    return html`<div class="context" @click=${() => (this._convMenu = null)}>
+      <div class="menu" @click=${(ev: Event) => ev.stopPropagation()}>
+        <div class="menu-title">${this._title(conversation)}</div>
+        <button @click=${() => this._toggleUnread(conversation)}>
+          ${this._t(conversation.unread ? "mark_read" : "mark_unread")}
+        </button>
+        <button @click=${() => this._toggleMuteFromMenu(conversation)}>
+          ${this._t(this._isMuted(conversation) ? "unmute" : "mute")}
+        </button>
+        ${conversation.kind !== "wall"
+          ? html`<button @click=${() => this._hideConversation(conversation)}>${this._t("hide_chat")}</button>`
+          : nothing}
+      </div>
+    </div>`;
+  }
+
   private async _setTheme(theme: Theme): Promise<void> {
     this.setAttribute("theme", theme);
     if (this._boot) this._boot = { ...this._boot, prefs: { ...this._boot.prefs, theme } };
@@ -792,6 +869,7 @@ export class FamilyChatPanel extends LitElement {
           : nothing}
       </div>
       ${this._sheet ? this._renderSheet(this._sheet) : nothing} ${this._context ? this._renderContext(this._context) : nothing}
+      ${this._convMenu ? this._renderConversationMenu(this._convMenu) : nothing}
       ${this._viewer ? this._renderViewer(this._viewer) : nothing}
       ${this._toast ? html`<div class="toast">${this._toast}</div>` : nothing}
     `;
@@ -848,7 +926,16 @@ export class FamilyChatPanel extends LitElement {
     return html`
       <button
         class="conv ${conversation.unread ? "unread" : ""} ${active ? "active" : ""}"
-        @click=${() => this._navigate(conversation.id)}
+        @click=${() => this._rowClick(conversation)}
+        @pointerdown=${(ev: PointerEvent) => this._rowPressStart(conversation, ev)}
+        @pointerup=${this._pressEnd}
+        @pointerleave=${this._pressEnd}
+        @pointercancel=${this._pressEnd}
+        @contextmenu=${(ev: Event) => {
+          ev.preventDefault();
+          this._pressEnd();
+          this._convMenu = conversation;
+        }}
       >
         ${this._conversationAvatar(conversation, 50)}
         <div class="body">
@@ -859,7 +946,11 @@ export class FamilyChatPanel extends LitElement {
           <div class="row">
             <span class="preview">${preview}</span>
             ${this._isMuted(conversation) ? html`<span class="time" style="width:16px">${icon("bellOff")}</span>` : nothing}
-            ${conversation.unread ? html`<span class="badge">${conversation.unread}</span>` : nothing}
+            ${conversation.unread
+              ? html`<span class="badge ${conversation.marked_unread && conversation.unread === 1 ? "dot" : ""}"
+                  >${conversation.marked_unread && conversation.unread === 1 ? "" : conversation.unread}</span
+                >`
+              : nothing}
           </div>
         </div>
       </button>

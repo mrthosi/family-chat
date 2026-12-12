@@ -107,3 +107,39 @@ def test_left_member_loses_access_list(store: ChatStore) -> None:
     assert store.conversations_for_user("b") == []
     store.add_member("c1", "b")
     assert [c.id for c in store.conversations_for_user("b")] == ["c1"]
+
+
+def test_hide_until_next_message(store: ChatStore) -> None:
+    """A hidden conversation counts as read and reappears on a new message."""
+    store.create_conversation("c1", "group", "G", "a", ["a", "b"], now=100)
+    store.add_message("c1", "a", "hello", now=101)
+    store.set_hidden("c1", "b", True)
+    conversation = store.get_conversation("c1")
+    assert conversation is not None
+    assert conversation.members["b"].hidden
+    assert not conversation.members["a"].hidden
+    assert store.unread_counts("b") == {}
+    store.add_message("c1", "a", "again", now=102)
+    conversation = store.get_conversation("c1")
+    assert conversation is not None
+    assert not conversation.members["b"].hidden
+    assert store.unread_counts("b") == {"c1": 2}
+
+
+def test_marked_unread(store: ChatStore) -> None:
+    """The manual unread flag counts as one until the member reads."""
+    store.create_conversation("c1", "group", "G", "a", ["a", "b"], now=100)
+    first = store.add_message("c1", "a", "hello", now=101)
+    store.mark_read("c1", "b", first)
+    assert store.unread_counts("b") == {}
+    store.set_marked_unread("c1", "b", True)
+    assert store.unread_counts("b") == {"c1": 1}
+    store.add_message("c1", "a", "more", now=102)
+    store.add_message("c1", "a", "more", now=103)
+    assert store.unread_counts("b") == {"c1": 2}
+    store.mark_read("c1", "b", first)
+    assert store.unread_counts("b") == {"c1": 2}
+    conversation = store.get_conversation("c1")
+    assert conversation is not None
+    assert not conversation.members["b"].marked_unread
+    assert conversation.members["b"].last_read_id == first
