@@ -82,7 +82,7 @@ async def test_direct_chat_flow_and_notification(
     assert len(announce_calls) == 1
     payload = announce_calls[0].data
     assert payload["notification_type"] == "chat_private"
-    assert payload["to"] == ["person.kid"]
+    assert payload["to"] == ["kid"]
     assert payload["message"] == "Admin: Szia!"
     assert payload["tag"] == f"family_chat_{conversation_id}"
     assert payload["url"] == f"/family-chat/{conversation_id}"
