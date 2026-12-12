@@ -945,6 +945,7 @@ export class FamilyChatPanel extends LitElement {
       preview = this._t("typing_one", { name: this._firstName([...typing.keys()][0]) });
     }
     const active = this._currentId === conversation.id;
+    const muted = this._isMuted(conversation);
     return html`
       <button
         class="conv ${conversation.unread ? "unread" : ""} ${active ? "active" : ""}"
@@ -963,13 +964,16 @@ export class FamilyChatPanel extends LitElement {
         <div class="body">
           <div class="row">
             <span class="name">${this._title(conversation)}</span>
+            ${muted ? html`<span class="muted-icon" title=${this._t("muted")}>${icon("bellOff")}</span>` : nothing}
             <span class="time">${last ? formatListTime(last.created_at, this._language) : ""}</span>
           </div>
           <div class="row">
             <span class="preview">${preview}</span>
-            ${this._isMuted(conversation) ? html`<span class="time" style="width:16px">${icon("bellOff")}</span>` : nothing}
             ${conversation.unread
-              ? html`<span class="badge ${conversation.marked_unread && conversation.unread === 1 ? "dot" : ""}"
+              ? html`<span
+                  class="badge ${conversation.marked_unread && conversation.unread === 1 ? "dot" : ""} ${muted
+                    ? "muted"
+                    : ""}"
                   >${conversation.marked_unread && conversation.unread === 1 ? "" : conversation.unread}</span
                 >`
               : nothing}
@@ -1005,7 +1009,12 @@ export class FamilyChatPanel extends LitElement {
         >
           ${this._conversationAvatar(conversation, 36)}
           <div style="min-width:0">
-            <div class="name">${this._title(conversation)}</div>
+            <div class="name">
+              ${this._title(conversation)}
+              ${this._isMuted(conversation)
+                ? html`<span class="muted-icon" title=${this._t("muted")}>${icon("bellOff")}</span>`
+                : nothing}
+            </div>
             ${subtitle ? html`<div class="sub">${subtitle}</div>` : nothing}
           </div>
         </button>

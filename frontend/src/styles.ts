@@ -270,6 +270,20 @@ export const layoutStyles = css`
     align-items: center;
     justify-content: center;
   }
+  .badge.muted {
+    background: var(--fc-muted);
+  }
+  .muted-icon {
+    display: inline-flex;
+    flex-shrink: 0;
+    vertical-align: -2px;
+    color: var(--fc-muted);
+  }
+  .muted-icon svg {
+    width: 16px;
+    height: 16px;
+    fill: currentColor;
+  }
   .badge.dot {
     min-width: 12px;
     width: 12px;
