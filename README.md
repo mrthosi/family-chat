@@ -43,7 +43,7 @@ action: script.announce
 data:
   message: "Anna: See you at 5"
   notification_type: chat_private   # chat_group for groups and the wall
-  to: [person.ben]
+  to: [ben]                         # object id of the person entity
   speaker: false
   url: /family-chat/<conversation_id>
   tag: family_chat_<conversation_id>

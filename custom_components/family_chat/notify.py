@@ -56,6 +56,16 @@ STRINGS: dict[str, dict[str, str]] = {
 }
 
 
+def recipient_name(person_entity_id: str) -> str:
+    """Return the recipient as the notification script expects it.
+
+    ``script.announce`` addresses people by the object id of their person
+    entity (``person.anna`` -> ``anna``); a full entity id is reported as an
+    unknown target and nothing is sent.
+    """
+    return person_entity_id.partition(".")[2] or person_entity_id
+
+
 def strings_for(language: str | None) -> dict[str, str]:
     """Return notification strings for a language, falling back to English."""
     base = (language or "en").split("-")[0].lower()
@@ -161,7 +171,7 @@ class Notifier:
             "notification_type": "chat_private"
             if conversation.kind in (KIND_DIRECT, KIND_SYSTEM)
             else "chat_group",
-            "to": [participant.person_entity_id],
+            "to": [recipient_name(participant.person_entity_id)],
             "speaker": False,
             "url": f"/{PANEL_URL_PATH}/{conversation.id}",
             "tag": self.tag_for(conversation.id),
@@ -227,7 +237,7 @@ class Notifier:
                 {
                     "message": "clear_notification",
                     "notification_type": "chat_private",
-                    "to": [participant.person_entity_id],
+                    "to": [recipient_name(participant.person_entity_id)],
                     "speaker": False,
                     "tag": self.tag_for(conversation_id),
                 },
