@@ -90,8 +90,12 @@ export const themeStyles = css`
 
 export const layoutStyles = css`
   :host {
+    /* The HA panel container has no fixed height, so size to the viewport
+       ourselves; the message list scrolls inside and the composer stays put. */
     display: block;
-    height: 100%;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
     font-family: var(--fc-font);
     color: var(--fc-text);
     background: var(--fc-bg);
@@ -126,6 +130,7 @@ export const layoutStyles = css`
     display: flex;
     flex-direction: column;
     min-width: 0;
+    min-height: 0;
     position: relative;
   }
   :host([narrow]) .pane-list {
@@ -202,6 +207,7 @@ export const layoutStyles = css`
   /* conversation list */
   .list {
     flex: 1;
+    min-height: 0;
     overflow-y: auto;
   }
   .conv {
@@ -319,6 +325,7 @@ export const layoutStyles = css`
   /* chat */
   .messages {
     flex: 1;
+    min-height: 0;
     overflow-y: auto;
     overscroll-behavior: contain;
     padding: 8px 10px 4px;
