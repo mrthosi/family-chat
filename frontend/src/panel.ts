@@ -131,16 +131,37 @@ export class FamilyChatPanel extends LitElement {
   connectedCallback(): void {
     super.connectedCallback();
     document.addEventListener("visibilitychange", this._onVisibility);
+    window.addEventListener("resize", this._fitToViewport);
+    window.visualViewport?.addEventListener("resize", this._fitToViewport);
+    this._fitToViewport();
     if (this.hass) void this._start();
   }
 
   disconnectedCallback(): void {
     super.disconnectedCallback();
     document.removeEventListener("visibilitychange", this._onVisibility);
+    window.removeEventListener("resize", this._fitToViewport);
+    window.visualViewport?.removeEventListener("resize", this._fitToViewport);
     this.hass?.connection.removeEventListener("ready", this._onReconnect);
     void this._unsubscribe?.();
     this._unsubscribe = undefined;
     window.clearInterval(this._typingTimer);
+  }
+
+  /**
+   * Size the panel to the space between its top edge and the bottom of the
+   * screen. The companion app puts a safe-area inset above the panel, so a
+   * plain 100dvh pushed the composer below the screen until something
+   * scrolled the page.
+   */
+  private _fitToViewport = (): void => {
+    const top = this.getBoundingClientRect().top + window.scrollY;
+    const height = window.innerHeight - Math.max(0, top);
+    if (height > 200) this.style.setProperty("--fc-host-height", `${Math.floor(height)}px`);
+  };
+
+  protected firstUpdated(): void {
+    this._fitToViewport();
   }
 
   protected willUpdate(changed: PropertyValues): void {
@@ -163,6 +184,7 @@ export class FamilyChatPanel extends LitElement {
       if (id && this._boot) void this._markRead(id);
       this._reportViewing();
       if (changed.has("route")) {
+        this._fitToViewport();
         this._stickToBottom = true;
         this._replyTo = null;
         if (this._editing) this._cancelEdit();
