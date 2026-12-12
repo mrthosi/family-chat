@@ -1,3 +1,5 @@
+<img src="custom_components/family_chat/brand/icon.png" alt="" width="96" align="right">
+
 # Family Chat
 
 A private messenger for the household, built into Home Assistant. It opens as a
