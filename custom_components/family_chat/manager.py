@@ -39,7 +39,7 @@ from .const import (
     WALL_CONVERSATION_ID,
 )
 from .media import MediaStore, new_attachment_id
-from .store import ChatStore, Conversation
+from .store import ChatStore, Conversation, Member
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -289,6 +289,7 @@ class ChatManager:
                         conversation,
                         unread.get(conversation.id, 0),
                         self.store.last_message(conversation.id, member.joined_at),
+                        member,
                     )
                 )
             return result
@@ -302,13 +303,14 @@ class ChatManager:
         assert member is not None
         unread = await self._run(self.store.unread_counts, user_id)
         last = await self._run(self.store.last_message, conversation_id, member.joined_at)
-        return self._conversation_dict(conversation, unread.get(conversation_id, 0), last)
+        return self._conversation_dict(conversation, unread.get(conversation_id, 0), last, member)
 
     def _conversation_dict(
         self,
         conversation: Conversation,
         unread: int,
         last_message: dict[str, Any] | None,
+        me: Member,
     ) -> dict[str, Any]:
         return {
             "id": conversation.id,
@@ -320,6 +322,9 @@ class ChatManager:
             "members": [m.as_dict() for m in conversation.members.values() if m.active],
             "unread": unread,
             "last_message": last_message,
+            # Only the caller's own list state, never other members'.
+            "hidden": me.hidden,
+            "marked_unread": me.marked_unread,
         }
 
     async def async_list_messages(
@@ -360,6 +365,10 @@ class ChatManager:
                 )
             )
             self._broadcast_conversation(conversation.id, conversation.active_member_ids())
+        else:
+            member = conversation.member(user_id)
+            if member is not None and member.hidden:
+                await self._run(self.store.set_hidden, conversation.id, user_id, False)
         return await self.async_get_conversation(user_id, conversation.id)
 
     async def async_create_group(self, user_id: str, name: str, member_ids: list[str]) -> dict[str, Any]:
@@ -426,6 +435,30 @@ class ChatManager:
         await self._conversation_for(user_id, conversation_id)
         await self._run(self.store.set_muted, conversation_id, user_id, muted)
         self._broadcast_conversation(conversation_id, [user_id])
+
+    async def async_set_hidden(self, user_id: str, conversation_id: str, hidden: bool) -> None:
+        """Hide a conversation from the user's list until the next message.
+
+        Messages are kept and other members are not affected. The family wall
+        cannot be hidden.
+        """
+        conversation = await self._conversation_for(user_id, conversation_id)
+        if hidden and conversation.kind == KIND_WALL:
+            raise Forbidden("the family wall cannot be hidden")
+        await self._run(self.store.set_hidden, conversation_id, user_id, hidden)
+        self._broadcast_conversation(conversation_id, [user_id])
+        async_dispatcher_send(self.hass, SIGNAL_UNREAD_CHANGED)
+
+    async def async_mark_unread(self, user_id: str, conversation_id: str) -> None:
+        """Flag a conversation as unread for the user until they open it.
+
+        The read pointer is left alone, so other members' read receipts do not
+        change.
+        """
+        await self._conversation_for(user_id, conversation_id)
+        await self._run(self.store.set_marked_unread, conversation_id, user_id, True)
+        self._broadcast_conversation(conversation_id, [user_id])
+        async_dispatcher_send(self.hass, SIGNAL_UNREAD_CHANGED)
 
     @staticmethod
     def _clean_group_name(name: str) -> str:
@@ -663,8 +696,14 @@ class ChatManager:
         member = conversation.member(user_id)
         assert member is not None
         if message_id <= member.last_read_id:
+            if member.marked_unread:
+                await self._run(self.store.set_marked_unread, conversation_id, user_id, False)
+                self._broadcast_conversation(conversation_id, [user_id])
+                async_dispatcher_send(self.hass, SIGNAL_UNREAD_CHANGED)
             return member.last_read_id
         last_read = await self._run(self.store.mark_read, conversation_id, user_id, message_id)
+        if member.marked_unread:
+            self._broadcast_conversation(conversation_id, [user_id])
         self._broadcast_to(
             conversation.active_member_ids(),
             {

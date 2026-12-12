@@ -80,6 +80,11 @@ MIGRATIONS: list[str] = [
         data TEXT NOT NULL DEFAULT '{}'
     );
     """,
+    # Version 2: per-member hide (until the next message) and manual unread flag.
+    """
+    ALTER TABLE members ADD COLUMN hidden_at REAL;
+    ALTER TABLE members ADD COLUMN marked_unread INTEGER NOT NULL DEFAULT 0;
+    """,
 ]
 
 
@@ -92,6 +97,8 @@ class Member:
     left_at: float | None
     muted: bool
     last_read_id: int
+    hidden: bool = False
+    marked_unread: bool = False
 
     @property
     def active(self) -> bool:
@@ -197,6 +204,8 @@ class ChatStore:
                 left_at=row["left_at"],
                 muted=bool(row["muted"]),
                 last_read_id=row["last_read_id"],
+                hidden=row["hidden_at"] is not None,
+                marked_unread=bool(row["marked_unread"]),
             )
         return result
 
@@ -319,6 +328,22 @@ class ChatStore:
                 (int(muted), conversation_id, user_id),
             )
 
+    def set_hidden(self, conversation_id: str, user_id: str, hidden: bool) -> None:
+        """Hide a conversation from a member's list until the next message."""
+        with self._lock, self._db:
+            self._db.execute(
+                "UPDATE members SET hidden_at = ? WHERE conversation_id = ? AND user_id = ?",
+                (time.time() if hidden else None, conversation_id, user_id),
+            )
+
+    def set_marked_unread(self, conversation_id: str, user_id: str, unread: bool) -> None:
+        """Set or clear a member's manual unread flag."""
+        with self._lock, self._db:
+            self._db.execute(
+                "UPDATE members SET marked_unread = ? WHERE conversation_id = ? AND user_id = ?",
+                (int(unread), conversation_id, user_id),
+            )
+
     def delete_conversation(self, conversation_id: str) -> list[str]:
         """Delete a conversation; return ids of its attachments for file cleanup."""
         with self._lock, self._db:
@@ -373,6 +398,11 @@ class ChatStore:
                 "UPDATE conversations SET updated_at = ? WHERE id = ?",
                 (now, conversation_id),
             )
+            # A new message brings a hidden conversation back for everyone.
+            self._db.execute(
+                "UPDATE members SET hidden_at = NULL WHERE conversation_id = ? AND hidden_at IS NOT NULL",
+                (conversation_id,),
+            )
             # The sender has implicitly read everything up to their own message.
             self._db.execute(
                 """
@@ -380,6 +410,10 @@ class ChatStore:
                 WHERE conversation_id = ? AND user_id = ? AND last_read_id < ?
                 """,
                 (message_id, conversation_id, sender_id, message_id),
+            )
+            self._db.execute(
+                "UPDATE members SET marked_unread = 0 WHERE conversation_id = ? AND user_id = ?",
+                (conversation_id, sender_id),
             )
         return message_id
 
@@ -538,6 +572,10 @@ class ChatStore:
                 """,
                 (message_id, conversation_id, user_id, message_id),
             )
+            self._db.execute(
+                "UPDATE members SET marked_unread = 0 WHERE conversation_id = ? AND user_id = ?",
+                (conversation_id, user_id),
+            )
             row = self._db.execute(
                 "SELECT last_read_id FROM members WHERE conversation_id = ? AND user_id = ?",
                 (conversation_id, user_id),
@@ -554,24 +592,29 @@ class ChatStore:
         return int(row["m"] or 0)
 
     def unread_counts(self, user_id: str) -> dict[str, int]:
-        """Return unread message counts per conversation for a user."""
+        """Return unread message counts per conversation for a user.
+
+        Hidden conversations count as read; a manual unread flag counts as at
+        least one.
+        """
         with self._lock:
             rows = self._db.execute(
                 """
-                SELECT m.conversation_id AS cid, COUNT(msg.id) AS n
+                SELECT m.conversation_id AS cid,
+                    MAX(COUNT(msg.id), m.marked_unread) AS n
                 FROM members m
                 JOIN conversations c ON c.id = m.conversation_id AND c.deleted_at IS NULL
-                JOIN messages msg ON msg.conversation_id = m.conversation_id
+                LEFT JOIN messages msg ON msg.conversation_id = m.conversation_id
                     AND msg.id > m.last_read_id
                     AND msg.created_at >= m.joined_at
                     AND msg.sender_id != m.user_id
                     AND msg.deleted_at IS NULL
-                WHERE m.user_id = ? AND m.left_at IS NULL
+                WHERE m.user_id = ? AND m.left_at IS NULL AND m.hidden_at IS NULL
                 GROUP BY m.conversation_id
                 """,
                 (user_id,),
             ).fetchall()
-        return {r["cid"]: int(r["n"]) for r in rows}
+        return {r["cid"]: int(r["n"]) for r in rows if r["n"]}
 
     # -- attachments -------------------------------------------------------
 

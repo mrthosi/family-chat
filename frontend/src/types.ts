@@ -54,6 +54,10 @@ export interface Conversation {
   members: Member[];
   unread: number;
   last_message: Message | null;
+  /** Hidden from my list until the next message. */
+  hidden?: boolean;
+  /** I flagged it as unread myself. */
+  marked_unread?: boolean;
 }
 
 export interface Bootstrap {

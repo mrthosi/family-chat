@@ -270,6 +270,12 @@ export const layoutStyles = css`
     align-items: center;
     justify-content: center;
   }
+  .badge.dot {
+    min-width: 12px;
+    width: 12px;
+    height: 12px;
+    padding: 0;
+  }
   .people-strip {
     display: flex;
     gap: 14px;
@@ -810,6 +816,15 @@ export const layoutStyles = css`
     text-align: left;
     padding: 12px 16px;
     border-bottom: 1px solid var(--fc-divider);
+  }
+  .context .menu .menu-title {
+    padding: 12px 16px 8px;
+    font-weight: 600;
+    color: var(--fc-muted);
+    border-bottom: 1px solid var(--fc-divider);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   .viewer {
     position: fixed;

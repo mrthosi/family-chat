@@ -68,6 +68,10 @@ const en = {
   forwarded: "Forwarded",
   forward_to: "Forward to…",
   delete_message: "Delete for everyone",
+  hide_chat: "Hide chat",
+  chat_hidden: "Chat hidden. It comes back with the next message.",
+  mark_read: "Mark as read",
+  mark_unread: "Mark as unread",
   confirm_delete_message: "Delete this message for everyone?",
 } as const;
 
@@ -140,6 +144,10 @@ const hu: Record<StringKey, string> = {
   forwarded: "Továbbított",
   forward_to: "Továbbítás ide…",
   delete_message: "Törlés mindenkinél",
+  hide_chat: "Chat elrejtése",
+  chat_hidden: "Chat elrejtve. A következő üzenettel visszajön.",
+  mark_read: "Megjelölés olvasottként",
+  mark_unread: "Megjelölés olvasatlanként",
   confirm_delete_message: "Törlöd ezt az üzenetet mindenkinél?",
 };
 

@@ -109,6 +109,8 @@ def async_register_commands(hass: HomeAssistant) -> None:
         ws_leave_group,
         ws_delete_group,
         ws_mute,
+        ws_hide,
+        ws_mark_unread,
         ws_set_prefs,
     ):
         websocket_api.async_register_command(hass, command)
@@ -427,6 +429,35 @@ async def ws_delete_group(hass, connection, msg, data: FamilyChatData) -> None:
 async def ws_mute(hass, connection, msg, data: FamilyChatData) -> None:
     """Mute or unmute a conversation."""
     await data.manager.async_set_muted(connection.user.id, msg["conversation_id"], msg["muted"])
+    connection.send_result(msg["id"])
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "family_chat/conversations/hide",
+        vol.Required("conversation_id"): str,
+        vol.Optional("hidden", default=True): bool,
+    }
+)
+@websocket_api.async_response
+@_chat_command
+async def ws_hide(hass, connection, msg, data: FamilyChatData) -> None:
+    """Hide a conversation from the caller's list until the next message."""
+    await data.manager.async_set_hidden(connection.user.id, msg["conversation_id"], msg["hidden"])
+    connection.send_result(msg["id"])
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "family_chat/messages/unread",
+        vol.Required("conversation_id"): str,
+    }
+)
+@websocket_api.async_response
+@_chat_command
+async def ws_mark_unread(hass, connection, msg, data: FamilyChatData) -> None:
+    """Flag a conversation as unread for the caller."""
+    await data.manager.async_mark_unread(connection.user.id, msg["conversation_id"])
     connection.send_result(msg["id"])
 
 

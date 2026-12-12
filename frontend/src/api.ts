@@ -97,6 +97,14 @@ export class ChatApi {
     return this.call("groups/delete", { conversation_id: conversationId });
   }
 
+  hide(conversationId: string, hidden = true): Promise<void> {
+    return this.call("conversations/hide", { conversation_id: conversationId, hidden });
+  }
+
+  markUnread(conversationId: string): Promise<void> {
+    return this.call("messages/unread", { conversation_id: conversationId });
+  }
+
   mute(conversationId: string, muted: boolean): Promise<void> {
     return this.call("conversations/mute", { conversation_id: conversationId, muted });
   }
