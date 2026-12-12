@@ -20,11 +20,13 @@
           "clear_on_read": "Telefonos értesítés törlése olvasáskor",
           "system_name": "Az automatizálások feladójának neve",
           "retention_days": "Üzenetek megőrzése (nap, 0 = örökre)",
-          "max_upload_mb": "Maximális feltöltési méret (MB)"
+          "max_upload_mb": "Maximális feltöltési méret (MB)",
+          "dismiss_after_reply": "Értesítés bezárása válasz után"
         },
         "data_description": {
           "notify_script": "Minden új üzenetnél meghívódik, pl. script.announce.",
-          "clear_on_read": "Ha a beszélgetést máshol elolvassák, a scriptet clear_notification üzenettel hívja."
+          "clear_on_read": "Ha a beszélgetést máshol elolvassák, a scriptet clear_notification üzenettel hívja.",
+          "dismiss_after_reply": "Kikapcsolva az értesítés nyitva marad, így újra lehet belőle válaszolni (órán hasznos)."
         }
       }
     }

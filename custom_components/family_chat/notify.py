@@ -96,6 +96,7 @@ class Notifier:
         signer: LinkSigner,
         script_entity_id: str,
         clear_on_read: bool,
+        dismiss_after_reply: bool = False,
     ) -> None:
         """Initialise the notifier."""
         self.hass = hass
@@ -103,6 +104,9 @@ class Notifier:
         self.signer = signer
         self.script_entity_id = script_entity_id
         self.clear_on_read = clear_on_read
+        self.dismiss_after_reply = dismiss_after_reply
+        # Conversations whose read was caused by a notification reply.
+        self._keep_after_reply: set[tuple[str, str]] = set()
         # (user_id, conversation_id) -> time of the last notification
         self._last_sent: dict[tuple[str, str], float] = {}
         self._unsub: Any = None
@@ -221,15 +225,22 @@ class Notifier:
     @callback
     def async_on_read(self, conversation_id: str, user_id: str) -> None:
         """Remove the conversation's notification after it was read elsewhere."""
+        if (user_id, conversation_id) in self._keep_after_reply:
+            # Read through the Reply button: dismiss_after_reply decides.
+            return
         key = (user_id, conversation_id)
         if key not in self._last_sent:
             return
         del self._last_sent[key]
+        if self.clear_on_read:
+            self._clear(user_id, conversation_id)
+
+    @callback
+    def _clear(self, user_id: str, conversation_id: str) -> None:
+        """Ask the notification script to remove a conversation's notification."""
         script = self._script
         participant = self.manager.participants.get(user_id)
-        if not self.clear_on_read or script is None or participant is None:
-            return
-        if not self.hass.services.has_service(*script):
+        if script is None or participant is None or not self.hass.services.has_service(*script):
             return
         self.hass.async_create_task(
             self._call(
@@ -253,12 +264,27 @@ class Notifier:
         try:
             if action.startswith(NOTIFICATION_ACTION_REPLY):
                 conversation_id = action.removeprefix(NOTIFICATION_ACTION_REPLY)
-                reply = str(event.data.get("reply_text") or "").strip()
-                if reply:
-                    await self.manager.async_send_message(user_id, conversation_id, reply)
-                await self.manager.async_mark_read(user_id, conversation_id)
+                await self._async_reply(user_id, conversation_id, str(event.data.get("reply_text") or ""))
             else:
                 conversation_id = action.removeprefix(NOTIFICATION_ACTION_READ)
                 await self.manager.async_mark_read(user_id, conversation_id)
         except ChatError as err:
             _LOGGER.warning("Ignoring notification action %s: %s", action, err)
+
+    async def _async_reply(self, user_id: str, conversation_id: str, text: str) -> None:
+        """Post a reply typed into the notification.
+
+        By default the notification stays open so the person can keep
+        replying (handy on a watch); with dismiss_after_reply it is removed.
+        """
+        key = (user_id, conversation_id)
+        self._keep_after_reply.add(key)
+        try:
+            if text.strip():
+                await self.manager.async_send_message(user_id, conversation_id, text)
+            await self.manager.async_mark_read(user_id, conversation_id)
+        finally:
+            self._keep_after_reply.discard(key)
+        if self.dismiss_after_reply:
+            self._last_sent.pop(key, None)
+            self._clear(user_id, conversation_id)

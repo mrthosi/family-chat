@@ -320,3 +320,57 @@ async def test_service_send_message(
         assert getattr(err, "code", None) == "forbidden"
     else:
         raise AssertionError("expected forbidden")
+
+
+async def _reply_via_notification(hass: HomeAssistant, admin_id: str, kid_id: str) -> str:
+    """Send a message to the kid, then answer it from the notification."""
+    manager = get_data(hass).manager
+    conversation = await manager.async_open_direct(admin_id, kid_id)
+    await manager.async_send_message(admin_id, conversation["id"], "Dinner?")
+    await hass.async_block_till_done()
+    hass.bus.async_fire(
+        "mobile_app_notification_action",
+        {"action": f"FAMILY_CHAT_REPLY_{conversation['id']}", "reply_text": "Yes"},
+        context=Context(user_id=kid_id),
+    )
+    await hass.async_block_till_done()
+    return conversation["id"]
+
+
+async def test_notification_stays_open_after_reply_by_default(
+    hass: HomeAssistant,
+    setup_chat,
+    hass_admin_user: MockUser,
+    hass_read_only_user: MockUser,
+    announce_calls: list[ServiceCall],
+) -> None:
+    """Without dismiss_after_reply no clear_notification is sent, even with clear_on_read."""
+    hass.config_entries.async_update_entry(setup_chat, options={"clear_on_read": True})
+    await hass.async_block_till_done()
+    announce_calls.clear()
+    await _reply_via_notification(hass, hass_admin_user.id, hass_read_only_user.id)
+    assert all(call.data["message"] != "clear_notification" for call in announce_calls)
+
+
+async def test_dismiss_after_reply(
+    hass: HomeAssistant,
+    setup_chat,
+    hass_admin_user: MockUser,
+    hass_read_only_user: MockUser,
+    announce_calls: list[ServiceCall],
+) -> None:
+    """With dismiss_after_reply the replying person's notification is cleared."""
+    hass.config_entries.async_update_entry(setup_chat, options={"dismiss_after_reply": True})
+    await hass.async_block_till_done()
+    announce_calls.clear()
+    conversation_id = await _reply_via_notification(hass, hass_admin_user.id, hass_read_only_user.id)
+    clears = [call.data for call in announce_calls if call.data["message"] == "clear_notification"]
+    assert clears == [
+        {
+            "message": "clear_notification",
+            "notification_type": "chat_private",
+            "to": ["kid"],
+            "speaker": False,
+            "tag": f"family_chat_{conversation_id}",
+        }
+    ]
