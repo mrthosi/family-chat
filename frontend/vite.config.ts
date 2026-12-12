@@ -1,15 +1,15 @@
 import { defineConfig } from "vite";
 
-// Builds one ES module that Home Assistant loads as a custom panel.
+// Builds the custom panel module and the small launcher card module.
 export default defineConfig({
   build: {
     outDir: "../custom_components/family_chat/frontend",
     emptyOutDir: true,
     target: "es2021",
     lib: {
-      entry: "src/panel.ts",
+      entry: { "family-chat-panel": "src/panel.ts", "family-chat-launcher": "src/launcher.ts" },
       formats: ["es"],
-      fileName: () => "family-chat-panel.js",
+      fileName: (_format, name) => `${name}.js`,
     },
   },
 });

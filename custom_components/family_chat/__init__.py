@@ -35,6 +35,7 @@ from .const import (
     DEFAULT_RETENTION_DAYS,
     DEFAULT_SYSTEM_NAME,
     DOMAIN,
+    LAUNCHER_FILENAME,
     MEDIA_DIR,
     NAME,
     PANEL_ELEMENT,
@@ -143,6 +144,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         await hass.http.async_register_static_paths(
             [StaticPathConfig(STATIC_URL, str(Path(__file__).parent / "frontend"), False)]
         )
+        # Lovelace card that opens the panel, so a dashboard holding it can be
+        # a user's default screen (HA only offers dashboards there).
+        version = await hass.async_add_executor_job(_frontend_version)
+        frontend.add_extra_js_url(hass, f"{STATIC_URL}/{LAUNCHER_FILENAME}?v={version}")
     await _async_register_panel(hass)
     _register_services(hass)
 

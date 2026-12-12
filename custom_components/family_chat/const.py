@@ -18,6 +18,7 @@ PANEL_ELEMENT: Final = "family-chat-panel"
 PANEL_ICON: Final = "mdi:forum"
 STATIC_URL: Final = "/family_chat_static"
 PANEL_FILENAME: Final = "family-chat-panel.js"
+LAUNCHER_FILENAME: Final = "family-chat-launcher.js"
 
 # HTTP endpoints
 URL_UPLOAD: Final = "/api/family_chat/upload"

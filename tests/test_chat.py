@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 import aiohttp
+from homeassistant.components import frontend
 from homeassistant.core import Context, HomeAssistant, ServiceCall
 from pytest_homeassistant_custom_component.common import MockUser
 
@@ -566,3 +567,9 @@ async def test_hide_and_mark_unread(
     assert (await _cmd(kid, {"type": "family_chat/messages/read", "conversation_id": cid}))["success"]
     conv = (await _cmd(kid, {"type": "family_chat/conversations/get", "conversation_id": cid}))["result"]
     assert conv["unread"] == 0
+
+
+async def test_launcher_card_is_loaded(hass: HomeAssistant, setup_chat) -> None:
+    """The launcher card module is added to every frontend page."""
+    urls = hass.data[frontend.DATA_EXTRA_MODULE_URL].urls
+    assert any("/family_chat_static/family-chat-launcher.js" in url for url in urls)
