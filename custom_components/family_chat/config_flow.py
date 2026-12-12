@@ -11,12 +11,14 @@ import voluptuous as vol
 
 from .const import (
     CONF_CLEAR_ON_READ,
+    CONF_DISMISS_AFTER_REPLY,
     CONF_EXCLUDED_USERS,
     CONF_MAX_UPLOAD_MB,
     CONF_NOTIFY_SCRIPT,
     CONF_RETENTION_DAYS,
     CONF_SYSTEM_NAME,
     DEFAULT_CLEAR_ON_READ,
+    DEFAULT_DISMISS_AFTER_REPLY,
     DEFAULT_MAX_UPLOAD_MB,
     DEFAULT_NOTIFY_SCRIPT,
     DEFAULT_RETENTION_DAYS,
@@ -75,6 +77,10 @@ class FamilyChatOptionsFlow(OptionsFlow):
                 vol.Optional(
                     CONF_CLEAR_ON_READ,
                     default=options.get(CONF_CLEAR_ON_READ, DEFAULT_CLEAR_ON_READ),
+                ): selector.BooleanSelector(),
+                vol.Optional(
+                    CONF_DISMISS_AFTER_REPLY,
+                    default=options.get(CONF_DISMISS_AFTER_REPLY, DEFAULT_DISMISS_AFTER_REPLY),
                 ): selector.BooleanSelector(),
                 vol.Optional(
                     CONF_SYSTEM_NAME, default=options.get(CONF_SYSTEM_NAME, DEFAULT_SYSTEM_NAME)

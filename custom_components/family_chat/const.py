@@ -43,12 +43,14 @@ CONF_RETENTION_DAYS: Final = "retention_days"
 CONF_MAX_UPLOAD_MB: Final = "max_upload_mb"
 CONF_SYSTEM_NAME: Final = "system_name"
 CONF_CLEAR_ON_READ: Final = "clear_on_read"
+CONF_DISMISS_AFTER_REPLY: Final = "dismiss_after_reply"
 
 DEFAULT_NOTIFY_SCRIPT: Final = "script.announce"
 DEFAULT_RETENTION_DAYS: Final = 365
 DEFAULT_MAX_UPLOAD_MB: Final = 100
 DEFAULT_SYSTEM_NAME: Final = "Home"
 DEFAULT_CLEAR_ON_READ: Final = False
+DEFAULT_DISMISS_AFTER_REPLY: Final = False
 
 # Limits
 MAX_TEXT_LENGTH: Final = 8000

@@ -20,11 +20,13 @@
           "clear_on_read": "Remove phone notifications when read",
           "system_name": "Name of the automation sender",
           "retention_days": "Keep messages for (days, 0 = forever)",
-          "max_upload_mb": "Maximum upload size (MB)"
+          "max_upload_mb": "Maximum upload size (MB)",
+          "dismiss_after_reply": "Close the notification after replying"
         },
         "data_description": {
           "notify_script": "Called for every new message, e.g. script.announce.",
-          "clear_on_read": "Calls the script with message clear_notification when a conversation is read on another device."
+          "clear_on_read": "Calls the script with message clear_notification when a conversation is read on another device.",
+          "dismiss_after_reply": "When off, the notification stays open so you can reply again (useful on a watch)."
         }
       }
     }

@@ -20,6 +20,7 @@ import voluptuous as vol
 
 from .const import (
     CONF_CLEAR_ON_READ,
+    CONF_DISMISS_AFTER_REPLY,
     CONF_EXCLUDED_USERS,
     CONF_MAX_UPLOAD_MB,
     CONF_NOTIFY_SCRIPT,
@@ -28,6 +29,7 @@ from .const import (
     DATA_DIR,
     DB_FILENAME,
     DEFAULT_CLEAR_ON_READ,
+    DEFAULT_DISMISS_AFTER_REPLY,
     DEFAULT_MAX_UPLOAD_MB,
     DEFAULT_NOTIFY_SCRIPT,
     DEFAULT_RETENTION_DAYS,
@@ -76,6 +78,7 @@ def _options(entry: ConfigEntry) -> dict[str, Any]:
         CONF_MAX_UPLOAD_MB: entry.options.get(CONF_MAX_UPLOAD_MB, DEFAULT_MAX_UPLOAD_MB),
         CONF_SYSTEM_NAME: entry.options.get(CONF_SYSTEM_NAME, DEFAULT_SYSTEM_NAME),
         CONF_CLEAR_ON_READ: entry.options.get(CONF_CLEAR_ON_READ, DEFAULT_CLEAR_ON_READ),
+        CONF_DISMISS_AFTER_REPLY: entry.options.get(CONF_DISMISS_AFTER_REPLY, DEFAULT_DISMISS_AFTER_REPLY),
     }
 
 
@@ -112,7 +115,14 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         excluded_users=options[CONF_EXCLUDED_USERS],
         system_name=options[CONF_SYSTEM_NAME],
     )
-    notifier = Notifier(hass, manager, signer, options[CONF_NOTIFY_SCRIPT], options[CONF_CLEAR_ON_READ])
+    notifier = Notifier(
+        hass,
+        manager,
+        signer,
+        options[CONF_NOTIFY_SCRIPT],
+        options[CONF_CLEAR_ON_READ],
+        options[CONF_DISMISS_AFTER_REPLY],
+    )
     hass.data[DOMAIN] = FamilyChatData(
         manager=manager,
         media=media,
