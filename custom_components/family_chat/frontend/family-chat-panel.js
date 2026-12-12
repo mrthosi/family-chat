@@ -3,16 +3,16 @@
  * Copyright 2019 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const O = globalThis, Y = O.ShadowRoot && (O.ShadyCSS === void 0 || O.ShadyCSS.nativeShadow) && "adoptedStyleSheets" in Document.prototype && "replace" in CSSStyleSheet.prototype, J = Symbol(), it = /* @__PURE__ */ new WeakMap();
+const O = globalThis, Q = O.ShadowRoot && (O.ShadyCSS === void 0 || O.ShadyCSS.nativeShadow) && "adoptedStyleSheets" in Document.prototype && "replace" in CSSStyleSheet.prototype, Y = Symbol(), it = /* @__PURE__ */ new WeakMap();
 let wt = class {
   constructor(t, e, i) {
-    if (this._$cssResult$ = !0, i !== J) throw Error("CSSResult is not constructable. Use `unsafeCSS` or `css` instead.");
+    if (this._$cssResult$ = !0, i !== Y) throw Error("CSSResult is not constructable. Use `unsafeCSS` or `css` instead.");
     this.cssText = t, this.t = e;
   }
   get styleSheet() {
     let t = this.o;
     const e = this.t;
-    if (Y && t === void 0) {
+    if (Q && t === void 0) {
       const i = e !== void 0 && e.length === 1;
       i && (t = it.get(e)), t === void 0 && ((this.o = t = new CSSStyleSheet()).replaceSync(this.cssText), i && it.set(e, t));
     }
@@ -22,20 +22,20 @@ let wt = class {
     return this.cssText;
   }
 };
-const Pt = (n) => new wt(typeof n == "string" ? n : n + "", void 0, J), xt = (n, ...t) => {
+const Pt = (n) => new wt(typeof n == "string" ? n : n + "", void 0, Y), xt = (n, ...t) => {
   const e = n.length === 1 ? n[0] : t.reduce((i, s, r) => i + ((a) => {
     if (a._$cssResult$ === !0) return a.cssText;
     if (typeof a == "number") return a;
     throw Error("Value passed to 'css' function must be a 'css' function result: " + a + ". Use 'unsafeCSS' to pass non-literal values, but take care to ensure page security.");
   })(s) + n[r + 1], n[0]);
-  return new wt(e, n, J);
+  return new wt(e, n, Y);
 }, Rt = (n, t) => {
-  if (Y) n.adoptedStyleSheets = t.map((e) => e instanceof CSSStyleSheet ? e : e.styleSheet);
+  if (Q) n.adoptedStyleSheets = t.map((e) => e instanceof CSSStyleSheet ? e : e.styleSheet);
   else for (const e of t) {
     const i = document.createElement("style"), s = O.litNonce;
     s !== void 0 && i.setAttribute("nonce", s), i.textContent = e.cssText, n.appendChild(i);
   }
-}, st = Y ? (n) => n : (n) => n instanceof CSSStyleSheet ? ((t) => {
+}, st = Q ? (n) => n : (n) => n instanceof CSSStyleSheet ? ((t) => {
   let e = "";
   for (const i of t.cssRules) e += i.cssText;
   return Pt(e);
@@ -45,10 +45,10 @@ const Pt = (n) => new wt(typeof n == "string" ? n : n + "", void 0, J), xt = (n,
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const { is: Ut, defineProperty: Vt, getOwnPropertyDescriptor: Ot, getOwnPropertyNames: Dt, getOwnPropertySymbols: jt, getPrototypeOf: Nt } = Object, N = globalThis, nt = N.trustedTypes, It = nt ? nt.emptyScript : "", Bt = N.reactiveElementPolyfillSupport, L = (n, t) => n, W = { toAttribute(n, t) {
+const { is: Vt, defineProperty: Ut, getOwnPropertyDescriptor: Ot, getOwnPropertyNames: Dt, getOwnPropertySymbols: jt, getPrototypeOf: It } = Object, I = globalThis, nt = I.trustedTypes, Nt = nt ? nt.emptyScript : "", qt = I.reactiveElementPolyfillSupport, L = (n, t) => n, G = { toAttribute(n, t) {
   switch (t) {
     case Boolean:
-      n = n ? It : null;
+      n = n ? Nt : null;
       break;
     case Object:
     case Array:
@@ -73,8 +73,8 @@ const { is: Ut, defineProperty: Vt, getOwnPropertyDescriptor: Ot, getOwnProperty
       }
   }
   return e;
-} }, yt = (n, t) => !Ut(n, t), rt = { attribute: !0, type: String, converter: W, reflect: !1, useDefault: !1, hasChanged: yt };
-Symbol.metadata ??= Symbol("metadata"), N.litPropertyMetadata ??= /* @__PURE__ */ new WeakMap();
+} }, yt = (n, t) => !Vt(n, t), rt = { attribute: !0, type: String, converter: G, reflect: !1, useDefault: !1, hasChanged: yt };
+Symbol.metadata ??= Symbol("metadata"), I.litPropertyMetadata ??= /* @__PURE__ */ new WeakMap();
 let M = class extends HTMLElement {
   static addInitializer(t) {
     this._$Ei(), (this.l ??= []).push(t);
@@ -85,7 +85,7 @@ let M = class extends HTMLElement {
   static createProperty(t, e = rt) {
     if (e.state && (e.attribute = !1), this._$Ei(), this.prototype.hasOwnProperty(t) && ((e = Object.create(e)).wrapped = !0), this.elementProperties.set(t, e), !e.noAccessor) {
       const i = Symbol(), s = this.getPropertyDescriptor(t, i, e);
-      s !== void 0 && Vt(this.prototype, t, s);
+      s !== void 0 && Ut(this.prototype, t, s);
     }
   }
   static getPropertyDescriptor(t, e, i) {
@@ -95,8 +95,8 @@ let M = class extends HTMLElement {
       this[e] = a;
     } };
     return { get: s, set(a) {
-      const l = s?.call(this);
-      r?.call(this, a), this.requestUpdate(t, l, i);
+      const c = s?.call(this);
+      r?.call(this, a), this.requestUpdate(t, c, i);
     }, configurable: !0, enumerable: !0 };
   }
   static getPropertyOptions(t) {
@@ -104,7 +104,7 @@ let M = class extends HTMLElement {
   }
   static _$Ei() {
     if (this.hasOwnProperty(L("elementProperties"))) return;
-    const t = Nt(this);
+    const t = It(this);
     t.finalize(), t.l !== void 0 && (this.l = [...t.l]), this.elementProperties = new Map(t.elementProperties);
   }
   static finalize() {
@@ -172,17 +172,17 @@ let M = class extends HTMLElement {
   _$ET(t, e) {
     const i = this.constructor.elementProperties.get(t), s = this.constructor._$Eu(t, i);
     if (s !== void 0 && i.reflect === !0) {
-      const r = (i.converter?.toAttribute !== void 0 ? i.converter : W).toAttribute(e, i.type);
+      const r = (i.converter?.toAttribute !== void 0 ? i.converter : G).toAttribute(e, i.type);
       this._$Em = t, r == null ? this.removeAttribute(s) : this.setAttribute(s, r), this._$Em = null;
     }
   }
   _$AK(t, e) {
     const i = this.constructor, s = i._$Eh.get(t);
     if (s !== void 0 && this._$Em !== s) {
-      const r = i.getPropertyOptions(s), a = typeof r.converter == "function" ? { fromAttribute: r.converter } : r.converter?.fromAttribute !== void 0 ? r.converter : W;
+      const r = i.getPropertyOptions(s), a = typeof r.converter == "function" ? { fromAttribute: r.converter } : r.converter?.fromAttribute !== void 0 ? r.converter : G;
       this._$Em = s;
-      const l = a.fromAttribute(e, r.type);
-      this[s] = l ?? this._$Ej?.get(s) ?? l, this._$Em = null;
+      const c = a.fromAttribute(e, r.type);
+      this[s] = c ?? this._$Ej?.get(s) ?? c, this._$Em = null;
     }
   }
   requestUpdate(t, e, i, s = !1, r) {
@@ -218,8 +218,8 @@ let M = class extends HTMLElement {
       }
       const i = this.constructor.elementProperties;
       if (i.size > 0) for (const [s, r] of i) {
-        const { wrapped: a } = r, l = this[s];
-        a !== !0 || this._$AL.has(s) || l === void 0 || this.C(s, void 0, r, l);
+        const { wrapped: a } = r, c = this[s];
+        a !== !0 || this._$AL.has(s) || c === void 0 || this.C(s, void 0, r, c);
       }
     }
     let t = !1;
@@ -256,46 +256,46 @@ let M = class extends HTMLElement {
   firstUpdated(t) {
   }
 };
-M.elementStyles = [], M.shadowRootOptions = { mode: "open" }, M[L("elementProperties")] = /* @__PURE__ */ new Map(), M[L("finalized")] = /* @__PURE__ */ new Map(), Bt?.({ ReactiveElement: M }), (N.reactiveElementVersions ??= []).push("2.1.2");
+M.elementStyles = [], M.shadowRootOptions = { mode: "open" }, M[L("elementProperties")] = /* @__PURE__ */ new Map(), M[L("finalized")] = /* @__PURE__ */ new Map(), qt?.({ ReactiveElement: M }), (I.reactiveElementVersions ??= []).push("2.1.2");
 /**
  * @license
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const Q = globalThis, at = (n) => n, D = Q.trustedTypes, ot = D ? D.createPolicy("lit-html", { createHTML: (n) => n }) : void 0, kt = "$lit$", b = `lit$${Math.random().toFixed(9).slice(2)}$`, At = "?" + b, Ft = `<${At}>`, k = document, P = () => k.createComment(""), R = (n) => n === null || typeof n != "object" && typeof n != "function", X = Array.isArray, Gt = (n) => X(n) || typeof n?.[Symbol.iterator] == "function", F = `[ 	
-\f\r]`, T = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, dt = /-->/g, lt = />/g, $ = RegExp(`>|${F}(?:([^\\s"'>=/]+)(${F}*=${F}*(?:[^ 	
-\f\r"'\`<>=]|("|')|))|$)`, "g"), ct = /'/g, ht = /"/g, Mt = /^(?:script|style|textarea|title)$/i, Ct = (n) => (t, ...e) => ({ _$litType$: n, strings: t, values: e }), d = Ct(1), Wt = Ct(2), A = Symbol.for("lit-noChange"), c = Symbol.for("lit-nothing"), pt = /* @__PURE__ */ new WeakMap(), y = k.createTreeWalker(k, 129);
+const J = globalThis, at = (n) => n, D = J.trustedTypes, ot = D ? D.createPolicy("lit-html", { createHTML: (n) => n }) : void 0, kt = "$lit$", b = `lit$${Math.random().toFixed(9).slice(2)}$`, At = "?" + b, Bt = `<${At}>`, k = document, P = () => k.createComment(""), R = (n) => n === null || typeof n != "object" && typeof n != "function", X = Array.isArray, Ft = (n) => X(n) || typeof n?.[Symbol.iterator] == "function", B = `[ 	
+\f\r]`, E = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, dt = /-->/g, ct = />/g, $ = RegExp(`>|${B}(?:([^\\s"'>=/]+)(${B}*=${B}*(?:[^ 	
+\f\r"'\`<>=]|("|')|))|$)`, "g"), lt = /'/g, ht = /"/g, Mt = /^(?:script|style|textarea|title)$/i, Ct = (n) => (t, ...e) => ({ _$litType$: n, strings: t, values: e }), d = Ct(1), Gt = Ct(2), A = Symbol.for("lit-noChange"), l = Symbol.for("lit-nothing"), pt = /* @__PURE__ */ new WeakMap(), y = k.createTreeWalker(k, 129);
 function St(n, t) {
   if (!X(n) || !n.hasOwnProperty("raw")) throw Error("invalid template strings array");
   return ot !== void 0 ? ot.createHTML(t) : t;
 }
-const Zt = (n, t) => {
+const Wt = (n, t) => {
   const e = n.length - 1, i = [];
-  let s, r = t === 2 ? "<svg>" : t === 3 ? "<math>" : "", a = T;
-  for (let l = 0; l < e; l++) {
-    const o = n[l];
+  let s, r = t === 2 ? "<svg>" : t === 3 ? "<math>" : "", a = E;
+  for (let c = 0; c < e; c++) {
+    const o = n[c];
     let u, p, h = -1, _ = 0;
-    for (; _ < o.length && (a.lastIndex = _, p = a.exec(o), p !== null); ) _ = a.lastIndex, a === T ? p[1] === "!--" ? a = dt : p[1] !== void 0 ? a = lt : p[2] !== void 0 ? (Mt.test(p[2]) && (s = RegExp("</" + p[2], "g")), a = $) : p[3] !== void 0 && (a = $) : a === $ ? p[0] === ">" ? (a = s ?? T, h = -1) : p[1] === void 0 ? h = -2 : (h = a.lastIndex - p[2].length, u = p[1], a = p[3] === void 0 ? $ : p[3] === '"' ? ht : ct) : a === ht || a === ct ? a = $ : a === dt || a === lt ? a = T : (a = $, s = void 0);
-    const f = a === $ && n[l + 1].startsWith("/>") ? " " : "";
-    r += a === T ? o + Ft : h >= 0 ? (i.push(u), o.slice(0, h) + kt + o.slice(h) + b + f) : o + b + (h === -2 ? l : f);
+    for (; _ < o.length && (a.lastIndex = _, p = a.exec(o), p !== null); ) _ = a.lastIndex, a === E ? p[1] === "!--" ? a = dt : p[1] !== void 0 ? a = ct : p[2] !== void 0 ? (Mt.test(p[2]) && (s = RegExp("</" + p[2], "g")), a = $) : p[3] !== void 0 && (a = $) : a === $ ? p[0] === ">" ? (a = s ?? E, h = -1) : p[1] === void 0 ? h = -2 : (h = a.lastIndex - p[2].length, u = p[1], a = p[3] === void 0 ? $ : p[3] === '"' ? ht : lt) : a === ht || a === lt ? a = $ : a === dt || a === ct ? a = E : (a = $, s = void 0);
+    const f = a === $ && n[c + 1].startsWith("/>") ? " " : "";
+    r += a === E ? o + Bt : h >= 0 ? (i.push(u), o.slice(0, h) + kt + o.slice(h) + b + f) : o + b + (h === -2 ? c : f);
   }
   return [St(n, r + (n[e] || "<?>") + (t === 2 ? "</svg>" : t === 3 ? "</math>" : "")), i];
 };
-class U {
+class V {
   constructor({ strings: t, _$litType$: e }, i) {
     let s;
     this.parts = [];
     let r = 0, a = 0;
-    const l = t.length - 1, o = this.parts, [u, p] = Zt(t, e);
-    if (this.el = U.createElement(u, i), y.currentNode = this.el.content, e === 2 || e === 3) {
+    const c = t.length - 1, o = this.parts, [u, p] = Wt(t, e);
+    if (this.el = V.createElement(u, i), y.currentNode = this.el.content, e === 2 || e === 3) {
       const h = this.el.content.firstChild;
       h.replaceWith(...h.childNodes);
     }
-    for (; (s = y.nextNode()) !== null && o.length < l; ) {
+    for (; (s = y.nextNode()) !== null && o.length < c; ) {
       if (s.nodeType === 1) {
         if (s.hasAttributes()) for (const h of s.getAttributeNames()) if (h.endsWith(kt)) {
           const _ = p[a++], f = s.getAttribute(h).split(b), m = /([.?@])?(.*)/.exec(_);
-          o.push({ type: 1, index: r, name: m[2], strings: f, ctor: m[1] === "." ? Kt : m[1] === "?" ? Yt : m[1] === "@" ? Jt : I }), s.removeAttribute(h);
+          o.push({ type: 1, index: r, name: m[2], strings: f, ctor: m[1] === "." ? Kt : m[1] === "?" ? Qt : m[1] === "@" ? Yt : N }), s.removeAttribute(h);
         } else h.startsWith(b) && (o.push({ type: 6, index: r }), s.removeAttribute(h));
         if (Mt.test(s.tagName)) {
           const h = s.textContent.split(b), _ = h.length - 1;
@@ -324,7 +324,7 @@ function S(n, t, e = n, i) {
   const r = R(t) ? void 0 : t._$litDirective$;
   return s?.constructor !== r && (s?._$AO?.(!1), r === void 0 ? s = void 0 : (s = new r(n), s._$AT(n, e, i)), i !== void 0 ? (e._$Co ??= [])[i] = s : e._$Cl = s), s !== void 0 && (t = S(n, s._$AS(n, t.values), s, i)), t;
 }
-class qt {
+class Zt {
   constructor(t, e) {
     this._$AV = [], this._$AN = void 0, this._$AD = t, this._$AM = e;
   }
@@ -337,11 +337,11 @@ class qt {
   u(t) {
     const { el: { content: e }, parts: i } = this._$AD, s = (t?.creationScope ?? k).importNode(e, !0);
     y.currentNode = s;
-    let r = y.nextNode(), a = 0, l = 0, o = i[0];
+    let r = y.nextNode(), a = 0, c = 0, o = i[0];
     for (; o !== void 0; ) {
       if (a === o.index) {
         let u;
-        o.type === 2 ? u = new E(r, r.nextSibling, this, t) : o.type === 1 ? u = new o.ctor(r, o.name, o.strings, this, t) : o.type === 6 && (u = new Qt(r, this, t)), this._$AV.push(u), o = i[++l];
+        o.type === 2 ? u = new T(r, r.nextSibling, this, t) : o.type === 1 ? u = new o.ctor(r, o.name, o.strings, this, t) : o.type === 6 && (u = new Jt(r, this, t)), this._$AV.push(u), o = i[++c];
       }
       a !== o?.index && (r = y.nextNode(), a++);
     }
@@ -352,12 +352,12 @@ class qt {
     for (const i of this._$AV) i !== void 0 && (i.strings !== void 0 ? (i._$AI(t, i, e), e += i.strings.length - 2) : i._$AI(t[e])), e++;
   }
 }
-class E {
+class T {
   get _$AU() {
     return this._$AM?._$AU ?? this._$Cv;
   }
   constructor(t, e, i, s) {
-    this.type = 2, this._$AH = c, this._$AN = void 0, this._$AA = t, this._$AB = e, this._$AM = i, this.options = s, this._$Cv = s?.isConnected ?? !0;
+    this.type = 2, this._$AH = l, this._$AN = void 0, this._$AA = t, this._$AB = e, this._$AM = i, this.options = s, this._$Cv = s?.isConnected ?? !0;
   }
   get parentNode() {
     let t = this._$AA.parentNode;
@@ -371,7 +371,7 @@ class E {
     return this._$AB;
   }
   _$AI(t, e = this) {
-    t = S(this, t, e), R(t) ? t === c || t == null || t === "" ? (this._$AH !== c && this._$AR(), this._$AH = c) : t !== this._$AH && t !== A && this._(t) : t._$litType$ !== void 0 ? this.$(t) : t.nodeType !== void 0 ? this.T(t) : Gt(t) ? this.k(t) : this._(t);
+    t = S(this, t, e), R(t) ? t === l || t == null || t === "" ? (this._$AH !== l && this._$AR(), this._$AH = l) : t !== this._$AH && t !== A && this._(t) : t._$litType$ !== void 0 ? this.$(t) : t.nodeType !== void 0 ? this.T(t) : Ft(t) ? this.k(t) : this._(t);
   }
   O(t) {
     return this._$AA.parentNode.insertBefore(t, this._$AB);
@@ -380,25 +380,25 @@ class E {
     this._$AH !== t && (this._$AR(), this._$AH = this.O(t));
   }
   _(t) {
-    this._$AH !== c && R(this._$AH) ? this._$AA.nextSibling.data = t : this.T(k.createTextNode(t)), this._$AH = t;
+    this._$AH !== l && R(this._$AH) ? this._$AA.nextSibling.data = t : this.T(k.createTextNode(t)), this._$AH = t;
   }
   $(t) {
-    const { values: e, _$litType$: i } = t, s = typeof i == "number" ? this._$AC(t) : (i.el === void 0 && (i.el = U.createElement(St(i.h, i.h[0]), this.options)), i);
+    const { values: e, _$litType$: i } = t, s = typeof i == "number" ? this._$AC(t) : (i.el === void 0 && (i.el = V.createElement(St(i.h, i.h[0]), this.options)), i);
     if (this._$AH?._$AD === s) this._$AH.p(e);
     else {
-      const r = new qt(s, this), a = r.u(this.options);
+      const r = new Zt(s, this), a = r.u(this.options);
       r.p(e), this.T(a), this._$AH = r;
     }
   }
   _$AC(t) {
     let e = pt.get(t.strings);
-    return e === void 0 && pt.set(t.strings, e = new U(t)), e;
+    return e === void 0 && pt.set(t.strings, e = new V(t)), e;
   }
   k(t) {
     X(this._$AH) || (this._$AH = [], this._$AR());
     const e = this._$AH;
     let i, s = 0;
-    for (const r of t) s === e.length ? e.push(i = new E(this.O(P()), this.O(P()), this, this.options)) : i = e[s], i._$AI(r), s++;
+    for (const r of t) s === e.length ? e.push(i = new T(this.O(P()), this.O(P()), this, this.options)) : i = e[s], i._$AI(r), s++;
     s < e.length && (this._$AR(i && i._$AB.nextSibling, s), e.length = s);
   }
   _$AR(t = this._$AA.nextSibling, e) {
@@ -411,7 +411,7 @@ class E {
     this._$AM === void 0 && (this._$Cv = t, this._$AP?.(t));
   }
 }
-class I {
+class N {
   get tagName() {
     return this.element.tagName;
   }
@@ -419,53 +419,53 @@ class I {
     return this._$AM._$AU;
   }
   constructor(t, e, i, s, r) {
-    this.type = 1, this._$AH = c, this._$AN = void 0, this.element = t, this.name = e, this._$AM = s, this.options = r, i.length > 2 || i[0] !== "" || i[1] !== "" ? (this._$AH = Array(i.length - 1).fill(new String()), this.strings = i) : this._$AH = c;
+    this.type = 1, this._$AH = l, this._$AN = void 0, this.element = t, this.name = e, this._$AM = s, this.options = r, i.length > 2 || i[0] !== "" || i[1] !== "" ? (this._$AH = Array(i.length - 1).fill(new String()), this.strings = i) : this._$AH = l;
   }
   _$AI(t, e = this, i, s) {
     const r = this.strings;
     let a = !1;
     if (r === void 0) t = S(this, t, e, 0), a = !R(t) || t !== this._$AH && t !== A, a && (this._$AH = t);
     else {
-      const l = t;
+      const c = t;
       let o, u;
-      for (t = r[0], o = 0; o < r.length - 1; o++) u = S(this, l[i + o], e, o), u === A && (u = this._$AH[o]), a ||= !R(u) || u !== this._$AH[o], u === c ? t = c : t !== c && (t += (u ?? "") + r[o + 1]), this._$AH[o] = u;
+      for (t = r[0], o = 0; o < r.length - 1; o++) u = S(this, c[i + o], e, o), u === A && (u = this._$AH[o]), a ||= !R(u) || u !== this._$AH[o], u === l ? t = l : t !== l && (t += (u ?? "") + r[o + 1]), this._$AH[o] = u;
     }
     a && !s && this.j(t);
   }
   j(t) {
-    t === c ? this.element.removeAttribute(this.name) : this.element.setAttribute(this.name, t ?? "");
+    t === l ? this.element.removeAttribute(this.name) : this.element.setAttribute(this.name, t ?? "");
   }
 }
-class Kt extends I {
+class Kt extends N {
   constructor() {
     super(...arguments), this.type = 3;
   }
   j(t) {
-    this.element[this.name] = t === c ? void 0 : t;
+    this.element[this.name] = t === l ? void 0 : t;
   }
 }
-class Yt extends I {
+class Qt extends N {
   constructor() {
     super(...arguments), this.type = 4;
   }
   j(t) {
-    this.element.toggleAttribute(this.name, !!t && t !== c);
+    this.element.toggleAttribute(this.name, !!t && t !== l);
   }
 }
-class Jt extends I {
+class Yt extends N {
   constructor(t, e, i, s, r) {
     super(t, e, i, s, r), this.type = 5;
   }
   _$AI(t, e = this) {
-    if ((t = S(this, t, e, 0) ?? c) === A) return;
-    const i = this._$AH, s = t === c && i !== c || t.capture !== i.capture || t.once !== i.once || t.passive !== i.passive, r = t !== c && (i === c || s);
+    if ((t = S(this, t, e, 0) ?? l) === A) return;
+    const i = this._$AH, s = t === l && i !== l || t.capture !== i.capture || t.once !== i.once || t.passive !== i.passive, r = t !== l && (i === l || s);
     s && this.element.removeEventListener(this.name, this, i), r && this.element.addEventListener(this.name, this, t), this._$AH = t;
   }
   handleEvent(t) {
     typeof this._$AH == "function" ? this._$AH.call(this.options?.host ?? this.element, t) : this._$AH.handleEvent(t);
   }
 }
-class Qt {
+class Jt {
   constructor(t, e, i) {
     this.element = t, this.type = 6, this._$AN = void 0, this._$AM = e, this.options = i;
   }
@@ -476,14 +476,14 @@ class Qt {
     S(this, t);
   }
 }
-const Xt = { I: E }, te = Q.litHtmlPolyfillSupport;
-te?.(U, E), (Q.litHtmlVersions ??= []).push("3.3.3");
+const Xt = { I: T }, te = J.litHtmlPolyfillSupport;
+te?.(V, T), (J.litHtmlVersions ??= []).push("3.3.3");
 const ee = (n, t, e) => {
   const i = e?.renderBefore ?? t;
   let s = i._$litPart$;
   if (s === void 0) {
     const r = e?.renderBefore ?? null;
-    i._$litPart$ = s = new E(t.insertBefore(P(), r), r, void 0, e ?? {});
+    i._$litPart$ = s = new T(t.insertBefore(P(), r), r, void 0, e ?? {});
   }
   return s._$AI(n), s;
 };
@@ -552,12 +552,12 @@ const { I: ae } = Xt, ut = (n) => n, _t = () => document.createComment(""), z = 
     const r = i.insertBefore(_t(), s), a = i.insertBefore(_t(), s);
     e = new ae(r, a, n, n.options);
   } else {
-    const r = e._$AB.nextSibling, a = e._$AM, l = a !== n;
-    if (l) {
+    const r = e._$AB.nextSibling, a = e._$AM, c = a !== n;
+    if (c) {
       let o;
       e._$AQ?.(n), e._$AM = n, e._$AP !== void 0 && (o = n._$AU) !== a._$AU && e._$AP(o);
     }
-    if (r !== s || l) {
+    if (r !== s || c) {
       let o = e._$AA;
       for (; o !== r; ) {
         const u = ut(o).nextSibling;
@@ -566,7 +566,7 @@ const { I: ae } = Xt, ut = (n) => n, _t = () => document.createComment(""), z = 
     }
   }
   return e;
-}, w = (n, t, e = n) => (n._$AI(t, e), n), oe = {}, de = (n, t = oe) => n._$AH = t, le = (n) => n._$AH, G = (n) => {
+}, w = (n, t, e = n) => (n._$AI(t, e), n), oe = {}, de = (n, t = oe) => n._$AH = t, ce = (n) => n._$AH, F = (n) => {
   n._$AR(), n._$AA.remove();
 };
 /**
@@ -578,7 +578,7 @@ const ft = (n, t, e) => {
   const i = /* @__PURE__ */ new Map();
   for (let s = t; s <= e; s++) i.set(n[s], s);
   return i;
-}, ce = ne(class extends re {
+}, le = ne(class extends re {
   constructor(n) {
     if (super(n), n.type !== se.CHILD) throw Error("repeat() can only be used in text expressions");
   }
@@ -587,39 +587,39 @@ const ft = (n, t, e) => {
     e === void 0 ? e = t : t !== void 0 && (i = t);
     const s = [], r = [];
     let a = 0;
-    for (const l of n) s[a] = i ? i(l, a) : a, r[a] = e(l, a), a++;
+    for (const c of n) s[a] = i ? i(c, a) : a, r[a] = e(c, a), a++;
     return { values: r, keys: s };
   }
   render(n, t, e) {
     return this.dt(n, t, e).values;
   }
   update(n, [t, e, i]) {
-    const s = le(n), { values: r, keys: a } = this.dt(t, e, i);
+    const s = ce(n), { values: r, keys: a } = this.dt(t, e, i);
     if (!Array.isArray(s)) return this.ut = a, r;
-    const l = this.ut ??= [], o = [];
+    const c = this.ut ??= [], o = [];
     let u, p, h = 0, _ = s.length - 1, f = 0, m = r.length - 1;
     for (; h <= _ && f <= m; ) if (s[h] === null) h++;
     else if (s[_] === null) _--;
-    else if (l[h] === a[f]) o[f] = w(s[h], r[f]), h++, f++;
-    else if (l[_] === a[m]) o[m] = w(s[_], r[m]), _--, m--;
-    else if (l[h] === a[m]) o[m] = w(s[h], r[m]), z(n, o[m + 1], s[h]), h++, m--;
-    else if (l[_] === a[f]) o[f] = w(s[_], r[f]), z(n, s[h], s[_]), _--, f++;
-    else if (u === void 0 && (u = ft(a, f, m), p = ft(l, h, _)), u.has(l[h])) if (u.has(l[_])) {
-      const v = p.get(a[f]), B = v !== void 0 ? s[v] : null;
-      if (B === null) {
+    else if (c[h] === a[f]) o[f] = w(s[h], r[f]), h++, f++;
+    else if (c[_] === a[m]) o[m] = w(s[_], r[m]), _--, m--;
+    else if (c[h] === a[m]) o[m] = w(s[h], r[m]), z(n, o[m + 1], s[h]), h++, m--;
+    else if (c[_] === a[f]) o[f] = w(s[_], r[f]), z(n, s[h], s[_]), _--, f++;
+    else if (u === void 0 && (u = ft(a, f, m), p = ft(c, h, _)), u.has(c[h])) if (u.has(c[_])) {
+      const v = p.get(a[f]), q = v !== void 0 ? s[v] : null;
+      if (q === null) {
         const et = z(n, s[h]);
         w(et, r[f]), o[f] = et;
-      } else o[f] = w(B, r[f]), z(n, s[h], B), s[v] = null;
+      } else o[f] = w(q, r[f]), z(n, s[h], q), s[v] = null;
       f++;
-    } else G(s[_]), _--;
-    else G(s[h]), h++;
+    } else F(s[_]), _--;
+    else F(s[h]), h++;
     for (; f <= m; ) {
       const v = z(n, o[m + 1]);
       w(v, r[f]), o[f++] = v;
     }
     for (; h <= _; ) {
       const v = s[h++];
-      v !== null && G(v);
+      v !== null && F(v);
     }
     return this.ut = a, de(n, o), A;
   }
@@ -714,23 +714,27 @@ class he {
   setTheme(t) {
     return this.call("prefs/set", { theme: t });
   }
+  /** Save the quick-send list; null restores the defaults. */
+  setQuickMessages(t) {
+    return this.call("prefs/set", { quick_messages: t });
+  }
   /** Upload a file (and optional JPEG thumbnail) into a conversation. */
   async upload(t, e, i, s) {
     const r = new FormData();
     r.append("conversation_id", t), s.width && r.append("width", String(Math.round(s.width))), s.height && r.append("height", String(Math.round(s.height))), s.duration && r.append("duration", String(s.duration)), s.thumbnail && r.append("thumbnail", s.thumbnail, "thumb.jpg"), r.append("file", e, i);
     const a = await this.hass().fetchWithAuth("/api/family_chat/upload", { method: "POST", body: r });
     if (!a.ok) {
-      let l = String(a.status);
+      let c = String(a.status);
       try {
-        l = (await a.json()).error ?? l;
+        c = (await a.json()).error ?? c;
       } catch {
       }
-      throw new Error(l);
+      throw new Error(c);
     }
     return a.json();
   }
 }
-const Et = {
+const Tt = {
   title: "Family Chat",
   family_wall: "Family wall",
   home: "Home",
@@ -801,6 +805,19 @@ const Et = {
   chat_hidden: "Chat hidden. It comes back with the next message.",
   mark_read: "Mark as read",
   mark_unread: "Mark as unread",
+  saved: "Saved",
+  quick_messages: "Quick messages",
+  quick_messages_hint: "One message per line. Tap ⚡ next to the message box to send one.",
+  quick_messages_reset: "Restore defaults",
+  quick_messages_edit: "Edit list",
+  quick_messages_defaults: `I'm leaving now
+On my way
+I've arrived.
+I'm here.
+Come!
+Almost there
+Can't talk now
+Call me when you can`,
   confirm_delete_message: "Delete this message for everyone?"
 }, pe = {
   title: "Családi chat",
@@ -873,16 +890,29 @@ const Et = {
   chat_hidden: "Chat elrejtve. A következő üzenettel visszajön.",
   mark_read: "Megjelölés olvasottként",
   mark_unread: "Megjelölés olvasatlanként",
+  saved: "Mentve",
+  quick_messages: "Gyorsüzenetek",
+  quick_messages_hint: "Soronként egy üzenet. Az üzenetmező melletti ⚡ gombbal küldheted el őket.",
+  quick_messages_reset: "Alapértékek visszaállítása",
+  quick_messages_edit: "Lista szerkesztése",
+  quick_messages_defaults: `Indulok
+Úton vagyok
+Megérkeztem.
+Itt vagyok.
+Gyere!
+Mindjárt ott vagyok
+Most nem alkalmas
+Hívj, ha tudsz`,
   confirm_delete_message: "Törlöd ezt az üzenetet mindenkinél?"
-}, Tt = { en: Et, hu: pe };
+}, Et = { en: Tt, hu: pe };
 function zt(n) {
   const t = (n ?? "en").toLowerCase().split("-")[0];
-  return t in Tt ? t : "en";
+  return t in Et ? t : "en";
 }
 function gt(n) {
-  const t = Tt[zt(n)];
+  const t = Et[zt(n)];
   return (e, i) => {
-    let s = t[e] ?? Et[e] ?? e;
+    let s = t[e] ?? Tt[e] ?? e;
     if (i)
       for (const [r, a] of Object.entries(i))
         s = s.replaceAll(`{${r}}`, a);
@@ -898,6 +928,7 @@ const ue = {
   compose: "M5,3C3.89,3 3,3.89 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V12H19V19H5V5H12V3H5M17.78,4C17.61,4 17.43,4.07 17.3,4.2L16.08,5.41L18.58,7.91L19.8,6.7C20.06,6.44 20.06,6 19.8,5.75L18.25,4.2C18.12,4.07 17.95,4 17.78,4M15.37,6.12L8,13.5V16H10.5L17.87,8.62L15.37,6.12Z",
   dots: "M12,16A2,2 0 0,1 14,18A2,2 0 0,1 12,20A2,2 0 0,1 10,18A2,2 0 0,1 12,16M12,10A2,2 0 0,1 14,12A2,2 0 0,1 12,14A2,2 0 0,1 10,12A2,2 0 0,1 12,10M12,4A2,2 0 0,1 14,6A2,2 0 0,1 12,8A2,2 0 0,1 10,6A2,2 0 0,1 12,4Z",
   close: "M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z",
+  bolt: "M11,15H6L13,1V9H18L11,23V15Z",
   play: "M8,5.14V19.14L19,12.14L8,5.14Z",
   file: "M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20Z",
   group: "M12,5.5A3.5,3.5 0 0,1 15.5,9A3.5,3.5 0 0,1 12,12.5A3.5,3.5 0 0,1 8.5,9A3.5,3.5 0 0,1 12,5.5M5,8C5.56,8 6.08,8.15 6.53,8.42C6.38,9.85 6.8,11.27 7.66,12.38C7.16,13.34 6.16,14 5,14A3,3 0 0,1 2,11A3,3 0 0,1 5,8M19,8A3,3 0 0,1 22,11A3,3 0 0,1 19,14C17.84,14 16.84,13.34 16.34,12.38C17.2,11.27 17.62,9.85 17.47,8.42C17.92,8.15 18.44,8 19,8M5.5,18.25C5.5,16.18 8.41,14.5 12,14.5C15.59,14.5 18.5,16.18 18.5,18.25V20H5.5V18.25M0,20V18.5C0,17.11 1.89,15.94 4.45,15.6C3.86,16.28 3.5,17.22 3.5,18.25V20H0M24,20H20.5V18.25C20.5,17.22 20.14,16.28 19.55,15.6C22.11,15.94 24,17.11 24,18.5V20Z",
@@ -905,7 +936,7 @@ const ue = {
   bellOff: "M20.84,22.73L18.11,20H3V19L5,17V11C5,9.86 5.29,8.73 5.83,7.72L1.11,3L2.39,1.73L22.11,21.46L20.84,22.73M19,15.8V11C19,7.9 16.97,5.17 14,4.29C14,4.19 14,4.1 14,4A2,2 0 0,0 12,2A2,2 0 0,0 10,4C10,4.1 10,4.19 10,4.29C9.39,4.47 8.8,4.74 8.26,5.09L19,15.8M12,23A2,2 0 0,0 14,21H10A2,2 0 0,0 12,23Z"
 };
 function g(n) {
-  return Wt`<svg viewBox="0 0 24 24" aria-hidden="true"><path d=${ue[n]}></path></svg>`;
+  return Gt`<svg viewBox="0 0 24 24" aria-hidden="true"><path d=${ue[n]}></path></svg>`;
 }
 const _e = xt`
   :host {
@@ -1644,6 +1675,26 @@ const _e = xt`
   .option.danger {
     color: var(--fc-danger);
   }
+  .sheet .hint {
+    margin: 0 0 8px;
+    font-size: 13px;
+    color: var(--fc-muted);
+  }
+  .sheet textarea.quick-edit {
+    width: 100%;
+    padding: 10px 12px;
+    font: inherit;
+    border-radius: 10px;
+    border: 1px solid var(--fc-divider);
+    background: var(--fc-surface);
+    color: var(--fc-text);
+    resize: vertical;
+  }
+  .quick-option {
+    padding: 12px 8px;
+    border-bottom: 1px solid var(--fc-divider);
+    font-size: 16px;
+  }
   .actions {
     display: flex;
     justify-content: flex-end;
@@ -1838,12 +1889,12 @@ async function ke(n) {
   return t.remove(), e;
 }
 const Ae = 2048, Ht = 480;
-function Z(n, t) {
+function W(n, t) {
   return new Promise(
     (e, i) => n.toBlob((s) => s ? e(s) : i(new Error("encode")), "image/jpeg", t)
   );
 }
-function q(n, t, e, i) {
+function Z(n, t, e, i) {
   const s = Math.min(1, i / Math.max(t, e)), r = document.createElement("canvas");
   return r.width = Math.max(1, Math.round(t * s)), r.height = Math.max(1, Math.round(e * s)), r.getContext("2d").drawImage(n, 0, 0, r.width, r.height), r;
 }
@@ -1854,15 +1905,15 @@ function Me(n, t) {
 async function Ce(n) {
   if (n.type.startsWith("image/") && n.type !== "image/gif")
     try {
-      const t = await createImageBitmap(n, { imageOrientation: "from-image" }), e = q(t, t.width, t.height, Ae), i = q(t, t.width, t.height, Ht);
+      const t = await createImageBitmap(n, { imageOrientation: "from-image" }), e = Z(t, t.width, t.height, Ae), i = Z(t, t.width, t.height, Ht);
       t.close();
-      const s = await Z(e, 0.85), r = s.size >= n.size && n.type === "image/jpeg";
+      const s = await W(e, 0.85), r = s.size >= n.size && n.type === "image/jpeg";
       return {
         file: r ? n : s,
         filename: r ? n.name : Me(n.name, ".jpg"),
         width: e.width,
         height: e.height,
-        thumbnail: await Z(i, 0.75),
+        thumbnail: await W(i, 0.75),
         previewUrl: URL.createObjectURL(s)
       };
     } catch {
@@ -1890,7 +1941,7 @@ function Se(n) {
     }, s.onseeked = async () => {
       window.clearTimeout(a);
       try {
-        const l = q(s, s.videoWidth, s.videoHeight, Ht), o = await Z(l, 0.75);
+        const c = Z(s, s.videoWidth, s.videoHeight, Ht), o = await W(c, 0.75);
         t({
           width: s.videoWidth,
           height: s.videoHeight,
@@ -1898,15 +1949,15 @@ function Se(n) {
           thumbnail: o,
           previewUrl: URL.createObjectURL(o)
         });
-      } catch (l) {
-        e(l);
+      } catch (c) {
+        e(c);
       } finally {
         URL.revokeObjectURL(i);
       }
     }, s.src = i;
   });
 }
-const bt = "/family-chat", Ee = ["❤️", "👍", "😂", "😮", "😢", "🙏"], Te = 3e3, ze = 6e3, $t = 450, V = 40, x = "system", Le = 900, j = class j extends H {
+const bt = "/family-chat", Te = ["❤️", "👍", "😂", "😮", "😢", "🙏"], Ee = 3e3, ze = 6e3, $t = 450, U = 40, x = "system", Le = 900, j = class j extends H {
   constructor() {
     super(...arguments), this.narrow = !1, this._boot = null, this._error = null, this._conversations = /* @__PURE__ */ new Map(), this._messages = /* @__PURE__ */ new Map(), this._hasOlder = /* @__PURE__ */ new Map(), this._typing = /* @__PURE__ */ new Map(), this._online = /* @__PURE__ */ new Set(), this._replyTo = null, this._editing = null, this._pending = [], this._draft = "", this._sheet = null, this._context = null, this._convMenu = null, this._suppressRowClick = !1, this._viewer = null, this._toast = null, this._api = new he(() => this.hass), this._lastTypingSent = 0, this._pendingKey = 0, this._stickToBottom = !0, this._language = "en", this._t = gt("en"), this._fitToViewport = () => {
       const t = this.getBoundingClientRect().top + window.scrollY, e = window.innerHeight - Math.max(0, t);
@@ -2016,8 +2067,8 @@ const bt = "/family-chat", Ee = ["❤️", "👍", "😂", "😮", "😢", "🙏
   // -- data loading ------------------------------------------------------
   async _loadMessages(t) {
     try {
-      const e = await this._api.messages(t, { limit: V });
-      this._messages = new Map(this._messages).set(t, e), this._hasOlder = new Map(this._hasOlder).set(t, e.length === V), this._conversations.has(t) || await this._refreshConversation(t);
+      const e = await this._api.messages(t, { limit: U });
+      this._messages = new Map(this._messages).set(t, e), this._hasOlder = new Map(this._hasOlder).set(t, e.length === U), this._conversations.has(t) || await this._refreshConversation(t);
     } catch {
       this._showToast(this._t("error"));
     }
@@ -2029,8 +2080,8 @@ const bt = "/family-chat", Ee = ["❤️", "👍", "😂", "😮", "😢", "🙏
   async _loadOlder() {
     const t = this._currentId, e = t ? this._messages.get(t) : void 0;
     if (!t || !e?.length) return;
-    const i = this.renderRoot.querySelector(".messages"), s = i ? i.scrollHeight - i.scrollTop : 0, r = await this._api.messages(t, { before_id: e[0].id, limit: V });
-    this._messages = new Map(this._messages).set(t, [...r, ...e]), this._hasOlder = new Map(this._hasOlder).set(t, r.length === V), this._stickToBottom = !1, await this.updateComplete, i && (i.scrollTop = i.scrollHeight - s);
+    const i = this.renderRoot.querySelector(".messages"), s = i ? i.scrollHeight - i.scrollTop : 0, r = await this._api.messages(t, { before_id: e[0].id, limit: U });
+    this._messages = new Map(this._messages).set(t, [...r, ...e]), this._hasOlder = new Map(this._hasOlder).set(t, r.length === U), this._stickToBottom = !1, await this.updateComplete, i && (i.scrollTop = i.scrollHeight - s);
   }
   async _refreshConversation(t) {
     try {
@@ -2105,15 +2156,15 @@ const bt = "/family-chat", Ee = ["❤️", "👍", "😂", "😮", "😢", "🙏
       this._refreshConversation(e);
       return;
     }
-    const a = this._currentId === e && document.visibilityState === "visible", l = t.sender_id === this._me;
+    const a = this._currentId === e && document.visibilityState === "visible", c = t.sender_id === this._me;
     this._updateConversation(e, (o) => ({
       ...o,
       last_message: t,
       updated_at: t.created_at,
-      unread: l || a ? 0 : o.unread + 1,
+      unread: c || a ? 0 : o.unread + 1,
       hidden: !1,
-      marked_unread: l || a ? !1 : o.marked_unread
-    })), a && !l && this._markRead(e, t.id), l && (this._stickToBottom = !0);
+      marked_unread: c || a ? !1 : o.marked_unread
+    })), a && !c && this._markRead(e, t.id), c && (this._stickToBottom = !0);
   }
   _replaceMessage(t) {
     this._updateMessage(t.conversation_id, t.id, () => t), this._updateConversation(
@@ -2137,7 +2188,7 @@ const bt = "/family-chat", Ee = ["❤️", "👍", "😂", "😮", "😢", "🙏
     let e = !1;
     const i = /* @__PURE__ */ new Map();
     for (const [s, r] of this._typing) {
-      const a = new Map([...r].filter(([, l]) => l > t));
+      const a = new Map([...r].filter(([, c]) => c > t));
       a.size !== r.size && (e = !0), a.size && i.set(s, a);
     }
     e && (this._typing = i);
@@ -2174,6 +2225,33 @@ const bt = "/family-chat", Ee = ["❤️", "👍", "😂", "😮", "😢", "🙏
       this._showToast(this._t("error"));
     }
   }
+  /** The user's quick-send list (their own, or the language defaults). */
+  _quickMessages() {
+    const t = this._boot?.prefs.quick_messages;
+    return t || this._t("quick_messages_defaults").split(`
+`).filter((e) => e.trim());
+  }
+  async _sendQuick(t) {
+    const e = this._currentId;
+    if (this._sheet = null, !e) return;
+    const i = this._replyTo?.id ?? null;
+    this._replyTo = null, this._stickToBottom = !0;
+    try {
+      this._addMessage(await this._api.send(e, t, i, []));
+    } catch {
+      this._showToast(this._t("send_failed"));
+    }
+  }
+  async _saveQuickMessages(t, e = !1) {
+    const i = e ? null : (t ?? "").split(`
+`).map((s) => s.trim().slice(0, 200)).filter(Boolean).slice(0, 30);
+    this._boot && (this._boot = { ...this._boot, prefs: { ...this._boot.prefs, quick_messages: i } }), this._sheet = { kind: "settings" };
+    try {
+      await this._api.setQuickMessages(i), this._showToast(this._t("saved"));
+    } catch {
+      this._showToast(this._t("error"));
+    }
+  }
   async _send() {
     const t = this._currentId;
     if (!t) return;
@@ -2187,8 +2265,8 @@ const bt = "/family-chat", Ee = ["❤️", "👍", "😂", "😮", "😢", "🙏
     if (!e && !i.length) return;
     const s = this._replyTo?.id ?? null, r = this._draft, a = this._pending;
     this._draft = "", this._pending = [], this._replyTo = null, this._stickToBottom = !0;
-    const l = this.renderRoot.querySelector("textarea");
-    l && (l.style.height = "");
+    const c = this.renderRoot.querySelector("textarea");
+    c && (c.style.height = "");
     try {
       const o = await this._api.send(t, e, s, i);
       this._addMessage(o);
@@ -2248,7 +2326,7 @@ const bt = "/family-chat", Ee = ["❤️", "👍", "😂", "😮", "😢", "🙏
     const e = t.target;
     this._draft = e.value, e.style.height = "auto", e.style.height = `${Math.min(e.scrollHeight, 140)}px`;
     const i = this._currentId, s = Date.now();
-    i && this._draft && s - this._lastTypingSent > Te && (this._lastTypingSent = s, this._api.typing(i).catch(() => {
+    i && this._draft && s - this._lastTypingSent > Ee && (this._lastTypingSent = s, this._api.typing(i).catch(() => {
     }));
   }
   _onKeyDown(t) {
@@ -2263,8 +2341,8 @@ const bt = "/family-chat", Ee = ["❤️", "👍", "😂", "😮", "😢", "🙏
     if (e)
       for (const i of t) {
         const s = ++this._pendingKey, r = await Ce(i), a = { key: s, prepared: r, state: "uploading" };
-        this._pending = [...this._pending, a], this._api.upload(e, r.file, r.filename, r).then((l) => this._setPending(s, { state: "done", attachmentId: l.id })).catch((l) => {
-          this._setPending(s, { state: "error" }), this._showToast(l.message === "too_large" ? this._t("too_large") : this._t("upload_failed"));
+        this._pending = [...this._pending, a], this._api.upload(e, r.file, r.filename, r).then((c) => this._setPending(s, { state: "done", attachmentId: c.id })).catch((c) => {
+          this._setPending(s, { state: "error" }), this._showToast(c.message === "too_large" ? this._t("too_large") : this._t("upload_failed"));
         });
       }
   }
@@ -2352,7 +2430,7 @@ const bt = "/family-chat", Ee = ["❤️", "👍", "😂", "😮", "😢", "🙏
         <button @click=${() => this._toggleMuteFromMenu(t)}>
           ${this._t(this._isMuted(t) ? "unmute" : "mute")}
         </button>
-        ${t.kind !== "wall" ? d`<button @click=${() => this._hideConversation(t)}>${this._t("hide_chat")}</button>` : c}
+        ${t.kind !== "wall" ? d`<button @click=${() => this._hideConversation(t)}>${this._t("hide_chat")}</button>` : l}
       </div>
     </div>`;
   }
@@ -2403,15 +2481,15 @@ const bt = "/family-chat", Ee = ["❤️", "👍", "😂", "😮", "😢", "🙏
     const t = this._current, e = !this.narrow || !t, i = !this.narrow || !!t;
     return d`
       <div class="app">
-        ${e ? this._renderList() : c}
+        ${e ? this._renderList() : l}
         ${i ? d`<div class="pane-chat">
               ${t ? this._renderChat(t) : d`<div class="empty-pane">${this._t("title")}</div>`}
-            </div>` : c}
+            </div>` : l}
       </div>
-      ${this._sheet ? this._renderSheet(this._sheet) : c} ${this._context ? this._renderContext(this._context) : c}
-      ${this._convMenu ? this._renderConversationMenu(this._convMenu) : c}
-      ${this._viewer ? this._renderViewer(this._viewer) : c}
-      ${this._toast ? d`<div class="toast">${this._toast}</div>` : c}
+      ${this._sheet ? this._renderSheet(this._sheet) : l} ${this._context ? this._renderContext(this._context) : l}
+      ${this._convMenu ? this._renderConversationMenu(this._convMenu) : l}
+      ${this._viewer ? this._renderViewer(this._viewer) : l}
+      ${this._toast ? d`<div class="toast">${this._toast}</div>` : l}
     `;
   }
   _renderList() {
@@ -2419,7 +2497,7 @@ const bt = "/family-chat", Ee = ["❤️", "👍", "😂", "😮", "😢", "🙏
     return d`
       <div class="pane-list">
         <header>
-          ${this.narrow ? d`<button class="icon-btn" @click=${this._toggleMenu} aria-label="Menu">${g("menu")}</button>` : c}
+          ${this.narrow ? d`<button class="icon-btn" @click=${this._toggleMenu} aria-label="Menu">${g("menu")}</button>` : l}
           <h1>${this._t("title")}</h1>
           <button class="icon-btn" @click=${() => this._sheet = { kind: "settings" }} aria-label=${this._t("settings")}>
             ${g("dots")}
@@ -2436,7 +2514,7 @@ const bt = "/family-chat", Ee = ["❤️", "👍", "😂", "😮", "😢", "🙏
               </button>`
     )}
           </div>
-          ${t.length ? ce(
+          ${t.length ? le(
       t,
       (i) => i.id,
       (i) => this._renderConversationRow(i)
@@ -2454,19 +2532,19 @@ const bt = "/family-chat", Ee = ["❤️", "👍", "😂", "😮", "😢", "🙏
       <button
         class="conv ${t.unread ? "unread" : ""} ${r ? "active" : ""}"
         @click=${() => this._rowClick(t)}
-        @pointerdown=${(l) => this._rowPressStart(t, l)}
+        @pointerdown=${(c) => this._rowPressStart(t, c)}
         @pointerup=${this._pressEnd}
         @pointerleave=${this._pressEnd}
         @pointercancel=${this._pressEnd}
-        @contextmenu=${(l) => {
-      l.preventDefault(), this._pressEnd(), this._convMenu = t;
+        @contextmenu=${(c) => {
+      c.preventDefault(), this._pressEnd(), this._convMenu = t;
     }}
       >
         ${this._conversationAvatar(t, 50)}
         <div class="body">
           <div class="row">
             <span class="name">${this._title(t)}</span>
-            ${a ? d`<span class="muted-icon" title=${this._t("muted")}>${g("bellOff")}</span>` : c}
+            ${a ? d`<span class="muted-icon" title=${this._t("muted")}>${g("bellOff")}</span>` : l}
             <span class="time">${e ? $e(e.created_at, this._language) : ""}</span>
           </div>
           <div class="row">
@@ -2474,7 +2552,7 @@ const bt = "/family-chat", Ee = ["❤️", "👍", "😂", "😮", "😢", "🙏
             ${t.unread ? d`<span
                   class="badge ${t.marked_unread && t.unread === 1 ? "dot" : ""} ${a ? "muted" : ""}"
                   >${t.marked_unread && t.unread === 1 ? "" : t.unread}</span
-                >` : c}
+                >` : l}
           </div>
         </div>
       </button>
@@ -2492,7 +2570,7 @@ const bt = "/family-chat", Ee = ["❤️", "👍", "😂", "😮", "😢", "🙏
       <header>
         ${this.narrow ? d`<button class="icon-btn" @click=${() => this._navigate(null)} aria-label=${this._t("back")}>
               ${g("back")}
-            </button>` : c}
+            </button>` : l}
         <button
           class="title"
           @click=${() => this._sheet = { kind: "info", addSelected: null, rename: null }}
@@ -2502,15 +2580,15 @@ const bt = "/family-chat", Ee = ["❤️", "👍", "😂", "😮", "😢", "🙏
           <div style="min-width:0">
             <div class="name">
               ${this._title(t)}
-              ${this._isMuted(t) ? d`<span class="muted-icon" title=${this._t("muted")}>${g("bellOff")}</span>` : c}
+              ${this._isMuted(t) ? d`<span class="muted-icon" title=${this._t("muted")}>${g("bellOff")}</span>` : l}
             </div>
-            ${s ? d`<div class="sub">${s}</div>` : c}
+            ${s ? d`<div class="sub">${s}</div>` : l}
           </div>
         </button>
       </header>
       <div class="messages" @scroll=${this._onScroll}>
-        ${this._hasOlder.get(t.id) ? d`<button class="load-older" @click=${this._loadOlder}>${this._t("load_older")}</button>` : c}
-        ${e === void 0 ? c : e.length ? this._renderMessages(t, e) : d`<p class="placeholder">${this._t("no_messages")}</p>`}
+        ${this._hasOlder.get(t.id) ? d`<button class="load-older" @click=${this._loadOlder}>${this._t("load_older")}</button>` : l}
+        ${e === void 0 ? l : e.length ? this._renderMessages(t, e) : d`<p class="placeholder">${this._t("no_messages")}</p>`}
       </div>
       <div class="typing">
         ${i.length === 1 ? this._t("typing_one", { name: this._firstName(i[0]) }) : i.length > 1 ? this._t("typing_many", { names: i.map((r) => this._firstName(r)).join(", ") }) : ""}
@@ -2520,8 +2598,8 @@ const bt = "/family-chat", Ee = ["❤️", "👍", "😂", "😮", "😢", "🙏
   }
   _renderMessages(t, e) {
     const i = [], s = t.kind !== "direct" && t.kind !== "system", r = [...e].reverse().find((a) => a.sender_id === this._me);
-    return e.forEach((a, l) => {
-      const o = e[l - 1], u = e[l + 1];
+    return e.forEach((a, c) => {
+      const o = e[c - 1], u = e[c + 1];
       (!o || !C(o.created_at, a.created_at)) && i.push(
         d`<div class="day">
             <span>${we(a.created_at, this._language, this._t("today"), this._t("yesterday"))}</span>
@@ -2539,7 +2617,7 @@ const bt = "/family-chat", Ee = ["❤️", "👍", "😂", "😮", "😢", "🙏
     return t.kind === "direct" ? i.length ? this._t("seen") : this._t("delivered") : i.length ? i.length === t.members.length - 1 ? this._t("seen") : this._t("seen_by", { names: i.map((s) => this._firstName(s.user_id)).join(", ") }) : this._t("delivered");
   }
   _renderMessage(t, e, i, s) {
-    const r = e.sender_id === this._me, a = !e.deleted && !e.attachments.length && !e.reply_to && ve(e.text), l = e.reply_to ? i.find((p) => p.id === e.reply_to) : void 0, o = e.attachments.filter((p) => p.mime.startsWith("image/") || p.mime.startsWith("video/")), u = e.attachments.filter((p) => !o.includes(p));
+    const r = e.sender_id === this._me, a = !e.deleted && !e.attachments.length && !e.reply_to && ve(e.text), c = e.reply_to ? i.find((p) => p.id === e.reply_to) : void 0, o = e.attachments.filter((p) => p.mime.startsWith("image/") || p.mime.startsWith("video/")), u = e.attachments.filter((p) => !o.includes(p));
     return d`
       <div
         class="msg ${r ? "out" : "in"} ${s.first ? "first" : ""}"
@@ -2551,23 +2629,23 @@ const bt = "/family-chat", Ee = ["❤️", "👍", "😂", "😮", "😢", "🙏
       p.preventDefault(), e.deleted || (this._context = e);
     }}
       >
-        ${!r && t.kind !== "direct" ? d`<div class="avatar-slot">${s.last ? this._avatar(e.sender_id, 28) : c}</div>` : c}
+        ${!r && t.kind !== "direct" ? d`<div class="avatar-slot">${s.last ? this._avatar(e.sender_id, 28) : l}</div>` : l}
         <div class="stack">
-          ${s.first && s.showNames && !r ? d`<div class="sender">${this._name(e.sender_id)}</div>` : c}
-          ${o.length ? this._renderMedia(o) : c}
+          ${s.first && s.showNames && !r ? d`<div class="sender">${this._name(e.sender_id)}</div>` : l}
+          ${o.length ? this._renderMedia(o) : l}
           ${e.deleted ? d`<div class="bubble deleted">${this._t("deleted_message")}</div>` : e.text || u.length || e.reply_to || e.extra?.forwarded ? d`<div class="bubble ${a ? "emoji" : ""}">
                   ${e.reply_to ? d`<div class="quote">
-                        <b>${l ? this._name(l.sender_id) : ""}</b>${l ? this._preview(l) : "…"}
-                      </div>` : c}
-                  ${e.extra?.forwarded ? d`<div class="forwarded">↪ ${this._t("forwarded")}</div>` : c}
+                        <b>${c ? this._name(c.sender_id) : ""}</b>${c ? this._preview(c) : "…"}
+                      </div>` : l}
+                  ${e.extra?.forwarded ? d`<div class="forwarded">↪ ${this._t("forwarded")}</div>` : l}
                   ${u.map((p) => this._renderFile(p))}
                   ${e.text ? d`<span class="text">${me(e.text).map(
       (p) => p.href ? d`<a href=${p.href} target="_blank" rel="noopener noreferrer">${p.text}</a>` : p.text
-    )}</span>` : c}
-                  ${a ? c : d`<span class="meta"
+    )}</span>` : l}
+                  ${a ? l : d`<span class="meta"
                         >${e.edited_at ? `${this._t("edited")} · ` : ""}${Lt(e.created_at, this._language)}</span
                       >`}
-                </div>` : c}
+                </div>` : l}
           ${this._renderReactions(e)}
         </div>
       </div>
@@ -2578,9 +2656,9 @@ const bt = "/family-chat", Ee = ["❤️", "👍", "😂", "😮", "😢", "🙏
       ${t.map((e) => {
       const i = e.mime.startsWith("video/"), s = e.thumb_url ?? (i ? void 0 : e.url), r = e.width && e.height && t.length === 1 ? `aspect-ratio:${e.width}/${e.height}` : "";
       return d`<button class="media-item" style=${r} @click=${() => this._viewer = e}>
-          ${s ? d`<img src=${s} loading="lazy" alt="" />` : c}
+          ${s ? d`<img src=${s} loading="lazy" alt="" />` : l}
           ${i ? d`<span class="play">${g("play")}</span
-                ><span class="duration">${ye(e.duration)}</span>` : c}
+                ><span class="duration">${ye(e.duration)}</span>` : l}
         </button>`;
     })}
     </div>`;
@@ -2594,7 +2672,7 @@ const bt = "/family-chat", Ee = ["❤️", "👍", "😂", "😮", "😢", "🙏
   _renderReactions(t) {
     const e = /* @__PURE__ */ new Map();
     for (const s of Object.values(t.reactions)) e.set(s, (e.get(s) ?? 0) + 1);
-    if (!e.size) return c;
+    if (!e.size) return l;
     const i = t.reactions[this._me];
     return d`<div class="reactions">
       ${[...e].map(
@@ -2613,7 +2691,7 @@ const bt = "/family-chat", Ee = ["❤️", "👍", "😂", "😮", "😢", "🙏
               <button class="icon-btn" @click=${() => this._cancelEdit()} aria-label=${this._t("cancel")}>
                 ${g("close")}
               </button>
-            </div>` : c}
+            </div>` : l}
         ${this._replyTo ? d`<div class="reply-bar">
               <div>
                 <b>${this._t("replying_to", { name: this._name(this._replyTo.sender_id) })}</b><br />${this._preview(this._replyTo)}
@@ -2621,26 +2699,34 @@ const bt = "/family-chat", Ee = ["❤️", "👍", "😂", "😮", "😢", "🙏
               <button class="icon-btn" @click=${() => this._replyTo = null} aria-label=${this._t("cancel")}>
                 ${g("close")}
               </button>
-            </div>` : c}
+            </div>` : l}
         ${this._pending.length ? d`<div class="pending">
               ${this._pending.map(
       (i) => d`<div class="item">
                   ${i.prepared.previewUrl ? d`<img src=${i.prepared.previewUrl} alt="" />` : i.prepared.filename}
-                  ${i.state === "uploading" ? d`<span style="position:relative">${this._t("uploading")}</span>` : c}
-                  ${i.state === "error" ? d`<span style="position:relative">⚠️</span>` : c}
+                  ${i.state === "uploading" ? d`<span style="position:relative">${this._t("uploading")}</span>` : l}
+                  ${i.state === "error" ? d`<span style="position:relative">⚠️</span>` : l}
                   <button class="remove" @click=${() => this._removePending(i.key)}>×</button>
                 </div>`
     )}
-            </div>` : c}
+            </div>` : l}
         <div class="row">
-          ${this._editing ? c : d`<label class="icon-btn" aria-label=${this._t("camera")} title=${this._t("camera")}>
+          ${this._editing ? l : d`<label class="icon-btn" aria-label=${this._t("camera")} title=${this._t("camera")}>
             ${g("camera")}
             <input type="file" accept="image/*,video/*" capture="environment" hidden @change=${this._onFiles} />
           </label>
           <label class="icon-btn" aria-label=${this._t("gallery")} title=${this._t("gallery")}>
             ${g("plus")}
             <input type="file" multiple hidden @change=${this._onFiles} />
-          </label>`}
+          </label>
+          <button
+            class="icon-btn quick"
+            aria-label=${this._t("quick_messages")}
+            title=${this._t("quick_messages")}
+            @click=${() => this._sheet = { kind: "quick" }}
+          >
+            ${g("bolt")}
+          </button>`}
           <textarea
             rows="1"
             .value=${this._draft}
@@ -2661,14 +2747,14 @@ const bt = "/family-chat", Ee = ["❤️", "👍", "😂", "😮", "😢", "🙏
     const e = t.reactions[this._me], i = this._current?.kind !== "system";
     return d`<div class="context" @click=${() => this._context = null}>
       <div class="emojis" @click=${(s) => s.stopPropagation()}>
-        ${Ee.map(
+        ${Te.map(
       (s) => d`<button class=${s === e ? "mine" : ""} @click=${() => this._react(t, s)}>${s}</button>`
     )}
       </div>
       <div class="menu" @click=${(s) => s.stopPropagation()}>
-        ${i ? d`<button @click=${() => this._startReply(t)}>${this._t("reply")}</button>` : c}
-        ${t.text ? d`<button @click=${() => this._copy(t)}>${this._t("copy")}</button>` : c}
-        ${this._canEdit(t) ? d`<button @click=${() => this._startEdit(t)}>${this._t("edit")}</button>` : c}
+        ${i ? d`<button @click=${() => this._startReply(t)}>${this._t("reply")}</button>` : l}
+        ${t.text ? d`<button @click=${() => this._copy(t)}>${this._t("copy")}</button>` : l}
+        ${this._canEdit(t) ? d`<button @click=${() => this._startEdit(t)}>${this._t("edit")}</button>` : l}
         <button
           @click=${() => {
       this._context = null, this._sheet = { kind: "forward", message: t };
@@ -2676,7 +2762,7 @@ const bt = "/family-chat", Ee = ["❤️", "👍", "😂", "😮", "😢", "🙏
         >
           ${this._t("forward")}
         </button>
-        ${t.sender_id === this._me ? d`<button class="danger" @click=${() => this._deleteMessage(t)}>${this._t("delete_message")}</button>` : c}
+        ${t.sender_id === this._me ? d`<button class="danger" @click=${() => this._deleteMessage(t)}>${this._t("delete_message")}</button>` : l}
       </div>
     </div>`;
   }
@@ -2700,10 +2786,13 @@ const bt = "/family-chat", Ee = ["❤️", "👍", "😂", "😮", "😢", "🙏
         e = this._renderInfoSheet(t);
         break;
       case "settings":
-        e = this._renderSettingsSheet();
+        e = this._renderSettingsSheet(t);
         break;
       case "forward":
         e = this._renderForwardSheet(t.message);
+        break;
+      case "quick":
+        e = this._renderQuickSheet();
         break;
     }
     return d`<div class="scrim" @click=${() => this._sheet = null}>
@@ -2767,14 +2856,14 @@ const bt = "/family-chat", Ee = ["❤️", "👍", "😂", "😮", "😢", "🙏
   _renderInfoSheet(t) {
     const e = this._current;
     if (!e) return d``;
-    const i = this._isMuted(e), s = e.kind === "group", r = new Set(e.members.map((l) => l.user_id)), a = this._others().filter((l) => !r.has(l.user_id));
+    const i = this._isMuted(e), s = e.kind === "group", r = new Set(e.members.map((c) => c.user_id)), a = this._others().filter((c) => !r.has(c.user_id));
     return d`
       <h2>${this._title(e)}</h2>
       ${s && t.rename !== null ? d`<input
               type="text"
               maxlength="64"
               .value=${t.rename}
-              @input=${(l) => this._sheet = { ...t, rename: l.target.value }}
+              @input=${(c) => this._sheet = { ...t, rename: c.target.value }}
             />
             <div class="actions">
               <button class="btn" @click=${() => this._sheet = { ...t, rename: null }}>${this._t("cancel")}</button>
@@ -2787,13 +2876,13 @@ const bt = "/family-chat", Ee = ["❤️", "👍", "😂", "😮", "😢", "🙏
               >
                 ${this._t("save")}
               </button>
-            </div>` : c}
+            </div>` : l}
       ${e.kind !== "system" ? d`<h3>${this._t("members")}</h3>
             ${e.members.map(
-      (l) => d`<div class="option">${this._avatar(l.user_id, 36)} ${this._name(l.user_id)}</div>`
-    )}` : c}
+      (c) => d`<div class="option">${this._avatar(c.user_id, 36)} ${this._name(c.user_id)}</div>`
+    )}` : l}
       ${s && t.addSelected !== null ? d`<h3>${this._t("add_members")}</h3>
-            ${this._personPicker(a, t.addSelected, (l) => this._sheet = { ...t, addSelected: l })}
+            ${this._personPicker(a, t.addSelected, (c) => this._sheet = { ...t, addSelected: c })}
             <div class="actions">
               <button class="btn" @click=${() => this._sheet = { ...t, addSelected: null }}>${this._t("cancel")}</button>
               <button
@@ -2805,7 +2894,7 @@ const bt = "/family-chat", Ee = ["❤️", "👍", "😂", "😮", "😢", "🙏
               >
                 ${this._t("save")}
               </button>
-            </div>` : c}
+            </div>` : l}
       <h3>${this._t("settings")}</h3>
       <button
         class="option"
@@ -2821,7 +2910,7 @@ const bt = "/family-chat", Ee = ["❤️", "👍", "😂", "😮", "😢", "🙏
             </button>
             ${a.length ? d`<button class="option" @click=${() => this._sheet = { ...t, addSelected: /* @__PURE__ */ new Set() }}>
                   ${g("plus")} ${this._t("add_members")}
-                </button>` : c}
+                </button>` : l}
             <button
               class="option danger"
               @click=${async () => {
@@ -2837,8 +2926,8 @@ const bt = "/family-chat", Ee = ["❤️", "👍", "😂", "😮", "😢", "🙏
     }}
                 >
                   ${this._t("delete_group")}
-                </button>` : c}
-          ` : c}
+                </button>` : l}
+          ` : l}
     `;
   }
   _renderForwardSheet(t) {
@@ -2852,8 +2941,19 @@ const bt = "/family-chat", Ee = ["❤️", "👍", "😂", "😮", "😢", "🙏
     )}
     `;
   }
-  _renderSettingsSheet() {
-    const t = this.getAttribute("theme") ?? "classic", e = [
+  _renderQuickSheet() {
+    return d`
+      <h2>${this._t("quick_messages")}</h2>
+      ${this._quickMessages().map(
+      (t) => d`<button class="option quick-option" @click=${() => this._sendQuick(t)}>${t}</button>`
+    )}
+      <div class="actions">
+        <button class="btn" @click=${() => this._sheet = { kind: "settings" }}>${this._t("quick_messages_edit")}</button>
+      </div>
+    `;
+  }
+  _renderSettingsSheet(t) {
+    const e = this.getAttribute("theme") ?? "classic", i = [
       { id: "classic", label: this._t("theme_classic"), colors: ["#ffffff", "#e9e9eb", "#0a84ff"] },
       { id: "green", label: this._t("theme_green"), colors: ["#efeae2", "#ffffff", "#d9fdd3"] },
       { id: "midnight", label: this._t("theme_midnight"), colors: ["#0d0f1a", "#23273d", "#8b5cff"] }
@@ -2862,16 +2962,37 @@ const bt = "/family-chat", Ee = ["❤️", "👍", "😂", "😮", "😢", "🙏
       <h2>${this._t("settings")}</h2>
       <h3>${this._t("theme")}</h3>
       <div class="theme-row">
-        ${e.map(
-      (i) => d`<button
-            class="theme-swatch ${t === i.id ? "selected" : ""}"
-            style="background:${i.colors[0]};color:${i.id === "midnight" ? "#eef0ff" : "#111"}"
-            @click=${() => this._setTheme(i.id)}
+        ${i.map(
+      (s) => d`<button
+            class="theme-swatch ${e === s.id ? "selected" : ""}"
+            style="background:${s.colors[0]};color:${s.id === "midnight" ? "#eef0ff" : "#111"}"
+            @click=${() => this._setTheme(s.id)}
           >
-            <div class="demo"><i style="background:${i.colors[1]}"></i><i style="background:${i.colors[2]}"></i></div>
-            ${i.label}
+            <div class="demo"><i style="background:${s.colors[1]}"></i><i style="background:${s.colors[2]}"></i></div>
+            ${s.label}
           </button>`
     )}
+      </div>
+      <h3>${this._t("quick_messages")}</h3>
+      <p class="hint">${this._t("quick_messages_hint")}</p>
+      <textarea
+        class="quick-edit"
+        rows="8"
+        .value=${t.quickDraft ?? this._quickMessages().join(`
+`)}
+        @input=${(s) => this._sheet = { ...t, quickDraft: s.target.value }}
+      ></textarea>
+      <div class="actions">
+        <button class="btn" @click=${() => this._saveQuickMessages(void 0, !0)}>
+          ${this._t("quick_messages_reset")}
+        </button>
+        <button
+          class="btn primary"
+          ?disabled=${t.quickDraft === void 0}
+          @click=${() => this._saveQuickMessages(t.quickDraft)}
+        >
+          ${this._t("save")}
+        </button>
       </div>
     `;
   }

@@ -10,12 +10,15 @@ from typing import Any
 from homeassistant.components import websocket_api
 from homeassistant.components.http.auth import async_sign_path
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers import config_validation as cv
 import voluptuous as vol
 
 from .const import (
     DEFAULT_PAGE_SIZE,
     MAX_ATTACHMENTS_PER_MESSAGE,
     MAX_PAGE_SIZE,
+    MAX_QUICK_MESSAGE_LENGTH,
+    MAX_QUICK_MESSAGES,
     MEDIA_URL_TTL_SECONDS,
     URL_MEDIA,
     URL_MEDIA_THUMB,
@@ -465,12 +468,21 @@ async def ws_mark_unread(hass, connection, msg, data: FamilyChatData) -> None:
     {
         vol.Required("type"): "family_chat/prefs/set",
         vol.Optional("theme"): vol.In(THEMES),
+        # Canned messages for the composer's quick-send list; None resets to
+        # the built-in defaults.
+        vol.Optional("quick_messages"): vol.Any(
+            None,
+            vol.All(
+                [vol.All(cv.string, vol.Strip, vol.Length(min=1, max=MAX_QUICK_MESSAGE_LENGTH))],
+                vol.Length(max=MAX_QUICK_MESSAGES),
+            ),
+        ),
     }
 )
 @websocket_api.async_response
 @_chat_command
 async def ws_set_prefs(hass, connection, msg, data: FamilyChatData) -> None:
     """Store user preferences."""
-    changes = {k: v for k, v in msg.items() if k in ("theme",)}
+    changes = {k: v for k, v in msg.items() if k in ("theme", "quick_messages")}
     prefs = await data.manager.async_update_prefs(connection.user.id, changes)
     connection.send_result(msg["id"], prefs)

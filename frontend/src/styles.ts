@@ -741,6 +741,26 @@ export const layoutStyles = css`
   .option.danger {
     color: var(--fc-danger);
   }
+  .sheet .hint {
+    margin: 0 0 8px;
+    font-size: 13px;
+    color: var(--fc-muted);
+  }
+  .sheet textarea.quick-edit {
+    width: 100%;
+    padding: 10px 12px;
+    font: inherit;
+    border-radius: 10px;
+    border: 1px solid var(--fc-divider);
+    background: var(--fc-surface);
+    color: var(--fc-text);
+    resize: vertical;
+  }
+  .quick-option {
+    padding: 12px 8px;
+    border-bottom: 1px solid var(--fc-divider);
+    font-size: 16px;
+  }
   .actions {
     display: flex;
     justify-content: flex-end;

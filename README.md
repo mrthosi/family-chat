@@ -16,6 +16,8 @@ their phone.
 - Replies, emoji reactions, read receipts, typing indicator, online status
 - Photos, videos and files; take a photo or video straight from the composer
 - Edit, delete and forward messages; paste images from the clipboard
+- Quick messages: tap ⚡ in the composer to send a canned message without
+  typing; each person edits their own list in Settings (handy in the car)
 - Long-press a chat in the list to mark it read or unread, mute it, or hide it
   from your own list (messages are kept; it comes back with the next message)
 - Phone notifications with a **Reply** button, delivered through your own

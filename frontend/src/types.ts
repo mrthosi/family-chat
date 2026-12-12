@@ -66,7 +66,7 @@ export interface Bootstrap {
   participants: Participant[];
   online: string[];
   conversations: Conversation[];
-  prefs: { theme?: Theme; language?: string };
+  prefs: { theme?: Theme; language?: string; quick_messages?: string[] | null };
 }
 
 export type Theme = "classic" | "green" | "midnight";

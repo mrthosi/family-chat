@@ -573,3 +573,18 @@ async def test_launcher_card_is_loaded(hass: HomeAssistant, setup_chat) -> None:
     """The launcher card module is added to every frontend page."""
     urls = hass.data[frontend.DATA_EXTRA_MODULE_URL].urls
     assert any("/family_chat_static/family-chat-launcher.js" in url for url in urls)
+
+
+async def test_quick_messages_prefs(hass: HomeAssistant, setup_chat, hass_ws_client) -> None:
+    """Quick messages are stored per user, trimmed and validated."""
+    admin = await _ws(hass_ws_client, hass)
+    quick = [" Leaving now ", "On my way"]
+    result = await _cmd(admin, {"type": "family_chat/prefs/set", "quick_messages": quick})
+    assert result["success"], result
+    assert result["result"]["quick_messages"] == ["Leaving now", "On my way"]
+    boot = await _cmd(admin, {"type": "family_chat/bootstrap"})
+    assert boot["result"]["prefs"]["quick_messages"] == ["Leaving now", "On my way"]
+    bad = await _cmd(admin, {"type": "family_chat/prefs/set", "quick_messages": ["x" * 201]})
+    assert not bad["success"]
+    reset = await _cmd(admin, {"type": "family_chat/prefs/set", "quick_messages": None})
+    assert reset["result"]["quick_messages"] is None
