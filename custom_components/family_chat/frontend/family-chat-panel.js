@@ -1173,6 +1173,20 @@ const _e = xt`
     align-items: center;
     justify-content: center;
   }
+  .badge.muted {
+    background: var(--fc-muted);
+  }
+  .muted-icon {
+    display: inline-flex;
+    flex-shrink: 0;
+    vertical-align: -2px;
+    color: var(--fc-muted);
+  }
+  .muted-icon svg {
+    width: 16px;
+    height: 16px;
+    fill: currentColor;
+  }
   .badge.dot {
     min-width: 12px;
     width: 12px;
@@ -2435,29 +2449,30 @@ const bt = "/family-chat", Ee = ["❤️", "👍", "😂", "😮", "😢", "🙏
     const e = t.last_message, i = this._typing.get(t.id);
     let s = this._preview(e);
     e && t.kind !== "direct" && t.kind !== "system" && !e.deleted && (s = `${this._firstName(e.sender_id)}: ${s}`), i?.size && (s = this._t("typing_one", { name: this._firstName([...i.keys()][0]) }));
-    const r = this._currentId === t.id;
+    const r = this._currentId === t.id, a = this._isMuted(t);
     return d`
       <button
         class="conv ${t.unread ? "unread" : ""} ${r ? "active" : ""}"
         @click=${() => this._rowClick(t)}
-        @pointerdown=${(a) => this._rowPressStart(t, a)}
+        @pointerdown=${(l) => this._rowPressStart(t, l)}
         @pointerup=${this._pressEnd}
         @pointerleave=${this._pressEnd}
         @pointercancel=${this._pressEnd}
-        @contextmenu=${(a) => {
-      a.preventDefault(), this._pressEnd(), this._convMenu = t;
+        @contextmenu=${(l) => {
+      l.preventDefault(), this._pressEnd(), this._convMenu = t;
     }}
       >
         ${this._conversationAvatar(t, 50)}
         <div class="body">
           <div class="row">
             <span class="name">${this._title(t)}</span>
+            ${a ? d`<span class="muted-icon" title=${this._t("muted")}>${g("bellOff")}</span>` : c}
             <span class="time">${e ? $e(e.created_at, this._language) : ""}</span>
           </div>
           <div class="row">
             <span class="preview">${s}</span>
-            ${this._isMuted(t) ? d`<span class="time" style="width:16px">${g("bellOff")}</span>` : c}
-            ${t.unread ? d`<span class="badge ${t.marked_unread && t.unread === 1 ? "dot" : ""}"
+            ${t.unread ? d`<span
+                  class="badge ${t.marked_unread && t.unread === 1 ? "dot" : ""} ${a ? "muted" : ""}"
                   >${t.marked_unread && t.unread === 1 ? "" : t.unread}</span
                 >` : c}
           </div>
@@ -2485,7 +2500,10 @@ const bt = "/family-chat", Ee = ["❤️", "👍", "😂", "😮", "😢", "🙏
         >
           ${this._conversationAvatar(t, 36)}
           <div style="min-width:0">
-            <div class="name">${this._title(t)}</div>
+            <div class="name">
+              ${this._title(t)}
+              ${this._isMuted(t) ? d`<span class="muted-icon" title=${this._t("muted")}>${g("bellOff")}</span>` : c}
+            </div>
             ${s ? d`<div class="sub">${s}</div>` : c}
           </div>
         </button>
