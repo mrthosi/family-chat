@@ -50,7 +50,8 @@ type Sheet =
   | { kind: "new" }
   | { kind: "group"; selected: Set<string>; name: string }
   | { kind: "info"; addSelected: Set<string> | null; rename: string | null }
-  | { kind: "settings" }
+  | { kind: "settings"; quickDraft?: string }
+  | { kind: "quick" }
   | { kind: "forward"; message: Message };
 
 interface Route {
@@ -523,6 +524,47 @@ export class FamilyChatPanel extends LitElement {
       this._conversations = new Map(this._conversations).set(conversation.id, conversation);
       this._sheet = null;
       this._navigate(conversation.id);
+    } catch {
+      this._showToast(this._t("error"));
+    }
+  }
+
+  /** The user's quick-send list (their own, or the language defaults). */
+  private _quickMessages(): string[] {
+    const own = this._boot?.prefs.quick_messages;
+    if (own) return own;
+    return this._t("quick_messages_defaults")
+      .split("\n")
+      .filter((line) => line.trim());
+  }
+
+  private async _sendQuick(text: string): Promise<void> {
+    const id = this._currentId;
+    this._sheet = null;
+    if (!id) return;
+    const replyTo = this._replyTo?.id ?? null;
+    this._replyTo = null;
+    this._stickToBottom = true;
+    try {
+      this._addMessage(await this._api.send(id, text, replyTo, []));
+    } catch {
+      this._showToast(this._t("send_failed"));
+    }
+  }
+
+  private async _saveQuickMessages(draft: string | undefined, reset = false): Promise<void> {
+    const messages = reset
+      ? null
+      : (draft ?? "")
+          .split("\n")
+          .map((line) => line.trim().slice(0, 200))
+          .filter(Boolean)
+          .slice(0, 30);
+    if (this._boot) this._boot = { ...this._boot, prefs: { ...this._boot.prefs, quick_messages: messages } };
+    this._sheet = { kind: "settings" };
+    try {
+      await this._api.setQuickMessages(messages);
+      this._showToast(this._t("saved"));
     } catch {
       this._showToast(this._t("error"));
     }
@@ -1223,7 +1265,15 @@ export class FamilyChatPanel extends LitElement {
           <label class="icon-btn" aria-label=${this._t("gallery")} title=${this._t("gallery")}>
             ${icon("plus")}
             <input type="file" multiple hidden @change=${this._onFiles} />
-          </label>`}
+          </label>
+          <button
+            class="icon-btn quick"
+            aria-label=${this._t("quick_messages")}
+            title=${this._t("quick_messages")}
+            @click=${() => (this._sheet = { kind: "quick" })}
+          >
+            ${icon("bolt")}
+          </button>`}
           <textarea
             rows="1"
             .value=${this._draft}
@@ -1294,10 +1344,13 @@ export class FamilyChatPanel extends LitElement {
         body = this._renderInfoSheet(sheet);
         break;
       case "settings":
-        body = this._renderSettingsSheet();
+        body = this._renderSettingsSheet(sheet);
         break;
       case "forward":
         body = this._renderForwardSheet(sheet.message);
+        break;
+      case "quick":
+        body = this._renderQuickSheet();
         break;
     }
     return html`<div class="scrim" @click=${() => (this._sheet = null)}>
@@ -1484,7 +1537,19 @@ export class FamilyChatPanel extends LitElement {
     `;
   }
 
-  private _renderSettingsSheet(): TemplateResult {
+  private _renderQuickSheet(): TemplateResult {
+    return html`
+      <h2>${this._t("quick_messages")}</h2>
+      ${this._quickMessages().map(
+        (text) => html`<button class="option quick-option" @click=${() => this._sendQuick(text)}>${text}</button>`,
+      )}
+      <div class="actions">
+        <button class="btn" @click=${() => (this._sheet = { kind: "settings" })}>${this._t("quick_messages_edit")}</button>
+      </div>
+    `;
+  }
+
+  private _renderSettingsSheet(sheet: Extract<Sheet, { kind: "settings" }>): TemplateResult {
     const current = (this.getAttribute("theme") as Theme) ?? "classic";
     const themes: { id: Theme; label: string; colors: [string, string, string] }[] = [
       { id: "classic", label: this._t("theme_classic"), colors: ["#ffffff", "#e9e9eb", "#0a84ff"] },
@@ -1505,6 +1570,26 @@ export class FamilyChatPanel extends LitElement {
             ${theme.label}
           </button>`,
         )}
+      </div>
+      <h3>${this._t("quick_messages")}</h3>
+      <p class="hint">${this._t("quick_messages_hint")}</p>
+      <textarea
+        class="quick-edit"
+        rows="8"
+        .value=${sheet.quickDraft ?? this._quickMessages().join("\n")}
+        @input=${(ev: Event) => (this._sheet = { ...sheet, quickDraft: (ev.target as HTMLTextAreaElement).value })}
+      ></textarea>
+      <div class="actions">
+        <button class="btn" @click=${() => this._saveQuickMessages(undefined, true)}>
+          ${this._t("quick_messages_reset")}
+        </button>
+        <button
+          class="btn primary"
+          ?disabled=${sheet.quickDraft === undefined}
+          @click=${() => this._saveQuickMessages(sheet.quickDraft)}
+        >
+          ${this._t("save")}
+        </button>
       </div>
     `;
   }

@@ -72,6 +72,12 @@ const en = {
   chat_hidden: "Chat hidden. It comes back with the next message.",
   mark_read: "Mark as read",
   mark_unread: "Mark as unread",
+  saved: "Saved",
+  quick_messages: "Quick messages",
+  quick_messages_hint: "One message per line. Tap ⚡ next to the message box to send one.",
+  quick_messages_reset: "Restore defaults",
+  quick_messages_edit: "Edit list",
+  quick_messages_defaults: "I'm leaving now\nOn my way\nI've arrived.\nI'm here.\nCome!\nAlmost there\nCan't talk now\nCall me when you can",
   confirm_delete_message: "Delete this message for everyone?",
 } as const;
 
@@ -148,6 +154,12 @@ const hu: Record<StringKey, string> = {
   chat_hidden: "Chat elrejtve. A következő üzenettel visszajön.",
   mark_read: "Megjelölés olvasottként",
   mark_unread: "Megjelölés olvasatlanként",
+  saved: "Mentve",
+  quick_messages: "Gyorsüzenetek",
+  quick_messages_hint: "Soronként egy üzenet. Az üzenetmező melletti ⚡ gombbal küldheted el őket.",
+  quick_messages_reset: "Alapértékek visszaállítása",
+  quick_messages_edit: "Lista szerkesztése",
+  quick_messages_defaults: "Indulok\nÚton vagyok\nMegérkeztem.\nItt vagyok.\nGyere!\nMindjárt ott vagyok\nMost nem alkalmas\nHívj, ha tudsz",
   confirm_delete_message: "Törlöd ezt az üzenetet mindenkinél?",
 };
 

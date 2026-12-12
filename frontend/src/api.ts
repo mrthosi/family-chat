@@ -113,6 +113,11 @@ export class ChatApi {
     return this.call("prefs/set", { theme });
   }
 
+  /** Save the quick-send list; null restores the defaults. */
+  setQuickMessages(messages: string[] | null): Promise<void> {
+    return this.call("prefs/set", { quick_messages: messages });
+  }
+
   /** Upload a file (and optional JPEG thumbnail) into a conversation. */
   async upload(
     conversationId: string,
