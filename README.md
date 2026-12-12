@@ -37,6 +37,28 @@ their phone.
 Every active Home Assistant user that is linked to a `person` can chat.
 Administrators can exclude users in the integration options.
 
+## Start the app in the chat
+
+Home Assistant only offers dashboards, not panels, as a user's default
+screen. Family Chat therefore ships a small *Family Chat launcher* card that
+opens the chat as soon as its dashboard is shown:
+
+1. *Settings → Dashboards → Add dashboard* → *New dashboard from scratch*,
+   e.g. "Chat" (not admin-only).
+2. Open it, edit, and add the card (search for *Family Chat launcher*), or
+   paste:
+
+   ```yaml
+   type: custom:family-chat-launcher
+   ```
+
+3. On your profile page choose this dashboard as your default dashboard (or
+   set it as default for everyone in *Settings → Dashboards*).
+
+The Home Assistant app now starts in the chat. While the dashboard is being
+edited the card only shows a button; add `auto_open: false` to keep it a
+plain button.
+
 ## Notifications
 
 For each new message the integration calls the configured script once per
