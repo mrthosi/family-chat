@@ -94,7 +94,7 @@ export const layoutStyles = css`
        ourselves; the message list scrolls inside and the composer stays put. */
     display: block;
     height: 100vh;
-    height: 100dvh;
+    height: var(--fc-host-height, 100dvh);
     overflow: hidden;
     font-family: var(--fc-font);
     color: var(--fc-text);
