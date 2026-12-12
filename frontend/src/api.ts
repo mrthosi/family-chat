@@ -46,6 +46,22 @@ export class ChatApi {
     });
   }
 
+  edit(conversationId: string, messageId: number, text: string): Promise<Message> {
+    return this.call("messages/edit", { conversation_id: conversationId, message_id: messageId, text });
+  }
+
+  deleteMessage(conversationId: string, messageId: number): Promise<Message> {
+    return this.call("messages/delete", { conversation_id: conversationId, message_id: messageId });
+  }
+
+  forward(conversationId: string, messageId: number, targetId: string): Promise<Message> {
+    return this.call("messages/forward", {
+      conversation_id: conversationId,
+      message_id: messageId,
+      target_id: targetId,
+    });
+  }
+
   react(conversationId: string, messageId: number, emoji: string | null): Promise<void> {
     return this.call("messages/react", { conversation_id: conversationId, message_id: messageId, emoji });
   }

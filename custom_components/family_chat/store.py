@@ -463,6 +463,52 @@ class ChatStore:
             )
         return result
 
+    def edit_message(self, message_id: int, text: str, now: float | None = None) -> None:
+        """Replace a message's text and mark it as edited."""
+        now = now if now is not None else time.time()
+        with self._lock, self._db:
+            self._db.execute(
+                "UPDATE messages SET text = ?, edited_at = ? WHERE id = ? AND deleted_at IS NULL",
+                (text, now, message_id),
+            )
+
+    def delete_message(self, message_id: int, now: float | None = None) -> list[str]:
+        """Delete a message for everyone; return its attachment ids for file cleanup."""
+        now = now if now is not None else time.time()
+        with self._lock, self._db:
+            attachment_ids = [
+                r["id"]
+                for r in self._db.execute("SELECT id FROM attachments WHERE message_id = ?", (message_id,))
+            ]
+            self._db.execute("DELETE FROM attachments WHERE message_id = ?", (message_id,))
+            self._db.execute("DELETE FROM reactions WHERE message_id = ?", (message_id,))
+            self._db.execute(
+                "UPDATE messages SET text = '', extra = NULL, deleted_at = ? WHERE id = ?",
+                (now, message_id),
+            )
+        return attachment_ids
+
+    def copy_attachment(
+        self, source_id: str, new_id: str, conversation_id: str, uploader_id: str
+    ) -> dict[str, Any] | None:
+        """Register a copy of an attachment for another conversation (not yet sent)."""
+        source = self.get_attachment(source_id)
+        if source is None:
+            return None
+        self.add_attachment(
+            new_id,
+            conversation_id,
+            uploader_id,
+            source["mime"],
+            source["size"],
+            source["filename"],
+            source["width"],
+            source["height"],
+            source["duration"],
+            source["has_thumb"],
+        )
+        return source
+
     def set_reaction(self, message_id: int, user_id: str, emoji: str | None) -> None:
         """Set or clear a user's reaction to a message."""
         with self._lock, self._db:

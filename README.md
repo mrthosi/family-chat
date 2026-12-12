@@ -82,6 +82,11 @@ Everything lives in `<config>/family_chat/`: `chat.db` (SQLite) and `media/`.
 Messages older than the retention period (default 365 days) are removed.
 Removing the integration keeps the data.
 
+## Versions
+
+Every change of `version` in `manifest.json` on `main` publishes a GitHub
+release `vX.Y.Z`, which is what HACS shows and offers as an update.
+
 ## Development
 
 ```bash

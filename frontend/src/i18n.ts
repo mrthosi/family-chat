@@ -61,6 +61,14 @@ const en = {
   people: "People",
   groups: "Groups",
   search_people: "Choose people",
+  edit: "Edit",
+  editing: "Editing message",
+  edited: "edited",
+  forward: "Forward",
+  forwarded: "Forwarded",
+  forward_to: "Forward to…",
+  delete_message: "Delete for everyone",
+  confirm_delete_message: "Delete this message for everyone?",
 } as const;
 
 export type StringKey = keyof typeof en;
@@ -125,6 +133,14 @@ const hu: Record<StringKey, string> = {
   people: "Emberek",
   groups: "Csoportok",
   search_people: "Válassz embereket",
+  edit: "Szerkesztés",
+  editing: "Üzenet szerkesztése",
+  edited: "szerkesztve",
+  forward: "Továbbítás",
+  forwarded: "Továbbított",
+  forward_to: "Továbbítás ide…",
+  delete_message: "Törlés mindenkinél",
+  confirm_delete_message: "Törlöd ezt az üzenetet mindenkinél?",
 };
 
 const tables: Record<string, Record<StringKey, string>> = { en, hu };

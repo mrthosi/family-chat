@@ -409,6 +409,15 @@ export const layoutStyles = css`
     opacity: 0.65;
     margin: 6px 0 -4px 10px;
   }
+  .forwarded {
+    font-size: 12px;
+    font-style: italic;
+    opacity: 0.75;
+    margin-bottom: 2px;
+  }
+  .context .menu button.danger {
+    color: var(--fc-danger);
+  }
   .quote {
     border-left: 3px solid var(--fc-accent);
     background: rgba(127, 127, 127, 0.14);

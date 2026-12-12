@@ -374,3 +374,152 @@ async def test_dismiss_after_reply(
             "tag": f"family_chat_{conversation_id}",
         }
     ]
+
+
+async def test_edit_delete_and_permissions(
+    hass: HomeAssistant,
+    setup_chat,
+    hass_ws_client,
+    hass_read_only_user: MockUser,
+    hass_read_only_access_token: str,
+) -> None:
+    """Only the sender edits or deletes; edits are time limited."""
+    admin = await _ws(hass_ws_client, hass)
+    kid = await _ws(hass_ws_client, hass, hass_read_only_access_token)
+    conversation_id = (
+        await _cmd(admin, {"type": "family_chat/direct/open", "user_id": hass_read_only_user.id})
+    )["result"]["id"]
+    message_id = (
+        await _cmd(
+            admin, {"type": "family_chat/messages/send", "conversation_id": conversation_id, "text": "Helo"}
+        )
+    )["result"]["id"]
+
+    edited = await _cmd(
+        admin,
+        {
+            "type": "family_chat/messages/edit",
+            "conversation_id": conversation_id,
+            "message_id": message_id,
+            "text": "Hello",
+        },
+    )
+    assert edited["success"], edited
+    assert edited["result"]["text"] == "Hello"
+    assert edited["result"]["edited_at"] is not None
+
+    for payload in (
+        {"type": "family_chat/messages/edit", "text": "hacked"},
+        {"type": "family_chat/messages/delete"},
+    ):
+        denied = await _cmd(kid, {**payload, "conversation_id": conversation_id, "message_id": message_id})
+        assert denied["error"]["code"] == "forbidden"
+
+    # Past the edit window.
+    manager = get_data(hass).manager
+    await hass.async_add_executor_job(
+        manager.store._db.execute, "UPDATE messages SET created_at = created_at - 3600"
+    )
+    late = await _cmd(
+        admin,
+        {
+            "type": "family_chat/messages/edit",
+            "conversation_id": conversation_id,
+            "message_id": message_id,
+            "text": "Too late",
+        },
+    )
+    assert late["error"]["code"] == "forbidden"
+
+    deleted = await _cmd(
+        admin,
+        {"type": "family_chat/messages/delete", "conversation_id": conversation_id, "message_id": message_id},
+    )
+    assert deleted["result"]["deleted"] is True
+    assert deleted["result"]["text"] == ""
+
+
+async def test_forward_copies_attachments(
+    hass: HomeAssistant,
+    setup_chat,
+    hass_client,
+    hass_ws_client,
+    hass_read_only_user: MockUser,
+    announce_calls: list[ServiceCall],
+) -> None:
+    """Forwarding a photo makes an independent copy in the target conversation."""
+    admin_ws = await _ws(hass_ws_client, hass)
+    direct_id = (
+        await _cmd(admin_ws, {"type": "family_chat/direct/open", "user_id": hass_read_only_user.id})
+    )["result"]["id"]
+    client = await hass_client()
+    form = aiohttp.FormData()
+    form.add_field("conversation_id", direct_id)
+    form.add_field("file", b"\xff\xd8pic", filename="p.jpg", content_type="image/jpeg")
+    uploaded = await (await client.post("/api/family_chat/upload", data=form)).json()
+    sent = await _cmd(
+        admin_ws,
+        {
+            "type": "family_chat/messages/send",
+            "conversation_id": direct_id,
+            "text": "look",
+            "attachment_ids": [uploaded["id"]],
+        },
+    )
+    message_id = sent["result"]["id"]
+
+    forwarded = await _cmd(
+        admin_ws,
+        {
+            "type": "family_chat/messages/forward",
+            "conversation_id": direct_id,
+            "message_id": message_id,
+            "target_id": WALL_CONVERSATION_ID,
+        },
+    )
+    assert forwarded["success"], forwarded
+    result = forwarded["result"]
+    assert result["conversation_id"] == WALL_CONVERSATION_ID
+    assert result["text"] == "look"
+    assert result["extra"] == {"forwarded": True}
+    copy = result["attachments"][0]
+    assert copy["id"] != uploaded["id"]
+
+    # Deleting the original keeps the forwarded copy readable.
+    await _cmd(
+        admin_ws,
+        {"type": "family_chat/messages/delete", "conversation_id": direct_id, "message_id": message_id},
+    )
+    response = await client.get(copy["url"])
+    assert response.status == 200
+    assert await response.read() == b"\xff\xd8pic"
+
+
+async def test_forward_requires_membership_of_both(
+    hass: HomeAssistant,
+    setup_chat,
+    hass_ws_client,
+    hass_admin_user: MockUser,
+    hass_read_only_access_token: str,
+) -> None:
+    """You cannot forward into, or out of, a conversation you are not in."""
+    data = get_data(hass)
+    third = await hass.auth.async_create_user("Third")
+    hass.states.async_set("person.third", "home", {"user_id": third.id, "friendly_name": "Third"})
+    await data.manager.async_refresh_participants()
+    admin = await _ws(hass_ws_client, hass)
+    private_id = (await _cmd(admin, {"type": "family_chat/direct/open", "user_id": third.id}))["result"]["id"]
+    message_id = (
+        await _cmd(admin, {"type": "family_chat/messages/send", "conversation_id": private_id, "text": "s"})
+    )["result"]["id"]
+    kid = await _ws(hass_ws_client, hass, hass_read_only_access_token)
+    result = await _cmd(
+        kid,
+        {
+            "type": "family_chat/messages/forward",
+            "conversation_id": private_id,
+            "message_id": message_id,
+            "target_id": WALL_CONVERSATION_ID,
+        },
+    )
+    assert result["error"]["code"] == "not_found"

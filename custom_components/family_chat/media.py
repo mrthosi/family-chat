@@ -14,6 +14,7 @@ import os
 from pathlib import Path
 import re
 import secrets
+import shutil
 import time
 import unicodedata
 from urllib.parse import unquote
@@ -103,6 +104,19 @@ class MediaStore:
         target = self.path_for(attachment_id, thumb)
         target.parent.mkdir(parents=True, exist_ok=True)
         os.replace(temp, target)
+
+    def copy(self, source_id: str, target_id: str) -> None:
+        """Duplicate an attachment's files (hard link when possible)."""
+        for thumb in (False, True):
+            source = self.path_for(source_id, thumb)
+            if not source.exists():
+                continue
+            target = self.path_for(target_id, thumb)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            try:
+                os.link(source, target)
+            except OSError:
+                shutil.copyfile(source, target)
 
     def delete(self, attachment_ids: Iterable[str]) -> None:
         """Remove files of the given attachments, ignoring missing ones."""

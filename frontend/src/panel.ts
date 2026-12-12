@@ -16,6 +16,7 @@ import type {
 } from "./types";
 import {
   avatarColor,
+  copyText,
   formatDay,
   formatDuration,
   formatListTime,
@@ -36,6 +37,7 @@ const TYPING_SHOW_MS = 6000;
 const LONG_PRESS_MS = 450;
 const PAGE_SIZE = 40;
 const SYSTEM_ID = "system";
+const EDIT_WINDOW_S = 15 * 60;
 
 interface PendingUpload {
   key: number;
@@ -48,7 +50,8 @@ type Sheet =
   | { kind: "new" }
   | { kind: "group"; selected: Set<string>; name: string }
   | { kind: "info"; addSelected: Set<string> | null; rename: string | null }
-  | { kind: "settings" };
+  | { kind: "settings" }
+  | { kind: "forward"; message: Message };
 
 interface Route {
   prefix: string;
@@ -77,6 +80,7 @@ export class FamilyChatPanel extends LitElement {
     _typing: { state: true },
     _online: { state: true },
     _replyTo: { state: true },
+    _editing: { state: true },
     _pending: { state: true },
     _draft: { state: true },
     _sheet: { state: true },
@@ -99,6 +103,7 @@ export class FamilyChatPanel extends LitElement {
   private _typing = new Map<string, Map<string, number>>();
   private _online = new Set<string>();
   private _replyTo: Message | null = null;
+  private _editing: Message | null = null;
   private _pending: PendingUpload[] = [];
   private _draft = "";
   private _sheet: Sheet | null = null;
@@ -157,6 +162,7 @@ export class FamilyChatPanel extends LitElement {
       if (changed.has("route")) {
         this._stickToBottom = true;
         this._replyTo = null;
+        if (this._editing) this._cancelEdit();
       }
     }
     if (this._stickToBottom) this._scrollToBottom();
@@ -335,6 +341,9 @@ export class FamilyChatPanel extends LitElement {
       case "message":
         this._addMessage(event.message);
         break;
+      case "message_updated":
+        this._replaceMessage(event.message);
+        break;
       case "reaction":
         this._updateMessage(event.conversation_id, event.message_id, (m) => {
           const reactions = { ...m.reactions };
@@ -408,6 +417,13 @@ export class FamilyChatPanel extends LitElement {
     }));
     if (viewing && !mine) void this._markRead(id, message.id);
     if (mine) this._stickToBottom = true;
+  }
+
+  private _replaceMessage(message: Message): void {
+    this._updateMessage(message.conversation_id, message.id, () => message);
+    this._updateConversation(message.conversation_id, (c) =>
+      c.last_message?.id === message.id ? { ...c, last_message: message } : c,
+    );
   }
 
   private _updateMessage(conversationId: string, messageId: number, fn: (m: Message) => Message): void {
@@ -487,6 +503,10 @@ export class FamilyChatPanel extends LitElement {
   private async _send(): Promise<void> {
     const id = this._currentId;
     if (!id) return;
+    if (this._editing) {
+      await this._saveEdit();
+      return;
+    }
     const text = this._draft.trim();
     if (this._pending.some((p) => p.state === "uploading")) return;
     const attachmentIds = this._pending.filter((p) => p.state === "done").map((p) => p.attachmentId!);
@@ -509,6 +529,79 @@ export class FamilyChatPanel extends LitElement {
       this._pending = previousPending;
       this._showToast(this._t("send_failed"));
     }
+  }
+
+  private _startEdit(message: Message): void {
+    this._context = null;
+    this._replyTo = null;
+    this._editing = message;
+    this._draft = message.text;
+    void this.updateComplete.then(() => {
+      const textarea = this.renderRoot.querySelector("textarea");
+      if (!textarea) return;
+      textarea.focus();
+      textarea.style.height = "auto";
+      textarea.style.height = `${Math.min(textarea.scrollHeight, 140)}px`;
+    });
+  }
+
+  private _cancelEdit(): void {
+    this._editing = null;
+    this._draft = "";
+    const textarea = this.renderRoot.querySelector("textarea");
+    if (textarea) textarea.style.height = "";
+  }
+
+  private async _saveEdit(): Promise<void> {
+    const message = this._editing;
+    if (!message) return;
+    const text = this._draft.trim();
+    if (!text && !message.attachments.length) return;
+    this._cancelEdit();
+    if (text === message.text) return;
+    try {
+      this._replaceMessage(await this._api.edit(message.conversation_id, message.id, text));
+    } catch {
+      this._showToast(this._t("error"));
+    }
+  }
+
+  private _canEdit(message: Message): boolean {
+    return (
+      message.sender_id === this._me &&
+      !message.deleted &&
+      (!!message.text || message.attachments.length > 0) &&
+      Date.now() / 1000 - message.created_at < EDIT_WINDOW_S
+    );
+  }
+
+  private async _deleteMessage(message: Message): Promise<void> {
+    this._context = null;
+    if (!window.confirm(this._t("confirm_delete_message"))) return;
+    try {
+      this._replaceMessage(await this._api.deleteMessage(message.conversation_id, message.id));
+    } catch {
+      this._showToast(this._t("error"));
+    }
+  }
+
+  private async _forward(message: Message, targetId: string): Promise<void> {
+    this._sheet = null;
+    try {
+      const sent = await this._api.forward(message.conversation_id, message.id, targetId);
+      this._addMessage(sent);
+      this._showToast(this._t("forwarded"));
+    } catch {
+      this._showToast(this._t("error"));
+    }
+  }
+
+  /** Paste images or files from the clipboard straight into the composer. */
+  private _onPaste(ev: ClipboardEvent): void {
+    const files = [...(ev.clipboardData?.files ?? [])];
+    if (!files.length || this._editing) return;
+    ev.preventDefault();
+    void this._addFiles(files);
   }
 
   private _onInput(ev: Event): void {
@@ -536,6 +629,10 @@ export class FamilyChatPanel extends LitElement {
     const input = ev.target as HTMLInputElement;
     const files = [...(input.files ?? [])];
     input.value = "";
+    await this._addFiles(files);
+  }
+
+  private async _addFiles(files: File[]): Promise<void> {
     const id = this._currentId;
     if (!id) return;
     for (const file of files) {
@@ -576,16 +673,13 @@ export class FamilyChatPanel extends LitElement {
 
   private async _copy(message: Message): Promise<void> {
     this._context = null;
-    try {
-      await navigator.clipboard.writeText(message.text);
-      this._showToast(this._t("copied"));
-    } catch {
-      this._showToast(this._t("error"));
-    }
+    const ok = await copyText(message.text);
+    this._showToast(ok ? this._t("copied") : this._t("error"));
   }
 
   private _startReply(message: Message): void {
     this._context = null;
+    if (this._editing) this._cancelEdit();
     this._replyTo = message;
     void this.updateComplete.then(() => this.renderRoot.querySelector("textarea")?.focus());
   }
@@ -892,13 +986,14 @@ export class FamilyChatPanel extends LitElement {
           ${media.length ? this._renderMedia(media) : nothing}
           ${message.deleted
             ? html`<div class="bubble deleted">${this._t("deleted_message")}</div>`
-            : message.text || files.length || message.reply_to
+            : message.text || files.length || message.reply_to || message.extra?.forwarded
               ? html`<div class="bubble ${emojiOnly ? "emoji" : ""}">
                   ${message.reply_to
                     ? html`<div class="quote">
                         <b>${quoted ? this._name(quoted.sender_id) : ""}</b>${quoted ? this._preview(quoted) : "…"}
                       </div>`
                     : nothing}
+                  ${message.extra?.forwarded ? html`<div class="forwarded">↪ ${this._t("forwarded")}</div>` : nothing}
                   ${files.map((f) => this._renderFile(f))}
                   ${message.text
                     ? html`<span class="text">${linkify(message.text).map((part) =>
@@ -907,7 +1002,11 @@ export class FamilyChatPanel extends LitElement {
                           : part.text,
                       )}</span>`
                     : nothing}
-                  ${emojiOnly ? nothing : html`<span class="meta">${formatTime(message.created_at, this._language)}</span>`}
+                  ${emojiOnly
+                    ? nothing
+                    : html`<span class="meta"
+                        >${message.edited_at ? `${this._t("edited")} · ` : ""}${formatTime(message.created_at, this._language)}</span
+                      >`}
                 </div>`
               : nothing}
           ${this._renderReactions(message)}
@@ -957,9 +1056,19 @@ export class FamilyChatPanel extends LitElement {
 
   private _renderComposer(): TemplateResult {
     const uploading = this._pending.some((p) => p.state === "uploading");
-    const canSend = !uploading && (!!this._draft.trim() || this._pending.some((p) => p.state === "done"));
+    const canSend = this._editing
+      ? !!this._draft.trim() || this._editing.attachments.length > 0
+      : !uploading && (!!this._draft.trim() || this._pending.some((p) => p.state === "done"));
     return html`
       <div class="composer">
+        ${this._editing
+          ? html`<div class="reply-bar">
+              <div><b>${this._t("editing")}</b><br />${this._preview(this._editing)}</div>
+              <button class="icon-btn" @click=${() => this._cancelEdit()} aria-label=${this._t("cancel")}>
+                ${icon("close")}
+              </button>
+            </div>`
+          : nothing}
         ${this._replyTo
           ? html`<div class="reply-bar">
               <div>
@@ -983,20 +1092,23 @@ export class FamilyChatPanel extends LitElement {
             </div>`
           : nothing}
         <div class="row">
-          <label class="icon-btn" aria-label=${this._t("camera")} title=${this._t("camera")}>
+          ${this._editing
+            ? nothing
+            : html`<label class="icon-btn" aria-label=${this._t("camera")} title=${this._t("camera")}>
             ${icon("camera")}
             <input type="file" accept="image/*,video/*" capture="environment" hidden @change=${this._onFiles} />
           </label>
           <label class="icon-btn" aria-label=${this._t("gallery")} title=${this._t("gallery")}>
             ${icon("plus")}
             <input type="file" multiple hidden @change=${this._onFiles} />
-          </label>
+          </label>`}
           <textarea
             rows="1"
             .value=${this._draft}
             placeholder=${this._t("message_placeholder")}
             @input=${this._onInput}
             @keydown=${this._onKeyDown}
+            @paste=${this._onPaste}
           ></textarea>
           <button class="icon-btn send" ?disabled=${!canSend} @click=${this._send} aria-label=${this._t("send")}>
             ${icon("send")}
@@ -1021,6 +1133,18 @@ export class FamilyChatPanel extends LitElement {
       <div class="menu" @click=${(ev: Event) => ev.stopPropagation()}>
         ${canReply ? html`<button @click=${() => this._startReply(message)}>${this._t("reply")}</button>` : nothing}
         ${message.text ? html`<button @click=${() => this._copy(message)}>${this._t("copy")}</button>` : nothing}
+        ${this._canEdit(message) ? html`<button @click=${() => this._startEdit(message)}>${this._t("edit")}</button>` : nothing}
+        <button
+          @click=${() => {
+            this._context = null;
+            this._sheet = { kind: "forward", message };
+          }}
+        >
+          ${this._t("forward")}
+        </button>
+        ${message.sender_id === this._me
+          ? html`<button class="danger" @click=${() => this._deleteMessage(message)}>${this._t("delete_message")}</button>`
+          : nothing}
       </div>
     </div>`;
   }
@@ -1049,6 +1173,9 @@ export class FamilyChatPanel extends LitElement {
         break;
       case "settings":
         body = this._renderSettingsSheet();
+        break;
+      case "forward":
+        body = this._renderForwardSheet(sheet.message);
         break;
     }
     return html`<div class="scrim" @click=${() => (this._sheet = null)}>
@@ -1220,6 +1347,18 @@ export class FamilyChatPanel extends LitElement {
               : nothing}
           `
         : nothing}
+    `;
+  }
+
+  private _renderForwardSheet(message: Message): TemplateResult {
+    const targets = this._sortedConversations().filter((c) => c.kind !== "system");
+    return html`
+      <h2>${this._t("forward_to")}</h2>
+      ${targets.map(
+        (c) => html`<button class="option" @click=${() => this._forward(message, c.id)}>
+          ${this._conversationAvatar(c, 40)} ${this._title(c)}
+        </button>`,
+      )}
     `;
   }
 

@@ -21,6 +21,7 @@ from homeassistant.helpers.event import TrackStates, async_track_state_change_fi
 
 from .const import (
     DEFAULT_PAGE_SIZE,
+    EDIT_WINDOW_SECONDS,
     EVENT_MESSAGE_RECEIVED,
     EVENT_REACTION,
     EVENT_READ,
@@ -37,6 +38,7 @@ from .const import (
     SYSTEM_SENDER_ID,
     WALL_CONVERSATION_ID,
 )
+from .media import MediaStore, new_attachment_id
 from .store import ChatStore, Conversation
 
 _LOGGER = logging.getLogger(__name__)
@@ -131,10 +133,12 @@ class ChatManager:
         *,
         excluded_users: list[str] | None = None,
         system_name: str = "Home",
+        media: MediaStore | None = None,
     ) -> None:
         """Initialise the manager."""
         self.hass = hass
         self.store = store
+        self.media = media
         self.excluded_users = set(excluded_users or [])
         self.system_name = system_name
         self.participants: dict[str, Participant] = {}
@@ -480,6 +484,7 @@ class ChatManager:
         text: str,
         reply_to: int | None,
         attachment_ids: list[str],
+        extra: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
         text = (text or "").strip()
         if len(text) > MAX_TEXT_LENGTH:
@@ -503,7 +508,7 @@ class ChatManager:
                 raise InvalidInput("invalid reply target")
 
         message_id = await self._run(
-            lambda: self.store.add_message(conversation.id, sender_id, text, reply_to, attachment_ids)
+            lambda: self.store.add_message(conversation.id, sender_id, text, reply_to, attachment_ids, extra)
         )
         message = await self._run(self.store.get_message, message_id)
         assert message is not None
@@ -535,6 +540,83 @@ class ChatManager:
             except Exception:  # A broken listener must not lose the message.
                 _LOGGER.exception("Message listener failed")
         return message
+
+    async def _own_message(self, user_id: str, conversation_id: str, message_id: int) -> dict[str, Any]:
+        """Return a visible, not deleted message sent by the user."""
+        await self._conversation_for(user_id, conversation_id)
+        message = await self._run(self.store.get_message, message_id)
+        if message is None or message["conversation_id"] != conversation_id or message["deleted"]:
+            raise NotFound("message")
+        if message["sender_id"] != user_id:
+            raise Forbidden("only the sender can change a message")
+        return message
+
+    async def async_edit_message(
+        self, user_id: str, conversation_id: str, message_id: int, text: str
+    ) -> dict[str, Any]:
+        """Change the text of an own message within the edit window."""
+        message = await self._own_message(user_id, conversation_id, message_id)
+        if time.time() - message["created_at"] > EDIT_WINDOW_SECONDS:
+            raise Forbidden("the message can no longer be edited")
+        text = (text or "").strip()
+        if len(text) > MAX_TEXT_LENGTH:
+            raise InvalidInput("message is too long")
+        if not text and not message["attachments"]:
+            raise InvalidInput("message is empty")
+        if text == message["text"]:
+            return message
+        await self._run(self.store.edit_message, message_id, text)
+        return await self._publish_update(conversation_id, message_id)
+
+    async def async_delete_message(
+        self, user_id: str, conversation_id: str, message_id: int
+    ) -> dict[str, Any]:
+        """Delete an own message for everyone."""
+        await self._own_message(user_id, conversation_id, message_id)
+        attachment_ids = await self._run(self.store.delete_message, message_id)
+        if attachment_ids and self.media is not None:
+            await self._run(self.media.delete, attachment_ids)
+        updated = await self._publish_update(conversation_id, message_id)
+        async_dispatcher_send(self.hass, SIGNAL_UNREAD_CHANGED)
+        return updated
+
+    async def _publish_update(self, conversation_id: str, message_id: int) -> dict[str, Any]:
+        message = await self._run(self.store.get_message, message_id)
+        assert message is not None
+        conversation = await self._run(self.store.get_conversation, conversation_id)
+        if conversation is not None:
+            self._broadcast_to(
+                conversation.active_member_ids(),
+                {"type": "message_updated", "conversation_id": conversation_id, "message": message},
+            )
+        return message
+
+    async def async_forward_message(
+        self, user_id: str, conversation_id: str, message_id: int, target_id: str
+    ) -> dict[str, Any]:
+        """Send a copy of a visible message (with its attachments) to another conversation."""
+        source_conversation = await self._conversation_for(user_id, conversation_id)
+        target = await self._conversation_for(user_id, target_id)
+        if target.kind == KIND_SYSTEM:
+            raise Forbidden("this conversation is read-only")
+        message = await self._run(self.store.get_message, message_id)
+        member = source_conversation.member(user_id)
+        assert member is not None
+        if (
+            message is None
+            or message["conversation_id"] != conversation_id
+            or message["deleted"]
+            or message["created_at"] < member.joined_at
+        ):
+            raise NotFound("message")
+        copies: list[str] = []
+        for attachment in message["attachments"]:
+            new_id = new_attachment_id()
+            if self.media is not None:
+                await self._run(self.media.copy, attachment["id"], new_id)
+            await self._run(self.store.copy_attachment, attachment["id"], new_id, target_id, user_id)
+            copies.append(new_id)
+        return await self._post(target, user_id, message["text"], None, copies, extra={"forwarded": True})
 
     async def async_react(
         self, user_id: str, conversation_id: str, message_id: int, emoji: str | None
