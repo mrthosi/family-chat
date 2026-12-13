@@ -13,16 +13,20 @@ import time
 from typing import Any
 
 from homeassistant.core import Event, HomeAssistant, callback
+from homeassistant.helpers import device_registry as dr
+from homeassistant.util import slugify
 
 from .const import (
     DELIVERY_NORMAL,
     DELIVERY_SILENT,
     DELIVERY_URGENT,
+    EVENT_MOBILE_APP_SHARE,
     KIND_DIRECT,
     KIND_SYSTEM,
     KIND_WALL,
     NOTIFICATION_ACTION_READ,
     NOTIFICATION_ACTION_REPLY,
+    NOTIFICATION_ACTION_SHARE,
     NOTIFICATION_BURST_SECONDS,
     NOTIFICATION_TAG_PREFIX,
     PANEL_URL_PATH,
@@ -47,6 +51,8 @@ STRINGS: dict[str, dict[str, str]] = {
         "wall": "Family wall",
         "reply": "Reply",
         "mark_read": "Mark as read",
+        "share_title": "Share to Family Chat",
+        "other_chat": "Other chat…",
     },
     "hu": {
         "photo": "📷 Fénykép",
@@ -55,6 +61,8 @@ STRINGS: dict[str, dict[str, str]] = {
         "wall": "Családi fal",
         "reply": "Válasz",
         "mark_read": "Olvasottnak jelöl",
+        "share_title": "Megosztás a Family Chatbe",
+        "other_chat": "Másik chat…",
     },
 }
 
@@ -72,6 +80,18 @@ def recipient_name(person_entity_id: str) -> str:
 def delivery_of(message: dict[str, Any]) -> str:
     """Return how a message should be announced."""
     return str((message.get("extra") or {}).get("delivery") or DELIVERY_NORMAL)
+
+
+def shared_text(data: dict[str, Any]) -> str:
+    """Build a message from a companion app share event (subject, text, url)."""
+    text = str(data.get("text") or "").strip()
+    url = str(data.get("url") or "").strip()
+    subject = str(data.get("subject") or "").strip()
+    if text:
+        return text if not url or url in text else f"{text}\n{url}"
+    if url:
+        return f"{subject}\n{url}" if subject and subject not in url else url
+    return subject
 
 
 def strings_for(language: str | None) -> dict[str, str]:
@@ -118,13 +138,18 @@ class Notifier:
         # (user_id, conversation_id) -> time of the last notification
         self._last_sent: dict[tuple[str, str], float] = {}
         self._unsub: Any = None
+        self._unsub_share: Any = None
+        # share id -> notify service of the phone that shared it
+        self._share_phones: dict[str, str] = {}
 
     @callback
     def async_start(self) -> None:
         """Hook into the manager and listen for notification buttons."""
         self.manager.message_listeners.append(self.async_on_message)
         self.manager.read_listeners.append(self.async_on_read)
+        self.manager.share_closed_listeners.append(self._on_share_closed)
         self._unsub = self.hass.bus.async_listen(EVENT_NOTIFICATION_ACTION, self._async_on_action)
+        self._unsub_share = self.hass.bus.async_listen(EVENT_MOBILE_APP_SHARE, self._async_on_share)
 
     @callback
     def async_stop(self) -> None:
@@ -132,6 +157,9 @@ class Notifier:
         if self._unsub:
             self._unsub()
             self._unsub = None
+        if self._unsub_share:
+            self._unsub_share()
+            self._unsub_share = None
 
     @property
     def _script(self) -> tuple[str, str] | None:
@@ -273,14 +301,103 @@ class Notifier:
             )
         )
 
+    # -- sharing from other apps -------------------------------------------
+
+    def _notify_service_for(self, device_id: str | None) -> str | None:
+        """Return the notify service (without domain) of a companion app device."""
+        if not device_id:
+            return None
+        device = dr.async_get(self.hass).async_get(device_id)
+        if device is None:
+            return None
+        for entry_id in device.config_entries:
+            entry = self.hass.config_entries.async_get_entry(entry_id)
+            if entry is not None and entry.domain == "mobile_app" and entry.data.get("device_name"):
+                service = f"mobile_app_{slugify(entry.data['device_name'])}"
+                if self.hass.services.has_service("notify", service):
+                    return service
+        return None
+
+    def _conversation_label(self, conversation: dict[str, Any], user_id: str, strings: dict[str, str]) -> str:
+        if conversation["kind"] == KIND_WALL:
+            return strings["wall"]
+        if conversation["kind"] == KIND_DIRECT:
+            others = [m["user_id"] for m in conversation["members"] if m["user_id"] != user_id]
+            return self.manager.display_name(others[0]) if others else "?"
+        return conversation["name"] or "?"
+
+    async def _async_on_share(self, event: Event) -> None:
+        """Keep content shared to Home Assistant and ask on the phone where it goes."""
+        user_id = event.context.user_id
+        if not user_id or not self.manager.is_participant(user_id):
+            return
+        share = self.manager.async_add_share(
+            user_id, shared_text(event.data), str(event.data.get("caller") or "") or None
+        )
+        if share is None:
+            return
+        service = self._notify_service_for(event.data.get("device_id"))
+        if service is None:
+            return
+        self._share_phones[share["id"]] = service
+        strings = strings_for(await self.manager.async_language_for(user_id))
+        conversations = [
+            c for c in await self.manager.async_list_conversations(user_id) if c["kind"] != KIND_SYSTEM
+        ]
+        conversations.sort(key=lambda c: c["updated_at"], reverse=True)
+        actions: list[dict[str, Any]] = [
+            {
+                "action": f"{NOTIFICATION_ACTION_SHARE}{share['id']}_{c['id']}",
+                "title": self._conversation_label(c, user_id, strings)[:40],
+            }
+            for c in conversations[:2]
+        ]
+        actions.append({"action": "URI", "title": strings["other_chat"], "uri": f"/{PANEL_URL_PATH}"})
+        preview = share["text"] if len(share["text"]) <= 200 else f"{share['text'][:199]}…"
+        await self._notify_phone(
+            service,
+            {
+                "title": strings["share_title"],
+                "message": preview,
+                "data": {"tag": self._share_tag(share["id"]), "actions": actions},
+            },
+        )
+
+    @staticmethod
+    def _share_tag(share_id: str) -> str:
+        return f"{NOTIFICATION_TAG_PREFIX}share_{share_id}"
+
+    async def _notify_phone(self, service: str, data: dict[str, Any]) -> None:
+        try:
+            await self.hass.services.async_call("notify", service, data, blocking=False)
+        except Exception:  # Delivery problems must not affect the chat.
+            _LOGGER.exception("Calling notify.%s failed", service)
+
+    @callback
+    def _on_share_closed(self, user_id: str, share_id: str) -> None:
+        """Remove the share notification once it was sent or dismissed."""
+        service = self._share_phones.pop(share_id, None)
+        if service is None:
+            return
+        self.hass.async_create_task(
+            self._notify_phone(
+                service, {"message": "clear_notification", "data": {"tag": self._share_tag(share_id)}}
+            )
+        )
+
     async def _async_on_action(self, event: Event) -> None:
-        """Handle the Reply and Mark as read buttons."""
+        """Handle the Reply, Mark as read and share buttons."""
         action = str(event.data.get("action", ""))
         user_id = event.context.user_id
-        if not user_id or not action.startswith((NOTIFICATION_ACTION_REPLY, NOTIFICATION_ACTION_READ)):
+        if not user_id or not action.startswith(
+            (NOTIFICATION_ACTION_REPLY, NOTIFICATION_ACTION_READ, NOTIFICATION_ACTION_SHARE)
+        ):
             return
         try:
-            if action.startswith(NOTIFICATION_ACTION_REPLY):
+            if action.startswith(NOTIFICATION_ACTION_SHARE):
+                share_id, _, conversation_id = action.removeprefix(NOTIFICATION_ACTION_SHARE).partition("_")
+                await self.manager.async_send_share(user_id, share_id, conversation_id)
+            elif action.startswith(NOTIFICATION_ACTION_REPLY):
                 conversation_id = action.removeprefix(NOTIFICATION_ACTION_REPLY)
                 await self._async_reply(user_id, conversation_id, str(event.data.get("reply_text") or ""))
             else:

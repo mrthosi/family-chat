@@ -13,6 +13,7 @@ import type {
   Message,
   Participant,
   SearchResult,
+  Share,
   Theme,
 } from "./types";
 import {
@@ -68,7 +69,8 @@ type Sheet =
   | { kind: "settings"; quickDraft?: string }
   | { kind: "quick" }
   | { kind: "details"; message: Message }
-  | { kind: "forward"; message: Message };
+  | { kind: "forward"; message: Message }
+  | { kind: "share"; share: Share; text: string };
 
 interface Route {
   prefix: string;
@@ -111,6 +113,7 @@ export class FamilyChatPanel extends LitElement {
     _listResults: { state: true },
     _chatSearch: { state: true },
     _flashId: { state: true },
+    _shares: { state: true },
   };
 
   hass!: HomeAssistant;
@@ -141,6 +144,7 @@ export class FamilyChatPanel extends LitElement {
   private _listResults: SearchResult[] | null = null;
   private _chatSearch: ChatSearch | null = null;
   private _flashId: number | null = null;
+  private _shares: Share[] = [];
   private _searchTimer?: number;
   private _flashTimer?: number;
   private _searchSeq = 0;
@@ -248,6 +252,8 @@ export class FamilyChatPanel extends LitElement {
     this.setAttribute("theme", boot.prefs.theme ?? "classic");
     this._boot = boot;
     this._error = null;
+    this._shares = boot.shares ?? [];
+    this._offerShare();
   }
 
   private _handleBootError(err: unknown): void {
@@ -460,6 +466,17 @@ export class FamilyChatPanel extends LitElement {
         break;
       case "conversation_removed":
         this._removeConversation(event.conversation_id);
+        break;
+      case "share":
+        this._shares = [...this._shares.filter((s) => s.id !== event.share.id), event.share];
+        this._offerShare();
+        break;
+      case "share_closed":
+        this._shares = this._shares.filter((s) => s.id !== event.share_id);
+        if (this._sheet?.kind === "share" && this._sheet.share.id === event.share_id) {
+          this._sheet = null;
+          this._offerShare();
+        }
         break;
     }
   }
@@ -748,6 +765,34 @@ export class FamilyChatPanel extends LitElement {
     } catch {
       this._showToast(this._t("error"));
     }
+  }
+
+  /** Show the oldest waiting share unless another sheet is open. */
+  private _offerShare(): void {
+    const share = this._shares[0];
+    if (!share || this._sheet) return;
+    this._sheet = { kind: "share", share, text: share.text };
+  }
+
+  private async _sendShare(share: Share, text: string, conversationId: string): Promise<void> {
+    this._sheet = null;
+    try {
+      const sent = await this._api.sendShare(share.id, conversationId, text);
+      this._shares = this._shares.filter((s) => s.id !== share.id);
+      this._addMessage(sent);
+      this._showToast(this._t("share_sent"));
+      this._navigate(conversationId);
+    } catch {
+      this._showToast(this._t("error"));
+    }
+    this._offerShare();
+  }
+
+  private async _dismissShare(share: Share): Promise<void> {
+    this._sheet = null;
+    this._shares = this._shares.filter((s) => s.id !== share.id);
+    await this._api.dismissShare(share.id).catch(() => undefined);
+    this._offerShare();
   }
 
   private async _forward(message: Message, targetId: string): Promise<void> {
@@ -1692,6 +1737,9 @@ export class FamilyChatPanel extends LitElement {
       case "forward":
         body = this._renderForwardSheet(sheet.message);
         break;
+      case "share":
+        body = this._renderShareSheet(sheet);
+        break;
       case "quick":
         body = this._renderQuickSheet();
         break;
@@ -1871,6 +1919,28 @@ export class FamilyChatPanel extends LitElement {
               : nothing}
           `
         : nothing}
+    `;
+  }
+
+  private _renderShareSheet(sheet: { kind: "share"; share: Share; text: string }): TemplateResult {
+    const targets = this._sortedConversations().filter((c) => c.kind !== "system");
+    const text = sheet.text.trim();
+    return html`
+      <h2>${this._t("share_title")}</h2>
+      <textarea
+        class="quick-edit share-edit"
+        rows="3"
+        .value=${sheet.text}
+        @input=${(ev: Event) => (this._sheet = { ...sheet, text: (ev.target as HTMLTextAreaElement).value })}
+      ></textarea>
+      ${targets.map(
+        (c) => html`<button class="option" ?disabled=${!text} @click=${() => this._sendShare(sheet.share, text, c.id)}>
+          ${this._conversationAvatar(c, 40)} ${this._title(c)}
+        </button>`,
+      )}
+      <div class="actions">
+        <button class="btn" @click=${() => this._dismissShare(sheet.share)}>${this._t("share_dismiss")}</button>
+      </div>
     `;
   }
 

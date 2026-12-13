@@ -54,6 +54,14 @@ export class ChatApi {
     });
   }
 
+  sendShare(shareId: string, conversationId: string, text: string): Promise<Message> {
+    return this.call("shares/send", { share_id: shareId, conversation_id: conversationId, text });
+  }
+
+  dismissShare(shareId: string): Promise<void> {
+    return this.call("shares/dismiss", { share_id: shareId });
+  }
+
   search(query: string, conversationId?: string, limit = 50): Promise<SearchResult[]> {
     return this.call("search", { query, conversation_id: conversationId ?? null, limit });
   }

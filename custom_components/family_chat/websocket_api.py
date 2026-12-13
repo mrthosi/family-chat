@@ -104,6 +104,8 @@ def async_register_commands(hass: HomeAssistant) -> None:
         ws_get_conversation,
         ws_list_messages,
         ws_search,
+        ws_send_share,
+        ws_dismiss_share,
         ws_send_message,
         ws_react,
         ws_edit_message,
@@ -257,6 +259,38 @@ async def ws_search(hass, connection, msg, data: FamilyChatData) -> None:
         msg["limit"],
     )
     connection.send_result(msg["id"], results)
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "family_chat/shares/send",
+        vol.Required("share_id"): str,
+        vol.Required("conversation_id"): str,
+        vol.Optional("text"): str,
+    }
+)
+@websocket_api.async_response
+@_chat_command
+async def ws_send_share(hass, connection, msg, data: FamilyChatData) -> None:
+    """Send content shared from another app to a conversation."""
+    message = await data.manager.async_send_share(
+        connection.user.id, msg["share_id"], msg["conversation_id"], msg.get("text")
+    )
+    connection.send_result(msg["id"], sign_attachments(hass, connection, message))
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "family_chat/shares/dismiss",
+        vol.Required("share_id"): str,
+    }
+)
+@websocket_api.async_response
+@_chat_command
+async def ws_dismiss_share(hass, connection, msg, data: FamilyChatData) -> None:
+    """Drop content shared from another app."""
+    data.manager.async_dismiss_share(connection.user.id, msg["share_id"])
+    connection.send_result(msg["id"])
 
 
 @websocket_api.websocket_command(
