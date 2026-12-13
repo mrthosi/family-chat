@@ -304,18 +304,37 @@ class Notifier:
     # -- sharing from other apps -------------------------------------------
 
     def _notify_service_for(self, device_id: str | None) -> str | None:
-        """Return the notify service (without domain) of a companion app device."""
+        """Return the notify service (without domain) of the phone that shared.
+
+        The Android app sends its own registration id as ``device_id`` (the
+        ``device_id`` of the mobile_app config entry, also the device registry
+        identifier), not the device registry id. Accept both.
+        """
         if not device_id:
             return None
-        device = dr.async_get(self.hass).async_get(device_id)
-        if device is None:
-            return None
-        for entry_id in device.config_entries:
-            entry = self.hass.config_entries.async_get_entry(entry_id)
-            if entry is not None and entry.domain == "mobile_app" and entry.data.get("device_name"):
-                service = f"mobile_app_{slugify(entry.data['device_name'])}"
+        entries = [
+            entry
+            for entry in self.hass.config_entries.async_entries("mobile_app")
+            if entry.data.get("device_id") == device_id
+        ]
+        if not entries:
+            registry = dr.async_get(self.hass)
+            device = registry.async_get(device_id) or registry.async_get_device(
+                identifiers={("mobile_app", device_id)}
+            )
+            if device is not None:
+                entries = [
+                    entry
+                    for entry_id in device.config_entries
+                    if (entry := self.hass.config_entries.async_get_entry(entry_id)) is not None
+                    and entry.domain == "mobile_app"
+                ]
+        for entry in entries:
+            if name := entry.data.get("device_name"):
+                service = f"mobile_app_{slugify(name)}"
                 if self.hass.services.has_service("notify", service):
                     return service
+        _LOGGER.debug("No notify service for shared content from device %s", device_id)
         return None
 
     def _conversation_label(self, conversation: dict[str, Any], user_id: str, strings: dict[str, str]) -> str:
