@@ -11,5 +11,9 @@ export default defineConfig({
       formats: ["es"],
       fileName: (_format, name) => `${name}.js`,
     },
+    rollupOptions: {
+      // The map (Leaflet) is loaded on demand from its own file.
+      output: { chunkFileNames: "chunks/[name]-[hash].js" },
+    },
   },
 });

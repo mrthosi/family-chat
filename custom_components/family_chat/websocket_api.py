@@ -104,6 +104,7 @@ def async_register_commands(hass: HomeAssistant) -> None:
         ws_get_conversation,
         ws_list_messages,
         ws_search,
+        ws_map,
         ws_send_share,
         ws_dismiss_share,
         ws_send_message,
@@ -259,6 +260,14 @@ async def ws_search(hass, connection, msg, data: FamilyChatData) -> None:
         msg["limit"],
     )
     connection.send_result(msg["id"], results)
+
+
+@websocket_api.websocket_command({vol.Required("type"): "family_chat/map"})
+@websocket_api.async_response
+@_chat_command
+async def ws_map(hass, connection, msg, data: FamilyChatData) -> None:
+    """Return everyone's shared position and the zones, for the family map."""
+    connection.send_result(msg["id"], data.manager.map_data(connection.user.id))
 
 
 @websocket_api.websocket_command(

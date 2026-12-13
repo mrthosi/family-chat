@@ -96,10 +96,42 @@ export const layoutStyles = css`
     height: 100vh;
     height: var(--fc-host-height, 100dvh);
     overflow: hidden;
+    position: relative;
     font-family: var(--fc-font);
     color: var(--fc-text);
     background: var(--fc-bg);
     -webkit-tap-highlight-color: transparent;
+  }
+
+  /* family map */
+  .map-view {
+    position: absolute;
+    inset: 0;
+    z-index: 15;
+    display: flex;
+    flex-direction: column;
+    background: var(--fc-bg);
+  }
+  .map-view family-chat-map {
+    flex: 1;
+    min-height: 0;
+  }
+  .map-empty {
+    position: absolute;
+    left: 50%;
+    bottom: 32px;
+    transform: translateX(-50%);
+    z-index: 1000;
+    padding: 8px 14px;
+    border-radius: 16px;
+    background: var(--fc-bg);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+    font-size: 14px;
+    white-space: nowrap;
+  }
+  .zone-link {
+    text-decoration: underline dotted;
+    cursor: pointer;
   }
   * {
     box-sizing: border-box;

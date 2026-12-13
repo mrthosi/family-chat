@@ -1,5 +1,5 @@
 import type { Delivery } from "./util";
-import type { Bootstrap, Conversation, HomeAssistant, LiveEvent, Message, SearchResult, Theme } from "./types";
+import type { Bootstrap, Conversation, HomeAssistant, LiveEvent, MapData, Message, SearchResult, Theme } from "./types";
 
 /** Thin typed wrapper around the family_chat WebSocket commands. */
 export class ChatApi {
@@ -60,6 +60,10 @@ export class ChatApi {
 
   dismissShare(shareId: string): Promise<void> {
     return this.call("shares/dismiss", { share_id: shareId });
+  }
+
+  map(): Promise<MapData> {
+    return this.call("map");
   }
 
   search(query: string, conversationId?: string, limit = 50): Promise<SearchResult[]> {

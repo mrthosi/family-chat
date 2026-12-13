@@ -897,3 +897,51 @@ async def test_share_from_phone(
     # Shares from people who cannot chat are ignored.
     hass.bus.async_fire("mobile_app.share", {"text": "x"}, context=Context(user_id=None))
     await hass.async_block_till_done()
+
+
+async def test_family_map(
+    hass: HomeAssistant,
+    setup_chat,
+    hass_ws_client,
+    hass_admin_user: MockUser,
+    hass_read_only_user: MockUser,
+    hass_read_only_access_token: str,
+) -> None:
+    """The map shows people who share their position, zones, and live moves."""
+    hass.states.async_set(
+        "zone.home", "0", {"friendly_name": "Otthon", "latitude": 47.5, "longitude": 19.0, "radius": 100}
+    )
+    hass.states.async_set(
+        "person.admin",
+        "home",
+        {"user_id": hass_admin_user.id, "friendly_name": "Admin", "latitude": 47.5001, "longitude": 19.0002},
+    )
+    await hass.async_block_till_done()
+    kid = await _ws(hass_ws_client, hass, hass_read_only_access_token)
+    data = (await _cmd(kid, {"type": "family_chat/map"}))["result"]
+    # The kid's person has no GPS position, so only the admin is on the map.
+    assert [(p["user_id"], p["zone"]) for p in data["people"]] == [(hass_admin_user.id, "Otthon")]
+    assert data["zones"] == [
+        {"id": "zone.home", "name": "Otthon", "lat": 47.5, "lon": 19.0, "radius": 100.0, "passive": False}
+    ]
+
+    sub = await _cmd(kid, {"type": "family_chat/subscribe", "language": "hu"})
+    assert sub["success"]
+    hass.states.async_set(
+        "person.admin",
+        "not_home",
+        {"user_id": hass_admin_user.id, "friendly_name": "Admin", "latitude": 47.6, "longitude": 19.1},
+    )
+    await hass.async_block_till_done()
+    event = await _receive(kid)
+    while event["event"]["type"] != "location":
+        event = await _receive(kid)
+    assert event["event"]["user_id"] == hass_admin_user.id
+    assert event["event"]["location"]["lat"] == 47.6
+
+    # Opting out removes the person from the map.
+    admin = await _ws(hass_ws_client, hass)
+    assert (await _cmd(admin, {"type": "family_chat/prefs/set", "share_location": False}))["success"]
+    viewer = await _ws(hass_ws_client, hass, hass_read_only_access_token)
+    data = (await _cmd(viewer, {"type": "family_chat/map"}))["result"]
+    assert data["people"] == []
