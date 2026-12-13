@@ -1,3 +1,4 @@
+import type { Delivery } from "./util";
 import type { Bootstrap, Conversation, HomeAssistant, LiveEvent, Message, Theme } from "./types";
 
 /** Thin typed wrapper around the family_chat WebSocket commands. */
@@ -37,12 +38,19 @@ export class ChatApi {
     return this.call("messages/list", { conversation_id: conversationId, ...opts });
   }
 
-  send(conversationId: string, text: string, replyTo: number | null, attachmentIds: string[]): Promise<Message> {
+  send(
+    conversationId: string,
+    text: string,
+    replyTo: number | null,
+    attachmentIds: string[],
+    delivery: Delivery = "normal",
+  ): Promise<Message> {
     return this.call("messages/send", {
       conversation_id: conversationId,
       text,
       reply_to: replyTo,
       attachment_ids: attachmentIds,
+      delivery,
     });
   }
 

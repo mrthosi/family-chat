@@ -18,6 +18,7 @@ from .const import (
     CONF_RETENTION_DAYS,
     CONF_SHARE_LOCATION,
     CONF_SYSTEM_NAME,
+    CONF_URGENT_SENDERS,
     DEFAULT_CLEAR_ON_READ,
     DEFAULT_DISMISS_AFTER_REPLY,
     DEFAULT_MAX_UPLOAD_MB,
@@ -88,6 +89,11 @@ class FamilyChatOptionsFlow(OptionsFlow):
                     CONF_SHARE_LOCATION,
                     default=options.get(CONF_SHARE_LOCATION, DEFAULT_SHARE_LOCATION),
                 ): selector.BooleanSelector(),
+                vol.Optional(
+                    CONF_URGENT_SENDERS, default=options.get(CONF_URGENT_SENDERS, [])
+                ): selector.SelectSelector(
+                    selector.SelectSelectorConfig(options=user_options, multiple=True)
+                ),
                 vol.Optional(
                     CONF_SYSTEM_NAME, default=options.get(CONF_SYSTEM_NAME, DEFAULT_SYSTEM_NAME)
                 ): selector.TextSelector(),

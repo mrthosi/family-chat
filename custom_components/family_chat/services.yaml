@@ -15,3 +15,12 @@ send_message:
       selector:
         text:
           multiline: true
+    delivery:
+      default: normal
+      selector:
+        select:
+          translation_key: delivery
+          options:
+            - normal
+            - silent
+            - urgent

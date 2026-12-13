@@ -46,6 +46,7 @@ CONF_SYSTEM_NAME: Final = "system_name"
 CONF_CLEAR_ON_READ: Final = "clear_on_read"
 CONF_DISMISS_AFTER_REPLY: Final = "dismiss_after_reply"
 CONF_SHARE_LOCATION: Final = "share_location"
+CONF_URGENT_SENDERS: Final = "urgent_senders"
 
 DEFAULT_NOTIFY_SCRIPT: Final = "script.announce"
 DEFAULT_RETENTION_DAYS: Final = 365
@@ -54,6 +55,14 @@ DEFAULT_SYSTEM_NAME: Final = "Home"
 DEFAULT_CLEAR_ON_READ: Final = False
 DEFAULT_DISMISS_AFTER_REPLY: Final = False
 DEFAULT_SHARE_LOCATION: Final = True
+
+# How a message is announced to its recipients.
+DELIVERY_NORMAL: Final = "normal"
+DELIVERY_SILENT: Final = "silent"  # no sound or vibration
+DELIVERY_URGENT: Final = "urgent"  # breaks through mute and do-not-disturb
+DELIVERIES: Final = (DELIVERY_NORMAL, DELIVERY_SILENT, DELIVERY_URGENT)
+# One urgent message per sender and conversation in this many seconds.
+URGENT_COOLDOWN_SECONDS: Final = 300
 
 # Limits
 MAX_TEXT_LENGTH: Final = 8000

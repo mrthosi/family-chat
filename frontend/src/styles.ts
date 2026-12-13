@@ -436,6 +436,25 @@ export const layoutStyles = css`
     opacity: 0.65;
     margin: 6px 0 -4px 10px;
   }
+  .bubble.urgent {
+    box-shadow: 0 0 0 2px var(--fc-danger);
+  }
+  .bubble .meta .delivery {
+    font-size: 10px;
+  }
+  .context .menu button.send-option small {
+    display: block;
+    font-size: 12px;
+    color: var(--fc-muted);
+    margin-top: 2px;
+  }
+  .context .menu button.send-option.urgent {
+    color: var(--fc-danger);
+  }
+  .composer .send.silent,
+  .composer .send.urgent {
+    font-size: 20px;
+  }
   .forwarded {
     font-size: 12px;
     font-style: italic;

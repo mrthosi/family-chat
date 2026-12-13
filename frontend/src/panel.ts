@@ -25,8 +25,10 @@ import {
   initials,
   isEmojiOnly,
   linkify,
+  parseDelivery,
   prepareFile,
   sameDay,
+  type Delivery,
   type PreparedFile,
 } from "./util";
 
@@ -88,6 +90,7 @@ export class FamilyChatPanel extends LitElement {
     _sheet: { state: true },
     _context: { state: true },
     _convMenu: { state: true },
+    _sendMenu: { state: true },
     _viewer: { state: true },
     _toast: { state: true },
     _hasOlder: { state: true },
@@ -112,6 +115,8 @@ export class FamilyChatPanel extends LitElement {
   private _sheet: Sheet | null = null;
   private _context: Message | null = null;
   private _convMenu: Conversation | null = null;
+  private _sendMenu = false;
+  private _suppressSendClick = false;
   private _suppressRowClick = false;
   private _viewer: Attachment | null = null;
   private _toast: string | null = null;
@@ -588,17 +593,24 @@ export class FamilyChatPanel extends LitElement {
     }
   }
 
-  private async _send(): Promise<void> {
+  private async _send(chosen: Delivery = "normal"): Promise<void> {
     const id = this._currentId;
+    this._sendMenu = false;
     if (!id) return;
     if (this._editing) {
       await this._saveEdit();
       return;
     }
-    const text = this._draft.trim();
+    const parsed = parseDelivery(this._draft);
+    const delivery = chosen !== "normal" ? chosen : parsed.delivery;
+    const text = parsed.text.trim();
     if (this._pending.some((p) => p.state === "uploading")) return;
     const attachmentIds = this._pending.filter((p) => p.state === "done").map((p) => p.attachmentId!);
     if (!text && !attachmentIds.length) return;
+    if (delivery === "urgent" && !this._boot?.can_send_urgent) {
+      this._showToast(this._t("urgent_forbidden"));
+      return;
+    }
     const replyTo = this._replyTo?.id ?? null;
     const previousDraft = this._draft;
     const previousPending = this._pending;
@@ -609,14 +621,53 @@ export class FamilyChatPanel extends LitElement {
     const textarea = this.renderRoot.querySelector("textarea");
     if (textarea) textarea.style.height = "";
     try {
-      const message = await this._api.send(id, text, replyTo, attachmentIds);
+      const message = await this._api.send(id, text, replyTo, attachmentIds, delivery);
       this._addMessage(message);
       for (const item of previousPending) if (item.prepared.previewUrl) URL.revokeObjectURL(item.prepared.previewUrl);
-    } catch {
+    } catch (err) {
       this._draft = previousDraft;
       this._pending = previousPending;
-      this._showToast(this._t("send_failed"));
+      const code = (err as { code?: string } | null)?.code;
+      this._showToast(
+        this._t(
+          code === "rate_limited" ? "urgent_rate_limited" : code === "forbidden" && delivery === "urgent" ? "urgent_forbidden" : "send_failed",
+        ),
+      );
     }
+  }
+
+  private _sendPressStart(ev: PointerEvent): void {
+    if (ev.button > 0 || this._editing) return;
+    this._suppressSendClick = false;
+    window.clearTimeout(this._longPressTimer);
+    this._longPressTimer = window.setTimeout(() => {
+      this._suppressSendClick = true;
+      this._sendMenu = true;
+      navigator.vibrate?.(10);
+    }, LONG_PRESS_MS);
+  }
+
+  private _sendClick(): void {
+    if (this._suppressSendClick) {
+      this._suppressSendClick = false;
+      return;
+    }
+    void this._send();
+  }
+
+  private _renderSendMenu(): TemplateResult {
+    return html`<div class="context" @click=${() => (this._sendMenu = false)}>
+      <div class="menu" @click=${(ev: Event) => ev.stopPropagation()}>
+        <button class="send-option" @click=${() => this._send("silent")}>
+          ${this._t("send_silent")}<small>${this._t("send_silent_hint")}</small>
+        </button>
+        ${this._boot?.can_send_urgent
+          ? html`<button class="send-option urgent" @click=${() => this._send("urgent")}>
+              ${this._t("send_urgent")}<small>${this._t("send_urgent_hint")}</small>
+            </button>`
+          : nothing}
+      </div>
+    </div>`;
   }
 
   private _startEdit(message: Message): void {
@@ -952,6 +1003,7 @@ export class FamilyChatPanel extends LitElement {
       </div>
       ${this._sheet ? this._renderSheet(this._sheet) : nothing} ${this._context ? this._renderContext(this._context) : nothing}
       ${this._convMenu ? this._renderConversationMenu(this._convMenu) : nothing}
+      ${this._sendMenu ? this._renderSendMenu() : nothing}
       ${this._viewer ? this._renderViewer(this._viewer) : nothing}
       ${this._toast ? html`<div class="toast">${this._toast}</div>` : nothing}
     `;
@@ -1173,7 +1225,7 @@ export class FamilyChatPanel extends LitElement {
           ${message.deleted
             ? html`<div class="bubble deleted">${this._t("deleted_message")}</div>`
             : message.text || files.length || message.reply_to || message.extra?.forwarded
-              ? html`<div class="bubble ${emojiOnly ? "emoji" : ""}">
+              ? html`<div class="bubble ${emojiOnly ? "emoji" : ""} ${message.extra?.delivery === "urgent" ? "urgent" : ""}">
                   ${message.reply_to
                     ? html`<div class="quote">
                         <b>${quoted ? this._name(quoted.sender_id) : ""}</b>${quoted ? this._preview(quoted) : "…"}
@@ -1191,7 +1243,10 @@ export class FamilyChatPanel extends LitElement {
                   ${emojiOnly
                     ? nothing
                     : html`<span class="meta"
-                        >${message.edited_at ? `${this._t("edited")} · ` : ""}${formatTime(message.created_at, this._language)}</span
+                        >${this._deliveryMark(message)}${message.edited_at ? `${this._t("edited")} · ` : ""}${formatTime(
+                          message.created_at,
+                          this._language,
+                        )}</span
                       >`}
                 </div>`
               : nothing}
@@ -1199,6 +1254,13 @@ export class FamilyChatPanel extends LitElement {
         </div>
       </div>
     `;
+  }
+
+  private _deliveryMark(message: Message): TemplateResult | typeof nothing {
+    const delivery = message.extra?.delivery;
+    if (delivery !== "silent" && delivery !== "urgent") return nothing;
+    const label = this._t(delivery === "silent" ? "silent_message" : "urgent_message");
+    return html`<span class="delivery" title=${label} aria-label=${label}>${delivery === "silent" ? "🔕" : "🚨"}</span> `;
   }
 
   private _renderMedia(items: Attachment[]): TemplateResult {
@@ -1245,6 +1307,7 @@ export class FamilyChatPanel extends LitElement {
     const canSend = this._editing
       ? !!this._draft.trim() || this._editing.attachments.length > 0
       : !uploading && (!!this._draft.trim() || this._pending.some((p) => p.state === "done"));
+    const draftDelivery = this._editing ? "normal" : parseDelivery(this._draft).delivery;
     return html`
       <div class="composer">
         ${this._editing
@@ -1304,8 +1367,21 @@ export class FamilyChatPanel extends LitElement {
             @keydown=${this._onKeyDown}
             @paste=${this._onPaste}
           ></textarea>
-          <button class="icon-btn send" ?disabled=${!canSend} @click=${this._send} aria-label=${this._t("send")}>
-            ${icon("send")}
+          <button
+            class="icon-btn send ${draftDelivery}"
+            ?disabled=${!canSend}
+            @click=${this._sendClick}
+            @pointerdown=${this._sendPressStart}
+            @pointerup=${this._pressEnd}
+            @pointerleave=${this._pressEnd}
+            @pointercancel=${this._pressEnd}
+            @contextmenu=${(ev: Event) => {
+              ev.preventDefault();
+              if (canSend && !this._editing) this._sendMenu = true;
+            }}
+            aria-label=${this._t("send")}
+          >
+            ${draftDelivery === "silent" ? "🔕" : draftDelivery === "urgent" ? "🚨" : icon("send")}
           </button>
         </div>
       </div>
