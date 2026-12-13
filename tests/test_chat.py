@@ -802,9 +802,10 @@ async def test_share_from_phone(
     hass_read_only_access_token: str,
 ) -> None:
     """A share asks on the phone where to send it; a button or the panel sends it."""
-    phone = MockConfigEntry(domain="mobile_app", data={"device_name": "Kid Phone"})
+    # The Android app sends its registration id, not the device registry id.
+    phone = MockConfigEntry(domain="mobile_app", data={"device_name": "Kid Phone", "device_id": "kid-phone"})
     phone.add_to_hass(hass)
-    device = dr.async_get(hass).async_get_or_create(
+    dr.async_get(hass).async_get_or_create(
         config_entry_id=phone.entry_id, identifiers={("mobile_app", "kid-phone")}
     )
     notify_calls = async_mock_service(hass, "notify", "mobile_app_kid_phone")
@@ -822,7 +823,7 @@ async def test_share_from_phone(
             "caller": "android-app://com.android.chrome",
             "subject": "Recept",
             "url": "https://x.test/r",
-            "device_id": device.id,
+            "device_id": "kid-phone",
         },
         context=Context(user_id=hass_read_only_user.id),
     )
