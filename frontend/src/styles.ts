@@ -327,6 +327,17 @@ export const layoutStyles = css`
     animation: fc-flash 1.8s ease-out;
   }
 
+  /* Long-press opens our own menus: keep the system text selection bar away.
+     Copying stays available from the message menu. */
+  .messages,
+  .list,
+  .context,
+  .chat-search .count {
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+
   /* conversation list */
   .list {
     flex: 1;

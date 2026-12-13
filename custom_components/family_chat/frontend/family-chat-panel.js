@@ -3,7 +3,7 @@
  * Copyright 2019 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const D = globalThis, J = D.ShadowRoot && (D.ShadyCSS === void 0 || D.ShadyCSS.nativeShadow) && "adoptedStyleSheets" in Document.prototype && "replace" in CSSStyleSheet.prototype, X = Symbol(), nt = /* @__PURE__ */ new WeakMap();
+const O = globalThis, J = O.ShadowRoot && (O.ShadyCSS === void 0 || O.ShadyCSS.nativeShadow) && "adoptedStyleSheets" in Document.prototype && "replace" in CSSStyleSheet.prototype, X = Symbol(), nt = /* @__PURE__ */ new WeakMap();
 let At = class {
   constructor(t, e, i) {
     if (this._$cssResult$ = !0, i !== X) throw Error("CSSResult is not constructable. Use `unsafeCSS` or `css` instead.");
@@ -22,7 +22,7 @@ let At = class {
     return this.cssText;
   }
 };
-const Dt = (n) => new At(typeof n == "string" ? n : n + "", void 0, X), Mt = (n, ...t) => {
+const Ot = (n) => new At(typeof n == "string" ? n : n + "", void 0, X), Mt = (n, ...t) => {
   const e = n.length === 1 ? n[0] : t.reduce((i, s, r) => i + ((a) => {
     if (a._$cssResult$ === !0) return a.cssText;
     if (typeof a == "number") return a;
@@ -32,13 +32,13 @@ const Dt = (n) => new At(typeof n == "string" ? n : n + "", void 0, X), Mt = (n,
 }, jt = (n, t) => {
   if (J) n.adoptedStyleSheets = t.map((e) => e instanceof CSSStyleSheet ? e : e.styleSheet);
   else for (const e of t) {
-    const i = document.createElement("style"), s = D.litNonce;
+    const i = document.createElement("style"), s = O.litNonce;
     s !== void 0 && i.setAttribute("nonce", s), i.textContent = e.cssText, n.appendChild(i);
   }
 }, rt = J ? (n) => n : (n) => n instanceof CSSStyleSheet ? ((t) => {
   let e = "";
   for (const i of t.cssRules) e += i.cssText;
-  return Dt(e);
+  return Ot(e);
 })(n) : n;
 /**
  * @license
@@ -1324,6 +1324,17 @@ const ve = Mt`
     animation: fc-flash 1.8s ease-out;
   }
 
+  /* Long-press opens our own menus: keep the system text selection bar away.
+     Copying stays available from the message menu. */
+  .messages,
+  .list,
+  .context,
+  .chat-search .count {
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+
   /* conversation list */
   .list {
     flex: 1;
@@ -2118,7 +2129,7 @@ async function Ce(n) {
   }
   return t.remove(), e;
 }
-const Te = 2048, Ot = 480;
+const Te = 2048, Dt = 480;
 function W(n, t) {
   return new Promise(
     (e, i) => n.toBlob((s) => s ? e(s) : i(new Error("encode")), "image/jpeg", t)
@@ -2135,7 +2146,7 @@ function Ee(n, t) {
 async function ze(n) {
   if (n.type.startsWith("image/") && n.type !== "image/gif")
     try {
-      const t = await createImageBitmap(n, { imageOrientation: "from-image" }), e = Q(t, t.width, t.height, Te), i = Q(t, t.width, t.height, Ot);
+      const t = await createImageBitmap(n, { imageOrientation: "from-image" }), e = Q(t, t.width, t.height, Te), i = Q(t, t.width, t.height, Dt);
       t.close();
       const s = await W(e, 0.85), r = s.size >= n.size && n.type === "image/jpeg";
       return {
@@ -2171,7 +2182,7 @@ function Le(n) {
     }, s.onseeked = async () => {
       window.clearTimeout(a);
       try {
-        const l = Q(s, s.videoWidth, s.videoHeight, Ot), c = await W(l, 0.75);
+        const l = Q(s, s.videoWidth, s.videoHeight, Dt), c = await W(l, 0.75);
         t({
           width: s.videoWidth,
           height: s.videoHeight,
@@ -2206,7 +2217,7 @@ function Re(n) {
     i && t.push({ text: i, hit: e % 2 === 1 });
   return t;
 }
-const yt = "/family-chat", Pe = ["❤️", "👍", "😂", "😮", "😢", "🙏"], Ue = 3e3, Ve = 6e3, K = 450, V = 40, kt = 250, O = 2, St = 100, Oe = 30, w = "system", De = 900, N = class N extends H {
+const yt = "/family-chat", Pe = ["❤️", "👍", "😂", "😮", "😢", "🙏"], Ue = 3e3, Ve = 6e3, K = 450, V = 40, kt = 250, D = 2, St = 100, De = 30, w = "system", Oe = 900, N = class N extends H {
   constructor() {
     super(...arguments), this.narrow = !1, this._boot = null, this._error = null, this._conversations = /* @__PURE__ */ new Map(), this._messages = /* @__PURE__ */ new Map(), this._hasOlder = /* @__PURE__ */ new Map(), this._typing = /* @__PURE__ */ new Map(), this._online = /* @__PURE__ */ new Set(), this._replyTo = null, this._editing = null, this._pending = [], this._draft = "", this._sheet = null, this._context = null, this._convMenu = null, this._sendMenu = !1, this._suppressSendClick = !1, this._suppressRowClick = !1, this._viewer = null, this._toast = null, this._listQuery = "", this._listResults = null, this._chatSearch = null, this._flashId = null, this._searchSeq = 0, this._jumping = !1, this._api = new ge(() => this.hass), this._lastTypingSent = 0, this._pendingKey = 0, this._stickToBottom = !0, this._language = "en", this._t = bt("en"), this._fitToViewport = () => {
       const t = this.getBoundingClientRect().top + window.scrollY, e = window.innerHeight - Math.max(0, t);
@@ -2592,7 +2603,7 @@ const yt = "/family-chat", Pe = ["❤️", "👍", "😂", "😮", "😢", "🙏
       }
   }
   _canEdit(t) {
-    return t.sender_id === this._me && !t.deleted && (!!t.text || t.attachments.length > 0) && Date.now() / 1e3 - t.created_at < De;
+    return t.sender_id === this._me && !t.deleted && (!!t.text || t.attachments.length > 0) && Date.now() / 1e3 - t.created_at < Oe;
   }
   async _deleteMessage(t) {
     if (this._context = null, !!window.confirm(this._t("confirm_delete_message")))
@@ -2677,7 +2688,7 @@ const yt = "/family-chat", Pe = ["❤️", "👍", "😂", "😮", "😢", "🙏
   }
   _pressStart(t, e) {
     t.deleted || e.button > 0 || (window.clearTimeout(this._longPressTimer), this._longPressTimer = window.setTimeout(() => {
-      this._context = t, navigator.vibrate?.(10);
+      window.getSelection()?.removeAllRanges(), this._context = t, navigator.vibrate?.(10);
     }, K));
   }
   _pressEnd() {
@@ -2791,7 +2802,7 @@ const yt = "/family-chat", Pe = ["❤️", "👍", "😂", "😮", "😢", "🙏
   _onListSearch(t) {
     this._listQuery = t.target.value, window.clearTimeout(this._searchTimer);
     const e = this._listQuery.trim();
-    if (e.length < O) {
+    if (e.length < D) {
       this._listResults = null;
       return;
     }
@@ -2816,7 +2827,7 @@ const yt = "/family-chat", Pe = ["❤️", "👍", "😂", "😮", "😢", "🙏
   _onChatSearch(t) {
     const e = t.target.value, i = this._currentId;
     if (!(!this._chatSearch || !i)) {
-      if (this._chatSearch = { ...this._chatSearch, query: e }, window.clearTimeout(this._searchTimer), e.trim().length < O) {
+      if (this._chatSearch = { ...this._chatSearch, query: e }, window.clearTimeout(this._searchTimer), e.trim().length < D) {
         this._chatSearch = { query: e, results: [], index: -1, busy: !1 };
         return;
       }
@@ -2844,7 +2855,7 @@ const yt = "/family-chat", Pe = ["❤️", "👍", "😂", "😮", "😢", "🙏
   async _loadUntil(t, e) {
     this._messages.has(t) || await this._loadMessages(t);
     let i = this._messages.get(t) ?? [];
-    for (let s = 0; s < Oe; s++) {
+    for (let s = 0; s < De; s++) {
       if (!i.length || i[0].id <= e || !this._hasOlder.get(t)) return;
       const r = await this._api.messages(t, { before_id: i[0].id, limit: St });
       i = [...r, ...i], this._messages = new Map(this._messages).set(t, i), this._hasOlder = new Map(this._hasOlder).set(t, r.length === St);
@@ -2922,7 +2933,7 @@ const yt = "/family-chat", Pe = ["❤️", "👍", "😂", "😮", "😢", "🙏
               </button>` : h}
         </div>
         <div class="list">
-          ${this._listQuery.trim().length >= O ? this._listResults ? this._renderSearchResults(this._listResults) : h : this._renderConversations(t, e)}
+          ${this._listQuery.trim().length >= D ? this._listResults ? this._renderSearchResults(this._listResults) : h : this._renderConversations(t, e)}
         </div>
       </div>
     `;
@@ -3010,7 +3021,7 @@ const yt = "/family-chat", Pe = ["❤️", "👍", "😂", "😮", "😢", "🙏
         </button>
       </header>
       ${this._chatSearch ? this._renderChatSearch(this._chatSearch) : h}
-      <div class="messages" @scroll=${this._onScroll}>
+      <div class="messages" @scroll=${this._onScroll} @selectstart=${(r) => r.preventDefault()}>
         ${this._hasOlder.get(t.id) ? o`<button class="load-older" @click=${this._loadOlder}>${this._t("load_older")}</button>` : h}
         ${e === void 0 ? h : e.length ? this._renderMessages(t, e) : o`<p class="placeholder">${this._t("no_messages")}</p>`}
       </div>
@@ -3021,7 +3032,7 @@ const yt = "/family-chat", Pe = ["❤️", "👍", "😂", "😮", "😢", "🙏
     `;
   }
   _renderChatSearch(t) {
-    const e = t.results.length, i = t.query.trim().length < O || t.busy ? "" : e ? `${t.index + 1}/${e}` : this._t("search_no_results");
+    const e = t.results.length, i = t.query.trim().length < D || t.busy ? "" : e ? `${t.index + 1}/${e}` : this._t("search_no_results");
     return o`<div class="chat-search">
       <input
         type="search"
