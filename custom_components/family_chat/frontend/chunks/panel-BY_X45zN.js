@@ -262,10 +262,10 @@ A.elementStyles = [], A.shadowRootOptions = { mode: "open" }, A[L("elementProper
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const it = globalThis, ct = (n) => n, j = it.trustedTypes, dt = j ? j.createPolicy("lit-html", { createHTML: (n) => n }) : void 0, zt = "$lit$", v = `lit$${Math.random().toFixed(9).slice(2)}$`, Et = "?" + v, Qt = `<${Et}>`, k = document, P = () => k.createComment(""), R = (n) => n === null || typeof n != "object" && typeof n != "function", st = Array.isArray, Yt = (n) => st(n) || typeof n?.[Symbol.iterator] == "function", F = `[ 	
+const it = globalThis, ct = (n) => n, j = it.trustedTypes, dt = j ? j.createPolicy("lit-html", { createHTML: (n) => n }) : void 0, zt = "$lit$", v = `lit$${Math.random().toFixed(9).slice(2)}$`, Et = "?" + v, Qt = `<${Et}>`, k = document, H = () => k.createComment(""), R = (n) => n === null || typeof n != "object" && typeof n != "function", st = Array.isArray, Yt = (n) => st(n) || typeof n?.[Symbol.iterator] == "function", F = `[ 	
 \f\r]`, z = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, pt = /-->/g, _t = />/g, $ = RegExp(`>|${F}(?:([^\\s"'>=/]+)(${F}*=${F}*(?:[^ 	
-\f\r"'\`<>=]|("|')|))|$)`, "g"), ut = /'/g, ft = /"/g, Lt = /^(?:script|style|textarea|title)$/i, Ht = (n) => (t, ...e) => ({ _$litType$: n, strings: t, values: e }), o = Ht(1), Jt = Ht(2), S = Symbol.for("lit-noChange"), c = Symbol.for("lit-nothing"), mt = /* @__PURE__ */ new WeakMap(), y = k.createTreeWalker(k, 129);
-function Pt(n, t) {
+\f\r"'\`<>=]|("|')|))|$)`, "g"), ut = /'/g, ft = /"/g, Lt = /^(?:script|style|textarea|title)$/i, Pt = (n) => (t, ...e) => ({ _$litType$: n, strings: t, values: e }), o = Pt(1), Jt = Pt(2), S = Symbol.for("lit-noChange"), c = Symbol.for("lit-nothing"), mt = /* @__PURE__ */ new WeakMap(), y = k.createTreeWalker(k, 129);
+function Ht(n, t) {
   if (!st(n) || !n.hasOwnProperty("raw")) throw Error("invalid template strings array");
   return dt !== void 0 ? dt.createHTML(t) : t;
 }
@@ -279,7 +279,7 @@ const Xt = (n, t) => {
     const m = r === $ && n[l + 1].startsWith("/>") ? " " : "";
     a += r === z ? h + Qt : d >= 0 ? (i.push(_), h.slice(0, d) + zt + h.slice(d) + v + m) : h + v + (d === -2 ? l : m);
   }
-  return [Pt(n, a + (n[e] || "<?>") + (t === 2 ? "</svg>" : t === 3 ? "</math>" : "")), i];
+  return [Ht(n, a + (n[e] || "<?>") + (t === 2 ? "</svg>" : t === 3 ? "</math>" : "")), i];
 };
 class V {
   constructor({ strings: t, _$litType$: e }, i) {
@@ -301,8 +301,8 @@ class V {
           const d = s.textContent.split(v), u = d.length - 1;
           if (u > 0) {
             s.textContent = j ? j.emptyScript : "";
-            for (let m = 0; m < u; m++) s.append(d[m], P()), y.nextNode(), h.push({ type: 2, index: ++a });
-            s.append(d[u], P());
+            for (let m = 0; m < u; m++) s.append(d[m], H()), y.nextNode(), h.push({ type: 2, index: ++a });
+            s.append(d[u], H());
           }
         }
       } else if (s.nodeType === 8) if (s.data === Et) h.push({ type: 2, index: a });
@@ -383,7 +383,7 @@ class T {
     this._$AH !== c && R(this._$AH) ? this._$AA.nextSibling.data = t : this.T(k.createTextNode(t)), this._$AH = t;
   }
   $(t) {
-    const { values: e, _$litType$: i } = t, s = typeof i == "number" ? this._$AC(t) : (i.el === void 0 && (i.el = V.createElement(Pt(i.h, i.h[0]), this.options)), i);
+    const { values: e, _$litType$: i } = t, s = typeof i == "number" ? this._$AC(t) : (i.el === void 0 && (i.el = V.createElement(Ht(i.h, i.h[0]), this.options)), i);
     if (this._$AH?._$AD === s) this._$AH.p(e);
     else {
       const a = new te(s, this), r = a.u(this.options);
@@ -398,7 +398,7 @@ class T {
     st(this._$AH) || (this._$AH = [], this._$AR());
     const e = this._$AH;
     let i, s = 0;
-    for (const a of t) s === e.length ? e.push(i = new T(this.O(P()), this.O(P()), this, this.options)) : i = e[s], i._$AI(a), s++;
+    for (const a of t) s === e.length ? e.push(i = new T(this.O(H()), this.O(H()), this, this.options)) : i = e[s], i._$AI(a), s++;
     s < e.length && (this._$AR(i && i._$AB.nextSibling, s), e.length = s);
   }
   _$AR(t = this._$AA.nextSibling, e) {
@@ -483,7 +483,7 @@ const oe = (n, t, e) => {
   let s = i._$litPart$;
   if (s === void 0) {
     const a = e?.renderBefore ?? null;
-    i._$litPart$ = s = new T(t.insertBefore(P(), a), a, void 0, e ?? {});
+    i._$litPart$ = s = new T(t.insertBefore(H(), a), a, void 0, e ?? {});
   }
   return s._$AI(n), s;
 };
@@ -493,7 +493,7 @@ const oe = (n, t, e) => {
  * SPDX-License-Identifier: BSD-3-Clause
  */
 const nt = globalThis;
-let H = class extends A {
+let P = class extends A {
   constructor() {
     super(...arguments), this.renderOptions = { host: this }, this._$Do = void 0;
   }
@@ -515,9 +515,9 @@ let H = class extends A {
     return S;
   }
 };
-H._$litElement$ = !0, H.finalized = !0, nt.litElementHydrateSupport?.({ LitElement: H });
+P._$litElement$ = !0, P.finalized = !0, nt.litElementHydrateSupport?.({ LitElement: P });
 const le = nt.litElementPolyfillSupport;
-le?.({ LitElement: H });
+le?.({ LitElement: P });
 (nt.litElementVersions ??= []).push("4.2.2");
 /**
  * @license
@@ -630,6 +630,19 @@ class ge {
   }
   call(t, e = {}) {
     return this.hass().connection.sendMessagePromise({ type: `family_chat/${t}`, ...e });
+  }
+  /**
+   * A token for Home Assistant's own map tile proxy (core `map_tiles`, 2026.10+),
+   * the same one its map card uses. Undefined on an older core.
+   */
+  async mapTilesToken() {
+    try {
+      return (await this.hass().connection.sendMessagePromise({
+        type: "map_tiles/access_token"
+      })).token;
+    } catch {
+      return;
+    }
   }
   bootstrap() {
     return this.call("bootstrap");
@@ -2255,7 +2268,7 @@ function Le(n) {
     }, s.src = i;
   });
 }
-const He = {
+const Pe = {
   silent: "silent",
   csendes: "silent",
   halk: "silent",
@@ -2265,16 +2278,16 @@ const He = {
   sürgős: "urgent"
 };
 function yt(n) {
-  const t = /^\/(\p{L}+)(?:\s+|$)/u.exec(n.trimStart()), e = t ? He[t[1].toLowerCase()] : void 0;
+  const t = /^\/(\p{L}+)(?:\s+|$)/u.exec(n.trimStart()), e = t ? Pe[t[1].toLowerCase()] : void 0;
   return !t || !e ? { delivery: "normal", text: n } : { delivery: e, text: n.trimStart().slice(t[0].length) };
 }
-function Pe(n) {
+function He(n) {
   const t = [];
   for (const [e, i] of n.split(/[\u0002\u0003]/).entries())
     i && t.push({ text: i, hit: e % 2 === 1 });
   return t;
 }
-const kt = "/family-chat", Re = ["❤️", "👍", "😂", "😮", "😢", "🙏"], Ve = 3e3, Ue = 6e3, W = 450, U = 40, St = 250, D = 2, At = 100, De = 30, w = "system", Oe = 900, N = class N extends H {
+const kt = "/family-chat", Re = ["❤️", "👍", "😂", "😮", "😢", "🙏"], Ve = 3e3, Ue = 6e3, W = 450, U = 40, St = 250, D = 2, At = 100, De = 30, w = "system", Oe = 900, N = class N extends P {
   constructor() {
     super(...arguments), this.narrow = !1, this._boot = null, this._error = null, this._conversations = /* @__PURE__ */ new Map(), this._messages = /* @__PURE__ */ new Map(), this._hasOlder = /* @__PURE__ */ new Map(), this._typing = /* @__PURE__ */ new Map(), this._online = /* @__PURE__ */ new Set(), this._replyTo = null, this._editing = null, this._pending = [], this._draft = "", this._sheet = null, this._context = null, this._convMenu = null, this._sendMenu = !1, this._suppressSendClick = !1, this._suppressRowClick = !1, this._viewer = null, this._toast = null, this._listQuery = "", this._listResults = null, this._chatSearch = null, this._flashId = null, this._shares = [], this._mapView = null, this._searchSeq = 0, this._jumping = !1, this._api = new ge(() => this.hass), this._lastTypingSent = 0, this._pendingKey = 0, this._stickToBottom = !0, this._language = "en", this._t = $t("en"), this._fitToViewport = () => {
       const t = this.getBoundingClientRect().top + window.scrollY, e = window.innerHeight - Math.max(0, t);
@@ -2293,7 +2306,7 @@ const kt = "/family-chat", Re = ["❤️", "👍", "😂", "😮", "😢", "🙏
       }
     }, this._onVisibility = () => {
       this._reportViewing(), document.visibilityState === "visible" && this._currentId && this._markRead(this._currentId);
-    };
+    }, this._mapTilesToken = () => this._api.mapTilesToken();
   }
   // -- lifecycle ---------------------------------------------------------
   connectedCallback() {
@@ -2891,7 +2904,7 @@ const kt = "/family-chat", Re = ["❤️", "👍", "😂", "😮", "😢", "🙏
   async _openMap(t = null, e = null) {
     this._sheet = null, this._mapView = { focusUser: t, pin: e, data: this._mapView?.data ?? null };
     try {
-      const [i] = await Promise.all([this._api.map(), import("./map-CPqV2QGm.js")]);
+      const [i] = await Promise.all([this._api.map(), import("./map-CJyxuHup.js")]);
       this._mapView && (this._mapView = { ...this._mapView, data: i });
     } catch {
       this._showToast(this._t("error"));
@@ -2927,6 +2940,7 @@ const kt = "/family-chat", Re = ["❤️", "👍", "😂", "😮", "😢", "🙏
         .zones=${t.data?.zones ?? []}
         .pin=${t.pin}
         .focusUser=${t.focusUser}
+        .tokenProvider=${this._mapTilesToken}
         ?dark=${this.hasAttribute("dark") || this.getAttribute("theme") === "midnight"}
         @person-click=${(i) => {
       i.detail !== this._me && (this._mapView = null, this._openDirect(i.detail));
@@ -3014,7 +3028,7 @@ const kt = "/family-chat", Re = ["❤️", "👍", "😂", "😮", "😢", "🙏
     this._stickToBottom = !1, this._flashId = e, window.clearTimeout(this._flashTimer), this._flashTimer = window.setTimeout(() => this._flashId = null, 1800), await this.updateComplete, this.renderRoot.querySelector(`.msg[data-id="${e}"]`)?.scrollIntoView({ block: "center" });
   }
   _renderSnippet(t) {
-    return Pe(t).map((e) => e.hit ? o`<mark>${e.text}</mark>` : o`${e.text}`);
+    return He(t).map((e) => e.hit ? o`<mark>${e.text}</mark>` : o`${e.text}`);
   }
   _renderSearchResults(t) {
     if (!t.length) return o`<p class="placeholder">${this._t("search_no_results")}</p>`;
@@ -3747,6 +3761,6 @@ export {
   X as F,
   Ct as a,
   o as b,
-  H as i,
+  P as i,
   jt as r
 };
