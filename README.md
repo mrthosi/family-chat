@@ -22,6 +22,11 @@ their phone.
   (integration option), and everyone can switch it off in Settings
 - Quick messages: tap ⚡ in the composer to send a canned message without
   typing; each person edits their own list in Settings (handy in the car)
+- Silent and urgent messages: long-press the send button, or start the
+  message with `/silent` (`/csendes`) or `/sos` (`/surgos`). Silent messages
+  arrive without sound; urgent ones ring even when the recipient muted the
+  phone or the chat. Only administrators (or the people chosen in the options)
+  may send urgent messages, at most one per conversation every 5 minutes
 - Long-press a chat in the list to mark it read or unread, mute it, or hide it
   from your own list (messages are kept; it comes back with the next message)
 - Phone notifications with a **Reply** button, delivered through your own
@@ -95,6 +100,12 @@ data:
       title: Mark as read
 ```
 
+Silent messages add `silent: true`; urgent messages add `sos: true` and are
+also delivered to people who muted the conversation. Your script decides what
+these mean: with `script.announce`, `sos` uses the Android alarm channel that
+breaks through do-not-disturb, and `silent` should use a quiet channel. A
+script without a `silent` field simply ignores it.
+
 The integration listens for `mobile_app_notification_action` and posts the
 typed reply as the phone's owner.
 
@@ -105,6 +116,7 @@ action: family_chat.send_message
 data:
   to: person.lili        # omit to post on the family wall
   message: The car is fully charged.
+  delivery: silent       # normal (default), silent or urgent
 ```
 
 Called from an automation, the message comes from the virtual **Home** sender

@@ -217,3 +217,23 @@ function videoPoster(file: File): Promise<Omit<PreparedFile, "file" | "filename"
     video.src = url;
   });
 }
+
+export type Delivery = "normal" | "silent" | "urgent";
+
+const DELIVERY_COMMANDS: Record<string, Delivery> = {
+  silent: "silent",
+  csendes: "silent",
+  halk: "silent",
+  urgent: "urgent",
+  sos: "urgent",
+  surgos: "urgent",
+  "sürgős": "urgent",
+};
+
+/** Read a leading /silent or /sos style command and strip it from the text. */
+export function parseDelivery(text: string): { delivery: Delivery; text: string } {
+  const match = /^\/(\p{L}+)(?:\s+|$)/u.exec(text.trimStart());
+  const delivery = match ? DELIVERY_COMMANDS[match[1].toLowerCase()] : undefined;
+  if (!match || !delivery) return { delivery: "normal", text };
+  return { delivery, text: text.trimStart().slice(match[0].length) };
+}

@@ -21,6 +21,9 @@ from homeassistant.helpers.event import TrackStates, async_track_state_change_fi
 
 from .const import (
     DEFAULT_PAGE_SIZE,
+    DELIVERIES,
+    DELIVERY_NORMAL,
+    DELIVERY_URGENT,
     EDIT_WINDOW_SECONDS,
     EVENT_MESSAGE_RECEIVED,
     EVENT_REACTION,
@@ -36,6 +39,7 @@ from .const import (
     MAX_TEXT_LENGTH,
     SIGNAL_UNREAD_CHANGED,
     SYSTEM_SENDER_ID,
+    URGENT_COOLDOWN_SECONDS,
     WALL_CONVERSATION_ID,
 )
 from .media import MediaStore, new_attachment_id
@@ -70,6 +74,15 @@ class Forbidden(ChatError):
     def __init__(self, message: str = "not allowed") -> None:
         """Initialise."""
         super().__init__("forbidden", message)
+
+
+class RateLimited(ChatError):
+    """The action was repeated too soon."""
+
+    def __init__(self, message: str, retry_after: int) -> None:
+        """Initialise with the seconds until the action is allowed again."""
+        super().__init__("rate_limited", message)
+        self.retry_after = retry_after
 
 
 class InvalidInput(ChatError):
@@ -139,6 +152,7 @@ class ChatManager:
         system_name: str = "Home",
         media: MediaStore | None = None,
         share_location: bool = True,
+        urgent_senders: list[str] | None = None,
     ) -> None:
         """Initialise the manager."""
         self.hass = hass
@@ -149,6 +163,9 @@ class ChatManager:
         self.share_location_default = share_location
         # Per-user override of share_location_default (None = default).
         self._share_overrides: dict[str, bool] = {}
+        # Users who may send urgent messages; empty = administrators.
+        self.urgent_senders = set(urgent_senders or [])
+        self._last_urgent: dict[tuple[str, str], float] = {}
         self.participants: dict[str, Participant] = {}
         self._rt = _Runtime()
         self._unsub_persons: Callable[[], None] | None = None
@@ -341,6 +358,7 @@ class ChatManager:
             "conversations": await self.async_list_conversations(user_id),
             "prefs": await self._run(self.store.get_prefs, user_id),
             "share_location_default": self.share_location_default,
+            "can_send_urgent": self.may_send_urgent(user_id),
         }
 
     async def async_list_conversations(self, user_id: str) -> list[dict[str, Any]]:
@@ -538,6 +556,48 @@ class ChatManager:
 
     # -- messages ----------------------------------------------------------
 
+    def may_send_urgent(self, user_id: str) -> bool:
+        """Return True if the user may send messages that break through mute."""
+        if user_id == SYSTEM_SENDER_ID:
+            return True
+        if self.urgent_senders:
+            return user_id in self.urgent_senders
+        participant = self.participants.get(user_id)
+        return participant is not None and participant.is_admin
+
+    def _check_delivery(self, user_id: str, conversation_id: str, delivery: str) -> dict[str, Any] | None:
+        """Validate the delivery mode and return the extra data that records it."""
+        if delivery == DELIVERY_NORMAL:
+            return None
+        if delivery not in DELIVERIES:
+            raise InvalidInput("unknown delivery")
+        if delivery == DELIVERY_URGENT:
+            if not self.may_send_urgent(user_id):
+                raise Forbidden("you may not send urgent messages")
+            last = self._last_urgent.get((user_id, conversation_id), -1e9)
+            wait = last + URGENT_COOLDOWN_SECONDS - time.monotonic()
+            if wait > 0 and user_id != SYSTEM_SENDER_ID:
+                raise RateLimited("wait before sending another urgent message", int(wait) + 1)
+        return {"delivery": delivery}
+
+    async def _post_with_delivery(
+        self,
+        conversation: Conversation,
+        sender_id: str,
+        text: str,
+        reply_to: int | None,
+        attachment_ids: list[str],
+        delivery: str,
+        extra: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
+        """Post a message and start the urgent cooldown once it is stored."""
+        if delivery_extra := self._check_delivery(sender_id, conversation.id, delivery):
+            extra = {**(extra or {}), **delivery_extra}
+        message = await self._post(conversation, sender_id, text, reply_to, attachment_ids, extra=extra)
+        if delivery == DELIVERY_URGENT:
+            self._last_urgent[(sender_id, conversation.id)] = time.monotonic()
+        return message
+
     async def async_send_message(
         self,
         user_id: str,
@@ -545,13 +605,20 @@ class ChatManager:
         text: str,
         reply_to: int | None = None,
         attachment_ids: list[str] | None = None,
+        delivery: str = DELIVERY_NORMAL,
     ) -> dict[str, Any]:
         """Store and distribute a message from a participant."""
         conversation = await self._conversation_for(user_id, conversation_id)
         if conversation.kind == KIND_SYSTEM:
             raise Forbidden("this conversation is read-only")
-        return await self._post(
-            conversation, user_id, text, reply_to, attachment_ids or [], extra=self._with_location(user_id)
+        return await self._post_with_delivery(
+            conversation,
+            user_id,
+            text,
+            reply_to,
+            attachment_ids or [],
+            delivery,
+            extra=self._with_location(user_id),
         )
 
     async def async_send_system_message(
@@ -559,12 +626,15 @@ class ChatManager:
         conversation_id: str,
         text: str,
         attachment_ids: list[str] | None = None,
+        delivery: str = DELIVERY_NORMAL,
     ) -> dict[str, Any]:
         """Store and distribute a message from the virtual system sender."""
         conversation = await self._run(self.store.get_conversation, conversation_id)
         if conversation is None:
             raise NotFound()
-        return await self._post(conversation, SYSTEM_SENDER_ID, text, None, attachment_ids or [])
+        return await self._post_with_delivery(
+            conversation, SYSTEM_SENDER_ID, text, None, attachment_ids or [], delivery
+        )
 
     async def async_system_conversation(self, user_id: str) -> str:
         """Return the id of the user's private conversation with the system sender."""

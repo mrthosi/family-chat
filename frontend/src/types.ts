@@ -58,7 +58,7 @@ export interface Message {
   reply_to: number | null;
   edited_at: number | null;
   deleted: boolean;
-  extra: { forwarded?: boolean; location?: MessageLocation } | null;
+  extra: { forwarded?: boolean; location?: MessageLocation; delivery?: "silent" | "urgent" } | null;
   reactions: Record<string, string>;
   attachments: Attachment[];
 }
@@ -89,6 +89,8 @@ export interface Bootstrap {
   conversations: Conversation[];
   prefs: { theme?: Theme; language?: string; quick_messages?: string[] | null; share_location?: boolean | null };
   share_location_default?: boolean;
+  /** May break through the recipients' mute with urgent messages. */
+  can_send_urgent?: boolean;
 }
 
 export type Theme = "classic" | "green" | "midnight";

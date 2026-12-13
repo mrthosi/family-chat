@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { initials, isEmojiOnly, linkify } from "./util";
+import { initials, isEmojiOnly, linkify, parseDelivery } from "./util";
 import { resolveLanguage, translator } from "./i18n";
 
 describe("linkify", () => {
@@ -33,5 +33,21 @@ describe("i18n", () => {
     expect(resolveLanguage("de-AT")).toBe("en");
     expect(translator("hu")("typing_one", { name: "Anna" })).toBe("Anna éppen ír…");
     expect(translator("fr")("send")).toBe("Send");
+  });
+});
+
+describe("parseDelivery", () => {
+  it("reads silent and urgent commands", () => {
+    expect(parseDelivery("/silent hi")).toEqual({ delivery: "silent", text: "hi" });
+    expect(parseDelivery("/Csendes  alszom")).toEqual({ delivery: "silent", text: "alszom" });
+    expect(parseDelivery("/sos Hívj fel!")).toEqual({ delivery: "urgent", text: "Hívj fel!" });
+    expect(parseDelivery("/sürgős gyere")).toEqual({ delivery: "urgent", text: "gyere" });
+    expect(parseDelivery("/sos")).toEqual({ delivery: "urgent", text: "" });
+  });
+
+  it("leaves other text alone", () => {
+    expect(parseDelivery("hello /sos")).toEqual({ delivery: "normal", text: "hello /sos" });
+    expect(parseDelivery("/sosem")).toEqual({ delivery: "normal", text: "/sosem" });
+    expect(parseDelivery("/usr/bin")).toEqual({ delivery: "normal", text: "/usr/bin" });
   });
 });

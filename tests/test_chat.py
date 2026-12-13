@@ -641,3 +641,102 @@ async def test_location_stamped_and_shared(
         await _cmd(admin, {"type": "family_chat/messages/send", "conversation_id": cid, "text": "Again"})
     )["result"]
     assert not (sent.get("extra") or {}).get("location")
+
+
+async def test_silent_and_urgent_delivery(
+    hass: HomeAssistant,
+    setup_chat,
+    hass_ws_client,
+    hass_read_only_user: MockUser,
+    hass_read_only_access_token: str,
+    announce_calls: list[ServiceCall],
+) -> None:
+    """Silent messages ask for a quiet push, urgent ones break through mute."""
+    admin = await _ws(hass_ws_client, hass)
+    kid = await _ws(hass_ws_client, hass, hass_read_only_access_token)
+    opened = await _cmd(admin, {"type": "family_chat/direct/open", "user_id": hass_read_only_user.id})
+    conversation_id = opened["result"]["id"]
+
+    boot = await _cmd(kid, {"type": "family_chat/bootstrap"})
+    assert boot["result"]["can_send_urgent"] is False
+    boot = await _cmd(admin, {"type": "family_chat/bootstrap"})
+    assert boot["result"]["can_send_urgent"] is True
+
+    def send(client, text: str, delivery: str):
+        return _cmd(
+            client,
+            {
+                "type": "family_chat/messages/send",
+                "conversation_id": conversation_id,
+                "text": text,
+                "delivery": delivery,
+            },
+        )
+
+    sent = await send(admin, "pssz", "silent")
+    assert sent["success"], sent
+    assert sent["result"]["extra"]["delivery"] == "silent"
+    await hass.async_block_till_done()
+    assert announce_calls[-1].data["silent"] is True
+    assert "sos" not in announce_calls[-1].data
+
+    # The kid is not an administrator, so urgent is refused.
+    refused = await send(kid, "help", "urgent")
+    assert not refused["success"]
+    assert refused["error"]["code"] == "forbidden"
+
+    # Urgent reaches the kid even though the conversation is muted.
+    muted = await _cmd(
+        kid, {"type": "family_chat/conversations/mute", "conversation_id": conversation_id, "muted": True}
+    )
+    assert muted["success"], muted
+    announce_calls.clear()
+    normal = await send(admin, "normal", "normal")
+    assert normal["success"]
+    await hass.async_block_till_done()
+    assert announce_calls == []
+
+    urgent = await send(admin, "Hívj fel!", "urgent")
+    assert urgent["success"], urgent
+    await hass.async_block_till_done()
+    assert len(announce_calls) == 1
+    assert announce_calls[0].data["sos"] is True
+    assert announce_calls[0].data["alert_once"] is False
+    assert announce_calls[0].data["speaker"] is False
+
+    # Only one urgent message per conversation every few minutes.
+    again = await send(admin, "Hívj fel!!", "urgent")
+    assert not again["success"]
+    assert again["error"]["code"] == "rate_limited"
+
+    bad = await send(admin, "x", "loud")
+    assert not bad["success"]
+
+
+async def test_urgent_senders_option(
+    hass: HomeAssistant, setup_chat, hass_read_only_user: MockUser, hass_admin_user: MockUser
+) -> None:
+    """The option replaces the administrators as allowed urgent senders."""
+    manager = get_data(hass).manager
+    assert manager.may_send_urgent(hass_admin_user.id)
+    assert not manager.may_send_urgent(hass_read_only_user.id)
+    manager.urgent_senders = {hass_read_only_user.id}
+    assert manager.may_send_urgent(hass_read_only_user.id)
+    assert not manager.may_send_urgent(hass_admin_user.id)
+
+
+async def test_service_urgent_from_automation(
+    hass: HomeAssistant,
+    setup_chat,
+    announce_calls: list[ServiceCall],
+) -> None:
+    """Automations may send urgent messages without a cooldown."""
+    for _ in range(2):
+        await hass.services.async_call(
+            DOMAIN,
+            "send_message",
+            {"to": ["person.kid"], "message": "Water leak!", "delivery": "urgent"},
+            blocking=True,
+        )
+    await hass.async_block_till_done()
+    assert [call.data.get("sos") for call in announce_calls[-2:]] == [True, True]

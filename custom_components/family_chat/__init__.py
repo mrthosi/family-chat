@@ -27,6 +27,7 @@ from .const import (
     CONF_RETENTION_DAYS,
     CONF_SHARE_LOCATION,
     CONF_SYSTEM_NAME,
+    CONF_URGENT_SENDERS,
     DATA_DIR,
     DB_FILENAME,
     DEFAULT_CLEAR_ON_READ,
@@ -36,6 +37,8 @@ from .const import (
     DEFAULT_RETENTION_DAYS,
     DEFAULT_SHARE_LOCATION,
     DEFAULT_SYSTEM_NAME,
+    DELIVERIES,
+    DELIVERY_NORMAL,
     DOMAIN,
     LAUNCHER_FILENAME,
     MEDIA_DIR,
@@ -66,6 +69,7 @@ SEND_MESSAGE_SCHEMA = vol.Schema(
         vol.Exclusive("to", "target"): vol.All(cv.ensure_list, [cv.string]),
         vol.Exclusive("conversation_id", "target"): cv.string,
         vol.Required("message"): cv.string,
+        vol.Optional("delivery", default=DELIVERY_NORMAL): vol.In(DELIVERIES),
     }
 )
 
@@ -83,6 +87,7 @@ def _options(entry: ConfigEntry) -> dict[str, Any]:
         CONF_CLEAR_ON_READ: entry.options.get(CONF_CLEAR_ON_READ, DEFAULT_CLEAR_ON_READ),
         CONF_DISMISS_AFTER_REPLY: entry.options.get(CONF_DISMISS_AFTER_REPLY, DEFAULT_DISMISS_AFTER_REPLY),
         CONF_SHARE_LOCATION: entry.options.get(CONF_SHARE_LOCATION, DEFAULT_SHARE_LOCATION),
+        CONF_URGENT_SENDERS: entry.options.get(CONF_URGENT_SENDERS, []),
     }
 
 
@@ -120,6 +125,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         system_name=options[CONF_SYSTEM_NAME],
         media=media,
         share_location=options[CONF_SHARE_LOCATION],
+        urgent_senders=options[CONF_URGENT_SENDERS],
     )
     notifier = Notifier(
         hass,
@@ -201,6 +207,7 @@ def _register_services(hass: HomeAssistant) -> None:
         caller = call.context.user_id
         as_user = caller if caller and manager.is_participant(caller) else None
         text = call.data["message"]
+        delivery = call.data.get("delivery", DELIVERY_NORMAL)
         targets: list[str] = []
         if conversation_id := call.data.get("conversation_id"):
             targets = [conversation_id]
@@ -222,9 +229,9 @@ def _register_services(hass: HomeAssistant) -> None:
         try:
             for target in dict.fromkeys(targets):
                 if as_user:
-                    message = await manager.async_send_message(as_user, target, text)
+                    message = await manager.async_send_message(as_user, target, text, delivery=delivery)
                 else:
-                    message = await manager.async_send_system_message(target, text)
+                    message = await manager.async_send_system_message(target, text, delivery=delivery)
                 sent.append({"conversation_id": target, "message_id": message["id"]})
         except ChatError as err:
             raise ServiceValidationError(str(err)) from err

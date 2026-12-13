@@ -15,6 +15,8 @@ import voluptuous as vol
 
 from .const import (
     DEFAULT_PAGE_SIZE,
+    DELIVERIES,
+    DELIVERY_NORMAL,
     MAX_ATTACHMENTS_PER_MESSAGE,
     MAX_PAGE_SIZE,
     MAX_QUICK_MESSAGE_LENGTH,
@@ -238,6 +240,7 @@ async def ws_list_messages(hass, connection, msg, data: FamilyChatData) -> None:
         vol.Optional("attachment_ids", default=list): vol.All(
             [str], vol.Length(max=MAX_ATTACHMENTS_PER_MESSAGE)
         ),
+        vol.Optional("delivery", default=DELIVERY_NORMAL): vol.In(DELIVERIES),
     }
 )
 @websocket_api.async_response
@@ -250,6 +253,7 @@ async def ws_send_message(hass, connection, msg, data: FamilyChatData) -> None:
         msg["text"],
         msg.get("reply_to"),
         msg["attachment_ids"],
+        msg["delivery"],
     )
     connection.send_result(msg["id"], sign_attachments(hass, connection, message))
 

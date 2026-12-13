@@ -22,13 +22,15 @@
           "retention_days": "Keep messages for (days, 0 = forever)",
           "max_upload_mb": "Maximum upload size (MB)",
           "dismiss_after_reply": "Close the notification after replying",
-          "share_location": "Share location by default"
+          "share_location": "Share location by default",
+          "urgent_senders": "Who may send urgent messages"
         },
         "data_description": {
           "notify_script": "Called for every new message, e.g. script.announce.",
           "clear_on_read": "Calls the script with message clear_notification when a conversation is read on another device.",
           "dismiss_after_reply": "When off, the notification stays open so you can reply again (useful on a watch).",
-          "share_location": "Shows each person's zone in the chat header and stores the sender's zone and GPS position with every message. Everyone can change this for themselves in the chat settings."
+          "share_location": "Shows each person's zone in the chat header and stores the sender's zone and GPS position with every message. Everyone can change this for themselves in the chat settings.",
+          "urgent_senders": "Urgent messages break through mute and do-not-disturb on the recipients' phones. Leave empty to allow administrators only. At most one urgent message per conversation every 5 minutes."
         }
       }
     }
@@ -61,7 +63,20 @@
         "message": {
           "name": "Message",
           "description": "Text of the message."
+        },
+        "delivery": {
+          "name": "Delivery",
+          "description": "normal, silent (no sound) or urgent (breaks through mute and do-not-disturb)."
         }
+      }
+    }
+  },
+  "selector": {
+    "delivery": {
+      "options": {
+        "normal": "Normal",
+        "silent": "Silent",
+        "urgent": "Urgent"
       }
     }
   }

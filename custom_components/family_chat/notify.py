@@ -15,6 +15,9 @@ from typing import Any
 from homeassistant.core import Event, HomeAssistant, callback
 
 from .const import (
+    DELIVERY_NORMAL,
+    DELIVERY_SILENT,
+    DELIVERY_URGENT,
     KIND_DIRECT,
     KIND_SYSTEM,
     KIND_WALL,
@@ -64,6 +67,11 @@ def recipient_name(person_entity_id: str) -> str:
     unknown target and nothing is sent.
     """
     return person_entity_id.partition(".")[2] or person_entity_id
+
+
+def delivery_of(message: dict[str, Any]) -> str:
+    """Return how a message should be announced."""
+    return str((message.get("extra") or {}).get("delivery") or DELIVERY_NORMAL)
 
 
 def strings_for(language: str | None) -> dict[str, str]:
@@ -195,18 +203,28 @@ class Notifier:
             ]
         if image := self._image_url(message):
             payload["image"] = image
+        delivery = delivery_of(message)
+        if delivery == DELIVERY_SILENT:
+            payload["silent"] = True
+        elif delivery == DELIVERY_URGENT:
+            payload["sos"] = True
+            payload["alert_once"] = False
         return payload
 
     async def async_on_message(self, conversation: Conversation, message: dict[str, Any]) -> None:
-        """Notify every member who is not the sender, not muted and not looking."""
+        """Notify every member who is not the sender, not muted and not looking.
+
+        Urgent messages also reach members who muted the conversation.
+        """
         script = self._script
         if script is None or not self.hass.services.has_service(*script):
             _LOGGER.debug("Notification script %s is not available", self.script_entity_id)
             return
+        urgent = delivery_of(message) == DELIVERY_URGENT
         for member in conversation.members.values():
             if (
                 not member.active
-                or member.muted
+                or (member.muted and not urgent)
                 or member.user_id == message["sender_id"]
                 or self.manager.is_viewing(member.user_id, conversation.id)
             ):
