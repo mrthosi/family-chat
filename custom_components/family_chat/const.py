@@ -45,6 +45,7 @@ CONF_MAX_UPLOAD_MB: Final = "max_upload_mb"
 CONF_SYSTEM_NAME: Final = "system_name"
 CONF_CLEAR_ON_READ: Final = "clear_on_read"
 CONF_DISMISS_AFTER_REPLY: Final = "dismiss_after_reply"
+CONF_SHARE_LOCATION: Final = "share_location"
 
 DEFAULT_NOTIFY_SCRIPT: Final = "script.announce"
 DEFAULT_RETENTION_DAYS: Final = 365
@@ -52,6 +53,7 @@ DEFAULT_MAX_UPLOAD_MB: Final = 100
 DEFAULT_SYSTEM_NAME: Final = "Home"
 DEFAULT_CLEAR_ON_READ: Final = False
 DEFAULT_DISMISS_AFTER_REPLY: Final = False
+DEFAULT_SHARE_LOCATION: Final = True
 
 # Limits
 MAX_TEXT_LENGTH: Final = 8000

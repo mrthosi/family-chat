@@ -756,6 +756,31 @@ export const layoutStyles = css`
     color: var(--fc-text);
     resize: vertical;
   }
+  .option .zone {
+    margin-left: auto;
+    font-size: 13px;
+    color: var(--fc-muted);
+  }
+  dl.details {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 8px 14px;
+    margin: 0;
+  }
+  dl.details dt {
+    color: var(--fc-muted);
+    font-size: 13px;
+  }
+  dl.details dd {
+    margin: 0;
+  }
+  dl.details small {
+    color: var(--fc-muted);
+  }
+  a.btn {
+    text-decoration: none;
+    display: inline-block;
+  }
   .quick-option {
     padding: 12px 8px;
     border-bottom: 1px solid var(--fc-divider);

@@ -5,6 +5,27 @@ export interface Participant {
   name: string;
   person: string | null;
   picture: string | null;
+  /** Current zone; null when the person does not share their location. */
+  location?: ZoneInfo | null;
+}
+
+export interface ZoneInfo {
+  /** Raw person state: "home", "not_home" or a zone name. */
+  state: string;
+  /** Display name of the zone; null when away. */
+  zone: string | null;
+  since: number;
+}
+
+/** Where a message was sent from (stored with the message). */
+export interface MessageLocation {
+  state: string;
+  zone: string | null;
+  /** When the position was last reported (seconds). */
+  updated: number;
+  lat?: number;
+  lon?: number;
+  accuracy?: number;
 }
 
 export interface Member {
@@ -37,7 +58,7 @@ export interface Message {
   reply_to: number | null;
   edited_at: number | null;
   deleted: boolean;
-  extra: { forwarded?: boolean } | null;
+  extra: { forwarded?: boolean; location?: MessageLocation } | null;
   reactions: Record<string, string>;
   attachments: Attachment[];
 }
@@ -66,7 +87,8 @@ export interface Bootstrap {
   participants: Participant[];
   online: string[];
   conversations: Conversation[];
-  prefs: { theme?: Theme; language?: string; quick_messages?: string[] | null };
+  prefs: { theme?: Theme; language?: string; quick_messages?: string[] | null; share_location?: boolean | null };
+  share_location_default?: boolean;
 }
 
 export type Theme = "classic" | "green" | "midnight";

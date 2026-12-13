@@ -482,7 +482,7 @@ async def test_forward_copies_attachments(
     result = forwarded["result"]
     assert result["conversation_id"] == WALL_CONVERSATION_ID
     assert result["text"] == "look"
-    assert result["extra"] == {"forwarded": True}
+    assert result["extra"]["forwarded"] is True
     copy = result["attachments"][0]
     assert copy["id"] != uploaded["id"]
 
@@ -588,3 +588,53 @@ async def test_quick_messages_prefs(hass: HomeAssistant, setup_chat, hass_ws_cli
     assert not bad["success"]
     reset = await _cmd(admin, {"type": "family_chat/prefs/set", "quick_messages": None})
     assert reset["result"]["quick_messages"] is None
+
+
+async def test_location_stamped_and_shared(
+    hass: HomeAssistant,
+    setup_chat,
+    hass_ws_client,
+    hass_admin_user: MockUser,
+    hass_read_only_user: MockUser,
+    hass_read_only_access_token: str,
+) -> None:
+    """Messages carry the sender's zone and position unless they opt out."""
+    hass.states.async_set(
+        "person.admin",
+        "School",
+        {
+            "user_id": hass_admin_user.id,
+            "friendly_name": "Admin",
+            "latitude": 47.1234567,
+            "longitude": 19.7654321,
+            "gps_accuracy": 12.4,
+        },
+    )
+    await hass.async_block_till_done()
+    admin = await _ws(hass_ws_client, hass)
+    kid = await _ws(hass_ws_client, hass, hass_read_only_access_token)
+
+    boot = (await _cmd(kid, {"type": "family_chat/bootstrap"}))["result"]
+    assert boot["share_location_default"] is True
+    admin_p = next(p for p in boot["participants"] if p["user_id"] == hass_admin_user.id)
+    assert admin_p["location"]["zone"] == "School"
+
+    opened = await _cmd(admin, {"type": "family_chat/direct/open", "user_id": hass_read_only_user.id})
+    cid = opened["result"]["id"]
+    sent = (await _cmd(admin, {"type": "family_chat/messages/send", "conversation_id": cid, "text": "Hi"}))[
+        "result"
+    ]
+    location = sent["extra"]["location"]
+    assert location["zone"] == "School"
+    assert location["lat"] == 47.123457 and location["lon"] == 19.765432
+    assert location["accuracy"] == 12
+
+    # Opting out hides the zone and stops stamping new messages.
+    assert (await _cmd(admin, {"type": "family_chat/prefs/set", "share_location": False}))["success"]
+    boot = (await _cmd(kid, {"type": "family_chat/bootstrap"}))["result"]
+    admin_p = next(p for p in boot["participants"] if p["user_id"] == hass_admin_user.id)
+    assert admin_p["location"] is None
+    sent = (
+        await _cmd(admin, {"type": "family_chat/messages/send", "conversation_id": cid, "text": "Again"})
+    )["result"]
+    assert not (sent.get("extra") or {}).get("location")

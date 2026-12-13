@@ -52,6 +52,7 @@ type Sheet =
   | { kind: "info"; addSelected: Set<string> | null; rename: string | null }
   | { kind: "settings"; quickDraft?: string }
   | { kind: "quick" }
+  | { kind: "details"; message: Message }
   | { kind: "forward"; message: Message };
 
 interface Route {
@@ -267,6 +268,23 @@ export class FamilyChatPanel extends LitElement {
 
   private _participant(userId: string): Participant | undefined {
     return this._boot?.participants.find((p) => p.user_id === userId);
+  }
+
+  /** Zone label for a participant, or "" when unknown or not shared. */
+  private _zoneLabel(userId: string): string {
+    const location = this._participant(userId)?.location;
+    if (!location) return "";
+    return location.zone ?? (location.state === "not_home" ? this._t("away") : "");
+  }
+
+  private _sharesLocation(): boolean {
+    const own = this._boot?.prefs.share_location;
+    return own ?? this._boot?.share_location_default ?? true;
+  }
+
+  private async _setShareLocation(share: boolean): Promise<void> {
+    if (this._boot) this._boot = { ...this._boot, prefs: { ...this._boot.prefs, share_location: share } };
+    await this._api.setShareLocation(share).catch(() => this._showToast(this._t("error")));
   }
 
   private _name(userId: string): string {
@@ -1033,7 +1051,11 @@ export class FamilyChatPanel extends LitElement {
     let subtitle = "";
     if (conversation.kind === "direct") {
       const other = this._otherMember(conversation);
-      if (other && this._online.has(other)) subtitle = this._t("online");
+      const parts: string[] = [];
+      const zone = other ? this._zoneLabel(other) : "";
+      if (zone) parts.push(`📍 ${zone}`);
+      if (other && this._online.has(other)) parts.push(this._t("online"));
+      subtitle = parts.join(" · ");
     } else if (conversation.kind === "group" || conversation.kind === "wall") {
       subtitle = conversation.members.map((m) => this._firstName(m.user_id)).join(", ");
     }
@@ -1309,6 +1331,14 @@ export class FamilyChatPanel extends LitElement {
         <button
           @click=${() => {
             this._context = null;
+            this._sheet = { kind: "details", message };
+          }}
+        >
+          ${this._t("details")}
+        </button>
+        <button
+          @click=${() => {
+            this._context = null;
             this._sheet = { kind: "forward", message };
           }}
         >
@@ -1351,6 +1381,9 @@ export class FamilyChatPanel extends LitElement {
         break;
       case "quick":
         body = this._renderQuickSheet();
+        break;
+      case "details":
+        body = this._renderDetailsSheet(sheet.message);
         break;
     }
     return html`<div class="scrim" @click=${() => (this._sheet = null)}>
@@ -1455,7 +1488,10 @@ export class FamilyChatPanel extends LitElement {
       ${conversation.kind !== "system"
         ? html`<h3>${this._t("members")}</h3>
             ${conversation.members.map(
-              (m) => html`<div class="option">${this._avatar(m.user_id, 36)} ${this._name(m.user_id)}</div>`,
+              (m) => html`<div class="option">
+                ${this._avatar(m.user_id, 36)} ${this._name(m.user_id)}
+                ${this._zoneLabel(m.user_id) ? html`<span class="zone">📍 ${this._zoneLabel(m.user_id)}</span>` : nothing}
+              </div>`,
             )}`
         : nothing}
       ${isGroup && sheet.addSelected !== null
@@ -1537,6 +1573,45 @@ export class FamilyChatPanel extends LitElement {
     `;
   }
 
+  private _renderDetailsSheet(message: Message): TemplateResult {
+    const location = message.extra?.location;
+    const when = (ts: number) =>
+      new Date(ts * 1000).toLocaleString(this._language, { dateStyle: "medium", timeStyle: "short" });
+    const hasGps = location?.lat !== undefined && location?.lon !== undefined;
+    const zone = location ? (location.zone ?? (location.state === "not_home" ? this._t("away") : location.state)) : "";
+    return html`
+      <h2>${this._t("details")}</h2>
+      <dl class="details">
+        <dt>${this._t("sent_at")}</dt>
+        <dd>${this._name(message.sender_id)}, ${when(message.created_at)}</dd>
+        ${location
+          ? html`<dt>${this._t("location")}</dt>
+              <dd>📍 ${zone}</dd>
+              ${hasGps
+                ? html`<dt>${this._t("coordinates")}</dt>
+                    <dd>
+                      ${location.lat!.toFixed(5)}, ${location.lon!.toFixed(5)}
+                      ${location.accuracy !== undefined ? this._t("accuracy", { m: String(location.accuracy) }) : ""}
+                      <br /><small>${this._t("position_age", { time: when(location.updated) })}</small>
+                    </dd>`
+                : nothing}`
+          : html`<dt>${this._t("location")}</dt>
+              <dd>${this._t("no_location")}</dd>`}
+      </dl>
+      ${hasGps
+        ? html`<div class="actions">
+            <a
+              class="btn primary"
+              target="_blank"
+              rel="noopener"
+              href="https://www.openstreetmap.org/?mlat=${location!.lat}&mlon=${location!.lon}#map=17/${location!.lat}/${location!.lon}"
+              >${this._t("open_map")}</a
+            >
+          </div>`
+        : nothing}
+    `;
+  }
+
   private _renderQuickSheet(): TemplateResult {
     return html`
       <h2>${this._t("quick_messages")}</h2>
@@ -1571,6 +1646,16 @@ export class FamilyChatPanel extends LitElement {
           </button>`,
         )}
       </div>
+      <h3>${this._t("location")}</h3>
+      <label class="option">
+        <input
+          type="checkbox"
+          .checked=${this._sharesLocation()}
+          @change=${(ev: Event) => this._setShareLocation((ev.target as HTMLInputElement).checked)}
+        />
+        ${this._t("share_location")}
+      </label>
+      <p class="hint">${this._t("share_location_hint")}</p>
       <h3>${this._t("quick_messages")}</h3>
       <p class="hint">${this._t("quick_messages_hint")}</p>
       <textarea

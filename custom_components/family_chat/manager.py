@@ -89,6 +89,9 @@ class Participant:
     person_entity_id: str
     picture: str | None
     is_admin: bool
+    # Current zone, only when the person shares their location:
+    # {"state": raw person state, "zone": display name or None, "since": ts}
+    location: dict[str, Any] | None = None
 
     def as_dict(self) -> dict[str, Any]:
         """Return a JSON-serialisable representation."""
@@ -97,6 +100,7 @@ class Participant:
             "name": self.name,
             "person": self.person_entity_id,
             "picture": self.picture,
+            "location": self.location,
         }
 
 
@@ -134,6 +138,7 @@ class ChatManager:
         excluded_users: list[str] | None = None,
         system_name: str = "Home",
         media: MediaStore | None = None,
+        share_location: bool = True,
     ) -> None:
         """Initialise the manager."""
         self.hass = hass
@@ -141,6 +146,9 @@ class ChatManager:
         self.media = media
         self.excluded_users = set(excluded_users or [])
         self.system_name = system_name
+        self.share_location_default = share_location
+        # Per-user override of share_location_default (None = default).
+        self._share_overrides: dict[str, bool] = {}
         self.participants: dict[str, Participant] = {}
         self._rt = _Runtime()
         self._unsub_persons: Callable[[], None] | None = None
@@ -153,6 +161,12 @@ class ChatManager:
 
     async def async_start(self) -> None:
         """Load participants and make sure the family wall exists."""
+        all_prefs = await self._run(self.store.all_prefs)
+        self._share_overrides = {
+            uid: bool(prefs["share_location"])
+            for uid, prefs in all_prefs.items()
+            if prefs.get("share_location") is not None
+        }
         await self.async_refresh_participants()
 
         @callback
@@ -192,6 +206,7 @@ class ChatManager:
                 person_entity_id=state.entity_id,
                 picture=state.attributes.get("entity_picture"),
                 is_admin=user.is_admin,
+                location=self._zone_of(state) if self.shares_location(user_id) else None,
             )
         changed = participants.keys() != self.participants.keys() or any(
             p.as_dict() != self.participants[uid].as_dict()
@@ -202,6 +217,59 @@ class ChatManager:
         await self._sync_wall()
         if changed:
             self._broadcast_all({"type": "participants", "participants": self.participants_list()})
+
+    # -- location ----------------------------------------------------------
+
+    def shares_location(self, user_id: str) -> bool:
+        """Return True if the user's zone and position may be shown."""
+        return self._share_overrides.get(user_id, self.share_location_default)
+
+    def _zone_name(self, state_value: str) -> str | None:
+        """Return a display name for a person state, or None if away/unknown."""
+        if state_value == "home":
+            home = self.hass.states.get("zone.home")
+            return str(home.attributes.get("friendly_name") or home.name) if home else "Home"
+        if state_value in ("not_home", "unknown", "unavailable", ""):
+            return None
+        return state_value
+
+    def _zone_of(self, state: Any) -> dict[str, Any] | None:
+        if state.state in ("unknown", "unavailable"):
+            return None
+        return {
+            "state": state.state,
+            "zone": self._zone_name(state.state),
+            "since": state.last_changed.timestamp(),
+        }
+
+    def location_snapshot(self, user_id: str) -> dict[str, Any] | None:
+        """Return the sender's zone and GPS position for storing with a message."""
+        participant = self.participants.get(user_id)
+        if participant is None or not self.shares_location(user_id):
+            return None
+        state = self.hass.states.get(participant.person_entity_id)
+        if state is None or state.state in ("unknown", "unavailable"):
+            return None
+        snapshot: dict[str, Any] = {
+            "state": state.state,
+            "zone": self._zone_name(state.state),
+            "updated": state.last_updated.timestamp(),
+        }
+        lat = state.attributes.get("latitude")
+        lon = state.attributes.get("longitude")
+        if isinstance(lat, (int, float)) and isinstance(lon, (int, float)):
+            snapshot["lat"] = round(float(lat), 6)
+            snapshot["lon"] = round(float(lon), 6)
+            accuracy = state.attributes.get("gps_accuracy")
+            if isinstance(accuracy, (int, float)):
+                snapshot["accuracy"] = round(float(accuracy))
+        return snapshot
+
+    def _with_location(self, user_id: str, extra: dict[str, Any] | None = None) -> dict[str, Any] | None:
+        location = self.location_snapshot(user_id)
+        if location is None:
+            return extra
+        return {**(extra or {}), "location": location}
 
     def participants_list(self) -> list[dict[str, Any]]:
         """Return participants as dicts, plus the virtual system sender."""
@@ -272,6 +340,7 @@ class ChatManager:
             "online": self.online_users(),
             "conversations": await self.async_list_conversations(user_id),
             "prefs": await self._run(self.store.get_prefs, user_id),
+            "share_location_default": self.share_location_default,
         }
 
     async def async_list_conversations(self, user_id: str) -> list[dict[str, Any]]:
@@ -481,7 +550,9 @@ class ChatManager:
         conversation = await self._conversation_for(user_id, conversation_id)
         if conversation.kind == KIND_SYSTEM:
             raise Forbidden("this conversation is read-only")
-        return await self._post(conversation, user_id, text, reply_to, attachment_ids or [])
+        return await self._post(
+            conversation, user_id, text, reply_to, attachment_ids or [], extra=self._with_location(user_id)
+        )
 
     async def async_send_system_message(
         self,
@@ -649,7 +720,14 @@ class ChatManager:
                 await self._run(self.media.copy, attachment["id"], new_id)
             await self._run(self.store.copy_attachment, attachment["id"], new_id, target_id, user_id)
             copies.append(new_id)
-        return await self._post(target, user_id, message["text"], None, copies, extra={"forwarded": True})
+        return await self._post(
+            target,
+            user_id,
+            message["text"],
+            None,
+            copies,
+            extra=self._with_location(user_id, {"forwarded": True}),
+        )
 
     async def async_react(
         self, user_id: str, conversation_id: str, message_id: int, emoji: str | None
@@ -761,9 +839,16 @@ class ChatManager:
     # -- preferences -------------------------------------------------------
 
     async def async_update_prefs(self, user_id: str, changes: dict[str, Any]) -> dict[str, Any]:
-        """Store user preferences (theme, language)."""
+        """Store user preferences (theme, language, quick messages, sharing)."""
         self._require_participant(user_id)
-        return await self._run(self.store.update_prefs, user_id, changes)
+        prefs = await self._run(self.store.update_prefs, user_id, changes)
+        if "share_location" in changes:
+            if changes["share_location"] is None:
+                self._share_overrides.pop(user_id, None)
+            else:
+                self._share_overrides[user_id] = bool(changes["share_location"])
+            await self.async_refresh_participants()
+        return prefs
 
     async def async_language_for(self, user_id: str) -> str | None:
         """Return the last language a user's client reported."""
