@@ -16,12 +16,14 @@ from .const import (
     CONF_MAX_UPLOAD_MB,
     CONF_NOTIFY_SCRIPT,
     CONF_RETENTION_DAYS,
+    CONF_SHARE_LOCATION,
     CONF_SYSTEM_NAME,
     DEFAULT_CLEAR_ON_READ,
     DEFAULT_DISMISS_AFTER_REPLY,
     DEFAULT_MAX_UPLOAD_MB,
     DEFAULT_NOTIFY_SCRIPT,
     DEFAULT_RETENTION_DAYS,
+    DEFAULT_SHARE_LOCATION,
     DEFAULT_SYSTEM_NAME,
     DOMAIN,
     NAME,
@@ -81,6 +83,10 @@ class FamilyChatOptionsFlow(OptionsFlow):
                 vol.Optional(
                     CONF_DISMISS_AFTER_REPLY,
                     default=options.get(CONF_DISMISS_AFTER_REPLY, DEFAULT_DISMISS_AFTER_REPLY),
+                ): selector.BooleanSelector(),
+                vol.Optional(
+                    CONF_SHARE_LOCATION,
+                    default=options.get(CONF_SHARE_LOCATION, DEFAULT_SHARE_LOCATION),
                 ): selector.BooleanSelector(),
                 vol.Optional(
                     CONF_SYSTEM_NAME, default=options.get(CONF_SYSTEM_NAME, DEFAULT_SYSTEM_NAME)

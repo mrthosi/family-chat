@@ -113,6 +113,11 @@ export class ChatApi {
     return this.call("prefs/set", { theme });
   }
 
+  /** Share my location or not; null follows the integration default. */
+  setShareLocation(share: boolean | null): Promise<void> {
+    return this.call("prefs/set", { share_location: share });
+  }
+
   /** Save the quick-send list; null restores the defaults. */
   setQuickMessages(messages: string[] | null): Promise<void> {
     return this.call("prefs/set", { quick_messages: messages });

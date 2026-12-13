@@ -16,6 +16,10 @@ their phone.
 - Replies, emoji reactions, read receipts, typing indicator, online status
 - Photos, videos and files; take a photo or video straight from the composer
 - Edit, delete and forward messages; paste images from the clipboard
+- Location: the other person's zone (from their `person` entity) next to their
+  name in the chat header; each message stores the sender's zone and GPS
+  position, shown under *Details* when you long-press it. On by default
+  (integration option), and everyone can switch it off in Settings
 - Quick messages: tap ⚡ in the composer to send a canned message without
   typing; each person edits their own list in Settings (handy in the car)
 - Long-press a chat in the list to mark it read or unread, mute it, or hide it

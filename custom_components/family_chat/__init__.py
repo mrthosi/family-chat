@@ -25,6 +25,7 @@ from .const import (
     CONF_MAX_UPLOAD_MB,
     CONF_NOTIFY_SCRIPT,
     CONF_RETENTION_DAYS,
+    CONF_SHARE_LOCATION,
     CONF_SYSTEM_NAME,
     DATA_DIR,
     DB_FILENAME,
@@ -33,6 +34,7 @@ from .const import (
     DEFAULT_MAX_UPLOAD_MB,
     DEFAULT_NOTIFY_SCRIPT,
     DEFAULT_RETENTION_DAYS,
+    DEFAULT_SHARE_LOCATION,
     DEFAULT_SYSTEM_NAME,
     DOMAIN,
     LAUNCHER_FILENAME,
@@ -80,6 +82,7 @@ def _options(entry: ConfigEntry) -> dict[str, Any]:
         CONF_SYSTEM_NAME: entry.options.get(CONF_SYSTEM_NAME, DEFAULT_SYSTEM_NAME),
         CONF_CLEAR_ON_READ: entry.options.get(CONF_CLEAR_ON_READ, DEFAULT_CLEAR_ON_READ),
         CONF_DISMISS_AFTER_REPLY: entry.options.get(CONF_DISMISS_AFTER_REPLY, DEFAULT_DISMISS_AFTER_REPLY),
+        CONF_SHARE_LOCATION: entry.options.get(CONF_SHARE_LOCATION, DEFAULT_SHARE_LOCATION),
     }
 
 
@@ -116,6 +119,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         excluded_users=options[CONF_EXCLUDED_USERS],
         system_name=options[CONF_SYSTEM_NAME],
         media=media,
+        share_location=options[CONF_SHARE_LOCATION],
     )
     notifier = Notifier(
         hass,
