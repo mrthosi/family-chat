@@ -237,3 +237,14 @@ export function parseDelivery(text: string): { delivery: Delivery; text: string 
   if (!match || !delivery) return { delivery: "normal", text };
   return { delivery, text: text.trimStart().slice(match[0].length) };
 }
+
+export type SnippetPart = { text: string; hit: boolean };
+
+/** Split a search snippet into plain text and matched words. */
+export function splitSnippet(snippet: string): SnippetPart[] {
+  const parts: SnippetPart[] = [];
+  for (const [index, chunk] of snippet.split(/[\u0002\u0003]/).entries()) {
+    if (chunk) parts.push({ text: chunk, hit: index % 2 === 1 });
+  }
+  return parts;
+}

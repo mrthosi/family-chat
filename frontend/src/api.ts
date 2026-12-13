@@ -1,5 +1,5 @@
 import type { Delivery } from "./util";
-import type { Bootstrap, Conversation, HomeAssistant, LiveEvent, Message, Theme } from "./types";
+import type { Bootstrap, Conversation, HomeAssistant, LiveEvent, Message, SearchResult, Theme } from "./types";
 
 /** Thin typed wrapper around the family_chat WebSocket commands. */
 export class ChatApi {
@@ -52,6 +52,10 @@ export class ChatApi {
       attachment_ids: attachmentIds,
       delivery,
     });
+  }
+
+  search(query: string, conversationId?: string, limit = 50): Promise<SearchResult[]> {
+    return this.call("search", { query, conversation_id: conversationId ?? null, limit });
   }
 
   edit(conversationId: string, messageId: number, text: string): Promise<Message> {

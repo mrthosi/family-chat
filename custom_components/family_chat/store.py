@@ -85,7 +85,54 @@ MIGRATIONS: list[str] = [
     ALTER TABLE members ADD COLUMN hidden_at REAL;
     ALTER TABLE members ADD COLUMN marked_unread INTEGER NOT NULL DEFAULT 0;
     """,
+    # Version 3: full-text search over message text and attachment file names.
+    # Case and accents are ignored ("delutan" finds "délután"). Triggers keep
+    # the index in step with sends, edits, deletes, uploads and retention.
+    """
+    CREATE VIRTUAL TABLE message_search USING fts5(
+        text, files, tokenize = 'unicode61 remove_diacritics 2'
+    );
+    INSERT INTO message_search (rowid, text, files)
+        SELECT m.id, m.text,
+               COALESCE((SELECT group_concat(a.filename, ' ') FROM attachments a
+                         WHERE a.message_id = m.id), '')
+        FROM messages m WHERE m.deleted_at IS NULL;
+    CREATE TRIGGER message_search_insert AFTER INSERT ON messages BEGIN
+        INSERT INTO message_search (rowid, text, files) VALUES (new.id, new.text, '');
+    END;
+    CREATE TRIGGER message_search_update AFTER UPDATE OF text, deleted_at ON messages BEGIN
+        DELETE FROM message_search WHERE rowid = old.id;
+        INSERT INTO message_search (rowid, text, files)
+            SELECT new.id, new.text,
+                   COALESCE((SELECT group_concat(a.filename, ' ') FROM attachments a
+                             WHERE a.message_id = new.id), '')
+            WHERE new.deleted_at IS NULL;
+    END;
+    CREATE TRIGGER message_search_delete AFTER DELETE ON messages BEGIN
+        DELETE FROM message_search WHERE rowid = old.id;
+    END;
+    CREATE TRIGGER message_search_files AFTER UPDATE OF message_id ON attachments
+    WHEN new.message_id IS NOT NULL BEGIN
+        UPDATE message_search
+        SET files = (SELECT group_concat(a.filename, ' ') FROM attachments a
+                     WHERE a.message_id = new.message_id)
+        WHERE rowid = new.message_id;
+    END;
+    """,
 ]
+
+# Markers around matched words in search snippets (never part of chat text).
+SNIPPET_START = "\x02"
+SNIPPET_END = "\x03"
+
+
+def fts_query(text: str) -> str | None:
+    """Turn what the user typed into an FTS5 query: every word, as a prefix."""
+    words = [w.replace('"', "") for w in text.split()]
+    words = [w for w in words if w.strip()]
+    if not words:
+        return None
+    return " AND ".join(f'"{w}"*' for w in words[:10])
 
 
 @dataclass(slots=True)
@@ -704,6 +751,50 @@ class ChatStore:
                 self._db.execute(f"DELETE FROM attachments WHERE id IN ({placeholders})", doomed)
             self._db.execute("DELETE FROM messages WHERE created_at < ?", (older_than,))
         return doomed
+
+    # -- search ------------------------------------------------------------
+
+    def search(
+        self,
+        user_id: str,
+        query: str,
+        conversation_id: str | None = None,
+        before_id: int | None = None,
+        limit: int = 50,
+    ) -> list[dict[str, Any]]:
+        """Return matching messages the user may see, newest first."""
+        match = fts_query(query)
+        if match is None:
+            return []
+        sql = f"""
+            SELECT m.id, m.conversation_id, m.sender_id, m.created_at,
+                   snippet(message_search, -1, '{SNIPPET_START}', '{SNIPPET_END}', '…', 12) AS snippet
+            FROM message_search
+            JOIN messages m ON m.id = message_search.rowid
+            JOIN members mb ON mb.conversation_id = m.conversation_id AND mb.user_id = ?
+            JOIN conversations c ON c.id = m.conversation_id
+            WHERE message_search MATCH ?
+              AND m.deleted_at IS NULL
+              AND c.deleted_at IS NULL
+              AND mb.left_at IS NULL
+              AND m.created_at >= mb.joined_at
+        """
+        params: list[Any] = [user_id, match]
+        if conversation_id is not None:
+            sql += " AND m.conversation_id = ?"
+            params.append(conversation_id)
+        if before_id is not None:
+            sql += " AND m.id < ?"
+            params.append(before_id)
+        sql += " ORDER BY m.id DESC LIMIT ?"
+        params.append(limit)
+        with self._lock:
+            try:
+                rows = self._db.execute(sql, params).fetchall()
+            except sqlite3.OperationalError:
+                # A query FTS5 cannot parse finds nothing rather than failing.
+                return []
+        return [dict(r) for r in rows]
 
     # -- preferences -------------------------------------------------------
 

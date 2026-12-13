@@ -124,3 +124,12 @@ export interface HomeAssistant {
   fetchWithAuth(path: string, init?: RequestInit): Promise<Response>;
   hassUrl(path?: string): string;
 }
+
+/** A search hit; the snippet marks matched words with \u0002 and \u0003. */
+export interface SearchResult {
+  id: number;
+  conversation_id: string;
+  sender_id: string;
+  created_at: number;
+  snippet: string;
+}

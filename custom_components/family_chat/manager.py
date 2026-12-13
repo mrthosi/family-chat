@@ -36,6 +36,8 @@ from .const import (
     MAX_GROUP_NAME_LENGTH,
     MAX_PAGE_SIZE,
     MAX_REACTION_LENGTH,
+    MAX_SEARCH_LENGTH,
+    MAX_SEARCH_RESULTS,
     MAX_TEXT_LENGTH,
     SIGNAL_UNREAD_CHANGED,
     SYSTEM_SENDER_ID,
@@ -430,6 +432,22 @@ class ChatManager:
         return await self._run(
             lambda: self.store.list_messages(conversation_id, member.joined_at, before_id, after_id, limit)
         )
+
+    async def async_search(
+        self,
+        user_id: str,
+        query: str,
+        conversation_id: str | None = None,
+        before_id: int | None = None,
+        limit: int = DEFAULT_PAGE_SIZE,
+    ) -> list[dict[str, Any]]:
+        """Search the messages the user can see, newest first."""
+        self._require_participant(user_id)
+        if conversation_id is not None:
+            await self._conversation_for(user_id, conversation_id)
+        query = query.strip()[:MAX_SEARCH_LENGTH]
+        limit = max(1, min(limit, MAX_SEARCH_RESULTS))
+        return await self._run(lambda: self.store.search(user_id, query, conversation_id, before_id, limit))
 
     async def async_total_unread(self, user_id: str) -> int:
         """Return the total number of unread messages for a user."""

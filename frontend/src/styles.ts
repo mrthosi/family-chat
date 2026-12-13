@@ -204,6 +204,129 @@ export const layoutStyles = css`
     fill: currentColor;
   }
 
+  .icon-btn.small {
+    width: 32px;
+    height: 32px;
+  }
+  .icon-btn.small svg {
+    width: 20px;
+    height: 20px;
+  }
+  .icon-btn:disabled {
+    opacity: 0.35;
+  }
+
+  /* search */
+  .search-box {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 8px 12px 4px;
+    padding: 0 6px 0 10px;
+    border-radius: 10px;
+    background: var(--fc-surface);
+    color: var(--fc-muted);
+  }
+  .search-box > svg {
+    width: 20px;
+    height: 20px;
+    fill: currentColor;
+    flex-shrink: 0;
+  }
+  .search-box input,
+  .chat-search input {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: var(--fc-text);
+    font: inherit;
+    font-size: 16px;
+    padding: 9px 0;
+  }
+  .search-box input::-webkit-search-cancel-button,
+  .chat-search input::-webkit-search-cancel-button {
+    display: none;
+  }
+  .search-group-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 16px 4px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--fc-muted);
+  }
+  .search-hit {
+    display: block;
+    width: 100%;
+    text-align: left;
+    padding: 8px 16px 8px 48px;
+    border-bottom: 1px solid var(--fc-divider);
+  }
+  .search-hit:hover {
+    background: rgba(127, 127, 127, 0.08);
+  }
+  .search-hit .row {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .search-hit .name {
+    flex: 1;
+    font-weight: 600;
+    font-size: 14px;
+  }
+  .search-hit .time {
+    font-size: 12px;
+    color: var(--fc-muted);
+  }
+  .search-hit .snippet {
+    font-size: 14px;
+    color: var(--fc-muted);
+    margin-top: 2px;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+  mark {
+    background: rgba(255, 204, 0, 0.45);
+    color: inherit;
+    border-radius: 3px;
+    padding: 0 1px;
+  }
+  .chat-search {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding: 2px 6px 2px 14px;
+    background: var(--fc-header-bg);
+    border-bottom: 1px solid var(--fc-divider);
+    position: relative;
+    z-index: 2;
+  }
+  .chat-search .count {
+    font-size: 13px;
+    color: var(--fc-muted);
+    white-space: nowrap;
+    padding: 0 4px;
+  }
+  @keyframes fc-flash {
+    0%,
+    60% {
+      box-shadow: 0 0 0 3px rgba(255, 204, 0, 0.9);
+    }
+    100% {
+      box-shadow: 0 0 0 3px rgba(255, 204, 0, 0);
+    }
+  }
+  .msg.flash .bubble,
+  .msg.flash .media-grid {
+    animation: fc-flash 1.8s ease-out;
+  }
+
   /* conversation list */
   .list {
     flex: 1;

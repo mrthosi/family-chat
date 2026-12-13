@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+import sqlite3
 
 import pytest
 
@@ -143,3 +144,65 @@ def test_marked_unread(store: ChatStore) -> None:
     assert conversation is not None
     assert not conversation.members["b"].marked_unread
     assert conversation.members["b"].last_read_id == first
+
+
+def test_search_ignores_case_and_accents(store: ChatStore) -> None:
+    """Words match as prefixes, without case or accents, in text and file names."""
+    store.create_conversation("c1", "group", "G", "a", ["a", "b"], now=0)
+    store.create_conversation("c2", "group", "H", "a", ["a"], now=0)
+    hit = store.add_message("c1", "a", "Holnap DÉLUTÁN megyünk a tóhoz", now=1)
+    store.add_message("c1", "b", "Vacsora hétkor", now=2)
+    store.add_message("c2", "a", "délután titok", now=3)
+    store.add_attachment("d" * 32, "c1", "b", "application/pdf", 1, "Bizonyítvány.pdf")
+    doc = store.add_message("c1", "b", "", attachment_ids=["d" * 32], now=4)
+
+    assert [r["id"] for r in store.search("b", "delutan")] == [hit]
+    assert [r["id"] for r in store.search("b", "toh holn")] == [hit]
+    assert store.search("b", "vacso")[0]["snippet"] == "\x02Vacsora\x03 hétkor"
+    assert [r["id"] for r in store.search("b", "bizonyitvany")] == [doc]
+    # The other user also sees the second group; results are newest first.
+    assert [r["conversation_id"] for r in store.search("a", "délután")] == ["c2", "c1"]
+    assert [r["conversation_id"] for r in store.search("a", "délután", conversation_id="c1")] == ["c1"]
+    assert store.search("b", "  ") == []
+    assert store.search("b", 'AND OR " NEAR(') == []
+
+
+def test_search_follows_edits_deletes_and_membership(store: ChatStore) -> None:
+    """The index follows edits and deletes; history before joining stays hidden."""
+    store.create_conversation("c1", "group", "G", "a", ["a"], now=0)
+    first = store.add_message("c1", "a", "régi titok", now=1)
+    store.add_member("c1", "b", now=5)
+    second = store.add_message("c1", "a", "új titok", now=6)
+    assert [r["id"] for r in store.search("b", "titok")] == [second]
+    assert [r["id"] for r in store.search("a", "titok")] == [second, first]
+
+    store.edit_message(second, "megváltozott")
+    assert [r["id"] for r in store.search("a", "titok")] == [first]
+    assert [r["id"] for r in store.search("a", "megvaltozott")] == [second]
+
+    store.delete_message(first)
+    assert store.search("a", "titok") == []
+
+    store.remove_member("c1", "b")
+    assert store.search("b", "megvaltozott") == []
+
+
+def test_search_index_built_for_existing_messages(tmp_path: Path) -> None:
+    """Upgrading from version 2 indexes the messages already stored."""
+    path = str(tmp_path / "chat.db")
+    conn = sqlite3.connect(path)
+    for version, script in enumerate(MIGRATIONS[:2], start=1):
+        conn.executescript(f"BEGIN;\n{script}\nPRAGMA user_version = {version};\nCOMMIT;")
+    conn.execute("INSERT INTO conversations (id, kind, created_at, updated_at) VALUES ('c1', 'group', 0, 0)")
+    conn.execute("INSERT INTO members (conversation_id, user_id, joined_at) VALUES ('c1', 'a', 0)")
+    message_id = conn.execute(
+        "INSERT INTO messages (conversation_id, sender_id, created_at, text) "
+        "VALUES ('c1', 'a', 1, 'Régi üzenet')"
+    ).lastrowid
+    conn.commit()
+    conn.close()
+
+    store = ChatStore(path)
+    store.open()
+    assert [r["id"] for r in store.search("a", "uzenet")] == [message_id]
+    store.close()
