@@ -197,6 +197,7 @@ class ChatManager:
         @callback
         def _persons_changed(event: Event) -> None:
             self.hass.async_create_task(self.async_refresh_participants())
+            self._broadcast_location(event.data.get("entity_id"))
 
         self._unsub_persons = async_track_state_change_filtered(
             self.hass, TrackStates(False, set(), {"person"}), _persons_changed
@@ -266,6 +267,43 @@ class ChatManager:
             "zone": self._zone_name(state.state),
             "since": state.last_changed.timestamp(),
         }
+
+    def _broadcast_location(self, entity_id: str | None) -> None:
+        """Tell open maps that someone moved."""
+        for participant in self.participants.values():
+            if participant.person_entity_id == entity_id:
+                location = self.location_snapshot(participant.user_id)
+                if location is not None and "lat" in location:
+                    self._broadcast_all(
+                        {"type": "location", "user_id": participant.user_id, "location": location}
+                    )
+                return
+
+    def map_data(self, user_id: str) -> dict[str, Any]:
+        """Return positions of everyone who shares their location, and the zones."""
+        self._require_participant(user_id)
+        people = []
+        for participant in self.participants.values():
+            location = self.location_snapshot(participant.user_id)
+            if location is not None and "lat" in location:
+                people.append({"user_id": participant.user_id, **location})
+        zones = []
+        for state in self.hass.states.async_all("zone"):
+            lat = state.attributes.get("latitude")
+            lon = state.attributes.get("longitude")
+            if lat is None or lon is None:
+                continue
+            zones.append(
+                {
+                    "id": state.entity_id,
+                    "name": str(state.attributes.get("friendly_name") or state.name),
+                    "lat": round(float(lat), 6),
+                    "lon": round(float(lon), 6),
+                    "radius": float(state.attributes.get("radius") or 0),
+                    "passive": bool(state.attributes.get("passive")),
+                }
+            )
+        return {"people": people, "zones": zones}
 
     def location_snapshot(self, user_id: str) -> dict[str, Any] | None:
         """Return the sender's zone and GPS position for storing with a message."""

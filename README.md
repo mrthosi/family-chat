@@ -28,6 +28,12 @@ their phone.
   accents are ignored ("delutan" finds "délután"), words match as prefixes,
   and file names are searched too. Uses an SQLite FTS5 index that is built
   once for existing messages when you upgrade
+- Family map: the 🗺️ button above the chat list shows everyone who shares
+  their location, with their picture, zone and last update, and the zones as
+  circles; tap a person to chat. Tap "📍 zone" in a chat header to find that
+  person, or *Show on the map* in a message's details to see where it was sent
+  from. Updates live. Uses Leaflet (loaded only when the map opens) with the
+  same CARTO/OpenStreetMap tiles as the Home Assistant map
 - Share from other apps (Android): share text or a link to the **Home
   Assistant** app. The phone immediately gets a notification with buttons for
   your two most recent chats (one tap sends it) and *Other chat…*; the chat

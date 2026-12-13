@@ -3,6 +3,7 @@ import { repeat } from "lit/directives/repeat.js";
 import { ChatApi } from "./api";
 import { translator, resolveLanguage, type Translate } from "./i18n";
 import { icon } from "./icons";
+import type { MapPerson, MapPin } from "./map";
 import { layoutStyles, themeStyles } from "./styles";
 import type {
   Attachment,
@@ -10,6 +11,7 @@ import type {
   Conversation,
   HomeAssistant,
   LiveEvent,
+  MapData,
   Message,
   Participant,
   SearchResult,
@@ -114,6 +116,7 @@ export class FamilyChatPanel extends LitElement {
     _chatSearch: { state: true },
     _flashId: { state: true },
     _shares: { state: true },
+    _mapView: { state: true },
   };
 
   hass!: HomeAssistant;
@@ -145,6 +148,7 @@ export class FamilyChatPanel extends LitElement {
   private _chatSearch: ChatSearch | null = null;
   private _flashId: number | null = null;
   private _shares: Share[] = [];
+  private _mapView: { focusUser: string | null; pin: MapPin | null; data: MapData | null } | null = null;
   private _searchTimer?: number;
   private _flashTimer?: number;
   private _searchSeq = 0;
@@ -466,6 +470,13 @@ export class FamilyChatPanel extends LitElement {
         break;
       case "conversation_removed":
         this._removeConversation(event.conversation_id);
+        break;
+      case "location":
+        if (this._mapView?.data) {
+          const others = this._mapView.data.people.filter((p) => p.user_id !== event.user_id);
+          const data = { ...this._mapView.data, people: [...others, { ...event.location, user_id: event.user_id }] };
+          this._mapView = { ...this._mapView, data };
+        }
         break;
       case "share":
         this._shares = [...this._shares.filter((s) => s.id !== event.share.id), event.share];
@@ -1077,8 +1088,71 @@ export class FamilyChatPanel extends LitElement {
       ${this._convMenu ? this._renderConversationMenu(this._convMenu) : nothing}
       ${this._sendMenu ? this._renderSendMenu() : nothing}
       ${this._viewer ? this._renderViewer(this._viewer) : nothing}
+      ${this._mapView ? this._renderMap(this._mapView) : nothing}
       ${this._toast ? html`<div class="toast">${this._toast}</div>` : nothing}
     `;
+  }
+
+  // -- family map ----------------------------------------------------------
+
+  private async _openMap(focusUser: string | null = null, pin: MapPin | null = null): Promise<void> {
+    this._sheet = null;
+    this._mapView = { focusUser, pin, data: this._mapView?.data ?? null };
+    try {
+      // Leaflet is only loaded when the map is first opened.
+      const [data] = await Promise.all([this._api.map(), import("./map")]);
+      if (this._mapView) this._mapView = { ...this._mapView, data };
+    } catch {
+      this._showToast(this._t("error"));
+    }
+  }
+
+  private _mapPeople(data: MapData): MapPerson[] {
+    return data.people
+      .filter((p) => p.lat !== undefined && p.lon !== undefined)
+      .map((p) => {
+        const participant = this._participant(p.user_id);
+        const name = participant?.name ?? "?";
+        const place = p.zone ?? (p.state === "not_home" ? this._t("away") : p.state);
+        return {
+          user_id: p.user_id,
+          name,
+          lat: p.lat!,
+          lon: p.lon!,
+          accuracy: p.accuracy,
+          picture: participant?.picture ?? null,
+          initials: initials(name),
+          color: avatarColor(p.user_id),
+          label: `${place} · ${formatListTime(p.updated, this._language)}`,
+        };
+      });
+  }
+
+  private _renderMap(view: { focusUser: string | null; pin: MapPin | null; data: MapData | null }): TemplateResult {
+    const people = view.data ? this._mapPeople(view.data) : [];
+    return html`<div class="map-view">
+      <header>
+        <button class="icon-btn" @click=${() => (this._mapView = null)} aria-label=${this._t("back")}>
+          ${icon("back")}
+        </button>
+        <h1>${this._t("family_map")}</h1>
+      </header>
+      <family-chat-map
+        .people=${people}
+        .zones=${view.data?.zones ?? []}
+        .pin=${view.pin}
+        .focusUser=${view.focusUser}
+        ?dark=${this.hasAttribute("dark") || this.getAttribute("theme") === "midnight"}
+        @person-click=${(ev: CustomEvent<string>) => {
+          if (ev.detail === this._me) return;
+          this._mapView = null;
+          void this._openDirect(ev.detail);
+        }}
+      ></family-chat-map>
+      ${view.data && !people.length && !view.pin
+        ? html`<div class="map-empty">${this._t("map_nobody")}</div>`
+        : nothing}
+    </div>`;
   }
 
   // -- search ------------------------------------------------------------
@@ -1229,6 +1303,9 @@ export class FamilyChatPanel extends LitElement {
             ? html`<button class="icon-btn" @click=${this._toggleMenu} aria-label="Menu">${icon("menu")}</button>`
             : nothing}
           <h1>${this._t("title")}</h1>
+          <button class="icon-btn" @click=${() => this._openMap()} aria-label=${this._t("family_map")} title=${this._t("family_map")}>
+            ${icon("map")}
+          </button>
           <button class="icon-btn" @click=${() => (this._sheet = { kind: "settings" })} aria-label=${this._t("settings")}>
             ${icon("dots")}
           </button>
@@ -1335,14 +1412,23 @@ export class FamilyChatPanel extends LitElement {
   private _renderChat(conversation: Conversation): TemplateResult {
     const messages = this._messages.get(conversation.id);
     const typing = [...(this._typing.get(conversation.id)?.keys() ?? [])].filter((u) => u !== this._me);
-    let subtitle = "";
+    let subtitle: string | TemplateResult = "";
     if (conversation.kind === "direct") {
       const other = this._otherMember(conversation);
-      const parts: string[] = [];
       const zone = other ? this._zoneLabel(other) : "";
-      if (zone) parts.push(`📍 ${zone}`);
-      if (other && this._online.has(other)) parts.push(this._t("online"));
-      subtitle = parts.join(" · ");
+      const online = other && this._online.has(other) ? this._t("online") : "";
+      subtitle = html`${zone
+        ? html`<span
+            class="zone-link"
+            role="link"
+            @click=${(ev: Event) => {
+              ev.stopPropagation();
+              void this._openMap(other ?? null);
+            }}
+            >📍 ${zone}</span
+          >`
+        : nothing}${zone && online ? " · " : ""}${online}`;
+      if (!zone && !online) subtitle = "";
     } else if (conversation.kind === "group" || conversation.kind === "wall") {
       subtitle = conversation.members.map((m) => this._firstName(m.user_id)).join(", ");
     }
@@ -1983,13 +2069,17 @@ export class FamilyChatPanel extends LitElement {
       </dl>
       ${hasGps
         ? html`<div class="actions">
-            <a
+            <button
               class="btn primary"
-              target="_blank"
-              rel="noopener"
-              href="https://www.openstreetmap.org/?mlat=${location!.lat}&mlon=${location!.lon}#map=17/${location!.lat}/${location!.lon}"
-              >${this._t("open_map")}</a
+              @click=${() =>
+                this._openMap(null, {
+                  lat: location!.lat!,
+                  lon: location!.lon!,
+                  label: `${this._name(message.sender_id)} · ${when(message.created_at)}`,
+                })}
             >
+              ${this._t("open_map")}
+            </button>
           </div>`
         : nothing}
     `;

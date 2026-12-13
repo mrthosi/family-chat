@@ -108,6 +108,7 @@ export type LiveEvent =
   | { type: "conversation_changed"; conversation_id: string }
   | { type: "conversation_removed"; conversation_id: string }
   | { type: "share"; share: Share }
+  | { type: "location"; user_id: string; location: MessageLocation }
   | { type: "share_closed"; share_id: string };
 
 /** Text or a link shared from another app, waiting for a conversation. */
@@ -144,4 +145,9 @@ export interface SearchResult {
   sender_id: string;
   created_at: number;
   snippet: string;
+}
+
+export interface MapData {
+  people: (MessageLocation & { user_id: string })[];
+  zones: { id: string; name: string; lat: number; lon: number; radius: number; passive: boolean }[];
 }
