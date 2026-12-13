@@ -38,6 +38,11 @@
       "unread": {
         "name": "Unread messages"
       }
+    },
+    "binary_sensor": {
+      "has_unread": {
+        "name": "Has unread messages"
+      }
     }
   },
   "services": {

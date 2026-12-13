@@ -108,6 +108,8 @@ async def test_direct_chat_flow_and_notification(
 
     unread = hass.states.get("sensor.family_chat_kid_unread_messages")
     assert unread is not None and unread.state == "1"
+    has_unread = hass.states.get("binary_sensor.family_chat_kid_has_unread_messages")
+    assert has_unread is not None and has_unread.state == "on"
 
     await kid.send_json_auto_id({"type": "family_chat/messages/read", "conversation_id": conversation_id})
     replies = [await _receive(kid), await _receive(kid)]
@@ -115,6 +117,7 @@ async def test_direct_chat_flow_and_notification(
     assert read["result"]["last_read_id"] == message_id
     await hass.async_block_till_done()
     assert hass.states.get("sensor.family_chat_kid_unread_messages").state == "0"
+    assert hass.states.get("binary_sensor.family_chat_kid_has_unread_messages").state == "off"
 
 
 async def test_no_notification_while_viewing(

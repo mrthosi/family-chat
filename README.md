@@ -31,7 +31,9 @@ their phone.
 - Three themes (Classic, Green, Midnight), each following Home Assistant's
   light/dark mode
 - English and Hungarian UI, following the user's Home Assistant language
-- `sensor.family_chat_<person>_unread_messages` for every participant
+- `sensor.family_chat_<person>_unread_messages` (count) and
+  `binary_sensor.family_chat_<person>_has_unread_messages` (on/off) for every
+  participant
 - `family_chat.send_message` action and `family_chat_*` events for automations
 
 ## Installation (HACS)
