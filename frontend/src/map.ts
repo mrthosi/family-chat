@@ -30,11 +30,18 @@ export interface MapPin {
   label: string;
 }
 
-// The same tiles as the Home Assistant map card (OpenStreetMap data, CARTO style).
-const TILES_LIGHT = "https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png";
-const TILES_DARK = "https://basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png";
-const ATTRIBUTION =
-  '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>';
+// OpenStreetMap tiles through Home Assistant's own tile proxy (core `map_tiles`),
+// as the HA map card uses since CARTO started asking for an API key. The proxy
+// wants a rotating access token; without one (older core) the tiles come
+// straight from OpenStreetMap.
+const PROXY_TILES = "/api/map_tiles/raster/{z}/{x}/{y}.png?token={token}";
+const OSM_TILES = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
+const ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
+// Core rotates every 30 minutes and keeps the previous token valid.
+const TOKEN_REFRESH_MS = 20 * 60 * 1000;
+const RETRY_THROTTLE_MS = 30 * 1000;
+
+export type TokenProvider = () => Promise<string | undefined>;
 
 function escapeHtml(text: string): string {
   return text.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -47,7 +54,8 @@ export class FamilyChatMap extends LitElement {
     zones: { attribute: false },
     pin: { attribute: false },
     focusUser: { attribute: false },
-    dark: { type: Boolean },
+    dark: { type: Boolean, reflect: true },
+    tokenProvider: { attribute: false },
   };
 
   people: MapPerson[] = [];
@@ -56,9 +64,13 @@ export class FamilyChatMap extends LitElement {
   /** user_id to centre on; otherwise the pin, otherwise everyone. */
   focusUser: string | null = null;
   dark = false;
+  tokenProvider: TokenProvider | null = null;
 
   private _map?: L.Map;
   private _tiles?: L.TileLayer;
+  private _token?: string;
+  private _refreshTimer?: number;
+  private _lastRetry = 0;
   private _layer = L.layerGroup();
   private _markers = new Map<string, L.Marker>();
   private _fitted = false;
@@ -74,6 +86,13 @@ export class FamilyChatMap extends LitElement {
       .map {
         position: absolute;
         inset: 0;
+      }
+      /* OSM has no dark tiles: darken them like the Home Assistant map does. */
+      :host([dark]) .leaflet-tile-pane {
+        filter: invert(0.9) hue-rotate(170deg) brightness(1.5) contrast(1.2) saturate(0.3);
+      }
+      :host([dark]) .leaflet-container {
+        background: #333;
       }
       .fc-avatar {
         width: 40px;
@@ -109,11 +128,47 @@ export class FamilyChatMap extends LitElement {
     this._map = L.map(el, { zoomControl: true, attributionControl: true }).setView([47.5, 19.05], 7);
     this._layer.addTo(this._map);
     this._resize.observe(el);
+    void this._addTiles();
+  }
+
+  private async _fetchToken(): Promise<string | undefined> {
+    return this.tokenProvider ? await this.tokenProvider() : undefined;
+  }
+
+  private async _addTiles(): Promise<void> {
+    this._token = await this._fetchToken();
+    const map = this._map;
+    if (!map) return;
+    const proxied = this._token !== undefined;
+    this._tiles = L.tileLayer(proxied ? PROXY_TILES : OSM_TILES, {
+      attribution: ATTRIBUTION,
+      maxZoom: 20,
+      maxNativeZoom: 19,
+      token: this._token ?? "",
+    } as L.TileLayerOptions).addTo(map);
+    if (!proxied) return;
+    // A refused tile means a stale token: fetch a new one and redraw.
+    this._tiles.on("tileerror", () => {
+      if (Date.now() - this._lastRetry < RETRY_THROTTLE_MS) return;
+      this._lastRetry = Date.now();
+      void this._refreshToken(true);
+    });
+    this._refreshTimer = window.setInterval(() => void this._refreshToken(false), TOKEN_REFRESH_MS);
+  }
+
+  private async _refreshToken(redraw: boolean): Promise<void> {
+    const token = await this._fetchToken();
+    if (!token || !this._tiles) return;
+    const changed = token !== this._token;
+    this._token = token;
+    (this._tiles.options as L.TileLayerOptions & { token: string }).token = token;
+    if (redraw && changed) this._tiles.redraw();
   }
 
   disconnectedCallback(): void {
     super.disconnectedCallback();
     this._resize.disconnect();
+    window.clearInterval(this._refreshTimer);
     this._map?.remove();
     this._map = undefined;
   }
@@ -121,14 +176,6 @@ export class FamilyChatMap extends LitElement {
   protected updated(changed: PropertyValues): void {
     const map = this._map;
     if (!map) return;
-    if (changed.has("dark") || !this._tiles) {
-      this._tiles?.remove();
-      this._tiles = L.tileLayer(this.dark ? TILES_DARK : TILES_LIGHT, {
-        attribution: ATTRIBUTION,
-        maxZoom: 19,
-        subdomains: "abcd",
-      }).addTo(map);
-    }
     if (changed.has("people") || changed.has("zones") || changed.has("pin")) this._draw();
     if (changed.has("focusUser") || changed.has("pin")) this._fitted = false;
     if (!this._fitted && (this.people.length || this.pin || this.zones.length)) {

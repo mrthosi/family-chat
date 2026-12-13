@@ -1107,6 +1107,8 @@ export class FamilyChatPanel extends LitElement {
     }
   }
 
+  private _mapTilesToken = () => this._api.mapTilesToken();
+
   private _mapPeople(data: MapData): MapPerson[] {
     return data.people
       .filter((p) => p.lat !== undefined && p.lon !== undefined)
@@ -1142,6 +1144,7 @@ export class FamilyChatPanel extends LitElement {
         .zones=${view.data?.zones ?? []}
         .pin=${view.pin}
         .focusUser=${view.focusUser}
+        .tokenProvider=${this._mapTilesToken}
         ?dark=${this.hasAttribute("dark") || this.getAttribute("theme") === "midnight"}
         @person-click=${(ev: CustomEvent<string>) => {
           if (ev.detail === this._me) return;

@@ -9,6 +9,21 @@ export class ChatApi {
     return this.hass().connection.sendMessagePromise<T>({ type: `family_chat/${type}`, ...data });
   }
 
+  /**
+   * A token for Home Assistant's own map tile proxy (core `map_tiles`, 2026.10+),
+   * the same one its map card uses. Undefined on an older core.
+   */
+  async mapTilesToken(): Promise<string | undefined> {
+    try {
+      const result = await this.hass().connection.sendMessagePromise<{ token: string }>({
+        type: "map_tiles/access_token",
+      });
+      return result.token;
+    } catch {
+      return undefined;
+    }
+  }
+
   bootstrap(): Promise<Bootstrap> {
     return this.call("bootstrap");
   }

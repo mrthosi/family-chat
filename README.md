@@ -33,7 +33,7 @@ their phone.
   circles; tap a person to chat. Tap "📍 zone" in a chat header to find that
   person, or *Show on the map* in a message's details to see where it was sent
   from. Updates live. Uses Leaflet (loaded only when the map opens) with the
-  same CARTO/OpenStreetMap tiles as the Home Assistant map
+  same OpenStreetMap tiles as the Home Assistant map, through its built-in tile proxy
 - Share from other apps (Android): share text or a link to the **Home
   Assistant** app. The phone immediately gets a notification with buttons for
   your two most recent chats (one tap sends it) and *Other chat…*; the chat
