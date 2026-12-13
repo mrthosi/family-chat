@@ -21,6 +21,8 @@ from .const import (
     MAX_PAGE_SIZE,
     MAX_QUICK_MESSAGE_LENGTH,
     MAX_QUICK_MESSAGES,
+    MAX_SEARCH_LENGTH,
+    MAX_SEARCH_RESULTS,
     MEDIA_URL_TTL_SECONDS,
     URL_MEDIA,
     URL_MEDIA_THUMB,
@@ -101,6 +103,7 @@ def async_register_commands(hass: HomeAssistant) -> None:
         ws_list_conversations,
         ws_get_conversation,
         ws_list_messages,
+        ws_search,
         ws_send_message,
         ws_react,
         ws_edit_message,
@@ -229,6 +232,31 @@ async def ws_list_messages(hass, connection, msg, data: FamilyChatData) -> None:
         msg["limit"],
     )
     connection.send_result(msg["id"], [sign_attachments(hass, connection, m) for m in messages])
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "family_chat/search",
+        vol.Required("query"): vol.All(str, vol.Length(max=MAX_SEARCH_LENGTH)),
+        vol.Optional("conversation_id"): vol.Any(None, str),
+        vol.Optional("before_id"): vol.Coerce(int),
+        vol.Optional("limit", default=DEFAULT_PAGE_SIZE): vol.All(
+            vol.Coerce(int), vol.Range(min=1, max=MAX_SEARCH_RESULTS)
+        ),
+    }
+)
+@websocket_api.async_response
+@_chat_command
+async def ws_search(hass, connection, msg, data: FamilyChatData) -> None:
+    """Search messages; snippets mark matches with \\x02 and \\x03."""
+    results = await data.manager.async_search(
+        connection.user.id,
+        msg["query"],
+        msg.get("conversation_id"),
+        msg.get("before_id"),
+        msg["limit"],
+    )
+    connection.send_result(msg["id"], results)
 
 
 @websocket_api.websocket_command(

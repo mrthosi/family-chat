@@ -22,6 +22,12 @@ their phone.
   (integration option), and everyone can switch it off in Settings
 - Quick messages: tap ⚡ in the composer to send a canned message without
   typing; each person edits their own list in Settings (handy in the car)
+- Search: the 🔍 field above the chat list searches all your chats (results
+  grouped by chat; tap one to jump to the message), and the 🔍 in a chat's
+  header searches only that chat with ▲▼ to step through the hits. Case and
+  accents are ignored ("delutan" finds "délután"), words match as prefixes,
+  and file names are searched too. Uses an SQLite FTS5 index that is built
+  once for existing messages when you upgrade
 - Silent and urgent messages: long-press the send button, or start the
   message with `/silent` (`/csendes`) or `/sos` (`/surgos`). Silent messages
   arrive without sound; urgent ones ring even when the recipient muted the

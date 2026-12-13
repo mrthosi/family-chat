@@ -12,6 +12,7 @@ import type {
   LiveEvent,
   Message,
   Participant,
+  SearchResult,
   Theme,
 } from "./types";
 import {
@@ -28,6 +29,7 @@ import {
   parseDelivery,
   prepareFile,
   sameDay,
+  splitSnippet,
   type Delivery,
   type PreparedFile,
 } from "./util";
@@ -38,6 +40,17 @@ const TYPING_SEND_INTERVAL = 3000;
 const TYPING_SHOW_MS = 6000;
 const LONG_PRESS_MS = 450;
 const PAGE_SIZE = 40;
+const SEARCH_DELAY_MS = 250;
+const SEARCH_MIN_LENGTH = 2;
+const JUMP_PAGE_SIZE = 100;
+const JUMP_MAX_PAGES = 30;
+
+interface ChatSearch {
+  query: string;
+  results: SearchResult[];
+  index: number;
+  busy: boolean;
+}
 const SYSTEM_ID = "system";
 const EDIT_WINDOW_S = 15 * 60;
 
@@ -94,6 +107,10 @@ export class FamilyChatPanel extends LitElement {
     _viewer: { state: true },
     _toast: { state: true },
     _hasOlder: { state: true },
+    _listQuery: { state: true },
+    _listResults: { state: true },
+    _chatSearch: { state: true },
+    _flashId: { state: true },
   };
 
   hass!: HomeAssistant;
@@ -120,6 +137,14 @@ export class FamilyChatPanel extends LitElement {
   private _suppressRowClick = false;
   private _viewer: Attachment | null = null;
   private _toast: string | null = null;
+  private _listQuery = "";
+  private _listResults: SearchResult[] | null = null;
+  private _chatSearch: ChatSearch | null = null;
+  private _flashId: number | null = null;
+  private _searchTimer?: number;
+  private _flashTimer?: number;
+  private _searchSeq = 0;
+  private _jumping = false;
 
   private _api = new ChatApi(() => this.hass);
   private _unsubscribe?: () => Promise<void>;
@@ -195,6 +220,7 @@ export class FamilyChatPanel extends LitElement {
         this._stickToBottom = true;
         this._replyTo = null;
         if (this._editing) this._cancelEdit();
+        if (this._chatSearch && !this._jumping) this._chatSearch = null;
       }
     }
     if (this._stickToBottom) this._scrollToBottom();
@@ -1009,6 +1035,144 @@ export class FamilyChatPanel extends LitElement {
     `;
   }
 
+  // -- search ------------------------------------------------------------
+
+  private _onListSearch(ev: Event): void {
+    this._listQuery = (ev.target as HTMLInputElement).value;
+    window.clearTimeout(this._searchTimer);
+    const query = this._listQuery.trim();
+    if (query.length < SEARCH_MIN_LENGTH) {
+      this._listResults = null;
+      return;
+    }
+    this._searchTimer = window.setTimeout(async () => {
+      const seq = ++this._searchSeq;
+      try {
+        const results = await this._api.search(query);
+        if (seq === this._searchSeq) this._listResults = results;
+      } catch {
+        this._showToast(this._t("error"));
+      }
+    }, SEARCH_DELAY_MS);
+  }
+
+  private _clearListSearch(): void {
+    window.clearTimeout(this._searchTimer);
+    this._searchSeq++;
+    this._listQuery = "";
+    this._listResults = null;
+  }
+
+  private _openChatSearch(): void {
+    this._chatSearch = { query: "", results: [], index: -1, busy: false };
+    void this.updateComplete.then(() =>
+      (this.renderRoot.querySelector(".chat-search input") as HTMLInputElement | null)?.focus(),
+    );
+  }
+
+  private _onChatSearch(ev: Event): void {
+    const query = (ev.target as HTMLInputElement).value;
+    const id = this._currentId;
+    if (!this._chatSearch || !id) return;
+    this._chatSearch = { ...this._chatSearch, query };
+    window.clearTimeout(this._searchTimer);
+    if (query.trim().length < SEARCH_MIN_LENGTH) {
+      this._chatSearch = { query, results: [], index: -1, busy: false };
+      return;
+    }
+    this._searchTimer = window.setTimeout(async () => {
+      const seq = ++this._searchSeq;
+      this._chatSearch = this._chatSearch && { ...this._chatSearch, busy: true };
+      try {
+        const results = await this._api.search(query.trim(), id, 200);
+        if (seq !== this._searchSeq || !this._chatSearch) return;
+        this._chatSearch = { query, results, index: results.length ? 0 : -1, busy: false };
+        if (results.length) await this._jumpTo(id, results[0].id);
+      } catch {
+        this._showToast(this._t("error"));
+      }
+    }, SEARCH_DELAY_MS);
+  }
+
+  /** Step through in-chat results: +1 is older, -1 is newer. */
+  private async _stepChatSearch(delta: number): Promise<void> {
+    const search = this._chatSearch;
+    const id = this._currentId;
+    if (!search || !id || !search.results.length) return;
+    const index = Math.min(search.results.length - 1, Math.max(0, search.index + delta));
+    if (index === search.index) return;
+    this._chatSearch = { ...search, index };
+    await this._jumpTo(id, search.results[index].id);
+  }
+
+  /** Make sure a message is loaded in its conversation. */
+  private async _loadUntil(conversationId: string, messageId: number): Promise<void> {
+    if (!this._messages.has(conversationId)) await this._loadMessages(conversationId);
+    let list = this._messages.get(conversationId) ?? [];
+    for (let page = 0; page < JUMP_MAX_PAGES; page++) {
+      if (!list.length || list[0].id <= messageId || !this._hasOlder.get(conversationId)) return;
+      const older = await this._api.messages(conversationId, { before_id: list[0].id, limit: JUMP_PAGE_SIZE });
+      list = [...older, ...list];
+      this._messages = new Map(this._messages).set(conversationId, list);
+      this._hasOlder = new Map(this._hasOlder).set(conversationId, older.length === JUMP_PAGE_SIZE);
+    }
+  }
+
+  /** Open a conversation scrolled to a message and highlight it briefly. */
+  private async _jumpTo(conversationId: string, messageId: number): Promise<void> {
+    this._jumping = true;
+    try {
+      await this._loadUntil(conversationId, messageId);
+      if (this._currentId !== conversationId) {
+        this._navigate(conversationId);
+        for (let i = 0; i < 30 && this._currentId !== conversationId; i++) {
+          await new Promise((resolve) => requestAnimationFrame(resolve));
+        }
+      }
+      await this.updateComplete;
+    } finally {
+      this._jumping = false;
+    }
+    this._stickToBottom = false;
+    this._flashId = messageId;
+    window.clearTimeout(this._flashTimer);
+    this._flashTimer = window.setTimeout(() => (this._flashId = null), 1800);
+    await this.updateComplete;
+    this.renderRoot.querySelector(`.msg[data-id="${messageId}"]`)?.scrollIntoView({ block: "center" });
+  }
+
+  private _renderSnippet(snippet: string): TemplateResult[] {
+    return splitSnippet(snippet).map((part) => (part.hit ? html`<mark>${part.text}</mark>` : html`${part.text}`));
+  }
+
+  private _renderSearchResults(results: SearchResult[]): TemplateResult {
+    if (!results.length) return html`<p class="placeholder">${this._t("search_no_results")}</p>`;
+    const groups = new Map<string, SearchResult[]>();
+    for (const result of results) {
+      const group = groups.get(result.conversation_id);
+      if (group) group.push(result);
+      else groups.set(result.conversation_id, [result]);
+    }
+    return html`${[...groups].map(([conversationId, items]) => {
+      const conversation = this._conversations.get(conversationId);
+      return html`<div class="search-group">
+        <div class="search-group-title">
+          ${conversation ? this._conversationAvatar(conversation, 24) : nothing}
+          <span>${conversation ? this._title(conversation) : "…"}</span>
+        </div>
+        ${items.map(
+          (item) => html`<button class="search-hit" @click=${() => this._jumpTo(conversationId, item.id)}>
+            <div class="row">
+              <span class="name">${this._name(item.sender_id)}</span>
+              <span class="time">${formatListTime(item.created_at, this._language)}</span>
+            </div>
+            <div class="snippet">${this._renderSnippet(item.snippet)}</div>
+          </button>`,
+        )}
+      </div>`;
+    })}`;
+  }
+
   private _renderList(): TemplateResult {
     const conversations = this._sortedConversations();
     const people = (this._boot?.participants ?? []).filter((p) => p.user_id !== this._me && p.user_id !== SYSTEM_ID);
@@ -1026,7 +1190,34 @@ export class FamilyChatPanel extends LitElement {
             ${icon("compose")}
           </button>
         </header>
+        <div class="search-box">
+          ${icon("search")}
+          <input
+            type="search"
+            .value=${this._listQuery}
+            placeholder=${this._t("search_placeholder")}
+            @input=${this._onListSearch}
+            @keydown=${(ev: KeyboardEvent) => ev.key === "Escape" && this._clearListSearch()}
+          />
+          ${this._listQuery
+            ? html`<button class="icon-btn small" @click=${this._clearListSearch} aria-label=${this._t("close")}>
+                ${icon("close")}
+              </button>`
+            : nothing}
+        </div>
         <div class="list">
+          ${this._listQuery.trim().length >= SEARCH_MIN_LENGTH
+            ? this._listResults
+              ? this._renderSearchResults(this._listResults)
+              : nothing
+            : this._renderConversations(conversations, people)}
+        </div>
+      </div>
+    `;
+  }
+
+  private _renderConversations(conversations: Conversation[], people: Participant[]): TemplateResult {
+    return html`
           <div class="people-strip">
             ${people.map(
               (p) => html`<button class="person" @click=${() => this._openDirect(p.user_id)}>
@@ -1041,8 +1232,6 @@ export class FamilyChatPanel extends LitElement {
                 (c) => this._renderConversationRow(c),
               )
             : html`<p class="placeholder">${this._t("no_conversations")}</p>`}
-        </div>
-      </div>
     `;
   }
 
@@ -1134,7 +1323,11 @@ export class FamilyChatPanel extends LitElement {
             ${subtitle ? html`<div class="sub">${subtitle}</div>` : nothing}
           </div>
         </button>
+        <button class="icon-btn" @click=${this._openChatSearch} aria-label=${this._t("search")} title=${this._t("search")}>
+          ${icon("search")}
+        </button>
       </header>
+      ${this._chatSearch ? this._renderChatSearch(this._chatSearch) : nothing}
       <div class="messages" @scroll=${this._onScroll}>
         ${this._hasOlder.get(conversation.id)
           ? html`<button class="load-older" @click=${this._loadOlder}>${this._t("load_older")}</button>`
@@ -1156,6 +1349,48 @@ export class FamilyChatPanel extends LitElement {
         ? html`<div class="read-only">${this._t("read_only")}</div>`
         : this._renderComposer()}
     `;
+  }
+
+  private _renderChatSearch(search: ChatSearch): TemplateResult {
+    const count = search.results.length;
+    const label =
+      search.query.trim().length < SEARCH_MIN_LENGTH || search.busy
+        ? ""
+        : count
+          ? `${search.index + 1}/${count}`
+          : this._t("search_no_results");
+    return html`<div class="chat-search">
+      <input
+        type="search"
+        .value=${search.query}
+        placeholder=${this._t("search_in_chat")}
+        @input=${this._onChatSearch}
+        @keydown=${(ev: KeyboardEvent) => {
+          if (ev.key === "Enter") void this._stepChatSearch(ev.shiftKey ? -1 : 1);
+          if (ev.key === "Escape") this._chatSearch = null;
+        }}
+      />
+      <span class="count">${label}</span>
+      <button
+        class="icon-btn small"
+        ?disabled=${search.index >= count - 1}
+        @click=${() => this._stepChatSearch(1)}
+        aria-label=${this._t("search_older")}
+      >
+        ${icon("chevronUp")}
+      </button>
+      <button
+        class="icon-btn small"
+        ?disabled=${search.index <= 0}
+        @click=${() => this._stepChatSearch(-1)}
+        aria-label=${this._t("search_newer")}
+      >
+        ${icon("chevronDown")}
+      </button>
+      <button class="icon-btn small" @click=${() => (this._chatSearch = null)} aria-label=${this._t("close")}>
+        ${icon("close")}
+      </button>
+    </div>`;
   }
 
   private _renderMessages(conversation: Conversation, messages: Message[]): TemplateResult[] {
@@ -1206,7 +1441,8 @@ export class FamilyChatPanel extends LitElement {
     const files = message.attachments.filter((a) => !media.includes(a));
     return html`
       <div
-        class="msg ${out ? "out" : "in"} ${opts.first ? "first" : ""}"
+        class="msg ${out ? "out" : "in"} ${opts.first ? "first" : ""} ${this._flashId === message.id ? "flash" : ""}"
+        data-id=${message.id}
         @pointerdown=${(ev: PointerEvent) => this._pressStart(message, ev)}
         @pointerup=${this._pressEnd}
         @pointerleave=${this._pressEnd}

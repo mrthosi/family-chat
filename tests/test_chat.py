@@ -740,3 +740,41 @@ async def test_service_urgent_from_automation(
         )
     await hass.async_block_till_done()
     assert [call.data.get("sos") for call in announce_calls[-2:]] == [True, True]
+
+
+async def test_search_command(
+    hass: HomeAssistant,
+    setup_chat,
+    hass_ws_client,
+    hass_read_only_user: MockUser,
+    hass_read_only_access_token: str,
+) -> None:
+    """Search finds visible messages and refuses foreign conversations."""
+    admin = await _ws(hass_ws_client, hass)
+    kid = await _ws(hass_ws_client, hass, hass_read_only_access_token)
+    sent = await _cmd(
+        admin,
+        {
+            "type": "family_chat/messages/send",
+            "conversation_id": WALL_CONVERSATION_ID,
+            "text": "Pizza szombaton",
+        },
+    )
+    assert sent["success"], sent
+    # A message only the admin can see (their private automation conversation).
+    await hass.services.async_call(
+        DOMAIN, "send_message", {"to": ["person.admin"], "message": "Pizza titok"}, blocking=True
+    )
+    private = await _cmd(admin, {"type": "family_chat/search", "query": "titok"})
+    group_id = private["result"][0]["conversation_id"]
+
+    found = await _cmd(kid, {"type": "family_chat/search", "query": "piz"})
+    assert found["success"], found
+    assert [r["conversation_id"] for r in found["result"]] == [WALL_CONVERSATION_ID]
+    assert found["result"][0]["snippet"] == "\x02Pizza\x03 szombaton"
+
+    found = await _cmd(admin, {"type": "family_chat/search", "query": "pizza"})
+    assert len(found["result"]) == 2
+
+    refused = await _cmd(kid, {"type": "family_chat/search", "query": "pizza", "conversation_id": group_id})
+    assert not refused["success"]

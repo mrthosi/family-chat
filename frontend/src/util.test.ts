@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { initials, isEmojiOnly, linkify, parseDelivery } from "./util";
+import { initials, isEmojiOnly, linkify, parseDelivery, splitSnippet } from "./util";
 import { resolveLanguage, translator } from "./i18n";
 
 describe("linkify", () => {
@@ -49,5 +49,15 @@ describe("parseDelivery", () => {
     expect(parseDelivery("hello /sos")).toEqual({ delivery: "normal", text: "hello /sos" });
     expect(parseDelivery("/sosem")).toEqual({ delivery: "normal", text: "/sosem" });
     expect(parseDelivery("/usr/bin")).toEqual({ delivery: "normal", text: "/usr/bin" });
+  });
+});
+
+describe("splitSnippet", () => {
+  it("marks matched words", () => {
+    expect(splitSnippet("\u0002Pizza\u0003 szombaton")).toEqual([
+      { text: "Pizza", hit: true },
+      { text: " szombaton", hit: false },
+    ]);
+    expect(splitSnippet("no hit")).toEqual([{ text: "no hit", hit: false }]);
   });
 });
