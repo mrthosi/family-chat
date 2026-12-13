@@ -35,10 +35,12 @@ from .const import (
     MAX_ATTACHMENTS_PER_MESSAGE,
     MAX_GROUP_NAME_LENGTH,
     MAX_PAGE_SIZE,
+    MAX_PENDING_SHARES,
     MAX_REACTION_LENGTH,
     MAX_SEARCH_LENGTH,
     MAX_SEARCH_RESULTS,
     MAX_TEXT_LENGTH,
+    SHARE_TTL_SECONDS,
     SIGNAL_UNREAD_CHANGED,
     SYSTEM_SENDER_ID,
     URGENT_COOLDOWN_SECONDS,
@@ -168,6 +170,10 @@ class ChatManager:
         # Users who may send urgent messages; empty = administrators.
         self.urgent_senders = set(urgent_senders or [])
         self._last_urgent: dict[tuple[str, str], float] = {}
+        # Content shared from other apps, waiting for a conversation: id -> share.
+        self._shares: dict[str, dict[str, Any]] = {}
+        # Called after a share was sent or dismissed: (user_id, share_id)
+        self.share_closed_listeners: list[Callable[[str, str], Any]] = []
         self.participants: dict[str, Participant] = {}
         self._rt = _Runtime()
         self._unsub_persons: Callable[[], None] | None = None
@@ -361,6 +367,7 @@ class ChatManager:
             "prefs": await self._run(self.store.get_prefs, user_id),
             "share_location_default": self.share_location_default,
             "can_send_urgent": self.may_send_urgent(user_id),
+            "shares": self.pending_shares(user_id),
         }
 
     async def async_list_conversations(self, user_id: str) -> list[dict[str, Any]]:
@@ -945,6 +952,74 @@ class ChatManager:
                 return sub.language
         prefs = await self._run(self.store.get_prefs, user_id)
         return prefs.get("language")
+
+    # -- sharing from other apps -------------------------------------------
+
+    def _expire_shares(self) -> None:
+        cutoff = time.time() - SHARE_TTL_SECONDS
+        for share_id in [k for k, v in self._shares.items() if v["created_at"] < cutoff]:
+            del self._shares[share_id]
+
+    def pending_shares(self, user_id: str) -> list[dict[str, Any]]:
+        """Return the user's shared content that has not been sent yet, oldest first."""
+        self._expire_shares()
+        return sorted(
+            (dict(s) for s in self._shares.values() if s["user_id"] == user_id),
+            key=lambda s: s["created_at"],
+        )
+
+    @callback
+    def async_add_share(self, user_id: str, text: str, source: str | None = None) -> dict[str, Any] | None:
+        """Keep shared text until the user picks a conversation; None if not allowed."""
+        text = text.strip()[:MAX_TEXT_LENGTH]
+        if not text or not self.is_participant(user_id):
+            return None
+        mine = self.pending_shares(user_id)
+        for old in mine[: max(0, len(mine) - MAX_PENDING_SHARES + 1)]:
+            del self._shares[old["id"]]
+        share = {
+            "id": uuid.uuid4().hex,
+            "user_id": user_id,
+            "text": text,
+            "source": source,
+            "created_at": time.time(),
+        }
+        self._shares[share["id"]] = share
+        self._send_to_user(user_id, {"type": "share", "share": dict(share)})
+        return dict(share)
+
+    def _close_share(self, user_id: str, share_id: str) -> None:
+        self._shares.pop(share_id, None)
+        self._send_to_user(user_id, {"type": "share_closed", "share_id": share_id})
+        for listener in self.share_closed_listeners:
+            try:
+                listener(user_id, share_id)
+            except Exception:  # A broken listener must not block the chat.
+                _LOGGER.exception("Share listener failed")
+
+    def _own_share(self, user_id: str, share_id: str) -> dict[str, Any]:
+        self._expire_shares()
+        share = self._shares.get(share_id)
+        if share is None or share["user_id"] != user_id:
+            raise NotFound("share")
+        return share
+
+    async def async_send_share(
+        self, user_id: str, share_id: str, conversation_id: str, text: str | None = None
+    ) -> dict[str, Any]:
+        """Send shared content (optionally edited) to a conversation."""
+        share = self._own_share(user_id, share_id)
+        message = await self.async_send_message(
+            user_id, conversation_id, share["text"] if text is None else text
+        )
+        self._close_share(user_id, share_id)
+        return message
+
+    @callback
+    def async_dismiss_share(self, user_id: str, share_id: str) -> None:
+        """Drop shared content without sending it."""
+        self._own_share(user_id, share_id)
+        self._close_share(user_id, share_id)
 
     # -- live updates ------------------------------------------------------
 

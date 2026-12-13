@@ -91,6 +91,8 @@ export interface Bootstrap {
   share_location_default?: boolean;
   /** May break through the recipients' mute with urgent messages. */
   can_send_urgent?: boolean;
+  /** Content shared from other apps that still needs a conversation. */
+  shares?: Share[];
 }
 
 export type Theme = "classic" | "green" | "midnight";
@@ -104,7 +106,17 @@ export type LiveEvent =
   | { type: "presence"; user_id: string; online: boolean }
   | { type: "participants"; participants: Participant[] }
   | { type: "conversation_changed"; conversation_id: string }
-  | { type: "conversation_removed"; conversation_id: string };
+  | { type: "conversation_removed"; conversation_id: string }
+  | { type: "share"; share: Share }
+  | { type: "share_closed"; share_id: string };
+
+/** Text or a link shared from another app, waiting for a conversation. */
+export interface Share {
+  id: string;
+  text: string;
+  source: string | null;
+  created_at: number;
+}
 
 // The subset of the Home Assistant frontend object this panel uses.
 export interface HomeAssistant {

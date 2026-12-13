@@ -899,6 +899,9 @@ export const layoutStyles = css`
     font-size: 13px;
     color: var(--fc-muted);
   }
+  .sheet textarea.share-edit {
+    margin-bottom: 8px;
+  }
   .sheet textarea.quick-edit {
     width: 100%;
     padding: 10px 12px;

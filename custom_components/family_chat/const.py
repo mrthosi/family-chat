@@ -81,6 +81,12 @@ EDIT_WINDOW_SECONDS: Final = 15 * 60
 # Notification behaviour
 NOTIFICATION_ACTION_REPLY: Final = "FAMILY_CHAT_REPLY_"
 NOTIFICATION_ACTION_READ: Final = "FAMILY_CHAT_READ_"
+NOTIFICATION_ACTION_SHARE: Final = "FAMILY_CHAT_SHARE_"
+# Fired by the companion apps when something is shared to Home Assistant.
+EVENT_MOBILE_APP_SHARE: Final = "mobile_app.share"
+# Shared content waits this long for the user to pick a conversation.
+SHARE_TTL_SECONDS: Final = 3600
+MAX_PENDING_SHARES: Final = 10
 NOTIFICATION_TAG_PREFIX: Final = "family_chat_"
 # Repeated notifications for the same conversation within this window are
 # delivered silently (alert_once) to avoid buzzing the phone for every message

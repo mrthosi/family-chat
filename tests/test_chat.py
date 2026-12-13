@@ -7,10 +7,12 @@ from typing import Any
 import aiohttp
 from homeassistant.components import frontend
 from homeassistant.core import Context, HomeAssistant, ServiceCall
-from pytest_homeassistant_custom_component.common import MockUser
+from homeassistant.helpers import device_registry as dr
+from pytest_homeassistant_custom_component.common import MockConfigEntry, MockUser, async_mock_service
 
 from custom_components.family_chat.const import DOMAIN, WALL_CONVERSATION_ID
 from custom_components.family_chat.models import get_data
+from custom_components.family_chat.notify import shared_text
 
 
 async def _ws(hass_ws_client, hass: HomeAssistant, token: str | None = None):
@@ -778,3 +780,119 @@ async def test_search_command(
 
     refused = await _cmd(kid, {"type": "family_chat/search", "query": "pizza", "conversation_id": group_id})
     assert not refused["success"]
+
+
+def test_shared_text() -> None:
+    """Text, link and title from the share sheet become one message."""
+    assert shared_text({"text": "Look at this"}) == "Look at this"
+    assert (
+        shared_text({"text": "Read https://x.test/a", "url": "https://x.test/a"}) == "Read https://x.test/a"
+    )
+    assert shared_text({"text": "Recipe", "url": "https://x.test/b"}) == "Recipe\nhttps://x.test/b"
+    assert shared_text({"subject": "Page title", "url": "https://x.test/c"}) == "Page title\nhttps://x.test/c"
+    assert shared_text({}) == ""
+
+
+async def test_share_from_phone(
+    hass: HomeAssistant,
+    setup_chat,
+    hass_ws_client,
+    hass_admin_user: MockUser,
+    hass_read_only_user: MockUser,
+    hass_read_only_access_token: str,
+) -> None:
+    """A share asks on the phone where to send it; a button or the panel sends it."""
+    phone = MockConfigEntry(domain="mobile_app", data={"device_name": "Kid Phone"})
+    phone.add_to_hass(hass)
+    device = dr.async_get(hass).async_get_or_create(
+        config_entry_id=phone.entry_id, identifiers={("mobile_app", "kid-phone")}
+    )
+    notify_calls = async_mock_service(hass, "notify", "mobile_app_kid_phone")
+    manager = get_data(hass).manager
+    direct = await manager.async_open_direct(hass_read_only_user.id, hass_admin_user.id)
+    await manager.async_send_message(hass_admin_user.id, direct["id"], "hi")
+
+    kid = await _ws(hass_ws_client, hass, hass_read_only_access_token)
+    sub = await _cmd(kid, {"type": "family_chat/subscribe", "language": "hu"})
+    assert sub["success"]
+
+    hass.bus.async_fire(
+        "mobile_app.share",
+        {
+            "caller": "android-app://com.android.chrome",
+            "subject": "Recept",
+            "url": "https://x.test/r",
+            "device_id": device.id,
+        },
+        context=Context(user_id=hass_read_only_user.id),
+    )
+    await hass.async_block_till_done()
+    event = await _receive(kid)
+    assert event["event"]["type"] == "share"
+    share = event["event"]["share"]
+    assert share["text"] == "Recept\nhttps://x.test/r"
+
+    assert len(notify_calls) == 1
+    data = notify_calls[0].data
+    assert data["title"] == "Megosztás a Family Chatbe"
+    actions = data["data"]["actions"]
+    # The most recent chat comes first, then the wall, then "other chat".
+    assert actions[0]["action"] == f"FAMILY_CHAT_SHARE_{share['id']}_{direct['id']}"
+    assert actions[0]["title"] == "Admin"
+    assert actions[1]["title"] == "Családi fal"
+    assert actions[2]["action"] == "URI"
+
+    boot = await _cmd(kid, {"type": "family_chat/bootstrap"})
+    assert [s["id"] for s in boot["result"]["shares"]] == [share["id"]]
+
+    # Tapping the first button sends it and clears the notification.
+    hass.bus.async_fire(
+        "mobile_app_notification_action",
+        {"action": actions[0]["action"]},
+        context=Context(user_id=hass_read_only_user.id),
+    )
+    await hass.async_block_till_done()
+    messages = await manager.async_list_messages(hass_admin_user.id, direct["id"])
+    assert messages[-1]["text"] == "Recept\nhttps://x.test/r"
+    assert messages[-1]["sender_id"] == hass_read_only_user.id
+    assert notify_calls[-1].data["message"] == "clear_notification"
+    assert manager.pending_shares(hass_read_only_user.id) == []
+
+    # From the panel: edited text, then dismissing another share.
+    hass.bus.async_fire("mobile_app.share", {"text": "egy"}, context=Context(user_id=hass_read_only_user.id))
+    hass.bus.async_fire(
+        "mobile_app.share", {"text": "kettő"}, context=Context(user_id=hass_read_only_user.id)
+    )
+    await hass.async_block_till_done()
+    first, second = manager.pending_shares(hass_read_only_user.id)
+    sent = await _cmd(
+        kid,
+        {
+            "type": "family_chat/shares/send",
+            "share_id": first["id"],
+            "conversation_id": WALL_CONVERSATION_ID,
+            "text": "egy, szerkesztve",
+        },
+    )
+    while sent.get("type") != "result":
+        sent = await _receive(kid)
+    assert sent["success"], sent
+    assert sent["result"]["text"] == "egy, szerkesztve"
+
+    # Someone else cannot send it.
+    admin = await _ws(hass_ws_client, hass)
+    stolen = await _cmd(
+        admin,
+        {
+            "type": "family_chat/shares/send",
+            "share_id": second["id"],
+            "conversation_id": WALL_CONVERSATION_ID,
+        },
+    )
+    assert not stolen["success"]
+    manager.async_dismiss_share(hass_read_only_user.id, second["id"])
+    assert manager.pending_shares(hass_read_only_user.id) == []
+
+    # Shares from people who cannot chat are ignored.
+    hass.bus.async_fire("mobile_app.share", {"text": "x"}, context=Context(user_id=None))
+    await hass.async_block_till_done()

@@ -28,6 +28,12 @@ their phone.
   accents are ignored ("delutan" finds "délután"), words match as prefixes,
   and file names are searched too. Uses an SQLite FTS5 index that is built
   once for existing messages when you upgrade
+- Share from other apps (Android): share text or a link to the **Home
+  Assistant** app. The phone immediately gets a notification with buttons for
+  your two most recent chats (one tap sends it) and *Other chat…*; the chat
+  also offers it in a "Share to…" sheet where you can edit the text first.
+  Unsent shares are dropped after an hour. Files and photos cannot be shared
+  this way (the companion app only passes text and links)
 - Silent and urgent messages: long-press the send button, or start the
   message with `/silent` (`/csendes`) or `/sos` (`/surgos`). Silent messages
   arrive without sound; urgent ones ring even when the recipient muted the
