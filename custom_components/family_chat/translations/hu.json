@@ -38,6 +38,11 @@
       "unread": {
         "name": "Olvasatlan üzenetek"
       }
+    },
+    "binary_sensor": {
+      "has_unread": {
+        "name": "Van olvasatlan üzenet"
+      }
     }
   },
   "services": {
