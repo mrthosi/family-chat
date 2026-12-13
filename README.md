@@ -63,9 +63,12 @@ opens the chat as soon as its dashboard is shown:
 3. On your profile page choose this dashboard as your default dashboard (or
    set it as default for everyone in *Settings → Dashboards*).
 
-The Home Assistant app now starts in the chat. While the dashboard is being
-edited the card only shows a button; add `auto_open: false` to keep it a
-plain button.
+The Home Assistant app now starts in the chat. By default the card does this
+only once per app start (`auto_open: once`): when you come back to the
+dashboard it stays there, so you can use it with other cards and edit it, and
+the card works as a button showing your unread count. Use `auto_open: always`
+to jump every time, or `auto_open: false` for a plain button. In edit mode the
+card never jumps.
 
 ## Notifications
 
