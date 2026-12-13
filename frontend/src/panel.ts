@@ -869,6 +869,7 @@ export class FamilyChatPanel extends LitElement {
     if (message.deleted || ev.button > 0) return;
     window.clearTimeout(this._longPressTimer);
     this._longPressTimer = window.setTimeout(() => {
+      window.getSelection()?.removeAllRanges();
       this._context = message;
       navigator.vibrate?.(10);
     }, LONG_PRESS_MS);
@@ -1328,7 +1329,7 @@ export class FamilyChatPanel extends LitElement {
         </button>
       </header>
       ${this._chatSearch ? this._renderChatSearch(this._chatSearch) : nothing}
-      <div class="messages" @scroll=${this._onScroll}>
+      <div class="messages" @scroll=${this._onScroll} @selectstart=${(ev: Event) => ev.preventDefault()}>
         ${this._hasOlder.get(conversation.id)
           ? html`<button class="load-older" @click=${this._loadOlder}>${this._t("load_older")}</button>`
           : nothing}
