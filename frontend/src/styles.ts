@@ -923,6 +923,13 @@ export const layoutStyles = css`
     height: 20px;
     accent-color: var(--fc-accent);
   }
+  .option > svg {
+    flex: none;
+    width: 24px;
+    height: 24px;
+    margin: 0 8px;
+    fill: currentColor;
+  }
   .option.danger {
     color: var(--fc-danger);
   }

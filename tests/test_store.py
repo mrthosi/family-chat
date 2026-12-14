@@ -206,3 +206,46 @@ def test_search_index_built_for_existing_messages(tmp_path: Path) -> None:
     store.open()
     assert [r["id"] for r in store.search("a", "uzenet")] == [message_id]
     store.close()
+
+
+def test_clear_history_for_one_member(store: ChatStore) -> None:
+    """Clearing for me hides older messages, unread and search hits only for me."""
+    store.create_conversation("c1", "group", "G", "a", ["a", "b"], now=0)
+    old = store.add_message("c1", "a", "régi próba", now=1)
+    store.set_marked_unread("c1", "b", True)
+    assert store.unread_counts("b") == {"c1": 1}
+
+    store.clear_history_for("c1", "b", now=2)
+    member = store.get_conversation("c1").member("b")
+    assert member.visible_from == 2
+    assert store.list_messages("c1", member.visible_from) == []
+    assert store.unread_counts("b") == {}
+    assert store.search("b", "proba") == []
+    # The other member keeps everything.
+    assert [r["id"] for r in store.search("a", "proba")] == [old]
+    assert [m["id"] for m in store.list_messages("c1", 0)] == [old]
+
+    new = store.add_message("c1", "a", "új próba", now=3)
+    assert [m["id"] for m in store.list_messages("c1", member.visible_from)] == [new]
+    assert store.unread_counts("b") == {"c1": 1}
+    assert [r["id"] for r in store.search("b", "proba")] == [new]
+
+
+def test_clear_conversation_for_everyone(store: ChatStore) -> None:
+    """Clearing for everyone deletes messages, reactions, files and the index."""
+    store.create_conversation("c1", "group", "G", "a", ["a", "b"], now=0)
+    store.create_conversation("c2", "group", "H", "a", ["a", "b"], now=0)
+    store.add_attachment("f1", "c1", "a", "image/jpeg", 3, "kép.jpg")
+    store.add_attachment("pending", "c1", "b", "image/jpeg", 3, "draft.jpg")
+    sent = store.add_message("c1", "a", "teszt", attachment_ids=["f1"], now=1)
+    store.set_reaction(sent, "b", "👍")
+    keep = store.add_message("c2", "a", "teszt", now=1)
+
+    assert store.clear_conversation("c1") == ["f1"]
+    assert store.list_messages("c1", 0) == []
+    assert store.get_attachment("f1") is None
+    assert store.get_attachment("pending") is not None
+    assert [r["id"] for r in store.search("a", "teszt")] == [keep]
+    assert store.run(lambda db: db.execute("SELECT COUNT(*) FROM reactions").fetchone()[0]) == 0
+    assert store.get_conversation("c1") is not None
+    assert store.unread_counts("b") == {"c2": 1}

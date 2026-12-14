@@ -1,4 +1,4 @@
-import { b as s, i as v, A as l, a as $ } from "./panel-Ce12NWPE.js";
+import { b as s, i as v, A as l, a as $ } from "./panel-BoTOaVij.js";
 /**
  * @license
  * Copyright 2020 Google LLC
@@ -143,13 +143,13 @@ function w(r) {
   };
 }
 const b = {
-  tictactoe: () => import("./tictactoe-By_nefPb.js"),
-  connect4: () => import("./connect4-CPRtQMR3.js"),
-  reversi: () => import("./reversi-Q2ctlqmu.js"),
-  battleship: () => import("./battleship-0wtUZqg6.js"),
-  dots: () => import("./dots-_Hv1sBpJ.js"),
-  chess: () => import("./chess-DpZdXotF.js"),
-  rps: () => import("./rps-AG6aE7e3.js")
+  tictactoe: () => import("./tictactoe-CjgMU3Yx.js"),
+  connect4: () => import("./connect4-z43s_M_Q.js"),
+  reversi: () => import("./reversi-CZHlMQep.js"),
+  battleship: () => import("./battleship-DW--WKmK.js"),
+  dots: () => import("./dots-B5EfHfUE.js"),
+  chess: () => import("./chess-COFz1wlF.js"),
+  rps: () => import("./rps-Bz-UGCFE.js")
 }, S = "M20,11V13H8L13.5,18.5L12.08,19.92L4.16,12L12.08,4.08L13.5,5.5L8,11H20Z", d = class d extends v {
   constructor() {
     super(...arguments), this.me = "", this.language = "en", this.gameTitle = "", this.drawOffers = !1, this.nameOf = (e) => e, this._loaded = /* @__PURE__ */ new Set(), this._t = w("en");

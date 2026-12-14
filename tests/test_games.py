@@ -222,3 +222,32 @@ def test_rules_not_imported_when_disabled() -> None:
         "[m for m in sys.modules if 'games.' in m]"
     )
     subprocess.run([sys.executable, "-c", code], check=True)
+
+
+async def test_clear_for_everyone_removes_games(
+    hass: HomeAssistant, setup_chat, hass_ws_client, hass_admin_user: MockUser, hass_read_only_user: MockUser
+) -> None:
+    """Clearing a chat for everyone deletes its games too."""
+    admin = await hass_ws_client(hass)
+    conversation_id = await _direct(hass, hass_admin_user, hass_read_only_user)
+    game = (
+        await _cmd(
+            admin, {"type": "family_chat/game/create", "conversation_id": conversation_id, "game": "rps"}
+        )
+    )["result"]
+    response = await _cmd(
+        admin,
+        {"type": "family_chat/conversations/clear", "conversation_id": conversation_id, "everyone": True},
+    )
+    assert response["success"], response
+    response = await _cmd(admin, {"type": "family_chat/game/get", "game_id": game["id"]})
+    assert response["error"]["code"] == "not_found"
+    count = get_data(hass).manager.store.run(
+        lambda db: db.execute("SELECT COUNT(*) FROM games").fetchone()[0]
+    )
+    assert count == 0
+    # A new invitation of the same game is allowed again.
+    response = await _cmd(
+        admin, {"type": "family_chat/game/create", "conversation_id": conversation_id, "game": "rps"}
+    )
+    assert response["success"], response

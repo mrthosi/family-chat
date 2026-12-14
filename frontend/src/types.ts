@@ -154,6 +154,7 @@ export type LiveEvent =
   | { type: "participants"; participants: Participant[] }
   | { type: "conversation_changed"; conversation_id: string }
   | { type: "conversation_removed"; conversation_id: string }
+  | { type: "history_cleared"; conversation_id: string }
   | { type: "share"; share: Share }
   | { type: "location"; user_id: string; location: MessageLocation }
   | { type: "share_closed"; share_id: string }

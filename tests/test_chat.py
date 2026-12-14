@@ -199,6 +199,57 @@ async def test_only_admin_deletes_group(
     assert allowed["success"], allowed
 
 
+async def test_clear_history_for_me_and_for_everyone(
+    hass: HomeAssistant,
+    setup_chat,
+    hass_ws_client,
+    hass_client,
+    hass_read_only_user: MockUser,
+    hass_read_only_access_token: str,
+) -> None:
+    """Anyone clears their own view; only an administrator clears for everyone."""
+    admin = await _ws(hass_ws_client, hass)
+    kid = await _ws(hass_ws_client, hass, hass_read_only_access_token)
+    cid = (await _cmd(admin, {"type": "family_chat/direct/open", "user_id": hass_read_only_user.id}))[
+        "result"
+    ]["id"]
+    client = await hass_client()
+    form = aiohttp.FormData()
+    form.add_field("conversation_id", cid)
+    form.add_field("file", b"\xff\xd8photo", filename="p.jpg", content_type="image/jpeg")
+    uploaded = await (await client.post("/api/family_chat/upload", data=form)).json()
+    send = {"type": "family_chat/messages/send", "conversation_id": cid}
+    assert (await _cmd(admin, {**send, "text": "Teszt", "attachment_ids": [uploaded["id"]]}))["success"]
+    messages = {"type": "family_chat/messages/list", "conversation_id": cid}
+    get = {"type": "family_chat/conversations/get", "conversation_id": cid}
+
+    # Clear for me: gone for the kid only.
+    clear = {"type": "family_chat/conversations/clear", "conversation_id": cid}
+    assert (await _cmd(kid, clear))["success"]
+    assert (await _cmd(kid, messages))["result"] == []
+    conv = (await _cmd(kid, get))["result"]
+    assert conv["unread"] == 0 and conv["last_message"] is None
+    search = {"type": "family_chat/search", "query": "teszt"}
+    assert (await _cmd(kid, search))["result"] == []
+    assert len((await _cmd(admin, messages))["result"]) == 1
+    assert len((await _cmd(admin, search))["result"]) == 1
+
+    # Clear for everyone: administrators only; files are removed.
+    denied = await _cmd(kid, {**clear, "everyone": True})
+    assert denied["error"]["code"] == "forbidden"
+    media = get_data(hass).media
+    assert media.path_for(uploaded["id"]).exists()
+    assert (await _cmd(admin, {**clear, "everyone": True}))["success"]
+    assert (await _cmd(admin, messages))["result"] == []
+    assert (await _cmd(admin, search))["result"] == []
+    assert not media.path_for(uploaded["id"]).exists()
+    assert (await _cmd(admin, get))["success"]
+
+    # The chat goes on.
+    assert (await _cmd(admin, {**send, "text": "Új"}))["success"]
+    assert [m["text"] for m in (await _cmd(kid, messages))["result"]] == ["Új"]
+
+
 async def test_wall_cannot_be_left(hass: HomeAssistant, setup_chat, hass_ws_client) -> None:
     """The family wall is permanent."""
     admin = await _ws(hass_ws_client, hass)

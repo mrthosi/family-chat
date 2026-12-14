@@ -121,6 +121,7 @@ def async_register_commands(hass: HomeAssistant) -> None:
         ws_delete_group,
         ws_mute,
         ws_hide,
+        ws_clear_history,
         ws_mark_unread,
         ws_set_prefs,
     ):
@@ -508,6 +509,24 @@ async def ws_delete_group(hass, connection, msg, data: FamilyChatData) -> None:
 async def ws_mute(hass, connection, msg, data: FamilyChatData) -> None:
     """Mute or unmute a conversation."""
     await data.manager.async_set_muted(connection.user.id, msg["conversation_id"], msg["muted"])
+    connection.send_result(msg["id"])
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "family_chat/conversations/clear",
+        vol.Required("conversation_id"): str,
+        vol.Optional("everyone", default=False): bool,
+    }
+)
+@websocket_api.async_response
+@_chat_command
+async def ws_clear_history(hass, connection, msg, data: FamilyChatData) -> None:
+    """Clear a chat's history for the caller, or for everyone (administrators only)."""
+    if msg["everyone"]:
+        await data.manager.async_clear_for_everyone(connection.user.id, msg["conversation_id"])
+    else:
+        await data.manager.async_clear_history(connection.user.id, msg["conversation_id"])
     connection.send_result(msg["id"])
 
 
