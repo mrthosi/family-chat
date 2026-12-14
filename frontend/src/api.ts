@@ -170,6 +170,10 @@ export class ChatApi {
     return this.call("groups/delete", { conversation_id: conversationId });
   }
 
+  clearHistory(conversationId: string, everyone = false): Promise<void> {
+    return this.call("conversations/clear", { conversation_id: conversationId, everyone });
+  }
+
   hide(conversationId: string, hidden = true): Promise<void> {
     return this.call("conversations/hide", { conversation_id: conversationId, hidden });
   }

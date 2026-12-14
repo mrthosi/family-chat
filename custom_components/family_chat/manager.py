@@ -440,7 +440,7 @@ class ChatManager:
                     self._conversation_dict(
                         conversation,
                         unread.get(conversation.id, 0),
-                        self.store.last_message(conversation.id, member.joined_at),
+                        self.store.last_message(conversation.id, member.visible_from),
                         member,
                     )
                 )
@@ -454,7 +454,7 @@ class ChatManager:
         member = conversation.member(user_id)
         assert member is not None
         unread = await self._run(self.store.unread_counts, user_id)
-        last = await self._run(self.store.last_message, conversation_id, member.joined_at)
+        last = await self._run(self.store.last_message, conversation_id, member.visible_from)
         return self._conversation_dict(conversation, unread.get(conversation_id, 0), last, member)
 
     def _conversation_dict(
@@ -493,7 +493,7 @@ class ChatManager:
         assert member is not None
         limit = max(1, min(limit, MAX_PAGE_SIZE))
         return await self._run(
-            lambda: self.store.list_messages(conversation_id, member.joined_at, before_id, after_id, limit)
+            lambda: self.store.list_messages(conversation_id, member.visible_from, before_id, after_id, limit)
         )
 
     async def async_search(
@@ -627,6 +627,34 @@ class ChatManager:
         await self._run(self.store.set_marked_unread, conversation_id, user_id, True)
         self._broadcast_conversation(conversation_id, [user_id])
         async_dispatcher_send(self.hass, SIGNAL_UNREAD_CHANGED)
+
+    async def async_clear_history(self, user_id: str, conversation_id: str) -> None:
+        """Hide the messages so far from the user only; others keep them."""
+        await self._conversation_for(user_id, conversation_id)
+        await self._run(self.store.clear_history_for, conversation_id, user_id)
+        self._send_to_user(user_id, {"type": "history_cleared", "conversation_id": conversation_id})
+        self._broadcast_conversation(conversation_id, [user_id])
+        async_dispatcher_send(self.hass, SIGNAL_UNREAD_CHANGED)
+
+    async def async_clear_for_everyone(self, user_id: str, conversation_id: str) -> list[str]:
+        """Delete every message of a conversation for everyone; admin only.
+
+        The conversation and its members stay. Returns attachment ids for
+        file cleanup.
+        """
+        conversation = await self._conversation_for(user_id, conversation_id)
+        if not self.participants[user_id].is_admin:
+            raise Forbidden("only an administrator can clear a chat for everyone")
+        if conversation.kind == KIND_SYSTEM:
+            raise Forbidden("this conversation is read-only")
+        attachment_ids = await self._run(self.store.clear_conversation, conversation_id)
+        if attachment_ids and self.media is not None:
+            await self._run(self.media.delete, attachment_ids)
+        members = conversation.active_member_ids()
+        self._broadcast_to(members, {"type": "history_cleared", "conversation_id": conversation_id})
+        self._broadcast_conversation(conversation_id, members)
+        async_dispatcher_send(self.hass, SIGNAL_UNREAD_CHANGED)
+        return attachment_ids
 
     @staticmethod
     def _clean_group_name(name: str) -> str:
@@ -863,7 +891,7 @@ class ChatManager:
             message is None
             or message["conversation_id"] != conversation_id
             or message["deleted"]
-            or message["created_at"] < member.joined_at
+            or message["created_at"] < member.visible_from
         ):
             raise NotFound("message")
         if (message.get("extra") or {}).get("game"):
@@ -894,7 +922,7 @@ class ChatManager:
             raise NotFound("message")
         member = conversation.member(user_id)
         assert member is not None
-        if message["created_at"] < member.joined_at:
+        if message["created_at"] < member.visible_from:
             raise NotFound("message")
         if emoji is not None:
             emoji = emoji.strip()
@@ -987,7 +1015,7 @@ class ChatManager:
         member = conversation.member(user_id)
         assert member is not None
         message = await self._run(self.store.get_message, attachment["message_id"])
-        if message is None or message["deleted"] or message["created_at"] < member.joined_at:
+        if message is None or message["deleted"] or message["created_at"] < member.visible_from:
             raise NotFound("attachment")
         return attachment
 
