@@ -53,7 +53,7 @@ class BattleshipBoard extends BoardElement {
       }
     }
     const last = this.state.last as [number, number, number] | null;
-    return html`<div class="grid sea ${opts.small ? "small" : ""}" style="grid-template-columns:repeat(${size},1fr)">
+    return html`<div class="grid sea ${opts.small ? "small" : ""}" style="grid-template-columns:repeat(${size},minmax(0,1fr));grid-template-rows:repeat(${size},minmax(0,1fr))">
       ${Array.from({ length: size }, (_, r) =>
         Array.from({ length: size }, (_, c) => {
           const key = `${r},${c}`;

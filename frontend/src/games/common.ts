@@ -84,6 +84,9 @@ export const boardStyles = css`
     justify-content: center;
     min-width: 0;
     min-height: 0;
+    aspect-ratio: 1;
+    overflow: hidden;
+    line-height: 1;
     font-weight: 700;
   }
   .btn {

@@ -72,7 +72,7 @@ class ChessBoard extends BoardElement {
       <div class="side">
         <span>${top === 0 ? "♔" : "♚"} ${this.seatName(top)}</span>${this._captured(board, top === 1)}
       </div>
-      <div class="grid board" style="grid-template-columns:repeat(8,1fr)">
+      <div class="grid board" style="grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr))">
         ${rows.flatMap((rank) =>
           cols.map((file) => {
             const index = rank * 8 + file;

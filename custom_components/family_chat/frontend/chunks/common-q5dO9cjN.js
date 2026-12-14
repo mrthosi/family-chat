@@ -1,5 +1,5 @@
-import { i as r, a as i } from "./panel-Do_cEZhR.js";
-const e = class e extends r {
+import { i, a as r } from "./panel-DCRbvG5s.js";
+const e = class e extends i {
   constructor() {
     super(...arguments), this.state = null, this.seat = null, this.myTurn = !1, this.active = !1, this.players = [], this.nameOf = (t) => t;
   }
@@ -21,7 +21,7 @@ e.properties = {
   nameOf: { attribute: !1 }
 };
 let a = e;
-const n = i`
+const n = r`
   :host {
     display: block;
     --p0: #e5484d;
@@ -68,6 +68,9 @@ const n = i`
     justify-content: center;
     min-width: 0;
     min-height: 0;
+    aspect-ratio: 1;
+    overflow: hidden;
+    line-height: 1;
     font-weight: 700;
   }
   .btn {

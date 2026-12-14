@@ -13,7 +13,7 @@ class TicTacToeBoard extends BoardElement {
       <div class="legend">
         ${[0, 1].map((seat) => html`<span><b class="m${seat}">${MARKS[seat]}</b> ${this.seatName(seat)}</span>`)}
       </div>
-      <div class="grid ${size > 3 ? "big" : ""}" style="grid-template-columns:repeat(${size},1fr)">
+      <div class="grid ${size > 3 ? "big" : ""}" style="grid-template-columns:repeat(${size},minmax(0,1fr));grid-template-rows:repeat(${size},minmax(0,1fr))">
         ${board.flatMap((row, r) =>
           row.map((cell, c) => {
             const key = `${r},${c}`;

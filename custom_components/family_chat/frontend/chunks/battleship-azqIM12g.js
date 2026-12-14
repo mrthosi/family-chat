@@ -1,42 +1,42 @@
-import { b as h, a as _ } from "./panel-Do_cEZhR.js";
-import { B as x, b as w } from "./common-vENk8xxP.js";
-function v(m, s) {
+import { b as h, a as y } from "./panel-DCRbvG5s.js";
+import { B as x, b as _ } from "./common-q5dO9cjN.js";
+function v(p, e) {
   for (; ; ) {
-    const n = [], c = /* @__PURE__ */ new Set();
-    for (const e of s) {
+    const l = [], c = /* @__PURE__ */ new Set();
+    for (const s of e) {
       let f = null;
       for (let i = 0; i < 200 && !f; i++) {
-        const l = Math.random() < 0.5, a = Math.floor(Math.random() * (l ? m : m - e + 1)), t = Math.floor(Math.random() * (l ? m - e + 1 : m)), r = Array.from({ length: e }, (d, o) => l ? [a, t + o] : [a + o, t]);
+        const n = Math.random() < 0.5, a = Math.floor(Math.random() * (n ? p : p - s + 1)), t = Math.floor(Math.random() * (n ? p - s + 1 : p)), r = Array.from({ length: s }, (d, o) => n ? [a, t + o] : [a + o, t]);
         r.some(([d, o]) => c.has(`${d},${o}`)) || (f = r);
       }
       if (!f) break;
-      n.push(f);
-      for (const [i, l] of f)
-        for (let a = -1; a <= 1; a++) for (let t = -1; t <= 1; t++) c.add(`${i + a},${l + t}`);
+      l.push(f);
+      for (const [i, n] of f)
+        for (let a = -1; a <= 1; a++) for (let t = -1; t <= 1; t++) c.add(`${i + a},${n + t}`);
     }
-    if (n.length === s.length) return n;
+    if (l.length === e.length) return l;
   }
 }
 const u = class u extends x {
   constructor() {
     super(...arguments), this._draft = null;
   }
-  _grid(s, n, c) {
-    const e = this.state.size, f = /* @__PURE__ */ new Map();
-    for (const t of s) for (const [r, d] of t.cells) f.set(`${r},${d}`, t);
-    const i = new Map(n.map(([t, r, d]) => [`${t},${r}`, d])), l = /* @__PURE__ */ new Set();
-    for (const t of s)
+  _grid(e, l, c) {
+    const s = this.state.size, f = /* @__PURE__ */ new Map();
+    for (const t of e) for (const [r, d] of t.cells) f.set(`${r},${d}`, t);
+    const i = new Map(l.map(([t, r, d]) => [`${t},${r}`, d])), n = /* @__PURE__ */ new Set();
+    for (const t of e)
       if (t.sunk)
         for (const [r, d] of t.cells)
-          for (let o = -1; o <= 1; o++) for (let p = -1; p <= 1; p++) l.add(`${r + o},${d + p}`);
+          for (let o = -1; o <= 1; o++) for (let m = -1; m <= 1; m++) n.add(`${r + o},${d + m}`);
     const a = this.state.last;
-    return h`<div class="grid sea ${c.small ? "small" : ""}" style="grid-template-columns:repeat(${e},1fr)">
+    return h`<div class="grid sea ${c.small ? "small" : ""}" style="grid-template-columns:repeat(${s},minmax(0,1fr));grid-template-rows:repeat(${s},minmax(0,1fr))">
       ${Array.from(
-      { length: e },
-      (t, r) => Array.from({ length: e }, (d, o) => {
-        const p = `${r},${o}`, g = f.get(p), $ = i.get(p), k = !!c.target && this.myTurn && $ === void 0 && !l.has(p), y = !!a && a[1] === r && a[2] === o && (c.target ? a[0] === this.seat : a[0] !== this.seat);
+      { length: s },
+      (t, r) => Array.from({ length: s }, (d, o) => {
+        const m = `${r},${o}`, g = f.get(m), $ = i.get(m), k = !!c.target && this.myTurn && $ === void 0 && !n.has(m), w = !!a && a[1] === r && a[2] === o && (c.target ? a[0] === this.seat : a[0] !== this.seat);
         return h`<button
-            class="cell ${g ? g.sunk ? "sunk" : "ship" : ""} ${l.has(p) && !g ? "clear" : ""} ${y ? "last" : ""}"
+            class="cell ${g ? g.sunk ? "sunk" : "ship" : ""} ${n.has(m) && !g ? "clear" : ""} ${w ? "last" : ""}"
             ?disabled=${!k}
             @click=${() => this.move({ action: "fire", row: r, col: o })}
           >
@@ -47,16 +47,16 @@ const u = class u extends x {
     </div>`;
   }
   render() {
-    const s = this.seat, n = this.state.fleets, c = this.state.shots;
-    if (s === null) return h``;
-    const e = 1 - s;
-    if (n[s] === null) {
+    const e = this.seat, l = this.state.fleets, c = this.state.shots;
+    if (e === null) return h``;
+    const s = 1 - e;
+    if (l[e] === null) {
       if (!this.active) return h``;
       const i = this._draft ??= v(this.state.size, this.state.fleet_sizes);
       return h`
         <p class="note">${this.t("place_ships")}</p>
         ${this._grid(
-        i.map((l) => ({ cells: l, sunk: !1 })),
+        i.map((n) => ({ cells: n, sunk: !1 })),
         [],
         {}
       )}
@@ -68,18 +68,18 @@ const u = class u extends x {
         </div>
       `;
     }
-    const f = c[s].filter((i) => i[2]).length;
+    const f = c[e].filter((i) => i[2]).length;
     return h`
-      ${n[e] === null && this.active ? h`<p class="note">${this.t("waiting_ships", { name: this.seatName(e) })}</p>` : h`<h3>${this.t("enemy_waters")} <small>${this.t("hits", { n: f })}</small></h3>
-            ${this._grid(n[e] ?? [], c[s], { target: !0 })}`}
+      ${l[s] === null && this.active ? h`<p class="note">${this.t("waiting_ships", { name: this.seatName(s) })}</p>` : h`<h3>${this.t("enemy_waters")} <small>${this.t("hits", { n: f })}</small></h3>
+            ${this._grid(l[s] ?? [], c[e], { target: !0 })}`}
       <h3>${this.t("your_fleet")}</h3>
-      ${this._grid(n[s] ?? [], c[e], { small: !0 })}
+      ${this._grid(l[e] ?? [], c[s], { small: !0 })}
     `;
   }
 };
 u.properties = { ...x.properties, _draft: { state: !0 } }, u.styles = [
-  w,
-  _`
+  _,
+  y`
       h3 {
         font-size: 14px;
         text-align: center;
