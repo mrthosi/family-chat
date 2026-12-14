@@ -1,29 +1,29 @@
-import { b as t, a as u } from "./panel-Do_cEZhR.js";
-import { B as m, b as f } from "./common-vENk8xxP.js";
-const e = class e extends m {
+import { b as s, a as m } from "./panel-COchnRSM.js";
+import { B as u, b as f } from "./common-BAOZrRoa.js";
+const e = class e extends u {
   render() {
-    const c = this.state.board, r = new Set((this.state.moves ?? []).map((s) => s.join(","))), p = new Set((this.state.flipped ?? []).map((s) => s.join(","))), h = this.state.last?.join(","), b = this.state.counts ?? [0, 0];
-    return t`
+    const r = this.state.board, c = new Set((this.state.moves ?? []).map((t) => t.join(","))), p = new Set((this.state.flipped ?? []).map((t) => t.join(","))), h = this.state.last?.join(","), b = this.state.counts ?? [0, 0];
+    return s`
       <div class="legend">
-        ${[0, 1].map((s) => t`<span><i class="disc d${s}"></i> ${this.seatName(s)}: <b>${b[s]}</b></span>`)}
+        ${[0, 1].map((t) => s`<span><i class="disc d${t}"></i> ${this.seatName(t)}: <b>${b[t]}</b></span>`)}
       </div>
-      <div class="grid" style="grid-template-columns:repeat(8,1fr)">
-        ${c.flatMap(
-      (s, d) => s.map((l, n) => {
-        const a = `${d},${n}`, o = this.myTurn && r.has(a);
-        return t`<button class="cell" ?disabled=${!o} @click=${() => this.move({ row: d, col: n })}>
-              ${l === null ? o ? t`<i class="hint"></i>` : "" : t`<i class="disc d${l} ${a === h ? "last" : ""} ${p.has(a) ? "flipped" : ""}"></i>`}
+      <div class="grid" style="grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr))">
+        ${r.flatMap(
+      (t, d) => t.map((l, n) => {
+        const a = `${d},${n}`, o = this.myTurn && c.has(a);
+        return s`<button class="cell" ?disabled=${!o} @click=${() => this.move({ row: d, col: n })}>
+              ${l === null ? o ? s`<i class="hint"></i>` : "" : s`<i class="disc d${l} ${a === h ? "last" : ""} ${p.has(a) ? "flipped" : ""}"></i>`}
             </button>`;
       })
     )}
       </div>
-      ${this.state.passed && this.active ? t`<p class="note">${this.t("passed", { name: this.seatName(1 - this.state.turn) })}</p>` : ""}
+      ${this.state.passed && this.active ? s`<p class="note">${this.t("passed", { name: this.seatName(1 - this.state.turn) })}</p>` : ""}
     `;
   }
 };
 e.styles = [
   f,
-  u`
+  m`
       .grid {
         background: #0d5c36;
         gap: 1px;

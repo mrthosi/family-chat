@@ -12,7 +12,7 @@ class ReversiBoard extends BoardElement {
       <div class="legend">
         ${[0, 1].map((seat) => html`<span><i class="disc d${seat}"></i> ${this.seatName(seat)}: <b>${counts[seat]}</b></span>`)}
       </div>
-      <div class="grid" style="grid-template-columns:repeat(8,1fr)">
+      <div class="grid" style="grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr))">
         ${board.flatMap((row, r) =>
           row.map((cell, c) => {
             const key = `${r},${c}`;

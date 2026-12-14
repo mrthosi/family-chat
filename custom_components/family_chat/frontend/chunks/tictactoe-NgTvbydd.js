@@ -1,22 +1,22 @@
-import { b as t, a as f } from "./panel-Do_cEZhR.js";
-import { B as u, b as $ } from "./common-vENk8xxP.js";
-const d = ["✕", "◯"], i = class i extends u {
+import { b as t, a as f } from "./panel-COchnRSM.js";
+import { B as x, b as $ } from "./common-BAOZrRoa.js";
+const m = ["✕", "◯"], r = class r extends x {
   render() {
-    const n = this.state.board, l = n.length, m = new Set((this.state.line ?? []).map((s) => s.join(","))), p = this.state.last?.join(",");
+    const n = this.state.board, e = n.length, d = new Set((this.state.line ?? []).map((a) => a.join(","))), p = this.state.last?.join(",");
     return t`
       <div class="legend">
-        ${[0, 1].map((s) => t`<span><b class="m${s}">${d[s]}</b> ${this.seatName(s)}</span>`)}
+        ${[0, 1].map((a) => t`<span><b class="m${a}">${m[a]}</b> ${this.seatName(a)}</span>`)}
       </div>
-      <div class="grid ${l > 3 ? "big" : ""}" style="grid-template-columns:repeat(${l},1fr)">
+      <div class="grid ${e > 3 ? "big" : ""}" style="grid-template-columns:repeat(${e},minmax(0,1fr));grid-template-rows:repeat(${e},minmax(0,1fr))">
         ${n.flatMap(
-      (s, r) => s.map((a, c) => {
-        const o = `${r},${c}`, b = a === null && this.myTurn;
+      (a, l) => a.map((s, c) => {
+        const o = `${l},${c}`, b = s === null && this.myTurn;
         return t`<button
-              class="cell ${m.has(o) ? "win" : ""} ${o === p ? "last" : ""}"
+              class="cell ${d.has(o) ? "win" : ""} ${o === p ? "last" : ""}"
               ?disabled=${!b}
-              @click=${() => this.move({ row: r, col: c })}
+              @click=${() => this.move({ row: l, col: c })}
             >
-              ${a === null ? "" : t`<span class="m${a}">${d[a]}</span>`}
+              ${s === null ? "" : t`<span class="m${s}">${m[s]}</span>`}
             </button>`;
       })
     )}
@@ -24,7 +24,7 @@ const d = ["✕", "◯"], i = class i extends u {
     `;
   }
 };
-i.styles = [
+r.styles = [
   $,
   f`
       .grid {
@@ -58,5 +58,5 @@ i.styles = [
       }
     `
 ];
-let e = i;
-customElements.define("family-chat-board-tictactoe", e);
+let i = r;
+customElements.define("family-chat-board-tictactoe", i);

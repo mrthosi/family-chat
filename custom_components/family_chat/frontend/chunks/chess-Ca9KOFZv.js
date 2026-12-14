@@ -1,5 +1,5 @@
-import { b as s, A as p, a as w } from "./panel-Do_cEZhR.js";
-import { B as _, b as y } from "./common-vENk8xxP.js";
+import { b as s, A as p, a as v } from "./panel-COchnRSM.js";
+import { B as _, b as y } from "./common-BAOZrRoa.js";
 const k = "abcdefgh", S = { k: "♚", q: "♛", r: "♜", b: "♝", n: "♞", p: "♟" }, U = { q: 1, r: 2, b: 2, n: 2, p: 8 };
 function z(x) {
   return k[x % 8] + String(Math.floor(x / 8) + 1);
@@ -46,12 +46,12 @@ const b = class b extends _ {
       <div class="side">
         <span>${h === 0 ? "♔" : "♚"} ${this.seatName(h)}</span>${this._captured(t, h === 1)}
       </div>
-      <div class="grid board" style="grid-template-columns:repeat(8,1fr)">
+      <div class="grid board" style="grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr))">
         ${m.flatMap(
       (e) => c.map((l) => {
-        const $ = e * 8 + l, d = z($), f = t[$], v = (e + l) % 2 === 0;
+        const $ = e * 8 + l, d = z($), f = t[$], w = (e + l) % 2 === 0;
         return s`<button
-              class="cell ${v ? "dark" : "light"} ${a.includes(d) ? "last" : ""} ${this._selected === d ? "selected" : ""} ${r === d ? "check" : ""}"
+              class="cell ${w ? "dark" : "light"} ${a.includes(d) ? "last" : ""} ${this._selected === d ? "selected" : ""} ${r === d ? "check" : ""}"
               @click=${() => this._click(d, f)}
             >
               ${f === "." ? p : this._piece(f)}
@@ -89,7 +89,7 @@ const b = class b extends _ {
 };
 b.properties = { ..._.properties, _selected: { state: !0 }, _promotion: { state: !0 } }, b.styles = [
   y,
-  w`
+  v`
       .board {
         gap: 0;
         border-radius: 4px;
