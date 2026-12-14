@@ -96,14 +96,23 @@ class RpsBoard extends BoardElement {
         max-width: 360px;
       }
       .history li {
-        display: flex;
-        justify-content: space-between;
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        align-items: center;
+        gap: 8px;
         padding: 8px 4px;
         border-bottom: 1px solid var(--fc-divider);
         font-size: 14px;
       }
       .history .pair {
         font-size: 20px;
+        text-align: center;
+      }
+      .history li span:last-child {
+        text-align: right;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
       }
       .history .won span:last-child {
         color: var(--fc-accent);
