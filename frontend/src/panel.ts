@@ -445,6 +445,7 @@ export class FamilyChatPanel extends LitElement {
         this._addMessage(event.message);
         break;
       case "message_updated":
+        this._maybeOpenAcceptedGame(event.message);
         this._replaceMessage(event.message);
         break;
       case "reaction":
@@ -1254,6 +1255,15 @@ export class FamilyChatPanel extends LitElement {
             ? html`<span class="game-open">${this._t("game_open")} ›</span>`
             : nothing}
     </div>`;
+  }
+
+  /** Open the board for the inviter when the other side accepts while they are looking at the chat. */
+  private _maybeOpenAcceptedGame(updated: Message): void {
+    const game = updated.extra?.game;
+    if (!game || game.status !== "active" || game.invited_by !== this._me || this._game) return;
+    if (this._currentId !== updated.conversation_id || document.visibilityState !== "visible") return;
+    const before = this._messages.get(updated.conversation_id)?.find((m) => m.id === updated.id);
+    if (before?.extra?.game?.status === "invited") void this._openGame(game.id);
   }
 
   private async _respondGame(gameId: string, action: "accept" | "decline" | "cancel"): Promise<void> {
