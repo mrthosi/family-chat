@@ -25,6 +25,8 @@ class FamilyChatData:
     notifier: Notifier
     max_upload_bytes: int
     options: dict[str, Any] = field(default_factory=dict)
+    # games.service.GameService when games are enabled, otherwise None.
+    games: Any = None
 
 
 def get_data(hass: HomeAssistant) -> FamilyChatData | None:

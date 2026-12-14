@@ -1,4 +1,4 @@
-import { F as l } from "./chunks/panel-BY_X45zN.js";
+import { F as l } from "./chunks/panel-Do_cEZhR.js";
 export {
   l as FamilyChatPanel
 };

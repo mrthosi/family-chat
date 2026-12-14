@@ -47,6 +47,8 @@ CONF_CLEAR_ON_READ: Final = "clear_on_read"
 CONF_DISMISS_AFTER_REPLY: Final = "dismiss_after_reply"
 CONF_SHARE_LOCATION: Final = "share_location"
 CONF_URGENT_SENDERS: Final = "urgent_senders"
+# Enabled games (ids); an empty list turns games off completely.
+CONF_GAMES: Final = "games"
 
 DEFAULT_NOTIFY_SCRIPT: Final = "script.announce"
 DEFAULT_RETENTION_DAYS: Final = 365

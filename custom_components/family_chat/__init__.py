@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from datetime import timedelta
+import importlib
 import json
 import logging
 from pathlib import Path
@@ -22,6 +23,7 @@ from .const import (
     CONF_CLEAR_ON_READ,
     CONF_DISMISS_AFTER_REPLY,
     CONF_EXCLUDED_USERS,
+    CONF_GAMES,
     CONF_MAX_UPLOAD_MB,
     CONF_NOTIFY_SCRIPT,
     CONF_RETENTION_DAYS,
@@ -51,6 +53,7 @@ from .const import (
     STATIC_URL,
     WALL_CONVERSATION_ID,
 )
+from .games import GAMES
 from .http import async_register_views
 from .manager import ChatError, ChatManager
 from .media import LinkSigner, MediaStore
@@ -88,6 +91,7 @@ def _options(entry: ConfigEntry) -> dict[str, Any]:
         CONF_DISMISS_AFTER_REPLY: entry.options.get(CONF_DISMISS_AFTER_REPLY, DEFAULT_DISMISS_AFTER_REPLY),
         CONF_SHARE_LOCATION: entry.options.get(CONF_SHARE_LOCATION, DEFAULT_SHARE_LOCATION),
         CONF_URGENT_SENDERS: entry.options.get(CONF_URGENT_SENDERS, []),
+        CONF_GAMES: [g for g in entry.options.get(CONF_GAMES, list(GAMES)) if g in GAMES],
     }
 
 
@@ -146,6 +150,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
     await manager.async_start()
     notifier.async_start()
+    if options[CONF_GAMES]:
+        await _async_setup_games(hass, hass.data[DOMAIN], options[CONF_GAMES])
 
     if not hass.data.get(_GLOBALS_REGISTERED):
         hass.data[_GLOBALS_REGISTERED] = True
@@ -173,6 +179,21 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     return True
+
+
+async def _async_setup_games(hass: HomeAssistant, data: FamilyChatData, game_ids: list[str]) -> None:
+    """Load the enabled games. Nothing of the games is imported when they are off."""
+
+    def _load() -> tuple[Any, Any, dict[str, Any]]:
+        service = importlib.import_module(f"{__package__}.games.service")
+        commands = importlib.import_module(f"{__package__}.games.websocket")
+        games = importlib.import_module(f"{__package__}.games")
+        return service, commands, games.load_rules(game_ids)
+
+    service, commands, rules = await hass.async_add_import_executor_job(_load)
+    data.games = service.GameService(hass, data.manager, data.notifier, rules)
+    await data.games.async_setup()
+    commands.async_register_game_commands(hass)
 
 
 async def _async_register_panel(hass: HomeAssistant) -> None:

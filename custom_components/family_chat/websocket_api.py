@@ -134,6 +134,7 @@ async def ws_bootstrap(hass, connection, msg, data: FamilyChatData) -> None:
     """Return the initial state for the panel."""
     result = await data.manager.async_bootstrap(connection.user.id)
     result["conversations"] = [_sign_conversation(hass, connection, c) for c in result["conversations"]]
+    result["games"] = data.games.catalog() if data.games is not None else []
     connection.send_result(msg["id"], result)
 
 

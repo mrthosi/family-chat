@@ -13,6 +13,7 @@ from .const import (
     CONF_CLEAR_ON_READ,
     CONF_DISMISS_AFTER_REPLY,
     CONF_EXCLUDED_USERS,
+    CONF_GAMES,
     CONF_MAX_UPLOAD_MB,
     CONF_NOTIFY_SCRIPT,
     CONF_RETENTION_DAYS,
@@ -29,6 +30,7 @@ from .const import (
     DOMAIN,
     NAME,
 )
+from .games import GAMES
 
 
 class FamilyChatConfigFlow(ConfigFlow, domain=DOMAIN):
@@ -93,6 +95,16 @@ class FamilyChatOptionsFlow(OptionsFlow):
                     CONF_URGENT_SENDERS, default=options.get(CONF_URGENT_SENDERS, [])
                 ): selector.SelectSelector(
                     selector.SelectSelectorConfig(options=user_options, multiple=True)
+                ),
+                vol.Optional(
+                    CONF_GAMES, default=options.get(CONF_GAMES, list(GAMES))
+                ): selector.SelectSelector(
+                    selector.SelectSelectorConfig(
+                        options=list(GAMES),
+                        multiple=True,
+                        translation_key="games",
+                        mode=selector.SelectSelectorMode.LIST,
+                    )
                 ),
                 vol.Optional(
                     CONF_SYSTEM_NAME, default=options.get(CONF_SYSTEM_NAME, DEFAULT_SYSTEM_NAME)

@@ -33,6 +33,7 @@ from .const import (
     PUSH_IMAGE_TTL_SECONDS,
     URL_PUSH_IMAGE,
 )
+from .games import game_name
 from .manager import ChatError, ChatManager
 from .media import LinkSigner
 from .store import Conversation
@@ -53,6 +54,7 @@ STRINGS: dict[str, dict[str, str]] = {
         "mark_read": "Mark as read",
         "share_title": "Share to Family Chat",
         "other_chat": "Other chat…",
+        "game_invite": "🎲 {game}: let's play!",
     },
     "hu": {
         "photo": "📷 Fénykép",
@@ -63,6 +65,7 @@ STRINGS: dict[str, dict[str, str]] = {
         "mark_read": "Olvasottnak jelöl",
         "share_title": "Megosztás a Family Chatbe",
         "other_chat": "Másik chat…",
+        "game_invite": "🎲 {game}: játsszunk!",
     },
 }
 
@@ -198,9 +201,12 @@ class Notifier:
         participant = self.manager.participants.get(recipient_id)
         if participant is None:
             return None
-        strings = strings_for(await self.manager.async_language_for(recipient_id))
+        language = await self.manager.async_language_for(recipient_id)
+        strings = strings_for(language)
         text = message["text"] or describe_attachments(message["attachments"], strings)
-        if message["text"] and message["attachments"]:
+        if game := (message.get("extra") or {}).get("game"):
+            text = strings["game_invite"].format(game=game_name(game["type"], language))
+        elif message["text"] and message["attachments"]:
             text = f"{describe_attachments(message['attachments'], strings)} {text}"
         key = (recipient_id, conversation.id)
         now = time.monotonic()
@@ -261,6 +267,28 @@ class Notifier:
             if payload is None:
                 continue
             await self._call(script, payload)
+
+    async def async_notify_quiet(
+        self, conversation: Conversation, recipient_id: str, sender_id: str, text: str, tag: str
+    ) -> bool:
+        """Send a silent notification that opens the conversation (game events)."""
+        script = self._script
+        participant = self.manager.participants.get(recipient_id)
+        if script is None or participant is None or not self.hass.services.has_service(*script):
+            return False
+        payload: dict[str, Any] = {
+            "message": f"{self._title(conversation, sender_id, strings_for(None))}: {text}",
+            "notification_type": "chat_private"
+            if conversation.kind in (KIND_DIRECT, KIND_SYSTEM)
+            else "chat_group",
+            "to": [recipient_name(participant.person_entity_id)],
+            "speaker": False,
+            "url": f"/{PANEL_URL_PATH}/{conversation.id}",
+            "tag": f"{NOTIFICATION_TAG_PREFIX}{tag}",
+            "silent": True,
+        }
+        await self._call(script, payload)
+        return True
 
     async def _call(self, script: tuple[str, str], payload: dict[str, Any]) -> None:
         try:

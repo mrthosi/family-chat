@@ -1105,4 +1105,98 @@ export const layoutStyles = css`
     font-size: 14px;
     z-index: 30;
   }
+
+  /* games (the boards themselves live in games/) */
+  .game-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 230px;
+    max-width: 320px;
+    padding: 10px 12px;
+    border-radius: var(--fc-radius);
+    background: var(--fc-surface);
+    color: var(--fc-text);
+    border: 1px solid var(--fc-divider);
+    box-shadow: 0 1px 0.5px rgba(0, 0, 0, 0.08);
+    flex-wrap: wrap;
+  }
+  .game-card.openable {
+    cursor: pointer;
+  }
+  .game-card.my-turn {
+    border-color: var(--fc-accent);
+    box-shadow: 0 0 0 1px var(--fc-accent);
+  }
+  .game-icon {
+    font-size: 26px;
+    line-height: 1;
+  }
+  .game-text {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+  }
+  .game-text span {
+    font-size: 14px;
+    color: var(--fc-muted);
+  }
+  .game-card.my-turn .game-text span {
+    color: var(--fc-accent);
+    font-weight: 600;
+  }
+  .game-buttons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 6px;
+    flex-basis: 100%;
+  }
+  .game-card .btn {
+    padding: 7px 14px;
+    background: var(--fc-bg);
+  }
+  .game-card .btn.primary {
+    background: var(--fc-accent);
+  }
+  .game-open {
+    color: var(--fc-accent);
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .game-pick {
+    padding: 10px 0;
+    border-bottom: 1px solid var(--fc-divider);
+  }
+  .game-pick-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .game-pick-row b {
+    flex: 1;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 8px 0 0 38px;
+  }
+  .chip {
+    padding: 5px 12px;
+    border-radius: 16px;
+    border: 1px solid var(--fc-divider);
+    font-size: 14px;
+  }
+  .chip.on {
+    background: var(--fc-accent);
+    border-color: var(--fc-accent);
+    color: #fff;
+  }
+  .game-view {
+    position: absolute;
+    inset: 0;
+    z-index: 15;
+    background: var(--fc-bg);
+  }
 `;
