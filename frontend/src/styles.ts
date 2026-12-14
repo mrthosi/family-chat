@@ -1176,6 +1176,13 @@ export const layoutStyles = css`
   .game-pick-row b {
     flex: 1;
   }
+  .game-setup {
+    margin: 8px 0 0 38px;
+  }
+  .game-buttons .btn[disabled] {
+    opacity: 0.5;
+    cursor: default;
+  }
   .chips {
     display: flex;
     flex-wrap: wrap;

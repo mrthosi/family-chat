@@ -49,6 +49,8 @@ CONF_SHARE_LOCATION: Final = "share_location"
 CONF_URGENT_SENDERS: Final = "urgent_senders"
 # Enabled games (ids); an empty list turns games off completely.
 CONF_GAMES: Final = "games"
+# The games the options form offered when it was saved (to switch on new ones).
+CONF_GAMES_OFFERED: Final = "games_offered"
 
 DEFAULT_NOTIFY_SCRIPT: Final = "script.announce"
 DEFAULT_RETENTION_DAYS: Final = 365

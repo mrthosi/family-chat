@@ -10,6 +10,7 @@ import type {
   Bootstrap,
   Conversation,
   GameInfo,
+  GameResponse,
   GameSummary,
   GameView,
   HomeAssistant,
@@ -76,7 +77,14 @@ type Sheet =
   | { kind: "details"; message: Message }
   | { kind: "forward"; message: Message }
   | { kind: "share"; share: Share; text: string }
-  | { kind: "games"; options: Record<string, Record<string, number | string>> };
+  | {
+      kind: "games";
+      options: Record<string, Record<string, number | string>>;
+      /** Secret text fields of the group games, per game. */
+      setup?: Record<string, Record<string, string>>;
+      /** Only this game (e.g. "new game" of one that needs a secret). */
+      only?: string;
+    };
 
 /** Small symbol of each game on its chat card and in the picker. */
 const GAME_ICONS: Record<string, string> = {
@@ -87,6 +95,18 @@ const GAME_ICONS: Record<string, string> = {
   dots: "🔲",
   chess: "♟️",
   rps: "✊",
+  quiz: "❓",
+  wordguess: "🔤",
+  dice: "🎲",
+  whoami: "🕵️",
+};
+
+/** Labels of the setup fields in the game picker. */
+const SETUP_LABELS: Record<string, StringKey> = {
+  "wordguess.word": "game_setup_word",
+  "wordguess.hint": "game_setup_word_hint",
+  "whoami.secret": "game_setup_secret",
+  "whoami.hint": "game_setup_secret_hint",
 };
 
 interface Route {
@@ -1138,7 +1158,8 @@ export class FamilyChatPanel extends LitElement {
   private _gamesFor(conversation: Conversation): GameInfo[] {
     const members = conversation.members.length;
     return (this._boot?.games ?? []).filter(
-      (g) => g.kinds.includes(conversation.kind) && members >= g.min_players && members <= g.max_players,
+      (g) =>
+        g.kinds.includes(conversation.kind) && members >= g.min_players && (g.lobby || members <= g.max_players),
     );
   }
 
@@ -1151,7 +1172,21 @@ export class FamilyChatPanel extends LitElement {
   private _gameOptionLabel(option: string, value: number | string): string {
     if (option === "rounds") return this._t("game_opt_rounds", { n: String(value) });
     if (option === "size") return value === 15 ? this._t("game_opt_gomoku") : `${value}×${value}`;
+    if (option === "lang") return this._t(`game_lang_${value}` as StringKey);
+    if (option === "topic") return this._t(`game_topic_${value}` as StringKey);
+    if (option === "questions" || option === "words" || option === "lives") {
+      return this._t(`game_opt_${option}` as StringKey, { n: String(value) });
+    }
     return String(value);
+  }
+
+  /** The default of an option: the content language follows this device. */
+  private _gameOptionDefault(option: string, values: (number | string)[]): number | string {
+    if (option === "lang") {
+      const mine = this._language.toLowerCase().split("-")[0];
+      if (values.includes(mine)) return mine;
+    }
+    return values[0];
   }
 
   private _renderGamesSheet(sheet: Extract<Sheet, { kind: "games" }>): TemplateResult {
@@ -1159,23 +1194,49 @@ export class FamilyChatPanel extends LitElement {
     if (!conversation) return html``;
     return html`
       <h2>${this._t("games")}</h2>
-      ${this._gamesFor(conversation).map((game) => {
+      ${this._gamesFor(conversation)
+        .filter((game) => !sheet.only || game.id === sheet.only)
+        .map((game, index, list) => {
         const chosen = sheet.options[game.id] ?? {};
-        return html`<div class="game-pick">
+        const setup = sheet.setup?.[game.id] ?? {};
+        const first = game.lobby && (index === 0 || !list[index - 1].lobby);
+        return html`${first && conversation.kind !== "direct" ? html`<h3>${this._t("game_group_hint")}</h3>` : nothing}
+          <div class="game-pick">
           <div class="game-pick-row">
             <span class="game-icon">${GAME_ICONS[game.id] ?? "🎲"}</span>
             <b>${this._gameName(game.id)}</b>
-            <button class="btn primary" @click=${() => this._createGame(game, chosen)}>${this._t("game_invite")}</button>
+            <button class="btn primary" @click=${() => this._createGame(game, chosen, setup)}>
+              ${this._t(game.lobby ? "game_start_group" : "game_invite")}
+            </button>
           </div>
+          ${Object.entries(game.setup ?? {}).map(
+            ([field]) => html`<div class="game-setup">
+              <input
+                type="text"
+                maxlength=${field === "hint" ? 60 : 30}
+                .value=${setup[field] ?? ""}
+                placeholder=${this._t(SETUP_LABELS[`${game.id}.${field}`] ?? "games")}
+                @input=${(ev: Event) => {
+                  const current = this._sheet;
+                  if (current?.kind !== "games") return;
+                  const value = (ev.target as HTMLInputElement).value;
+                  this._sheet = {
+                    ...current,
+                    setup: { ...current.setup, [game.id]: { ...(current.setup?.[game.id] ?? {}), [field]: value } },
+                  };
+                }}
+              />
+            </div>`,
+          )}
           ${Object.entries(game.options).map(
             ([option, values]) => html`<div class="chips">
               ${values.map((value) => {
-                const selected = (chosen[option] ?? values[0]) === value;
+                const selected = (chosen[option] ?? this._gameOptionDefault(option, values)) === value;
                 return html`<button
                   class="chip ${selected ? "on" : ""}"
                   @click=${() =>
                     (this._sheet = {
-                      kind: "games",
+                      ...sheet,
                       options: { ...sheet.options, [game.id]: { ...chosen, [option]: value } },
                     })}
                 >
@@ -1189,12 +1250,29 @@ export class FamilyChatPanel extends LitElement {
     `;
   }
 
-  private async _createGame(game: GameInfo, options: Record<string, number | string>): Promise<void> {
+  private async _createGame(
+    game: GameInfo,
+    options: Record<string, number | string>,
+    setup: Record<string, string> = {},
+  ): Promise<void> {
     const conversation = this._current;
     if (!conversation) return;
+    const complete: Record<string, number | string> = {};
+    for (const [option, values] of Object.entries(game.options)) {
+      complete[option] = options[option] ?? this._gameOptionDefault(option, values);
+    }
+    const secret: Record<string, string> = {};
+    for (const [field, required] of Object.entries(game.setup ?? {})) {
+      const value = (setup[field] ?? "").trim();
+      if (value) secret[field] = value;
+      else if (required) {
+        this._showToast(this._t("game_setup_needed"));
+        return;
+      }
+    }
     this._sheet = null;
     try {
-      await this._api.gameCreate(conversation.id, game.id, options);
+      await this._api.gameCreate(conversation.id, game.id, complete, Object.keys(secret).length ? secret : undefined);
     } catch (err) {
       this._showToast((err as { message?: string })?.message ?? this._t("error"));
     }
@@ -1202,6 +1280,19 @@ export class FamilyChatPanel extends LitElement {
 
   private _gameStatus(game: GameSummary): string {
     const other = game.players.find((p) => p !== this._me) ?? game.invited_by;
+    if (game.lobby && game.status === "invited") {
+      const n = String(game.players.length);
+      if (game.invited_by === this._me) {
+        const info = this._boot?.games?.find((g) => g.id === game.type);
+        return this._t(game.players.length >= (info?.min_players ?? 2) ? "game_lobby_host" : "game_lobby_waiting", { n });
+      }
+      return game.players.includes(this._me)
+        ? this._t("game_lobby_in", { n })
+        : this._t("game_lobby_open", { name: this._firstName(game.invited_by), n });
+    }
+    if (game.lobby && game.status === "active" && game.turn.length > 1 && !game.turn.includes(this._me)) {
+      return this._t("game_waiting_many", { names: game.turn.map((u) => this._firstName(u)).join(", ") });
+    }
     switch (game.status) {
       case "invited":
         return game.invited_by === this._me
@@ -1222,7 +1313,8 @@ export class FamilyChatPanel extends LitElement {
   }
 
   private _renderGameCard(game: GameSummary): TemplateResult {
-    const invitedMe = game.status === "invited" && game.invited_by !== this._me && game.players.includes(this._me);
+    const invitedMe =
+      !game.lobby && game.status === "invited" && game.invited_by !== this._me && game.players.includes(this._me);
     const myTurn = game.status === "active" && game.turn.includes(this._me);
     const openable = game.status === "active" || game.status === "finished";
     return html`<div
@@ -1234,7 +1326,9 @@ export class FamilyChatPanel extends LitElement {
         <b>${this._gameName(game.type)}</b>
         <span>${this._gameStatus(game)}</span>
       </div>
-      ${invitedMe
+      ${game.lobby && game.status === "invited"
+        ? this._renderLobbyButtons(game)
+        : invitedMe
         ? html`<div class="game-buttons" @click=${(ev: Event) => ev.stopPropagation()}>
             <button class="btn" @click=${() => this._respondGame(game.id, "decline")}>${this._t("game_decline")}</button>
             <button class="btn primary" @click=${() => this._respondGame(game.id, "accept")}>
@@ -1257,19 +1351,49 @@ export class FamilyChatPanel extends LitElement {
     </div>`;
   }
 
+  private _renderLobbyButtons(game: GameSummary): TemplateResult {
+    const info = this._boot?.games?.find((g) => g.id === game.type);
+    const joined = game.players.includes(this._me);
+    const full = game.players.length >= (info?.max_players ?? 99);
+    const stop = (ev: Event) => ev.stopPropagation();
+    if (game.invited_by === this._me) {
+      return html`<div class="game-buttons" @click=${stop}>
+        <button class="btn" @click=${() => this._respondGame(game.id, "cancel")}>${this._t("cancel")}</button>
+        <button
+          class="btn primary"
+          ?disabled=${game.players.length < (info?.min_players ?? 2)}
+          @click=${() => this._respondGame(game.id, "start")}
+        >
+          ${this._t("game_start_group")}
+        </button>
+      </div>`;
+    }
+    if (joined) {
+      return html`<div class="game-buttons" @click=${stop}>
+        <button class="btn" @click=${() => this._respondGame(game.id, "leave")}>${this._t("game_leave")}</button>
+      </div>`;
+    }
+    return full
+      ? html``
+      : html`<div class="game-buttons" @click=${stop}>
+          <button class="btn primary" @click=${() => this._respondGame(game.id, "join")}>${this._t("game_join")}</button>
+        </div>`;
+  }
+
   /** Open the board for the inviter when the other side accepts while they are looking at the chat. */
   private _maybeOpenAcceptedGame(updated: Message): void {
     const game = updated.extra?.game;
-    if (!game || game.status !== "active" || game.invited_by !== this._me || this._game) return;
+    if (!game || game.status !== "active" || this._game) return;
+    if (game.invited_by !== this._me && !(game.lobby && game.players.includes(this._me))) return;
     if (this._currentId !== updated.conversation_id || document.visibilityState !== "visible") return;
     const before = this._messages.get(updated.conversation_id)?.find((m) => m.id === updated.id);
     if (before?.extra?.game?.status === "invited") void this._openGame(game.id);
   }
 
-  private async _respondGame(gameId: string, action: "accept" | "decline" | "cancel"): Promise<void> {
+  private async _respondGame(gameId: string, action: GameResponse): Promise<void> {
     try {
       const game = await this._api.gameRespond(gameId, action);
-      if (action === "accept") await this._openGame(game.id, game);
+      if (game.status === "active" && action !== "cancel") await this._openGame(game.id, game);
     } catch (err) {
       this._showToast((err as { message?: string })?.message ?? this._t("error"));
     }
@@ -1310,12 +1434,19 @@ export class FamilyChatPanel extends LitElement {
       case "draw_decline":
         void this._gameRequest(this._api.gameDraw(game.id, action.slice(5) as "offer" | "accept" | "decline"));
         break;
-      case "rematch":
+      case "rematch": {
         this._game = null;
+        const info = this._boot?.games?.find((g) => g.id === game.type);
+        if (info && Object.keys(info.setup ?? {}).length) {
+          // A new secret is needed: open the picker for this game.
+          this._sheet = { kind: "games", options: { [game.type]: game.options }, only: game.type };
+          break;
+        }
         void this._api.gameCreate(game.conversation_id, game.type, game.options).catch((err) => {
           this._showToast((err as { message?: string })?.message ?? this._t("error"));
         });
         break;
+      }
       case "cancel":
         void this._gameRequest(this._api.gameRespond(game.id, "cancel"));
         break;

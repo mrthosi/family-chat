@@ -1,5 +1,5 @@
-import { b as i, a as m } from "./panel-Ce12NWPE.js";
-import { B as x, b as f } from "./common-C-iyAlp8.js";
+import { b as i, a as m } from "./panel-DL2s697D.js";
+import { B as x, b as f } from "./common-B67a60FC.js";
 const a = { rock: "✊", paper: "✋", scissors: "✌️" }, g = ["rock", "paper", "scissors"], c = class c extends x {
   render() {
     const p = this.state.picks, l = this.state.scores, r = this.state.history, s = this.seat, e = s === null ? 1 : 1 - s, n = s === null ? null : p[s], h = Math.floor(this.state.rounds / 2) + 1;

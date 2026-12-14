@@ -27,7 +27,29 @@ GAMES: dict[str, dict[str, str]] = {
     "dots": {"en": "Dots and boxes", "hu": "Pötty és doboz"},
     "chess": {"en": "Chess", "hu": "Sakk"},
     "rps": {"en": "Rock, paper, scissors", "hu": "Kő, papír, olló"},
+    "quiz": {"en": "Quiz", "hu": "Kvíz"},
+    "wordguess": {"en": "Word guess", "hu": "Szókitaláló"},
+    "dice": {"en": "Dice poker", "hu": "Kockapóker"},
+    "whoami": {"en": "Who am I?", "hu": "Ki vagyok én?"},
 }
+
+# Games of the releases before the options remembered which games they
+# offered. Games added later are switched on until the user unticks them.
+FIRST_GAMES = ("tictactoe", "connect4", "reversi", "battleship", "dots", "chess", "rps")
+
+
+def enabled_games(selected: list[str] | None, offered: list[str] | None) -> list[str]:
+    """Return the enabled games from the saved options.
+
+    ``selected`` is the saved selection (None: never saved, all games on) and
+    ``offered`` the games the options form listed when it was saved.
+    """
+    if selected is None:
+        return list(GAMES)
+    if not selected:
+        return []  # games switched off: keep new ones off too
+    known = FIRST_GAMES if offered is None else offered
+    return [game for game in GAMES if game in selected or game not in known]
 
 
 def game_name(game_id: str, language: str | None = None) -> str:

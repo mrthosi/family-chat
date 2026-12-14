@@ -6,9 +6,12 @@ import sys
 from typing import Any
 
 from homeassistant.core import HomeAssistant, ServiceCall
+import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry, MockUser
 
-from custom_components.family_chat.const import CONF_GAMES, WALL_CONVERSATION_ID
+from custom_components.family_chat.const import CONF_GAMES, CONF_GAMES_OFFERED, WALL_CONVERSATION_ID
+from custom_components.family_chat.games import GAMES
+from custom_components.family_chat.manager import ChatError
 from custom_components.family_chat.models import get_data
 
 
@@ -26,7 +29,22 @@ async def test_games_listed_in_bootstrap(hass: HomeAssistant, setup_chat, hass_w
     client = await hass_ws_client(hass)
     result = (await _cmd(client, {"type": "family_chat/bootstrap"}))["result"]
     ids = [game["id"] for game in result["games"]]
-    assert ids == ["tictactoe", "connect4", "reversi", "battleship", "dots", "chess", "rps"]
+    assert ids == [
+        "tictactoe",
+        "connect4",
+        "reversi",
+        "battleship",
+        "dots",
+        "chess",
+        "rps",
+        "quiz",
+        "wordguess",
+        "dice",
+        "whoami",
+    ]
+    quiz = next(game for game in result["games"] if game["id"] == "quiz")
+    assert quiz["lobby"] is True
+    assert quiz["options"]["lang"] == ["en", "hu"]
     assert result["games"][0]["options"] == {"size": [3, 15]}
 
 
@@ -50,7 +68,9 @@ async def test_games_disabled(
 async def test_only_selected_games(
     hass: HomeAssistant, setup_chat: MockConfigEntry, hass_ws_client, hass_admin_user, hass_read_only_user
 ) -> None:
-    hass.config_entries.async_update_entry(setup_chat, options={CONF_GAMES: ["rps"]})
+    hass.config_entries.async_update_entry(
+        setup_chat, options={CONF_GAMES: ["rps"], CONF_GAMES_OFFERED: list(GAMES)}
+    )
     await hass.async_block_till_done()
     assert list(get_data(hass).games.rules) == ["rps"]
     client = await hass_ws_client(hass)
@@ -222,3 +242,125 @@ def test_rules_not_imported_when_disabled() -> None:
         "[m for m in sys.modules if 'games.' in m]"
     )
     subprocess.run([sys.executable, "-c", code], check=True)
+
+
+async def _group_of_three(hass: HomeAssistant, admin: MockUser, kid: MockUser) -> tuple[str, str]:
+    data = get_data(hass)
+    third = await hass.auth.async_create_user("Third")
+    hass.states.async_set("person.third", "home", {"user_id": third.id, "friendly_name": "Third"})
+    await hass.async_block_till_done()
+    await data.manager.async_refresh_participants()
+    group = await data.manager.async_create_group(admin.id, "Family", [kid.id, third.id])
+    return group["id"], third.id
+
+
+async def test_group_game_lobby(
+    hass: HomeAssistant,
+    setup_chat,
+    hass_admin_user: MockUser,
+    hass_read_only_user: MockUser,
+    announce_calls: list[ServiceCall],
+) -> None:
+    service = get_data(hass).games
+    group_id, third = await _group_of_three(hass, hass_admin_user, hass_read_only_user)
+    admin, kid = hass_admin_user.id, hass_read_only_user.id
+
+    # Two-player games are not offered in a group of three.
+    with pytest.raises(ChatError):
+        await service.async_create(admin, group_id, "chess", None)
+
+    game = await service.async_create(admin, group_id, "quiz", {"lang": "hu", "questions": 5})
+    assert game["status"] == "invited"
+    assert game["players"] == [admin]
+    assert game["lobby"] is True
+    await hass.async_block_till_done()
+    assert (
+        "ki játszik" in announce_calls[-1].data["message"] or "who's in" in announce_calls[-1].data["message"]
+    )
+
+    with pytest.raises(ChatError):
+        await service.async_respond(admin, game["id"], "start")  # alone
+    game = await service.async_respond(kid, game["id"], "join")
+    assert game["players"] == [admin, kid]
+    with pytest.raises(ChatError):
+        await service.async_respond(kid, game["id"], "join")
+    with pytest.raises(ChatError):
+        await service.async_respond(kid, game["id"], "start")
+    game = await service.async_respond(admin, game["id"], "start")
+    assert game["status"] == "active"
+    assert game["players"][0] == admin  # the host keeps seat 0
+    assert sorted(game["turn"]) == sorted([admin, kid])
+    with pytest.raises(ChatError):
+        await service.async_respond(third, game["id"], "join")  # too late
+
+    # The third member watches without seeing the right answer.
+    view = await service.async_get(third, game["id"])
+    assert view["seat"] is None
+    assert "correct" not in view["state"]["questions"][0]
+
+    # The kid quits; the admin plays on alone.
+    game = await service.async_resign(kid, game["id"])
+    assert game["status"] == "active"
+    for _ in range(5):
+        game = await service.async_move(admin, game["id"], {"answer": 0})
+    assert game["status"] == "finished"
+    assert game["winner"] == admin
+
+
+async def test_group_game_auto_start_and_setup(
+    hass: HomeAssistant, setup_chat, hass_admin_user: MockUser, hass_read_only_user: MockUser
+) -> None:
+    service = get_data(hass).games
+    group_id, third = await _group_of_three(hass, hass_admin_user, hass_read_only_user)
+    admin, kid = hass_admin_user.id, hass_read_only_user.id
+
+    with pytest.raises(ChatError):
+        await service.async_create(admin, group_id, "whoami", None)  # needs a secret
+    game = await service.async_create(admin, group_id, "whoami", None, {"secret": "The garden gnome"})
+    # The secret is not on the card, nor in the others' view.
+    messages = await get_data(hass).manager.async_list_messages(kid, group_id)
+    assert "gnome" not in str(messages[-1])
+    await service.async_respond(kid, game["id"], "join")
+    await service.async_respond(kid, game["id"], "leave")
+    await service.async_respond(kid, game["id"], "join")
+    game = await service.async_respond(third, game["id"], "join")
+    # Everyone joined: it starts without the host.
+    assert game["status"] == "active"
+    assert game["state"]["secret"] is None
+    host_view = await service.async_get(admin, game["id"])
+    assert host_view["state"]["secret"] == "The garden gnome"
+    assert admin not in game["turn"]
+    asker = game["turn"][0]
+    game = await service.async_move(asker, game["id"], {"ask": "Is it in the garden?"})
+    assert game["turn"] == [admin]
+    game = await service.async_move(admin, game["id"], {"answer": "correct"})
+    assert game["status"] == "finished"
+    assert game["winner"] == asker
+
+
+async def test_group_game_in_direct_chat(
+    hass: HomeAssistant, setup_chat, hass_admin_user: MockUser, hass_read_only_user: MockUser
+) -> None:
+    """In a direct chat a group game starts as soon as the other one joins."""
+    service = get_data(hass).games
+    conversation_id = await _direct(hass, hass_admin_user, hass_read_only_user)
+    game = await service.async_create(
+        hass_admin_user.id, conversation_id, "wordguess", {"lang": "en"}, {"word": "Garden gnome"}
+    )
+    game = await service.async_respond(hass_read_only_user.id, game["id"], "join")
+    assert game["status"] == "active"
+    assert game["turn"] == [hass_read_only_user.id]
+    assert "word" not in game["state"]
+    assert game["state"]["pattern"][6] == " "
+
+
+async def test_group_game_in_family_wall(
+    hass: HomeAssistant, setup_chat, hass_admin_user: MockUser, hass_read_only_user: MockUser
+) -> None:
+    service = get_data(hass).games
+    game = await service.async_create(hass_admin_user.id, WALL_CONVERSATION_ID, "dice", None)
+    game = await service.async_respond(hass_read_only_user.id, game["id"], "join")
+    assert game["status"] == "active"
+    seat = game["turn"][0]
+    game = await service.async_move(seat, game["id"], {"roll": True})
+    assert all(1 <= d <= 6 for d in game["state"]["dice"])

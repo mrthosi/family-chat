@@ -32,7 +32,7 @@
           "dismiss_after_reply": "When off, the notification stays open so you can reply again (useful on a watch).",
           "share_location": "Shows each person's zone in the chat header and stores the sender's zone and GPS position with every message. Everyone can change this for themselves in the chat settings.",
           "urgent_senders": "Urgent messages break through mute and do-not-disturb on the recipients' phones. Leave empty to allow administrators only. At most one urgent message per conversation every 5 minutes.",
-          "games": "Two-player games in direct chats. Untick all to turn games off completely: their code is then not loaded and nothing about games appears in the app."
+          "games": "Two-player games in direct chats and group games (quiz, word guess, dice poker, Who am I?) in any chat. Untick all to turn games off completely: their code is then not loaded and nothing about games appears in the app. Games added in later versions are switched on until you untick them."
         }
       }
     }
@@ -89,7 +89,11 @@
         "battleship": "Battleship",
         "dots": "Dots and boxes",
         "chess": "Chess",
-        "rps": "Rock, paper, scissors"
+        "rps": "Rock, paper, scissors",
+        "quiz": "Quiz",
+        "wordguess": "Word guess",
+        "dice": "Dice poker",
+        "whoami": "Who am I?"
       }
     }
   }

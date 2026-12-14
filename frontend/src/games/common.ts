@@ -1,4 +1,4 @@
-import { LitElement, css } from "lit";
+import { LitElement, css, html, type TemplateResult } from "lit";
 import type { GameTranslate } from "./strings";
 
 /**
@@ -30,6 +30,19 @@ export class BoardElement extends LitElement {
   /** Display name of a seat ("You" for me). */
   protected seatName(seat: number): string {
     return seat === this.seat ? this.t("you") : this.nameOf(this.players[seat] ?? "");
+  }
+
+  /** Players by score, best first; those who left are marked. */
+  protected scoreboard(scores: number[], left: number[] = [], seats?: number[]): TemplateResult {
+    const order = (seats ?? scores.map((_, seat) => seat)).slice().sort((a, b) => scores[b] - scores[a]);
+    return html`<ol class="scoreboard">
+      ${order.map(
+        (seat) => html`<li class="${seat === this.seat ? "me" : ""} ${left.includes(seat) ? "gone" : ""}">
+          <span class="name">${this.seatName(seat)}${left.includes(seat) ? ` (${this.t("left")})` : ""}</span>
+          <b>${this.t("points", { n: scores[seat] })}</b>
+        </li>`,
+      )}
+    </ol>`;
   }
 
   protected move(move: Record<string, unknown>): void {
@@ -98,6 +111,55 @@ export const boardStyles = css`
   .btn.primary {
     background: var(--fc-accent);
     color: #fff;
+  }
+  .scoreboard {
+    list-style: none;
+    padding: 0;
+    margin: 16px auto 0;
+    max-width: 420px;
+  }
+  .scoreboard li {
+    display: flex;
+    gap: 8px;
+    padding: 7px 4px;
+    border-bottom: 1px solid var(--fc-divider);
+    font-size: 15px;
+  }
+  .scoreboard .name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .scoreboard .me .name {
+    font-weight: 600;
+  }
+  .scoreboard .gone {
+    color: var(--fc-muted);
+  }
+  .panel {
+    max-width: 520px;
+    margin: 0 auto;
+  }
+  .card {
+    background: var(--fc-surface);
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin: 10px 0;
+  }
+  .muted {
+    color: var(--fc-muted);
+  }
+  input[type="text"] {
+    width: 100%;
+    min-width: 0;
+    padding: 10px 12px;
+    font: inherit;
+    border-radius: 10px;
+    border: 1px solid var(--fc-divider);
+    background: var(--fc-surface);
+    color: var(--fc-text);
   }
   .note {
     text-align: center;

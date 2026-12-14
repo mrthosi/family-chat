@@ -14,6 +14,7 @@ from .const import (
     CONF_DISMISS_AFTER_REPLY,
     CONF_EXCLUDED_USERS,
     CONF_GAMES,
+    CONF_GAMES_OFFERED,
     CONF_MAX_UPLOAD_MB,
     CONF_NOTIFY_SCRIPT,
     CONF_RETENTION_DAYS,
@@ -30,7 +31,7 @@ from .const import (
     DOMAIN,
     NAME,
 )
-from .games import GAMES
+from .games import GAMES, enabled_games
 
 
 class FamilyChatConfigFlow(ConfigFlow, domain=DOMAIN):
@@ -59,7 +60,7 @@ class FamilyChatOptionsFlow(OptionsFlow):
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Show the options form."""
         if user_input is not None:
-            return self.async_create_entry(data=user_input)
+            return self.async_create_entry(data={**user_input, CONF_GAMES_OFFERED: list(GAMES)})
 
         users = await self.hass.auth.async_get_users()
         user_options = [
@@ -97,7 +98,8 @@ class FamilyChatOptionsFlow(OptionsFlow):
                     selector.SelectSelectorConfig(options=user_options, multiple=True)
                 ),
                 vol.Optional(
-                    CONF_GAMES, default=options.get(CONF_GAMES, list(GAMES))
+                    CONF_GAMES,
+                    default=enabled_games(options.get(CONF_GAMES), options.get(CONF_GAMES_OFFERED)),
                 ): selector.SelectSelector(
                     selector.SelectSelectorConfig(
                         options=list(GAMES),

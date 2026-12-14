@@ -12,6 +12,10 @@ const BOARDS: Record<string, () => Promise<unknown>> = {
   dots: () => import("./dots"),
   chess: () => import("./chess"),
   rps: () => import("./rps"),
+  quiz: () => import("./quiz"),
+  wordguess: () => import("./wordguess"),
+  dice: () => import("./dice"),
+  whoami: () => import("./whoami"),
 };
 
 const BACK = "M20,11V13H8L13.5,18.5L12.08,19.92L4.16,12L12.08,4.08L13.5,5.5L8,11H20Z";
@@ -68,7 +72,9 @@ export class FamilyChatGame extends LitElement {
         return reason && !reason.startsWith("reason_") ? `${result} · ${reason}` : result;
       }
       default:
-        return g.turn.includes(this.me) ? t("your_turn") : t("their_turn", { name: this.nameOf(g.turn[0] ?? other) });
+        if (g.turn.includes(this.me)) return t("your_turn");
+        if (g.turn.length > 1) return t("waiting_for", { names: g.turn.map((u) => this.nameOf(u)).join(", ") });
+        return t("their_turn", { name: this.nameOf(g.turn[0] ?? other) });
     }
   }
 
@@ -99,6 +105,30 @@ export class FamilyChatGame extends LitElement {
       } else {
         draw = html`<button class="btn" @click=${() => this._emit("draw_offer")}>${t("offer_draw")}</button>`;
       }
+    }
+    if (g.lobby) {
+      // Group games: the host may stop waiting for someone; anyone may quit.
+      const skip =
+        g.seat === 0 && g.turn.length && !g.turn.includes(this.me)
+          ? html`<button
+              class="btn"
+              @click=${() => {
+                const names = g.turn.map((u) => this.nameOf(u)).join(", ");
+                if (window.confirm(t("confirm_skip", { names }))) this._emit("move", { skip: true });
+              }}
+            >
+              ${t("skip")}
+            </button>`
+          : nothing;
+      return html`${skip}
+        <button
+          class="btn danger"
+          @click=${() => {
+            if (window.confirm(t("confirm_quit"))) this._emit("resign");
+          }}
+        >
+          ${t("quit")}
+        </button>`;
     }
     return html`${draw}
       <button
