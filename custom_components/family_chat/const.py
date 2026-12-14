@@ -68,6 +68,15 @@ DELIVERIES: Final = (DELIVERY_NORMAL, DELIVERY_SILENT, DELIVERY_URGENT)
 # One urgent message per sender and conversation in this many seconds.
 URGENT_COOLDOWN_SECONDS: Final = 300
 
+# Nudges: a vibration that asks one person for attention, without text.
+# One nudge per sender and recipient in this many seconds (automations: no limit).
+NUDGE_COOLDOWN_SECONDS: Final = 60
+# Notification type passed to the notification script; it becomes the Android
+# notification channel, whose vibration is fixed when the channel is created.
+NUDGE_NOTIFICATION_TYPE: Final = "nudge"
+# Android vibrationPattern: pause, buzz, pause, buzz... in milliseconds.
+NUDGE_VIBRATION: Final = "0, 500, 200, 500, 200, 500"
+
 # Limits
 MAX_TEXT_LENGTH: Final = 8000
 MAX_SEARCH_LENGTH: Final = 200
@@ -86,6 +95,8 @@ EDIT_WINDOW_SECONDS: Final = 15 * 60
 NOTIFICATION_ACTION_REPLY: Final = "FAMILY_CHAT_REPLY_"
 NOTIFICATION_ACTION_READ: Final = "FAMILY_CHAT_READ_"
 NOTIFICATION_ACTION_SHARE: Final = "FAMILY_CHAT_SHARE_"
+# "Here I am" on a nudge: FAMILY_CHAT_NUDGE_OK_<conversation id>_<message id>
+NOTIFICATION_ACTION_NUDGE_ACK: Final = "FAMILY_CHAT_NUDGE_OK_"
 # Fired by the companion apps when something is shared to Home Assistant.
 EVENT_MOBILE_APP_SHARE: Final = "mobile_app.share"
 # Shared content waits this long for the user to pick a conversation.
@@ -108,3 +119,4 @@ EVENT_READ: Final = "family_chat_read"
 SIGNAL_UNREAD_CHANGED: Final = "family_chat_unread_changed"
 
 SERVICE_SEND_MESSAGE: Final = "send_message"
+SERVICE_NUDGE: Final = "nudge"

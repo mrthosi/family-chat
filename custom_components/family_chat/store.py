@@ -706,6 +706,16 @@ class ChatStore:
             ).fetchone()
         return int(row["m"] or 0)
 
+    def has_nudge_ack(self, conversation_id: str, nudge_id: int) -> bool:
+        """Return True if a nudge was already answered with "here I am"."""
+        with self._lock:
+            row = self._db.execute(
+                "SELECT 1 FROM messages WHERE conversation_id = ? AND id > ? AND deleted_at IS NULL"
+                " AND json_extract(extra, '$.nudge_ack.of') = ? LIMIT 1",
+                (conversation_id, nudge_id, nudge_id),
+            ).fetchone()
+        return row is not None
+
     def unread_counts(self, user_id: str) -> dict[str, int]:
         """Return unread message counts per conversation for a user.
 

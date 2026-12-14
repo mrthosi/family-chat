@@ -530,6 +530,66 @@ export const layoutStyles = css`
     padding: 3px 10px;
     border-radius: 10px;
   }
+  .event-line {
+    text-align: center;
+    margin: 8px 0;
+  }
+  .event-line span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: var(--fc-muted);
+    background: var(--fc-surface);
+    padding: 3px 10px;
+    border-radius: 12px;
+  }
+  .event-line.flash span {
+    animation: fc-flash 1.8s ease-out;
+  }
+  .event-btn {
+    font: inherit;
+    font-size: 13px;
+    color: var(--fc-accent);
+    background: none;
+    border: 1px solid currentColor;
+    border-radius: 10px;
+    padding: 1px 8px;
+    cursor: pointer;
+  }
+  .nudge-btn {
+    font-size: 20px;
+    line-height: 1;
+  }
+  .option .nudge-btn {
+    margin-left: auto;
+  }
+  @keyframes fc-nudge {
+    0%,
+    100% {
+      transform: translateX(0);
+    }
+    10%,
+    30%,
+    50%,
+    70% {
+      transform: translateX(-10px) rotate(-1deg);
+    }
+    20%,
+    40%,
+    60%,
+    80% {
+      transform: translateX(10px) rotate(1deg);
+    }
+  }
+  :host([nudged]) .app {
+    animation: fc-nudge 0.8s ease-in-out 2;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :host([nudged]) .app {
+      animation: none;
+    }
+  }
   .msg {
     display: flex;
     align-items: flex-end;

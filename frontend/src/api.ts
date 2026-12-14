@@ -88,6 +88,14 @@ export class ChatApi {
     });
   }
 
+  nudge(conversationId: string, userId: string): Promise<Message> {
+    return this.call("nudge", { conversation_id: conversationId, user_id: userId });
+  }
+
+  nudgeAck(conversationId: string, messageId: number): Promise<Message | null> {
+    return this.call("nudge/ack", { conversation_id: conversationId, message_id: messageId });
+  }
+
   sendShare(shareId: string, conversationId: string, text: string): Promise<Message> {
     return this.call("shares/send", { share_id: shareId, conversation_id: conversationId, text });
   }

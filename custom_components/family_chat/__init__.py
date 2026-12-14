@@ -50,6 +50,7 @@ from .const import (
     PANEL_FILENAME,
     PANEL_ICON,
     PANEL_URL_PATH,
+    SERVICE_NUDGE,
     SERVICE_SEND_MESSAGE,
     STATIC_URL,
     WALL_CONVERSATION_ID,
@@ -76,6 +77,8 @@ SEND_MESSAGE_SCHEMA = vol.Schema(
         vol.Optional("delivery", default=DELIVERY_NORMAL): vol.In(DELIVERIES),
     }
 )
+
+NUDGE_SCHEMA = vol.Schema({vol.Required("to"): vol.All(cv.ensure_list, [cv.string])})
 
 # Views and commands can only be registered once per Home Assistant run.
 _GLOBALS_REGISTERED = "family_chat_globals_registered"
@@ -213,6 +216,8 @@ async def _async_register_panel(hass: HomeAssistant) -> None:
 
 
 def _register_services(hass: HomeAssistant) -> None:
+    if not hass.services.has_service(DOMAIN, SERVICE_NUDGE):
+        _register_nudge_service(hass)
     if hass.services.has_service(DOMAIN, SERVICE_SEND_MESSAGE):
         return
 
@@ -268,6 +273,44 @@ def _register_services(hass: HomeAssistant) -> None:
     )
 
 
+def _register_nudge_service(hass: HomeAssistant) -> None:
+    async def nudge(call: ServiceCall) -> ServiceResponse:
+        """Nudge people from an automation or script.
+
+        Called by a chat participant the nudge comes from that person in
+        their direct chat (with the usual one-per-minute limit); otherwise it
+        comes from the virtual "Home" sender, without a limit.
+        """
+        data: FamilyChatData | None = hass.data.get(DOMAIN)
+        if data is None:
+            raise HomeAssistantError("Family Chat is not loaded")
+        manager = data.manager
+        caller = call.context.user_id
+        as_user = caller if caller and manager.is_participant(caller) else None
+        user_ids = []
+        for recipient in call.data["to"]:
+            user_id = _resolve_user(manager, recipient)
+            if user_id is None:
+                raise ServiceValidationError(f"Unknown recipient: {recipient}")
+            user_ids.append(user_id)
+        sent = []
+        try:
+            for user_id in dict.fromkeys(user_ids):
+                if as_user and as_user != user_id:
+                    conversation = await manager.async_open_direct(as_user, user_id)
+                    message = await manager.async_nudge(as_user, conversation["id"], user_id)
+                else:
+                    message = await manager.async_system_nudge(user_id)
+                sent.append({"conversation_id": message["conversation_id"], "message_id": message["id"]})
+        except ChatError as err:
+            raise ServiceValidationError(str(err)) from err
+        return {"messages": sent}
+
+    hass.services.async_register(
+        DOMAIN, SERVICE_NUDGE, nudge, schema=NUDGE_SCHEMA, supports_response=SupportsResponse.OPTIONAL
+    )
+
+
 def _resolve_user(manager: ChatManager, recipient: str) -> str | None:
     """Accept a person entity id, a user id or a display name."""
     recipient = recipient.strip()
@@ -300,4 +343,5 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         await hass.async_add_executor_job(data.manager.store.close)
     frontend.async_remove_panel(hass, PANEL_URL_PATH, warn_if_unknown=False)
     hass.services.async_remove(DOMAIN, SERVICE_SEND_MESSAGE)
+    hass.services.async_remove(DOMAIN, SERVICE_NUDGE)
     return True

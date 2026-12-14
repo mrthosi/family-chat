@@ -71,6 +71,16 @@
           "description": "normal, silent (no sound) or urgent (breaks through mute and do-not-disturb)."
         }
       }
+    },
+    "nudge": {
+      "name": "Nudge",
+      "description": "Make a person's phone vibrate to get their attention (no text).",
+      "fields": {
+        "to": {
+          "name": "To",
+          "description": "People to nudge."
+        }
+      }
     }
   },
   "selector": {

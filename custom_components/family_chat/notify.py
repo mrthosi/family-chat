@@ -24,13 +24,17 @@ from .const import (
     KIND_DIRECT,
     KIND_SYSTEM,
     KIND_WALL,
+    NOTIFICATION_ACTION_NUDGE_ACK,
     NOTIFICATION_ACTION_READ,
     NOTIFICATION_ACTION_REPLY,
     NOTIFICATION_ACTION_SHARE,
     NOTIFICATION_BURST_SECONDS,
     NOTIFICATION_TAG_PREFIX,
+    NUDGE_NOTIFICATION_TYPE,
+    NUDGE_VIBRATION,
     PANEL_URL_PATH,
     PUSH_IMAGE_TTL_SECONDS,
+    SYSTEM_SENDER_ID,
     URL_PUSH_IMAGE,
 )
 from .games import game_name
@@ -56,6 +60,8 @@ STRINGS: dict[str, dict[str, str]] = {
         "other_chat": "Other chat…",
         "game_invite": "🎲 {game}: let's play!",
         "game_join": "🎲 {game}: who's in? Tap to join",
+        "nudge": "👋 nudged you",
+        "nudge_ack": "👍 Here I am",
     },
     "hu": {
         "photo": "📷 Fénykép",
@@ -68,6 +74,8 @@ STRINGS: dict[str, dict[str, str]] = {
         "other_chat": "Másik chat…",
         "game_invite": "🎲 {game}: játsszunk!",
         "game_join": "🎲 {game}: ki játszik? Csatlakozz!",
+        "nudge": "👋 megbökött",
+        "nudge_ack": "👍 Itt vagyok",
     },
 }
 
@@ -85,6 +93,16 @@ def recipient_name(person_entity_id: str) -> str:
 def delivery_of(message: dict[str, Any]) -> str:
     """Return how a message should be announced."""
     return str((message.get("extra") or {}).get("delivery") or DELIVERY_NORMAL)
+
+
+def nudge_of(message: dict[str, Any]) -> dict[str, Any] | None:
+    """Return the nudge data of a message ({"to": user id}), if it is a nudge."""
+    return (message.get("extra") or {}).get("nudge")
+
+
+def nudge_ack_of(message: dict[str, Any]) -> dict[str, Any] | None:
+    """Return {"of": nudge id, "to": nudger} if the message answers a nudge."""
+    return (message.get("extra") or {}).get("nudge_ack")
 
 
 def shared_text(data: dict[str, Any]) -> str:
@@ -206,7 +224,12 @@ class Notifier:
         language = await self.manager.async_language_for(recipient_id)
         strings = strings_for(language)
         text = message["text"] or describe_attachments(message["attachments"], strings)
-        if game := (message.get("extra") or {}).get("game"):
+        nudge = nudge_of(message)
+        if nudge:
+            return self._nudge_payload(conversation, message, recipient_id, strings)
+        if nudge_ack_of(message):
+            text = strings["nudge_ack"]
+        elif game := (message.get("extra") or {}).get("game"):
             key = "game_join" if game.get("lobby") else "game_invite"
             text = strings[key].format(game=game_name(game["type"], language))
         elif message["text"] and message["attachments"]:
@@ -248,25 +271,64 @@ class Notifier:
             payload["alert_once"] = False
         return payload
 
-    async def async_on_message(self, conversation: Conversation, message: dict[str, Any]) -> None:
-        """Notify every member who is not the sender, not muted and not looking.
+    def _nudge_payload(
+        self, conversation: Conversation, message: dict[str, Any], recipient_id: str, strings: dict[str, str]
+    ) -> dict[str, Any]:
+        """Return the script data of a nudge: its own channel, vibration and tag."""
+        participant = self.manager.participants[recipient_id]
+        payload: dict[str, Any] = {
+            "message": f"{self._title(conversation, message['sender_id'], strings)}: {strings['nudge']}",
+            "notification_type": NUDGE_NOTIFICATION_TYPE,
+            "to": [recipient_name(participant.person_entity_id)],
+            "speaker": False,
+            "url": f"/{PANEL_URL_PATH}/{conversation.id}",
+            # Every nudge is a notification of its own, never merged or quiet.
+            "tag": f"{NOTIFICATION_TAG_PREFIX}nudge_{message['id']}",
+            "alert_once": False,
+            "vibration": NUDGE_VIBRATION,
+        }
+        if message["sender_id"] != SYSTEM_SENDER_ID:
+            payload["notification_actions"] = [
+                {
+                    "action": f"{NOTIFICATION_ACTION_NUDGE_ACK}{conversation.id}_{message['id']}",
+                    "title": strings["nudge_ack"],
+                }
+            ]
+        return payload
 
-        Urgent messages also reach members who muted the conversation.
+    def _recipients(self, conversation: Conversation, message: dict[str, Any]) -> list[str]:
+        """Return who should get a notification for a message.
+
+        A nudge goes to its one recipient, even when the conversation is muted
+        or open (the vibration is the point). "Here I am" goes to the nudger.
+        Other messages go to every member who is not the sender, not muted and
+        not looking; urgent ones also to members who muted the conversation.
         """
+        if nudge := nudge_of(message):
+            member = conversation.member(str(nudge.get("to")))
+            return [member.user_id] if member is not None and member.active else []
+        only: str | None = None
+        if ack := nudge_ack_of(message):
+            only = str(ack.get("to"))
+        urgent = delivery_of(message) == DELIVERY_URGENT
+        return [
+            member.user_id
+            for member in conversation.members.values()
+            if member.active
+            and (only is None or member.user_id == only)
+            and not (member.muted and not urgent)
+            and member.user_id != message["sender_id"]
+            and not self.manager.is_viewing(member.user_id, conversation.id)
+        ]
+
+    async def async_on_message(self, conversation: Conversation, message: dict[str, Any]) -> None:
+        """Send a notification to everyone who should get one."""
         script = self._script
         if script is None or not self.hass.services.has_service(*script):
             _LOGGER.debug("Notification script %s is not available", self.script_entity_id)
             return
-        urgent = delivery_of(message) == DELIVERY_URGENT
-        for member in conversation.members.values():
-            if (
-                not member.active
-                or (member.muted and not urgent)
-                or member.user_id == message["sender_id"]
-                or self.manager.is_viewing(member.user_id, conversation.id)
-            ):
-                continue
-            payload = await self.build_payload(conversation, message, member.user_id)
+        for user_id in self._recipients(conversation, message):
+            payload = await self.build_payload(conversation, message, user_id)
             if payload is None:
                 continue
             await self._call(script, payload)
@@ -436,15 +498,26 @@ class Notifier:
         )
 
     async def _async_on_action(self, event: Event) -> None:
-        """Handle the Reply, Mark as read and share buttons."""
+        """Handle the Reply, Mark as read, share and "Here I am" buttons."""
         action = str(event.data.get("action", ""))
         user_id = event.context.user_id
         if not user_id or not action.startswith(
-            (NOTIFICATION_ACTION_REPLY, NOTIFICATION_ACTION_READ, NOTIFICATION_ACTION_SHARE)
+            (
+                NOTIFICATION_ACTION_REPLY,
+                NOTIFICATION_ACTION_READ,
+                NOTIFICATION_ACTION_SHARE,
+                NOTIFICATION_ACTION_NUDGE_ACK,
+            )
         ):
             return
         try:
-            if action.startswith(NOTIFICATION_ACTION_SHARE):
+            if action.startswith(NOTIFICATION_ACTION_NUDGE_ACK):
+                conversation_id, _, message_id = action.removeprefix(
+                    NOTIFICATION_ACTION_NUDGE_ACK
+                ).rpartition("_")
+                if message_id.isdigit():
+                    await self.manager.async_nudge_ack(user_id, conversation_id, int(message_id))
+            elif action.startswith(NOTIFICATION_ACTION_SHARE):
                 share_id, _, conversation_id = action.removeprefix(NOTIFICATION_ACTION_SHARE).partition("_")
                 await self.manager.async_send_share(user_id, share_id, conversation_id)
             elif action.startswith(NOTIFICATION_ACTION_REPLY):

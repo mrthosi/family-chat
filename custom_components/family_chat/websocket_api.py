@@ -108,6 +108,8 @@ def async_register_commands(hass: HomeAssistant) -> None:
         ws_send_share,
         ws_dismiss_share,
         ws_send_message,
+        ws_nudge,
+        ws_nudge_ack,
         ws_react,
         ws_edit_message,
         ws_delete_message,
@@ -329,6 +331,38 @@ async def ws_send_message(hass, connection, msg, data: FamilyChatData) -> None:
         msg["delivery"],
     )
     connection.send_result(msg["id"], sign_attachments(hass, connection, message))
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "family_chat/nudge",
+        vol.Required("conversation_id"): str,
+        vol.Required("user_id"): str,
+    }
+)
+@websocket_api.async_response
+@_chat_command
+async def ws_nudge(hass, connection, msg, data: FamilyChatData) -> None:
+    """Nudge a member of a conversation (a vibration on their phone)."""
+    message = await data.manager.async_nudge(connection.user.id, msg["conversation_id"], msg["user_id"])
+    connection.send_result(msg["id"], message)
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "family_chat/nudge/ack",
+        vol.Required("conversation_id"): str,
+        vol.Required("message_id"): vol.Coerce(int),
+    }
+)
+@websocket_api.async_response
+@_chat_command
+async def ws_nudge_ack(hass, connection, msg, data: FamilyChatData) -> None:
+    """Answer a nudge with "here I am"."""
+    message = await data.manager.async_nudge_ack(
+        connection.user.id, msg["conversation_id"], msg["message_id"]
+    )
+    connection.send_result(msg["id"], message)
 
 
 @websocket_api.websocket_command(

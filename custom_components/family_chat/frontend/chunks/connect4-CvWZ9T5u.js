@@ -1,5 +1,5 @@
-import { b as i, a as p } from "./panel-C4bv791X.js";
-import { B as c, b } from "./common-R6I1iI_w.js";
+import { b as i, a as p } from "./panel-C5xgrY9D.js";
+import { B as c, b } from "./common-Dd2cvgnu.js";
 const e = class e extends c {
   render() {
     const d = this.state.board, n = new Set((this.state.line ?? []).map((s) => s.join(","))), o = this.state.last?.join(",");
