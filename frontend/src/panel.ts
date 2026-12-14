@@ -2849,6 +2849,15 @@ export class FamilyChatPanel extends LitElement {
       >
         ${icon("bellOff")} ${muted ? this._t("unmute") : this._t("mute")}
       </button>
+      <button
+        class="option"
+        @click=${async () => {
+          const ok = await copyText(conversation.id);
+          this._showToast(ok ? this._t("copied") : this._t("error"));
+        }}
+      >
+        ${icon("copy")} ${this._t("copy_chat_id")}
+      </button>
       <button class="option" @click=${() => this._clearHistory(conversation, false)}>
         ${icon("broom")} ${this._t("clear_for_me")}
       </button>
