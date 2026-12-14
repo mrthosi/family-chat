@@ -78,6 +78,8 @@ PLATFORMS: list[Platform] = [Platform.BINARY_SENSOR, Platform.SENSOR]
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
 MAX_SERVICE_IMAGES = 4
+# Entities whose current picture can be attached with the ``entity`` field.
+PICTURE_DOMAINS = ("image", "media_player", "camera")
 
 # A message needs text, an image or a camera; checked in the handler.
 SEND_MESSAGE_SCHEMA = vol.Schema(
@@ -87,6 +89,7 @@ SEND_MESSAGE_SCHEMA = vol.Schema(
         vol.Optional("message"): vol.Any(None, cv.string),
         vol.Optional("image"): vol.All(cv.ensure_list, [cv.string]),
         vol.Optional("camera"): cv.entity_ids,
+        vol.Optional("entity"): vol.All(cv.entity_ids, [cv.entity_domain(PICTURE_DOMAINS)]),
         vol.Optional("delivery", default=DELIVERY_NORMAL): vol.In(DELIVERIES),
     }
 )
@@ -271,7 +274,12 @@ def _register_services(hass: HomeAssistant) -> None:
         as_user = caller if caller and manager.is_participant(caller) else None
         text = (call.data.get("message") or "").strip()
         delivery = call.data.get("delivery", DELIVERY_NORMAL)
-        images = await _service_images(hass, data, call.data.get("image", []), call.data.get("camera", []))
+        images = await _service_images(
+            hass,
+            data,
+            call.data.get("image", []),
+            call.data.get("camera", []) + call.data.get("entity", []),
+        )
         if not text and not images:
             raise ServiceValidationError("Give a message, an image or a camera")
         targets: list[str] = []
@@ -325,31 +333,57 @@ type ServiceImage = tuple[bytes, str, str, int | None, int | None]
 
 
 async def _service_images(
-    hass: HomeAssistant, data: FamilyChatData, paths: list[str], cameras: list[str]
+    hass: HomeAssistant, data: FamilyChatData, paths: list[str], entities: list[str]
 ) -> list[ServiceImage]:
-    """Load the images of a send_message call: files first, then camera snapshots.
+    """Load the images of a send_message call: files first, then entity pictures.
 
     Returns (content, mime, filename, width, height) for each image.
     """
-    if len(paths) + len(cameras) > MAX_SERVICE_IMAGES:
+    if len(paths) + len(entities) > MAX_SERVICE_IMAGES:
         raise ServiceValidationError(f"At most {MAX_SERVICE_IMAGES} images per message")
     images: list[ServiceImage] = []
     for path in paths:
         content = await hass.async_add_executor_job(_read_image_file, hass, path, data.max_upload_bytes)
         name = clean_filename(os.path.basename(path))
         images.append(_checked_image(content, name, path, data.max_upload_bytes))
-    if cameras:
-        from homeassistant.components import camera  # Loaded only when a camera is used.
-
-        stamp = dt_util.now().strftime("%Y%m%d_%H%M%S")
-        for entity_id in cameras:
-            try:
-                snapshot = await camera.async_get_image(hass, entity_id)
-            except HomeAssistantError as err:
-                raise HomeAssistantError(f"Could not get a snapshot from {entity_id}: {err}") from err
-            name = f"{entity_id.split('.', 1)[1]}_{stamp}.jpg"
-            images.append(_checked_image(snapshot.content, name, entity_id, data.max_upload_bytes))
+    stamp = dt_util.now().strftime("%Y%m%d_%H%M%S")
+    for entity_id in entities:
+        content = await _entity_picture(hass, entity_id)
+        name = f"{entity_id.split('.', 1)[1]}_{stamp}.jpg"
+        images.append(_checked_image(content, name, entity_id, data.max_upload_bytes))
     return images
+
+
+async def _entity_picture(hass: HomeAssistant, entity_id: str) -> bytes:
+    """Return the current picture of a camera, image or media player entity.
+
+    The picture is taken straight from the entity, the same way its proxy URL
+    (entity_picture) serves it. A camera gives a fresh snapshot, a media
+    player its album art.
+    """
+    domain = entity_id.split(".", 1)[0]
+    try:
+        # Components are imported only when used.
+        if domain == "camera":
+            from homeassistant.components import camera
+
+            return (await camera.async_get_image(hass, entity_id)).content
+        if domain == "image":
+            from homeassistant.components import image
+
+            return (await image.async_get_image(hass, entity_id)).content
+        from homeassistant.components.media_player import DATA_COMPONENT
+
+        component = hass.data.get(DATA_COMPONENT)
+        player = component.get_entity(entity_id) if component is not None else None
+        if player is None:
+            raise HomeAssistantError("entity not found")
+        content, _ = await player.async_get_media_image()
+        if not content:
+            raise HomeAssistantError("nothing is playing with a picture")
+        return content
+    except HomeAssistantError as err:
+        raise HomeAssistantError(f"Could not get a picture from {entity_id}: {err}") from err
 
 
 def _read_image_file(hass: HomeAssistant, path: str, limit: int) -> bytes:

@@ -1,7 +1,7 @@
 {
   "domain": "family_chat",
   "name": "Family Chat",
-  "after_dependencies": ["camera", "mobile_app", "script"],
+  "after_dependencies": ["camera", "image", "media_player", "mobile_app", "script"],
   "codeowners": ["@mrthosi"],
   "config_flow": true,
   "dependencies": ["frontend", "http", "panel_custom", "person", "websocket_api"],

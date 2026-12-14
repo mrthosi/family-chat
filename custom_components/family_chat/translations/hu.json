@@ -76,6 +76,10 @@
           "name": "Kamerakép",
           "description": "Kamerák, amelyekről pillanatkép készül és az üzenethez csatolódik."
         },
+        "entity": {
+          "name": "Entitás képe",
+          "description": "Image vagy média lejátszó entitások (pl. albumborító), amelyek aktuális képe csatolódik."
+        },
         "image": {
           "name": "Képfájl",
           "description": "Csatolandó képfájl elérési útja (JPEG, PNG, WebP vagy GIF), például egy camera.snapshot által mentett kép. A mappájának szerepelnie kell az allowlist_external_dirs listában."

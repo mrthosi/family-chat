@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import io
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import AsyncMock, MagicMock, patch
 
 from homeassistant.components.camera import Image
 from homeassistant.core import HomeAssistant, ServiceCall
@@ -12,6 +12,7 @@ from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from PIL import Image as PILImage
 import pytest
 from pytest_homeassistant_custom_component.common import MockUser
+import voluptuous as vol
 
 from custom_components.family_chat.const import DOMAIN, WALL_CONVERSATION_ID
 from custom_components.family_chat.media import sniff_image
@@ -144,3 +145,50 @@ async def test_camera_failure(hass: HomeAssistant, setup_chat) -> None:
         await hass.services.async_call(
             DOMAIN, "send_message", {"message": "x", "camera": "camera.front_door"}, blocking=True
         )
+
+
+async def test_entity_pictures(hass: HomeAssistant, setup_chat, hass_admin_user: MockUser) -> None:
+    """Pictures of image entities and media players (album art) can be attached."""
+    from homeassistant.components.media_player import DATA_COMPONENT
+
+    player = MagicMock()
+    player.async_get_media_image = AsyncMock(return_value=(_image("PNG", (300, 300)), "image/png"))
+    component = MagicMock()
+    component.get_entity.side_effect = lambda entity_id: (
+        player if entity_id == "media_player.living_room" else None
+    )
+    hass.data[DATA_COMPONENT] = component
+    with patch(
+        "homeassistant.components.image.async_get_image",
+        return_value=Image("image/webp", _image("WEBP", (200, 100))),
+    ):
+        response = await hass.services.async_call(
+            DOMAIN,
+            "send_message",
+            {
+                "message": "Now playing",
+                "entity": ["image.weather_map", "media_player.living_room"],
+            },
+            blocking=True,
+            return_response=True,
+        )
+    manager = get_data(hass).manager
+    sent = response["messages"][0]
+    messages = await manager.async_list_messages(hass_admin_user.id, sent["conversation_id"])
+    message = next(m for m in messages if m["id"] == sent["message_id"])
+    found = [(a["mime"], a["filename"], a["width"]) for a in message["attachments"]]
+    assert found[0][0] == "image/webp" and found[0][1].startswith("weather_map_") and found[0][2] == 200
+    assert found[1][0] == "image/png" and found[1][1].endswith(".png") and found[1][2] == 300
+
+    # Nothing playing: the action fails and sends nothing.
+    player.async_get_media_image = AsyncMock(return_value=(None, None))
+    with pytest.raises(HomeAssistantError, match=r"media_player\.living_room"):
+        await hass.services.async_call(
+            DOMAIN, "send_message", {"entity": "media_player.living_room"}, blocking=True
+        )
+
+
+async def test_entity_domain_checked(hass: HomeAssistant, setup_chat) -> None:
+    """Only entities that have a picture are accepted."""
+    with pytest.raises(vol.Invalid):
+        await hass.services.async_call(DOMAIN, "send_message", {"entity": "light.kitchen"}, blocking=True)

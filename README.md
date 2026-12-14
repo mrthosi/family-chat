@@ -83,7 +83,7 @@ their phone.
 - `sensor.family_chat_<person>_unread_messages` (count) and
   `binary_sensor.family_chat_<person>_has_unread_messages` (on/off) for every
   participant
-- `family_chat.send_message` action (text, camera snapshots, image files) and
+- `family_chat.send_message` action (text, camera snapshots, entity pictures, image files) and
   `family_chat_*` events for automations
 
 ## Installation (HACS)

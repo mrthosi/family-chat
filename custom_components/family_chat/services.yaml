@@ -20,6 +20,15 @@ send_message:
         entity:
           domain: camera
           multiple: true
+    entity:
+      example: "media_player.living_room"
+      selector:
+        entity:
+          domain:
+            - image
+            - media_player
+            - camera
+          multiple: true
     image:
       example: "/config/www/snapshots/front_door.jpg"
       selector:
