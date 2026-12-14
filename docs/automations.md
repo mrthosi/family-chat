@@ -43,9 +43,11 @@ wall posts go on the family wall.
 
 With several recipients **each person gets a message of their own** (their
 Home chat from an automation, the direct chat with the caller otherwise); no
-group is created. To write into a group, use `conversation_id`. You can find a
-chat's id at the end of its address in the browser
-(`/family-chat/<conversation_id>`); the family wall is `wall`.
+group is created. To write into a group, use `conversation_id`. To get a
+chat's id, open the chat, tap its name in the header and choose *Copy chat ID
+(for automations)*. It is also at the end of the chat's address in a browser
+(`/family-chat/<conversation_id>`) and in the `family_chat_message_received`
+event. The family wall is simply `wall`.
 
 The action returns where the messages went:
 
