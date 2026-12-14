@@ -1,32 +1,32 @@
-import { b as i, a as d } from "./panel-COchnRSM.js";
-import { B as f, b as x } from "./common-BAOZrRoa.js";
-const a = { rock: "✊", paper: "✋", scissors: "✌️" }, y = ["rock", "paper", "scissors"], c = class c extends f {
+import { b as i, a as m } from "./panel-Ce12NWPE.js";
+import { B as x, b as f } from "./common-C-iyAlp8.js";
+const a = { rock: "✊", paper: "✋", scissors: "✌️" }, g = ["rock", "paper", "scissors"], c = class c extends x {
   render() {
-    const p = this.state.picks, l = this.state.scores, r = this.state.history, t = this.seat, e = t === null ? 1 : 1 - t, n = t === null ? null : p[t], h = Math.floor(this.state.rounds / 2) + 1;
+    const p = this.state.picks, l = this.state.scores, r = this.state.history, s = this.seat, e = s === null ? 1 : 1 - s, n = s === null ? null : p[s], h = Math.floor(this.state.rounds / 2) + 1;
     return i`
       <div class="score">
-        <span>${this.seatName(t ?? 0)}</span>
-        <b>${this.t("score", { a: l[t ?? 0], b: l[e] })}</b>
+        <span>${this.seatName(s ?? 0)}</span>
+        <b>${this.t("score", { a: l[s ?? 0], b: l[e] })}</b>
         <span>${this.seatName(e)}</span>
       </div>
       <p class="note">${this.t("first_to", { n: h })}</p>
-      ${this.active && t !== null ? n ? i`<p class="wait">
+      ${this.active && s !== null ? n ? i`<p class="wait">
               ${this.t("you_chose", { choice: `${a[n]} ${this.t(n)}`, name: this.seatName(e) })}
             </p>` : i`<p class="prompt">${this.t("choose")}</p>
               <div class="choices">
-                ${y.map(
-      (s) => i`<button @click=${() => this.move({ choice: s })}>
-                    <span>${a[s]}</span>${this.t(s)}
+                ${g.map(
+      (t) => i`<button @click=${() => this.move({ choice: t })}>
+                    <span>${a[t]}</span>${this.t(t)}
                   </button>`
     )}
               </div>
               ${p[e] ? i`<p class="note">${this.t("they_chose", { name: this.seatName(e) })}</p>` : ""}` : ""}
       <ol class="history">
         ${[...r].reverse().map(
-      (s, m) => i`<li class=${s[2] === null ? "tie" : s[2] === t ? "won" : "lost"}>
-            <span>${this.t("round", { n: r.length - m })}</span>
-            <span class="pair">${a[s[t ?? 0]]} – ${a[s[e]]}</span>
-            <span>${s[2] === null ? this.t("tie") : this.seatName(s[2])}</span>
+      (t, d) => i`<li class=${t[2] === null ? "tie" : t[2] === s ? "won" : "lost"}>
+            <span>${this.t("round", { n: r.length - d })}</span>
+            <span class="pair">${a[t[s ?? 0]]} – ${a[t[e]]}</span>
+            <span>${t[2] === null ? this.t("tie") : this.seatName(t[2])}</span>
           </li>`
     )}
       </ol>
@@ -34,8 +34,8 @@ const a = { rock: "✊", paper: "✋", scissors: "✌️" }, y = ["rock", "paper
   }
 };
 c.styles = [
-  x,
-  d`
+  f,
+  m`
       .score {
         display: flex;
         justify-content: center;
@@ -82,14 +82,23 @@ c.styles = [
         max-width: 360px;
       }
       .history li {
-        display: flex;
-        justify-content: space-between;
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        align-items: center;
+        gap: 8px;
         padding: 8px 4px;
         border-bottom: 1px solid var(--fc-divider);
         font-size: 14px;
       }
       .history .pair {
         font-size: 20px;
+        text-align: center;
+      }
+      .history li span:last-child {
+        text-align: right;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
       }
       .history .won span:last-child {
         color: var(--fc-accent);

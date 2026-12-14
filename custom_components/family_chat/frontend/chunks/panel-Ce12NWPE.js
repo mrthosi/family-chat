@@ -3076,7 +3076,7 @@ const kt = "/family-chat", He = ["❤️", "👍", "😂", "😮", "😢", "🙏
   async _openMap(t = null, e = null) {
     this._sheet = null, this._mapView = { focusUser: t, pin: e, data: this._mapView?.data ?? null };
     try {
-      const [i] = await Promise.all([this._api.map(), import("./map-DGrhuzAM.js")]);
+      const [i] = await Promise.all([this._api.map(), import("./map-DXWSBpDW.js")]);
       this._mapView && (this._mapView = { ...this._mapView, data: i });
     } catch {
       this._showToast(this._t("error"));
@@ -3197,7 +3197,7 @@ const kt = "/family-chat", He = ["❤️", "👍", "😂", "😮", "😢", "🙏
   }
   async _openGame(t, e) {
     try {
-      const [i] = await Promise.all([e ?? this._api.gameGet(t), import("./board-CYMP--eI.js")]);
+      const [i] = await Promise.all([e ?? this._api.gameGet(t), import("./board-BFS8P2xs.js")]);
       this._game = i;
     } catch (i) {
       this._showToast(i?.message ?? this._t("error"));

@@ -1,4 +1,4 @@
-import { i, a as r } from "./panel-COchnRSM.js";
+import { i, a as r } from "./panel-Ce12NWPE.js";
 const e = class e extends i {
   constructor() {
     super(...arguments), this.state = null, this.seat = null, this.myTurn = !1, this.active = !1, this.players = [], this.nameOf = (t) => t;
