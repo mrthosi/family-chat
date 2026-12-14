@@ -36,9 +36,12 @@ wall posts go on the family wall.
 
 | Field | Required | Description |
 |---|---|---|
-| `message` | yes | The text. Templates, emoji and multiple lines are fine. |
+| `message` | yes, unless `camera`, `entity` or `image` is given | The text. Templates, emoji and multiple lines are fine. |
 | `to` | no | Recipients. **Leave empty to post on the family wall.** Accepts a person entity (`person.anna`), a Home Assistant user id or a display name (`Anna`, case-insensitive), or a list of them. `wall`, `family` and `all` also mean the family wall. |
 | `conversation_id` | no | Write into an existing chat, for example a group. Use either `to` or `conversation_id`, not both. |
+| `camera` | no | A camera entity (or a list). Family Chat takes a snapshot itself and attaches it, no separate step needed. |
+| `entity` | no | An `image.*` or `media_player.*` entity (or a list) whose current picture is attached, e.g. album art of what is playing. |
+| `image` | no | Path of an image file to attach (or a list), for example one saved by `camera.snapshot`. JPEG, PNG, WebP or GIF. The folder must be listed in `allowlist_external_dirs`. |
 | `delivery` | no | `normal` (default), `silent` (notification without sound) or `urgent` (also reaches people who muted the chat and breaks through do-not-disturb). |
 
 With several recipients **each person gets a message of their own** (their
@@ -109,6 +112,65 @@ data:
   data:
     message: "Sent message {{ sent.messages[0].message_id }}"
 ```
+
+### Images and camera snapshots
+
+A message can carry up to 4 images, from `camera`, `entity`, `image`, or any mix. They are
+stored like photos sent in the chat: they stay in the chat and can be opened
+full size later, and the notification shows the first one as a preview.
+With several recipients each gets their own copy. If a camera cannot give a
+picture or a file cannot be read, the action fails and nothing is sent.
+
+```yaml
+# Someone at the door: snapshot on the family wall
+action: family_chat.send_message
+data:
+  message: "Someone is at the front door 🚪"
+  camera: camera.front_door
+```
+
+```yaml
+# Picture only, to one person
+action: family_chat.send_message
+data:
+  to: person.anna
+  camera: camera.garage
+```
+
+```yaml
+# Album art of what is playing, or an image entity (e.g. a weather map)
+action: family_chat.send_message
+data:
+  message: "Now playing: {{ state_attr('media_player.living_room', 'media_title') }}"
+  entity: media_player.living_room
+```
+
+The picture is taken straight from the entity (what its `entity_picture`
+proxy shows). If the player has no picture, the action fails.
+
+To send a file, its folder must be allowed in `configuration.yaml`
+(`camera.snapshot` needs the same):
+
+```yaml
+homeassistant:
+  allowlist_external_dirs:
+    - /config/www/snapshots
+```
+
+```yaml
+# Snapshot saved first (e.g. you also keep it), then sent
+- action: camera.snapshot
+  target:
+    entity_id: camera.front_door
+  data:
+    filename: /config/www/snapshots/front_door.jpg
+- action: family_chat.send_message
+  data:
+    message: "Parcel delivered 📦"
+    image: /config/www/snapshots/front_door.jpg
+```
+
+The image size counts against the *maximum upload size* option.
 
 ## `family_chat.nudge`
 

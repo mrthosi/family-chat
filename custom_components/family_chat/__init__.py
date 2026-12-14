@@ -6,6 +6,7 @@ from datetime import timedelta
 import importlib
 import json
 import logging
+import os
 from pathlib import Path
 from typing import Any
 
@@ -17,6 +18,7 @@ from homeassistant.core import HomeAssistant, ServiceCall, ServiceResponse, Supp
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.event import async_track_time_interval
+from homeassistant.util import dt as dt_util
 import voluptuous as vol
 
 from .const import (
@@ -58,12 +60,13 @@ from .const import (
     SERVICE_NUDGE,
     SERVICE_SEND_MESSAGE,
     STATIC_URL,
+    SYSTEM_SENDER_ID,
     WALL_CONVERSATION_ID,
 )
 from .games import enabled_games
 from .http import async_register_views
 from .manager import ChatError, ChatManager
-from .media import LinkSigner, MediaStore
+from .media import LinkSigner, MediaStore, clean_filename, sniff_image
 from .models import FamilyChatData
 from .notify import Notifier
 from .store import ChatStore
@@ -74,11 +77,19 @@ _LOGGER = logging.getLogger(__name__)
 PLATFORMS: list[Platform] = [Platform.BINARY_SENSOR, Platform.SENSOR]
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
+MAX_SERVICE_IMAGES = 4
+# Entities whose current picture can be attached with the ``entity`` field.
+PICTURE_DOMAINS = ("image", "media_player", "camera")
+
+# A message needs text, an image or a camera; checked in the handler.
 SEND_MESSAGE_SCHEMA = vol.Schema(
     {
         vol.Exclusive("to", "target"): vol.All(cv.ensure_list, [cv.string]),
         vol.Exclusive("conversation_id", "target"): cv.string,
-        vol.Required("message"): cv.string,
+        vol.Optional("message"): vol.Any(None, cv.string),
+        vol.Optional("image"): vol.All(cv.ensure_list, [cv.string]),
+        vol.Optional("camera"): cv.entity_ids,
+        vol.Optional("entity"): vol.All(cv.entity_ids, [cv.entity_domain(PICTURE_DOMAINS)]),
         vol.Optional("delivery", default=DELIVERY_NORMAL): vol.In(DELIVERIES),
     }
 )
@@ -261,8 +272,16 @@ def _register_services(hass: HomeAssistant) -> None:
         manager = data.manager
         caller = call.context.user_id
         as_user = caller if caller and manager.is_participant(caller) else None
-        text = call.data["message"]
+        text = (call.data.get("message") or "").strip()
         delivery = call.data.get("delivery", DELIVERY_NORMAL)
+        images = await _service_images(
+            hass,
+            data,
+            call.data.get("image", []),
+            call.data.get("camera", []) + call.data.get("entity", []),
+        )
+        if not text and not images:
+            raise ServiceValidationError("Give a message, an image or a camera")
         targets: list[str] = []
         if conversation_id := call.data.get("conversation_id"):
             targets = [conversation_id]
@@ -283,10 +302,19 @@ def _register_services(hass: HomeAssistant) -> None:
         sent = []
         try:
             for target in dict.fromkeys(targets):
+                # Attachments belong to one conversation, so each target gets its own copy.
+                attachment_ids = [
+                    await manager.async_add_image(target, as_user or SYSTEM_SENDER_ID, *image)
+                    for image in images
+                ]
                 if as_user:
-                    message = await manager.async_send_message(as_user, target, text, delivery=delivery)
+                    message = await manager.async_send_message(
+                        as_user, target, text, attachment_ids=attachment_ids, delivery=delivery
+                    )
                 else:
-                    message = await manager.async_send_system_message(target, text, delivery=delivery)
+                    message = await manager.async_send_system_message(
+                        target, text, attachment_ids=attachment_ids, delivery=delivery
+                    )
                 sent.append({"conversation_id": target, "message_id": message["id"]})
         except ChatError as err:
             raise ServiceValidationError(str(err)) from err
@@ -299,6 +327,95 @@ def _register_services(hass: HomeAssistant) -> None:
         schema=SEND_MESSAGE_SCHEMA,
         supports_response=SupportsResponse.OPTIONAL,
     )
+
+
+type ServiceImage = tuple[bytes, str, str, int | None, int | None]
+
+
+async def _service_images(
+    hass: HomeAssistant, data: FamilyChatData, paths: list[str], entities: list[str]
+) -> list[ServiceImage]:
+    """Load the images of a send_message call: files first, then entity pictures.
+
+    Returns (content, mime, filename, width, height) for each image.
+    """
+    if len(paths) + len(entities) > MAX_SERVICE_IMAGES:
+        raise ServiceValidationError(f"At most {MAX_SERVICE_IMAGES} images per message")
+    images: list[ServiceImage] = []
+    for path in paths:
+        content = await hass.async_add_executor_job(_read_image_file, hass, path, data.max_upload_bytes)
+        name = clean_filename(os.path.basename(path))
+        images.append(_checked_image(content, name, path, data.max_upload_bytes))
+    stamp = dt_util.now().strftime("%Y%m%d_%H%M%S")
+    for entity_id in entities:
+        content = await _entity_picture(hass, entity_id)
+        name = f"{entity_id.split('.', 1)[1]}_{stamp}.jpg"
+        images.append(_checked_image(content, name, entity_id, data.max_upload_bytes))
+    return images
+
+
+async def _entity_picture(hass: HomeAssistant, entity_id: str) -> bytes:
+    """Return the current picture of a camera, image or media player entity.
+
+    The picture is taken straight from the entity, the same way its proxy URL
+    (entity_picture) serves it. A camera gives a fresh snapshot, a media
+    player its album art.
+    """
+    domain = entity_id.split(".", 1)[0]
+    try:
+        # Components are imported only when used.
+        if domain == "camera":
+            from homeassistant.components import camera
+
+            return (await camera.async_get_image(hass, entity_id)).content
+        if domain == "image":
+            from homeassistant.components import image
+
+            return (await image.async_get_image(hass, entity_id)).content
+        from homeassistant.components.media_player import DATA_COMPONENT
+
+        component = hass.data.get(DATA_COMPONENT)
+        player = component.get_entity(entity_id) if component is not None else None
+        if player is None:
+            raise HomeAssistantError("entity not found")
+        content, _ = await player.async_get_media_image()
+        if not content:
+            raise HomeAssistantError("nothing is playing with a picture")
+        return content
+    except HomeAssistantError as err:
+        raise HomeAssistantError(f"Could not get a picture from {entity_id}: {err}") from err
+
+
+def _read_image_file(hass: HomeAssistant, path: str, limit: int) -> bytes:
+    """Read an image file that Home Assistant is allowed to access (blocking)."""
+    if not hass.config.is_allowed_path(path):
+        raise ServiceValidationError(
+            f"Cannot read {path}: add its folder to allowlist_external_dirs in configuration.yaml"
+        )
+    try:
+        if os.path.getsize(path) > limit:
+            raise ServiceValidationError(f"{path} is larger than the upload limit")
+        with open(path, "rb") as handle:
+            return handle.read()
+    except OSError as err:
+        raise ServiceValidationError(f"Cannot read {path}: {err.strerror}") from err
+
+
+def _checked_image(content: bytes, filename: str, source: str, limit: int) -> ServiceImage:
+    """Check that the bytes are a supported image and return its metadata."""
+    if not content:
+        raise ServiceValidationError(f"{source} gave an empty image")
+    if len(content) > limit:
+        raise ServiceValidationError(f"{source} is larger than the upload limit")
+    info = sniff_image(content)
+    if info is None:
+        raise ServiceValidationError(f"{source} is not a JPEG, PNG, WebP or GIF image")
+    mime, width, height = info
+    stem, ext = os.path.splitext(filename)
+    wanted = {"image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp", "image/gif": ".gif"}[mime]
+    if ext.lower() not in (wanted, ".jpeg" if wanted == ".jpg" else wanted):
+        filename = f"{stem or 'image'}{wanted}"
+    return content, mime, filename, width, height
 
 
 def _register_nudge_service(hass: HomeAssistant) -> None:

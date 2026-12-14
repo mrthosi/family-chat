@@ -70,7 +70,19 @@
         },
         "message": {
           "name": "Message",
-          "description": "Text of the message."
+          "description": "Text of the message. Optional when an image or camera is given."
+        },
+        "camera": {
+          "name": "Camera snapshot",
+          "description": "Cameras to take a snapshot from and attach to the message."
+        },
+        "entity": {
+          "name": "Entity picture",
+          "description": "Image or media player entities (e.g. album art) whose current picture is attached."
+        },
+        "image": {
+          "name": "Image file",
+          "description": "Path of an image file to attach (JPEG, PNG, WebP or GIF), e.g. one saved by camera.snapshot. Its folder must be in allowlist_external_dirs."
         },
         "delivery": {
           "name": "Delivery",

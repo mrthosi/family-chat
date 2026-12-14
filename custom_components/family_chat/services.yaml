@@ -10,11 +10,29 @@ send_message:
       selector:
         text:
     message:
-      required: true
       example: "The car is fully charged."
       selector:
         text:
           multiline: true
+    camera:
+      example: "camera.front_door"
+      selector:
+        entity:
+          domain: camera
+          multiple: true
+    entity:
+      example: "media_player.living_room"
+      selector:
+        entity:
+          domain:
+            - image
+            - media_player
+            - camera
+          multiple: true
+    image:
+      example: "/config/www/snapshots/front_door.jpg"
+      selector:
+        text:
     delivery:
       default: normal
       selector:
