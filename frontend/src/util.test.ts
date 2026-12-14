@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { initials, isEmojiOnly, linkify, parseDelivery, splitSnippet } from "./util";
+import { hassChanged, initials, isEmojiOnly, linkify, parseDelivery, splitSnippet } from "./util";
 import { resolveLanguage, translator } from "./i18n";
 
 describe("linkify", () => {
@@ -59,5 +59,23 @@ describe("splitSnippet", () => {
       { text: " szombaton", hit: false },
     ]);
     expect(splitSnippet("no hit")).toEqual([{ text: "no hit", hit: false }]);
+  });
+});
+
+describe("hassChanged", () => {
+  const connection = {} as never;
+  const base = { connection, connected: true, language: "hu", locale: { language: "hu" }, themes: { darkMode: true } };
+  const hass = (extra: Record<string, unknown> = {}) => ({ ...base, states: {}, ...extra }) as never;
+
+  it("ignores state-only updates", () => {
+    expect(hassChanged(hass(), hass({ states: { "sensor.x": {} } }))).toBe(false);
+  });
+
+  it("reacts to what the panel uses", () => {
+    expect(hassChanged(hass(), undefined)).toBe(true);
+    expect(hassChanged(hass({ connected: false }), hass())).toBe(true);
+    expect(hassChanged(hass({ connection: {} }), hass())).toBe(true);
+    expect(hassChanged(hass({ locale: { language: "en" } }), hass())).toBe(true);
+    expect(hassChanged(hass({ themes: { darkMode: false } }), hass())).toBe(true);
   });
 });

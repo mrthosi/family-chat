@@ -39,12 +39,20 @@ export class ChatApi {
     return this.call("bootstrap");
   }
 
-  /** Subscribe to live updates. Resolves with the unsubscribe function. */
+  /**
+   * Subscribe to live updates. Resolves with the unsubscribe function.
+   *
+   * The websocket library's own resubscribe is off: after a Home Assistant
+   * restart the socket comes back before family_chat is loaded, the library's
+   * one retry fails and the subscription is silently lost. The panel
+   * resubscribes itself on every reconnect instead.
+   */
   subscribe(language: string, onEvent: (event: LiveEvent) => void): Promise<() => Promise<void>> {
-    return this.hass().connection.subscribeMessage<LiveEvent>(onEvent, {
-      type: "family_chat/subscribe",
-      language,
-    });
+    return this.hass().connection.subscribeMessage<LiveEvent>(
+      onEvent,
+      { type: "family_chat/subscribe", language },
+      { resubscribe: false },
+    );
   }
 
   /** Tell the server which conversation is visible, to suppress its pushes. */

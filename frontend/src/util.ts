@@ -1,5 +1,7 @@
 // Pure helpers: formatting, link detection and client-side media processing.
 
+import type { HomeAssistant } from "./types";
+
 const URL_RE = /\bhttps?:\/\/[^\s<>"']+[^\s<>"'.,;:!?)\]]/gi;
 
 export type TextPart = { text: string; href?: string };
@@ -247,4 +249,16 @@ export function splitSnippet(snippet: string): SnippetPart[] {
     if (chunk) parts.push({ text: chunk, hit: index % 2 === 1 });
   }
   return parts;
+}
+
+/** Whether a new hass object differs in anything the panel uses. */
+export function hassChanged(value?: HomeAssistant, old?: HomeAssistant): boolean {
+  if (!value || !old) return value !== old;
+  return (
+    value.connection !== old.connection ||
+    value.connected !== old.connected ||
+    value.language !== old.language ||
+    value.locale?.language !== old.locale?.language ||
+    value.themes?.darkMode !== old.themes?.darkMode
+  );
 }

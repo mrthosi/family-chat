@@ -30,6 +30,7 @@ import {
   formatListTime,
   formatSize,
   formatTime,
+  hassChanged,
   initials,
   isEmojiOnly,
   linkify,
@@ -51,6 +52,8 @@ const SEARCH_DELAY_MS = 250;
 const SEARCH_MIN_LENGTH = 2;
 const JUMP_PAGE_SIZE = 100;
 const JUMP_MAX_PAGES = 30;
+const RETRY_MIN_MS = 2000;
+const RETRY_MAX_MS = 30000;
 
 interface ChatSearch {
   query: string;
@@ -125,7 +128,12 @@ export class FamilyChatPanel extends LitElement {
   static styles = [themeStyles, layoutStyles];
 
   static properties = {
-    hass: { attribute: false },
+    // Home Assistant hands over a new hass object on every state change in
+    // the house. The panel only reads the connection, language and theme from
+    // it, so other changes must not re-render the whole chat: on a busy
+    // install (and in the flood after a restart) that kept the main thread
+    // busy enough to stall the page.
+    hass: { attribute: false, hasChanged: hassChanged },
     narrow: { type: Boolean, reflect: true },
     route: { attribute: false },
     panel: { attribute: false },
@@ -220,10 +228,11 @@ export class FamilyChatPanel extends LitElement {
     document.removeEventListener("visibilitychange", this._onVisibility);
     window.removeEventListener("resize", this._fitToViewport);
     window.visualViewport?.removeEventListener("resize", this._fitToViewport);
-    this.hass?.connection.removeEventListener("ready", this._onReconnect);
-    void this._unsubscribe?.();
-    this._unsubscribe = undefined;
+    this._detachConnection();
+    this._dropSubscription();
+    window.clearTimeout(this._retryTimer);
     window.clearInterval(this._typingTimer);
+    this._started = false;
   }
 
   /**
@@ -251,7 +260,14 @@ export class FamilyChatPanel extends LitElement {
       }
       const dark = !!this.hass.themes?.darkMode;
       this.toggleAttribute("dark", dark);
-      if (!changed.get("hass") && this.isConnected) void this._start();
+      if (!this._started) {
+        if (this.isConnected) void this._start();
+      } else if (this.hass.connection !== this._conn) {
+        // The frontend replaced its connection: follow the new one.
+        this._attachConnection();
+        this._dropSubscription();
+        void this._connect(true);
+      }
     }
   }
 
@@ -273,17 +289,77 @@ export class FamilyChatPanel extends LitElement {
   }
 
   private _started = false;
+  private _conn?: HomeAssistant["connection"];
+  /** Bumped on every (re)connect so a stale attempt stops on its own. */
+  private _connectSeq = 0;
+  private _retryTimer?: number;
+  private _retryDelay = RETRY_MIN_MS;
 
-  private async _start(): Promise<void> {
+  private _start(): void {
     if (this._started) return;
     this._started = true;
-    this.hass.connection.addEventListener("ready", this._onReconnect);
+    this._attachConnection();
+    window.clearInterval(this._typingTimer);
     this._typingTimer = window.setInterval(() => this._expireTyping(), 1000);
+    void this._connect(false);
+  }
+
+  private _attachConnection(): void {
+    this._detachConnection();
+    this._conn = this.hass.connection;
+    this._conn.addEventListener("ready", this._onReconnect);
+    this._conn.addEventListener("disconnected", this._onDisconnect);
+  }
+
+  private _detachConnection(): void {
+    this._conn?.removeEventListener("ready", this._onReconnect);
+    this._conn?.removeEventListener("disconnected", this._onDisconnect);
+    this._conn = undefined;
+  }
+
+  private _dropSubscription(): void {
+    const unsubscribe = this._unsubscribe;
+    this._unsubscribe = undefined;
+    void unsubscribe?.().catch(() => undefined);
+  }
+
+  /**
+   * Load the state and subscribe to live updates. While Home Assistant is
+   * still starting, family_chat may not be loaded yet even though the socket
+   * is up, so failures other than "not a participant" are retried with a
+   * growing delay until it answers.
+   */
+  private async _connect(reconnect: boolean): Promise<void> {
+    const seq = ++this._connectSeq;
+    window.clearTimeout(this._retryTimer);
     try {
       await this._bootstrap();
-      this._unsubscribe = await this._api.subscribe(this._language, (event) => this._onEvent(event));
+      if (seq !== this._connectSeq) return;
+      const unsubscribe = await this._api.subscribe(this._language, (event) => this._onEvent(event));
+      if (seq !== this._connectSeq) {
+        void unsubscribe().catch(() => undefined);
+        return;
+      }
+      this._dropSubscription();
+      this._unsubscribe = unsubscribe;
+      this._retryDelay = RETRY_MIN_MS;
+      if (reconnect) await this._catchUp();
     } catch (err) {
-      this._handleBootError(err);
+      if (seq !== this._connectSeq) return;
+      const code = (err as { code?: string })?.code;
+      if (code === "forbidden") {
+        this._error = this._t("not_participant");
+        return;
+      }
+      // Keep showing the chat we already have; only a first load shows the error.
+      if (!this._boot) this._error = this._t("error");
+      const delay = this._retryDelay;
+      this._retryDelay = Math.min(this._retryDelay * 2, RETRY_MAX_MS);
+      // A dropped socket retries from its "ready" event instead.
+      if (this.hass?.connected === false) return;
+      this._retryTimer = window.setTimeout(() => {
+        if (seq === this._connectSeq && this.isConnected) void this._connect(reconnect);
+      }, delay);
     }
   }
 
@@ -298,29 +374,30 @@ export class FamilyChatPanel extends LitElement {
     this._offerShare();
   }
 
-  private _handleBootError(err: unknown): void {
-    const code = (err as { code?: string })?.code;
-    this._error = code === "forbidden" ? this._t("not_participant") : this._t("error");
-    this._started = false;
+  /** Fetch what arrived in the open chat while we were offline. */
+  private async _catchUp(): Promise<void> {
+    const id = this._currentId;
+    if (id) {
+      const list = this._messages.get(id);
+      const last = list?.[list.length - 1]?.id;
+      if (last) await this._loadNewer(id, last);
+      else await this._loadMessages(id);
+    }
+    this._lastViewing = undefined;
+    this._reportViewing();
   }
 
-  private _onReconnect = async (): Promise<void> => {
-    // The websocket library resubscribes automatically; refresh state that
-    // may have changed while we were offline.
-    try {
-      await this._bootstrap();
-      const id = this._currentId;
-      if (id) {
-        const list = this._messages.get(id);
-        const last = list?.[list.length - 1]?.id;
-        if (last) await this._loadNewer(id, last);
-        else await this._loadMessages(id);
-      }
-      this._lastViewing = undefined;
-      this._reportViewing();
-    } catch (err) {
-      this._handleBootError(err);
-    }
+  private _onReconnect = (): void => {
+    this._retryDelay = RETRY_MIN_MS;
+    void this._connect(true);
+  };
+
+  private _onDisconnect = (): void => {
+    // The server dropped the subscription with the socket; a stale retry
+    // timer must not race the reconnect.
+    this._connectSeq++;
+    window.clearTimeout(this._retryTimer);
+    this._unsubscribe = undefined;
   };
 
   private _onVisibility = (): void => {
