@@ -71,6 +71,16 @@
           "description": "normal, silent (hang nélkül) vagy urgent (áttöri a némítást és a ne zavarj módot)."
         }
       }
+    },
+    "nudge": {
+      "name": "Megbökés",
+      "description": "Rezgéssel jelez egy embernek a telefonján, hogy figyeljen ide (szöveg nélkül).",
+      "fields": {
+        "to": {
+          "name": "Címzett",
+          "description": "Kiket bökjön meg."
+        }
+      }
     }
   },
   "selector": {

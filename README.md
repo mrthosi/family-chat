@@ -45,6 +45,14 @@ their phone.
   arrive without sound; urgent ones ring even when the recipient muted the
   phone or the chat. Only administrators (or the people chosen in the options)
   may send urgent messages, at most one per conversation every 5 minutes
+- Nudge 👋: makes one person's phone (and watch) vibrate with a distinct
+  pattern, without text. Tap 👋 in a direct chat's header; in a group,
+  long-press someone's message or use the member list in the chat details.
+  The chat shows a small event line, and the nudged person can answer with
+  "👍 Here I am" from the notification or the chat. If they have the chat
+  open, the screen shakes. Nudges reach people who muted the chat but follow
+  do-not-disturb and quiet hours (unlike urgent messages); one nudge per
+  person per minute
 - Games (optional) in two-person chats: tic-tac-toe (3×3 or 15×15 five in a
   row), connect four, reversi, battleship, dots and boxes, chess and rock,
   paper, scissors. Tap 🎲 in the chat header to invite the other person; the
@@ -136,8 +144,31 @@ these mean: with `script.announce`, `sos` uses the Android alarm channel that
 breaks through do-not-disturb, and `silent` should use a quiet channel. A
 script without a `silent` field simply ignores it.
 
+A nudge goes only to the nudged person, as a notification of its own:
+
+```yaml
+action: script.announce
+data:
+  message: "Anna: 👋 nudged you"
+  notification_type: nudge          # its own Android channel
+  vibration: "0, 500, 200, 500, 200, 500"   # pass on as data.vibrationPattern
+  to: [ben]
+  speaker: false
+  url: /family-chat/<conversation_id>
+  tag: family_chat_nudge_<message_id>
+  alert_once: false
+  notification_actions:
+    - action: FAMILY_CHAT_NUDGE_OK_<conversation_id>_<message_id>
+      title: 👍 Here I am
+```
+
+Android fixes a channel's vibration when the channel is first created, so
+send `vibrationPattern` on the `nudge` channel from the first nudge on. To
+change the pattern later, delete the channel in the companion app's
+notification settings.
+
 The integration listens for `mobile_app_notification_action` and posts the
-typed reply as the phone's owner.
+typed reply (or the "Here I am" answer) as the phone's owner.
 
 ## Automations
 
@@ -149,9 +180,15 @@ data:
   delivery: silent       # normal (default), silent or urgent
 ```
 
-Called from an automation, the message comes from the virtual **Home** sender
-into a read-only conversation. Called by a person from the UI, it is sent as
-that person.
+```yaml
+action: family_chat.nudge
+data:
+  to: person.lili
+```
+
+Called from an automation, the message (or nudge) comes from the virtual
+**Home** sender into a read-only conversation, without a rate limit. Called by
+a person from the UI, it is sent as that person.
 
 Events: `family_chat_message_received`, `family_chat_reaction`,
 `family_chat_read`.

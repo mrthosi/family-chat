@@ -207,6 +207,7 @@ export class FamilyChatPanel extends LitElement {
   private _stickToBottom = true;
   private _longPressTimer?: number;
   private _toastTimer?: number;
+  private _nudgeTimer?: number;
   private _typingTimer?: number;
   private _lastViewing: string | null | undefined;
   private _language = "en";
@@ -566,6 +567,7 @@ export class FamilyChatPanel extends LitElement {
     switch (event.type) {
       case "message":
         this._addMessage(event.message);
+        this._maybeFeelNudge(event.message);
         break;
       case "message_updated":
         this._maybeOpenAcceptedGame(event.message);
@@ -1054,6 +1056,82 @@ export class FamilyChatPanel extends LitElement {
     void this.updateComplete.then(() => this.renderRoot.querySelector("textarea")?.focus());
   }
 
+  /** Nudges and "here I am" answers are shown as small event lines. */
+  private _isEvent(message: Message): boolean {
+    return !message.deleted && !!(message.extra?.nudge || message.extra?.nudge_ack);
+  }
+
+  private async _nudge(conversation: Conversation, userId: string): Promise<void> {
+    this._context = null;
+    this._sheet = null;
+    const name = this._firstName(userId);
+    try {
+      const message = await this._api.nudge(conversation.id, userId);
+      this._addMessage(message);
+      this._showToast(this._t("nudge_sent", { name }));
+    } catch (err) {
+      const code = (err as { code?: string } | null)?.code;
+      this._showToast(code === "rate_limited" ? this._t("nudge_rate_limited", { name }) : this._t("error"));
+    }
+  }
+
+  private async _nudgeAck(message: Message): Promise<void> {
+    try {
+      const ack = await this._api.nudgeAck(message.conversation_id, message.id);
+      if (ack) this._addMessage(ack);
+    } catch {
+      this._showToast(this._t("error"));
+    }
+  }
+
+  /** Shake the screen (and vibrate where the browser can) when someone nudges me. */
+  private _maybeFeelNudge(message: Message): void {
+    if (message.extra?.nudge?.to !== this._me || message.sender_id === this._me) return;
+    if (Date.now() / 1000 - message.created_at > 60) return;
+    this._showToast(this._t("nudge_got", { name: this._firstName(message.sender_id) }));
+    try {
+      navigator.vibrate?.([500, 200, 500, 200, 500]);
+    } catch {
+      // Not allowed without a user gesture in some browsers; the shake is enough.
+    }
+    this.removeAttribute("nudged");
+    void this.offsetWidth; // restart the animation
+    this.setAttribute("nudged", "");
+    window.clearTimeout(this._nudgeTimer);
+    this._nudgeTimer = window.setTimeout(() => this.removeAttribute("nudged"), 1600);
+  }
+
+  private _nudgeAnswered(message: Message, all: Message[]): boolean {
+    return all.some((m) => m.extra?.nudge_ack?.of === message.id);
+  }
+
+  private _renderEvent(message: Message, all: Message[]): TemplateResult {
+    const time = formatTime(message.created_at, this._language);
+    const nudge = message.extra?.nudge;
+    if (!nudge) {
+      return html`<div class="event-line" data-id=${message.id}>
+        <span>${this._t("nudge_ack_line", { name: this._firstName(message.sender_id) })} · ${time}</span>
+      </div>`;
+    }
+    const sender = this._firstName(message.sender_id);
+    const target = this._firstName(nudge.to);
+    const text =
+      message.sender_id === this._me
+        ? this._t("nudge_you_sent", { name: target })
+        : nudge.to === this._me
+          ? this._t("nudge_got", { name: sender })
+          : this._t("nudge_other", { name: sender, target });
+    const canAck =
+      nudge.to === this._me && message.sender_id !== SYSTEM_ID && !this._nudgeAnswered(message, all);
+    return html`<div class="event-line ${this._flashId === message.id ? "flash" : ""}" data-id=${message.id}>
+      <span
+        >${text} · ${time}${canAck
+          ? html` <button class="event-btn" @click=${() => this._nudgeAck(message)}>${this._t("nudge_ack")}</button>`
+          : nothing}</span
+      >
+    </div>`;
+  }
+
   private _showToast(text: string): void {
     this._toast = text;
     window.clearTimeout(this._toastTimer);
@@ -1201,6 +1279,8 @@ export class FamilyChatPanel extends LitElement {
     if (!message) return "";
     if (message.deleted) return this._t("deleted_message");
     if (message.extra?.game) return `🎲 ${this._gameName(message.extra.game.type)}`;
+    if (message.extra?.nudge) return this._t("nudge_preview");
+    if (message.extra?.nudge_ack) return this._t("nudge_ack");
     let text = message.text;
     if (!text && message.attachments.length) {
       const mime = message.attachments[0].mime;
@@ -1928,6 +2008,16 @@ export class FamilyChatPanel extends LitElement {
             ${subtitle ? html`<div class="sub">${subtitle}</div>` : nothing}
           </div>
         </button>
+        ${conversation.kind === "direct" && this._otherMember(conversation)
+          ? html`<button
+              class="icon-btn nudge-btn"
+              @click=${() => this._nudge(conversation, this._otherMember(conversation)!)}
+              aria-label=${this._t("nudge")}
+              title=${`${this._t("nudge")}: ${this._t("nudge_hint")}`}
+            >
+              👋
+            </button>`
+          : nothing}
         ${this._gamesFor(conversation).length
           ? html`<button
               class="icon-btn"
@@ -2011,7 +2101,7 @@ export class FamilyChatPanel extends LitElement {
   private _renderMessages(conversation: Conversation, messages: Message[]): TemplateResult[] {
     const out: TemplateResult[] = [];
     const showNames = conversation.kind !== "direct" && conversation.kind !== "system";
-    const lastOwn = [...messages].reverse().find((m) => m.sender_id === this._me);
+    const lastOwn = [...messages].reverse().find((m) => m.sender_id === this._me && !this._isEvent(m));
     messages.forEach((message, index) => {
       const prev = messages[index - 1];
       const next = messages[index + 1];
@@ -2022,10 +2112,14 @@ export class FamilyChatPanel extends LitElement {
           </div>`,
         );
       }
+      if (this._isEvent(message)) {
+        out.push(this._renderEvent(message, messages));
+        return;
+      }
       const first =
-        !prev || prev.sender_id !== message.sender_id || message.created_at - prev.created_at > 300 || !sameDay(prev.created_at, message.created_at);
+        !prev || this._isEvent(prev) || prev.sender_id !== message.sender_id || message.created_at - prev.created_at > 300 || !sameDay(prev.created_at, message.created_at);
       const last =
-        !next || next.sender_id !== message.sender_id || next.created_at - message.created_at > 300 || !sameDay(next.created_at, message.created_at);
+        !next || this._isEvent(next) || next.sender_id !== message.sender_id || next.created_at - message.created_at > 300 || !sameDay(next.created_at, message.created_at);
       out.push(this._renderMessage(conversation, message, messages, { first, last, showNames }));
       if (message === lastOwn) {
         const receipt = this._receipt(conversation, message);
@@ -2259,6 +2353,14 @@ export class FamilyChatPanel extends LitElement {
           ? html`<button @click=${() => this._copy(message)}>${this._t("copy")}</button>`
           : nothing}
         ${this._canEdit(message) ? html`<button @click=${() => this._startEdit(message)}>${this._t("edit")}</button>` : nothing}
+        ${this._current &&
+        (this._current.kind === "group" || this._current.kind === "wall") &&
+        message.sender_id !== this._me &&
+        this._current.members.some((m) => m.user_id === message.sender_id)
+          ? html`<button @click=${() => this._nudge(this._current!, message.sender_id)}>
+              ${this._t("nudge_person", { name: this._firstName(message.sender_id) })}
+            </button>`
+          : nothing}
         <button
           @click=${() => {
             this._context = null;
@@ -2430,6 +2532,16 @@ export class FamilyChatPanel extends LitElement {
               (m) => html`<div class="option">
                 ${this._avatar(m.user_id, 36)} ${this._name(m.user_id)}
                 ${this._zoneLabel(m.user_id) ? html`<span class="zone">📍 ${this._zoneLabel(m.user_id)}</span>` : nothing}
+                ${m.user_id !== this._me
+                  ? html`<button
+                      class="icon-btn small nudge-btn"
+                      @click=${() => this._nudge(conversation, m.user_id)}
+                      aria-label=${this._t("nudge_person", { name: this._firstName(m.user_id) })}
+                      title=${this._t("nudge_person", { name: this._firstName(m.user_id) })}
+                    >
+                      👋
+                    </button>`
+                  : nothing}
               </div>`,
             )}`
         : nothing}

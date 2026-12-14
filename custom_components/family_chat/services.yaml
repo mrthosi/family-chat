@@ -24,3 +24,12 @@ send_message:
             - normal
             - silent
             - urgent
+nudge:
+  fields:
+    to:
+      required: true
+      example: "person.lili"
+      selector:
+        entity:
+          domain: person
+          multiple: true

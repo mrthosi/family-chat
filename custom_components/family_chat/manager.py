@@ -40,6 +40,7 @@ from .const import (
     MAX_SEARCH_LENGTH,
     MAX_SEARCH_RESULTS,
     MAX_TEXT_LENGTH,
+    NUDGE_COOLDOWN_SECONDS,
     SHARE_TTL_SECONDS,
     SIGNAL_UNREAD_CHANGED,
     SYSTEM_SENDER_ID,
@@ -170,6 +171,10 @@ class ChatManager:
         # Users who may send urgent messages; empty = administrators.
         self.urgent_senders = set(urgent_senders or [])
         self._last_urgent: dict[tuple[str, str], float] = {}
+        # (sender, recipient) -> time of the last nudge
+        self._last_nudge: dict[tuple[str, str], float] = {}
+        # Nudge message ids already answered with "here I am"
+        self._acked_nudges: set[int] = set()
         # Content shared from other apps, waiting for a conversation: id -> share.
         self._shares: dict[str, dict[str, Any]] = {}
         # Called after a share was sent or dismissed: (user_id, share_id)
@@ -768,13 +773,15 @@ class ChatManager:
         reply_to: int | None,
         attachment_ids: list[str],
         extra: dict[str, Any] | None = None,
+        *,
+        allow_empty: bool = False,
     ) -> dict[str, Any]:
         text = (text or "").strip()
         if len(text) > MAX_TEXT_LENGTH:
             raise InvalidInput("message is too long")
         if len(attachment_ids) > MAX_ATTACHMENTS_PER_MESSAGE:
             raise InvalidInput("too many attachments")
-        if not text and not attachment_ids:
+        if not text and not attachment_ids and not allow_empty:
             raise InvalidInput("message is empty")
         for attachment_id in attachment_ids:
             attachment = await self._run(self.store.get_attachment, attachment_id)
@@ -824,6 +831,82 @@ class ChatManager:
                 _LOGGER.exception("Message listener failed")
         return message
 
+    # -- nudges --------------------------------------------------------------
+
+    async def async_nudge(self, user_id: str, conversation_id: str, target_id: str) -> dict[str, Any]:
+        """Ask one member of a conversation for attention with a vibration."""
+        conversation = await self._conversation_for(user_id, conversation_id)
+        if conversation.kind == KIND_SYSTEM:
+            raise Forbidden("this conversation is read-only")
+        return await self._nudge(conversation, user_id, target_id)
+
+    async def async_system_nudge(self, target_id: str) -> dict[str, Any]:
+        """Nudge a participant from an automation, in their system conversation."""
+        conversation_id = await self.async_system_conversation(target_id)
+        conversation = await self._run(self.store.get_conversation, conversation_id)
+        assert conversation is not None
+        return await self._nudge(conversation, SYSTEM_SENDER_ID, target_id)
+
+    async def _nudge(self, conversation: Conversation, sender_id: str, target_id: str) -> dict[str, Any]:
+        target = conversation.member(target_id)
+        if (
+            target_id == sender_id
+            or target is None
+            or not target.active
+            or not self.is_participant(target_id)
+        ):
+            raise InvalidInput("invalid nudge recipient")
+        key = (sender_id, target_id)
+        if sender_id != SYSTEM_SENDER_ID:
+            wait = self._last_nudge.get(key, -1e9) + NUDGE_COOLDOWN_SECONDS - time.monotonic()
+            if wait > 0:
+                raise RateLimited("wait before nudging again", int(wait) + 1)
+        extra = {"nudge": {"to": target_id}}
+        if sender_id != SYSTEM_SENDER_ID:
+            extra = self._with_location(sender_id, extra) or extra
+        message = await self._post(conversation, sender_id, "", None, [], extra=extra, allow_empty=True)
+        self._last_nudge[key] = time.monotonic()
+        return message
+
+    async def async_nudge_ack(
+        self, user_id: str, conversation_id: str, message_id: int
+    ) -> dict[str, Any] | None:
+        """Answer a nudge with "here I am". Returns None if it was answered already."""
+        self._require_participant(user_id)
+        conversation = await self._run(self.store.get_conversation, conversation_id)
+        member = conversation.member(user_id) if conversation is not None else None
+        if conversation is None or member is None or not member.active:
+            raise NotFound()
+        message = await self._run(self.store.get_message, message_id)
+        nudge = ((message or {}).get("extra") or {}).get("nudge")
+        if (
+            message is None
+            or message["conversation_id"] != conversation_id
+            or message["deleted"]
+            or not nudge
+            or nudge.get("to") != user_id
+        ):
+            raise NotFound("message")
+        await self.async_mark_read(user_id, conversation_id)
+        if message_id in self._acked_nudges or await self._run(
+            self.store.has_nudge_ack, conversation_id, message_id
+        ):
+            self._acked_nudges.add(message_id)
+            return None
+        self._acked_nudges.add(message_id)
+        ack = await self._post(
+            conversation,
+            user_id,
+            "",
+            None,
+            [],
+            extra={"nudge_ack": {"of": message_id, "to": message["sender_id"]}, "delivery": "silent"},
+            allow_empty=True,
+        )
+        # Your own "here I am" is read by definition.
+        await self.async_mark_read(user_id, conversation_id, ack["id"])
+        return ack
+
     async def _own_message(self, user_id: str, conversation_id: str, message_id: int) -> dict[str, Any]:
         """Return a visible, not deleted message sent by the user."""
         await self._conversation_for(user_id, conversation_id)
@@ -839,8 +922,11 @@ class ChatManager:
     ) -> dict[str, Any]:
         """Change the text of an own message within the edit window."""
         message = await self._own_message(user_id, conversation_id, message_id)
-        if (message.get("extra") or {}).get("game"):
+        extra = message.get("extra") or {}
+        if extra.get("game"):
             raise Forbidden("a game cannot be edited")
+        if extra.get("nudge") or extra.get("nudge_ack"):
+            raise Forbidden("a nudge cannot be edited")
         if time.time() - message["created_at"] > EDIT_WINDOW_SECONDS:
             raise Forbidden("the message can no longer be edited")
         text = (text or "").strip()
@@ -894,8 +980,8 @@ class ChatManager:
             or message["created_at"] < member.visible_from
         ):
             raise NotFound("message")
-        if (message.get("extra") or {}).get("game"):
-            raise Forbidden("a game cannot be forwarded")
+        if any(key in (message.get("extra") or {}) for key in ("game", "nudge", "nudge_ack")):
+            raise Forbidden("this message cannot be forwarded")
         copies: list[str] = []
         for attachment in message["attachments"]:
             new_id = new_attachment_id()

@@ -63,6 +63,10 @@ export interface Message {
     location?: MessageLocation;
     delivery?: "silent" | "urgent";
     game?: GameSummary;
+    /** A nudge (vibration, no text) for one member. */
+    nudge?: { to: string };
+    /** "Here I am": the answer to nudge message `of`, sent by `to`'s target. */
+    nudge_ack?: { of: number; to: string };
   } | null;
   reactions: Record<string, string>;
   attachments: Attachment[];
