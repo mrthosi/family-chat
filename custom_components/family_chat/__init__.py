@@ -25,16 +25,19 @@ from .const import (
     CONF_EXCLUDED_USERS,
     CONF_GAMES,
     CONF_GAMES_OFFERED,
+    CONF_LIST_NOTIFY,
     CONF_MAX_UPLOAD_MB,
     CONF_NOTIFY_SCRIPT,
     CONF_RETENTION_DAYS,
     CONF_SHARE_LOCATION,
     CONF_SYSTEM_NAME,
+    CONF_TODO_LISTS,
     CONF_URGENT_SENDERS,
     DATA_DIR,
     DB_FILENAME,
     DEFAULT_CLEAR_ON_READ,
     DEFAULT_DISMISS_AFTER_REPLY,
+    DEFAULT_LIST_NOTIFY,
     DEFAULT_MAX_UPLOAD_MB,
     DEFAULT_NOTIFY_SCRIPT,
     DEFAULT_RETENTION_DAYS,
@@ -96,6 +99,8 @@ def _options(entry: ConfigEntry) -> dict[str, Any]:
         CONF_SHARE_LOCATION: entry.options.get(CONF_SHARE_LOCATION, DEFAULT_SHARE_LOCATION),
         CONF_URGENT_SENDERS: entry.options.get(CONF_URGENT_SENDERS, []),
         CONF_GAMES: enabled_games(entry.options.get(CONF_GAMES), entry.options.get(CONF_GAMES_OFFERED)),
+        CONF_TODO_LISTS: entry.options.get(CONF_TODO_LISTS, []),
+        CONF_LIST_NOTIFY: entry.options.get(CONF_LIST_NOTIFY, DEFAULT_LIST_NOTIFY),
     }
 
 
@@ -156,6 +161,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     notifier.async_start()
     if options[CONF_GAMES]:
         await _async_setup_games(hass, hass.data[DOMAIN], options[CONF_GAMES])
+    if options[CONF_TODO_LISTS]:
+        await _async_setup_lists(hass, hass.data[DOMAIN], options)
 
     if not hass.data.get(_GLOBALS_REGISTERED):
         hass.data[_GLOBALS_REGISTERED] = True
@@ -183,6 +190,16 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     return True
+
+
+async def _async_setup_lists(hass: HomeAssistant, data: FamilyChatData, options: dict[str, Any]) -> None:
+    """Load shared lists. Nothing of them is imported when no list is chosen."""
+    lists = await hass.async_add_import_executor_job(importlib.import_module, f"{__package__}.lists")
+    data.lists = lists.ListService(
+        hass, data.manager, data.notifier, options[CONF_TODO_LISTS], options[CONF_LIST_NOTIFY]
+    )
+    await data.lists.async_setup()
+    lists.async_register_list_commands(hass)
 
 
 async def _async_setup_games(hass: HomeAssistant, data: FamilyChatData, game_ids: list[str]) -> None:

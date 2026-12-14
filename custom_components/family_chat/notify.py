@@ -191,6 +191,15 @@ class Notifier:
             return None
         return domain, service
 
+    @property
+    def script_service(self) -> tuple[str, str] | None:
+        """The notification script as (domain, service), for other modules."""
+        return self._script
+
+    async def call_script(self, script: tuple[str, str], payload: dict[str, Any]) -> None:
+        """Call the notification script; failures are logged, never raised."""
+        await self._call(script, payload)
+
     @staticmethod
     def tag_for(conversation_id: str) -> str:
         """Return the notification tag of a conversation."""

@@ -5,11 +5,13 @@ import type {
   GameResponse,
   GameView,
   HomeAssistant,
+  ListAddResult,
   LiveEvent,
   MapData,
   Message,
   SearchResult,
   Theme,
+  TodoItem,
 } from "./types";
 
 /** Thin typed wrapper around the family_chat WebSocket commands. */
@@ -249,5 +251,44 @@ export class ChatApi {
       throw new Error(code);
     }
     return response.json();
+  }
+
+  // -- shared lists (Home Assistant to-do lists) ---------------------------
+
+  /**
+   * Follow a to-do list's items with Home Assistant's own subscription: the
+   * first event has every item, later ones follow each change.
+   */
+  subscribeTodo(entityId: string, onItems: (items: TodoItem[]) => void): Promise<() => Promise<void>> {
+    return this.hass().connection.subscribeMessage<{ items: TodoItem[] }>(
+      (event) => onItems(event.items ?? []),
+      { type: "todo/item/subscribe", entity_id: entityId },
+      { resubscribe: false },
+    );
+  }
+
+  listAdd(entityId: string, items: string[]): Promise<{ results: ListAddResult[] }> {
+    return this.call("lists/add", { entity_id: entityId, items });
+  }
+
+  listSetDone(entityId: string, uid: string, done: boolean): Promise<void> {
+    return this.call("lists/update", { entity_id: entityId, uid, done });
+  }
+
+  listRename(entityId: string, uid: string, text: string): Promise<{ item: string }> {
+    return this.call("lists/update", { entity_id: entityId, uid, rename: text });
+  }
+
+  listRemove(entityId: string, uids: string[]): Promise<void> {
+    return this.call("lists/remove", { entity_id: entityId, uids });
+  }
+
+  /** Remember the open items the user has now seen (clears the unread badge). */
+  listSeen(entityId: string, uids: string[]): Promise<void> {
+    return this.call("lists/seen", { entity_id: entityId, uids });
+  }
+
+  listClearCompleted(entityId: string): Promise<void> {
+    return this.call("lists/clear_completed", { entity_id: entityId });
   }
 }

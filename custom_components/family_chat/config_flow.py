@@ -15,14 +15,17 @@ from .const import (
     CONF_EXCLUDED_USERS,
     CONF_GAMES,
     CONF_GAMES_OFFERED,
+    CONF_LIST_NOTIFY,
     CONF_MAX_UPLOAD_MB,
     CONF_NOTIFY_SCRIPT,
     CONF_RETENTION_DAYS,
     CONF_SHARE_LOCATION,
     CONF_SYSTEM_NAME,
+    CONF_TODO_LISTS,
     CONF_URGENT_SENDERS,
     DEFAULT_CLEAR_ON_READ,
     DEFAULT_DISMISS_AFTER_REPLY,
+    DEFAULT_LIST_NOTIFY,
     DEFAULT_MAX_UPLOAD_MB,
     DEFAULT_NOTIFY_SCRIPT,
     DEFAULT_RETENTION_DAYS,
@@ -108,6 +111,12 @@ class FamilyChatOptionsFlow(OptionsFlow):
                         mode=selector.SelectSelectorMode.LIST,
                     )
                 ),
+                vol.Optional(
+                    CONF_TODO_LISTS, default=options.get(CONF_TODO_LISTS, [])
+                ): selector.EntitySelector(selector.EntitySelectorConfig(domain="todo", multiple=True)),
+                vol.Optional(
+                    CONF_LIST_NOTIFY, default=options.get(CONF_LIST_NOTIFY, DEFAULT_LIST_NOTIFY)
+                ): selector.BooleanSelector(),
                 vol.Optional(
                     CONF_SYSTEM_NAME, default=options.get(CONF_SYSTEM_NAME, DEFAULT_SYSTEM_NAME)
                 ): selector.TextSelector(),

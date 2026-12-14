@@ -104,7 +104,32 @@ export interface Bootstrap {
   shares?: Share[];
   /** Enabled games; empty when games are turned off. */
   games?: GameInfo[];
+  /** Shared to-do lists; empty when shared lists are turned off. */
+  lists?: ListInfo[];
+  /** Open items the user has seen, per list (no entry: never opened). */
+  list_seen?: Record<string, string[]>;
 }
+
+/** A Home Assistant to-do list shared in the chat. */
+export interface ListInfo {
+  entity_id: string;
+  name: string;
+  available: boolean;
+  can_add: boolean;
+  can_update: boolean;
+  can_delete: boolean;
+}
+
+/** An item of a to-do list, as Home Assistant's todo/item/subscribe sends it. */
+export interface TodoItem {
+  uid: string;
+  summary: string;
+  status: "needs_action" | "completed";
+  /** Shown before the server confirmed it (added locally). */
+  pending?: boolean;
+}
+
+export type ListAddResult = { item: string; uid: string | null; result: "added" | "restored" | "exists" };
 
 /** A game the server offers (games are optional). */
 export interface GameInfo {
@@ -170,7 +195,8 @@ export type LiveEvent =
   | { type: "share"; share: Share }
   | { type: "location"; user_id: string; location: MessageLocation }
   | { type: "share_closed"; share_id: string }
-  | { type: "game"; conversation_id: string; game: GameView };
+  | { type: "game"; conversation_id: string; game: GameView }
+  | { type: "list_seen"; entity_id: string; uids: string[] };
 
 /** Text or a link shared from another app, waiting for a conversation. */
 export interface Share {

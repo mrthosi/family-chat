@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { hassChanged, initials, isEmojiOnly, linkify, parseDelivery, splitSnippet } from "./util";
+import { hassChanged, initials, isEmojiOnly, isListId, linkify, matchItems, normalizeItem, parseDelivery, parseListCommand, splitSnippet } from "./util";
 import { resolveLanguage, translator } from "./i18n";
 
 describe("linkify", () => {
@@ -77,5 +77,34 @@ describe("hassChanged", () => {
     expect(hassChanged(hass({ connection: {} }), hass())).toBe(true);
     expect(hassChanged(hass({ locale: { language: "en" } }), hass())).toBe(true);
     expect(hassChanged(hass({ themes: { darkMode: false } }), hass())).toBe(true);
+  });
+});
+
+describe("parseListCommand", () => {
+  it("reads /lista and /list", () => {
+    expect(parseListCommand("/lista tej, kenyér")).toBe("tej, kenyér");
+    expect(parseListCommand("  /List milk ")).toBe("milk");
+    expect(parseListCommand("/lista")).toBe("");
+    expect(parseListCommand("/listak")).toBeNull();
+    expect(parseListCommand("lista tej")).toBeNull();
+    expect(parseListCommand("/sos help")).toBeNull();
+  });
+  it("tells list routes from conversations", () => {
+    expect(isListId("todo.shopping_list")).toBe(true);
+    expect(isListId("wall")).toBe(false);
+    expect(isListId(null)).toBe(false);
+  });
+});
+
+describe("list item matching", () => {
+  it("ignores case, accents and spaces", () => {
+    expect(normalizeItem("  Tejföl  ZSÍROS ")).toBe("tejfol zsiros");
+    expect(normalizeItem("Őszibarack")).toBe("oszibarack");
+  });
+  it("suggests items that start with or contain the typed text", () => {
+    const items = [{ summary: "Zsíros tejföl" }, { summary: "Tej" }, { summary: "Kenyér" }, { summary: "Kecsketej" }];
+    expect(matchItems(items, "tej").map((i) => i.summary)).toEqual(["Zsíros tejföl", "Tej", "Kecsketej"]);
+    expect(matchItems(items, "KENYER").map((i) => i.summary)).toEqual(["Kenyér"]);
+    expect(matchItems(items, "t")).toEqual([]);
   });
 });
