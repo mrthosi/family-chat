@@ -996,3 +996,21 @@ async def test_family_map(
     viewer = await _ws(hass_ws_client, hass, hass_read_only_access_token)
     data = (await _cmd(viewer, {"type": "family_chat/map"}))["result"]
     assert data["people"] == []
+
+
+async def test_sidebar_option(hass: HomeAssistant, setup_chat) -> None:
+    """The panel stays registered without a sidebar entry when the option is off."""
+    panel = hass.data[frontend.DATA_PANELS]["family-chat"]
+    assert panel.sidebar_title == "Family Chat"
+    assert panel.sidebar_icon == "mdi:forum"
+
+    hass.config_entries.async_update_entry(setup_chat, options={"show_in_sidebar": False})
+    await hass.async_block_till_done()
+    panel = hass.data[frontend.DATA_PANELS]["family-chat"]
+    assert panel.sidebar_title is None
+    assert panel.sidebar_icon is None
+    assert panel.config["_panel_custom"]["name"] == "family-chat-panel"
+
+    hass.config_entries.async_update_entry(setup_chat, options={"show_in_sidebar": True})
+    await hass.async_block_till_done()
+    assert hass.data[frontend.DATA_PANELS]["family-chat"].sidebar_title == "Family Chat"

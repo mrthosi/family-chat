@@ -56,6 +56,8 @@ CONF_GAMES_OFFERED: Final = "games_offered"
 CONF_TODO_LISTS: Final = "todo_lists"
 # Send a silent notification to the others when someone adds to a list.
 CONF_LIST_NOTIFY: Final = "list_notify"
+CONF_SHOW_IN_SIDEBAR: Final = "show_in_sidebar"
+DEFAULT_SHOW_IN_SIDEBAR: Final = True
 
 DEFAULT_NOTIFY_SCRIPT: Final = "script.announce"
 DEFAULT_RETENTION_DAYS: Final = 365

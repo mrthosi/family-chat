@@ -20,6 +20,7 @@ from .const import (
     CONF_NOTIFY_SCRIPT,
     CONF_RETENTION_DAYS,
     CONF_SHARE_LOCATION,
+    CONF_SHOW_IN_SIDEBAR,
     CONF_SYSTEM_NAME,
     CONF_TODO_LISTS,
     CONF_URGENT_SENDERS,
@@ -30,6 +31,7 @@ from .const import (
     DEFAULT_NOTIFY_SCRIPT,
     DEFAULT_RETENTION_DAYS,
     DEFAULT_SHARE_LOCATION,
+    DEFAULT_SHOW_IN_SIDEBAR,
     DEFAULT_SYSTEM_NAME,
     DOMAIN,
     NAME,
@@ -116,6 +118,10 @@ class FamilyChatOptionsFlow(OptionsFlow):
                 ): selector.EntitySelector(selector.EntitySelectorConfig(domain="todo", multiple=True)),
                 vol.Optional(
                     CONF_LIST_NOTIFY, default=options.get(CONF_LIST_NOTIFY, DEFAULT_LIST_NOTIFY)
+                ): selector.BooleanSelector(),
+                vol.Optional(
+                    CONF_SHOW_IN_SIDEBAR,
+                    default=options.get(CONF_SHOW_IN_SIDEBAR, DEFAULT_SHOW_IN_SIDEBAR),
                 ): selector.BooleanSelector(),
                 vol.Optional(
                     CONF_SYSTEM_NAME, default=options.get(CONF_SYSTEM_NAME, DEFAULT_SYSTEM_NAME)

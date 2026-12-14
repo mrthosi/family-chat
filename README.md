@@ -110,6 +110,10 @@ opens the chat as soon as its dashboard is shown:
 
 3. On your profile page choose this dashboard as your default dashboard (or
    set it as default for everyone in *Settings → Dashboards*).
+4. Optional: to keep a single sidebar entry, turn off *Show in the sidebar* in
+   the integration options. The Family Chat icon then disappears from
+   everyone's sidebar at once (no restart needed), while the chat still opens
+   from the launcher card, from notifications and at `/family-chat`.
 
 The Home Assistant app now starts in the chat. By default the card does this
 only once per app start (`auto_open: once`): when you come back to the

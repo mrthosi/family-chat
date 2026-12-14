@@ -26,7 +26,8 @@
           "urgent_senders": "Who may send urgent messages",
           "games": "Games",
           "todo_lists": "Shared lists",
-          "list_notify": "Notify about new list items"
+          "list_notify": "Notify about new list items",
+          "show_in_sidebar": "Show in the sidebar"
         },
         "data_description": {
           "notify_script": "Called for every new message, e.g. script.announce.",
@@ -36,7 +37,8 @@
           "urgent_senders": "Urgent messages break through mute and do-not-disturb on the recipients' phones. Leave empty to allow administrators only. At most one urgent message per conversation every 5 minutes.",
           "games": "Two-player games in direct chats and group games (quiz, word guess, dice poker, Who am I?) in any chat. Untick all to turn games off completely: their code is then not loaded and nothing about games appears in the app. Games added in later versions are switched on until you untick them.",
           "todo_lists": "To-do lists (for example the shopping list) that everyone sees at the top of the chat list. Items can be added from any chat with /list milk. Leave empty to turn shared lists off.",
-          "list_notify": "Sends a silent notification to the others when someone adds an item."
+          "list_notify": "Sends a silent notification to the others when someone adds an item.",
+          "show_in_sidebar": "Shows the Family Chat icon in everyone's sidebar. Turn it off when people open the chat from a dashboard with the Family Chat launcher card: the chat keeps working, only the sidebar icon goes."
         }
       }
     }
