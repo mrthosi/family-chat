@@ -1,5 +1,5 @@
-import { i, a as r } from "./panel-BoTOaVij.js";
-const e = class e extends i {
+import { i as c, b as o, a as p } from "./panel-D-TmLYz4.js";
+const r = class r extends c {
   constructor() {
     super(...arguments), this.state = null, this.seat = null, this.myTurn = !1, this.active = !1, this.players = [], this.nameOf = (t) => t;
   }
@@ -7,11 +7,23 @@ const e = class e extends i {
   seatName(t) {
     return t === this.seat ? this.t("you") : this.nameOf(this.players[t] ?? "");
   }
+  /** Players by score, best first; those who left are marked. */
+  scoreboard(t, i = [], s) {
+    const d = (s ?? t.map((e, a) => a)).slice().sort((e, a) => t[a] - t[e]);
+    return o`<ol class="scoreboard">
+      ${d.map(
+      (e) => o`<li class="${e === this.seat ? "me" : ""} ${i.includes(e) ? "gone" : ""}">
+          <span class="name">${this.seatName(e)}${i.includes(e) ? ` (${this.t("left")})` : ""}</span>
+          <b>${this.t("points", { n: t[e] })}</b>
+        </li>`
+    )}
+    </ol>`;
+  }
   move(t) {
     this.dispatchEvent(new CustomEvent("board-move", { detail: t, bubbles: !0, composed: !0 }));
   }
 };
-e.properties = {
+r.properties = {
   state: { attribute: !1 },
   seat: { attribute: !1 },
   myTurn: { attribute: !1 },
@@ -20,8 +32,8 @@ e.properties = {
   t: { attribute: !1 },
   nameOf: { attribute: !1 }
 };
-let a = e;
-const n = r`
+let n = r;
+const f = p`
   :host {
     display: block;
     --p0: #e5484d;
@@ -83,6 +95,55 @@ const n = r`
     background: var(--fc-accent);
     color: #fff;
   }
+  .scoreboard {
+    list-style: none;
+    padding: 0;
+    margin: 16px auto 0;
+    max-width: 420px;
+  }
+  .scoreboard li {
+    display: flex;
+    gap: 8px;
+    padding: 7px 4px;
+    border-bottom: 1px solid var(--fc-divider);
+    font-size: 15px;
+  }
+  .scoreboard .name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .scoreboard .me .name {
+    font-weight: 600;
+  }
+  .scoreboard .gone {
+    color: var(--fc-muted);
+  }
+  .panel {
+    max-width: 520px;
+    margin: 0 auto;
+  }
+  .card {
+    background: var(--fc-surface);
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin: 10px 0;
+  }
+  .muted {
+    color: var(--fc-muted);
+  }
+  input[type="text"] {
+    width: 100%;
+    min-width: 0;
+    padding: 10px 12px;
+    font: inherit;
+    border-radius: 10px;
+    border: 1px solid var(--fc-divider);
+    background: var(--fc-surface);
+    color: var(--fc-text);
+  }
   .note {
     text-align: center;
     color: var(--fc-muted);
@@ -91,6 +152,6 @@ const n = r`
   }
 `;
 export {
-  a as B,
-  n as b
+  n as B,
+  f as b
 };

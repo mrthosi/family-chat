@@ -24,6 +24,7 @@ from .const import (
     CONF_DISMISS_AFTER_REPLY,
     CONF_EXCLUDED_USERS,
     CONF_GAMES,
+    CONF_GAMES_OFFERED,
     CONF_MAX_UPLOAD_MB,
     CONF_NOTIFY_SCRIPT,
     CONF_RETENTION_DAYS,
@@ -53,7 +54,7 @@ from .const import (
     STATIC_URL,
     WALL_CONVERSATION_ID,
 )
-from .games import GAMES
+from .games import enabled_games
 from .http import async_register_views
 from .manager import ChatError, ChatManager
 from .media import LinkSigner, MediaStore
@@ -91,7 +92,7 @@ def _options(entry: ConfigEntry) -> dict[str, Any]:
         CONF_DISMISS_AFTER_REPLY: entry.options.get(CONF_DISMISS_AFTER_REPLY, DEFAULT_DISMISS_AFTER_REPLY),
         CONF_SHARE_LOCATION: entry.options.get(CONF_SHARE_LOCATION, DEFAULT_SHARE_LOCATION),
         CONF_URGENT_SENDERS: entry.options.get(CONF_URGENT_SENDERS, []),
-        CONF_GAMES: [g for g in entry.options.get(CONF_GAMES, list(GAMES)) if g in GAMES],
+        CONF_GAMES: enabled_games(entry.options.get(CONF_GAMES), entry.options.get(CONF_GAMES_OFFERED)),
     }
 
 

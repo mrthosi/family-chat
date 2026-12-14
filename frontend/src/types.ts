@@ -112,7 +112,13 @@ export interface GameInfo {
   /** option -> allowed values; the first is the default. */
   options: Record<string, (number | string)[]>;
   draw_offers: boolean;
+  /** Group game: members join, the starter starts it. */
+  lobby: boolean;
+  /** Secret text fields asked when starting it: name -> required. */
+  setup: Record<string, boolean>;
 }
+
+export type GameResponse = "accept" | "decline" | "cancel" | "join" | "leave" | "start";
 
 export type GameStatus = "invited" | "active" | "finished" | "declined" | "cancelled";
 
@@ -130,6 +136,8 @@ export interface GameSummary {
   winner: string | null;
   reason: string | null;
   draw_offer: string | null;
+  /** Group game: while "invited", players holds those who joined so far. */
+  lobby?: boolean;
 }
 
 /** A game as the current user may see it. */

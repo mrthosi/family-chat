@@ -2,6 +2,7 @@ import type { Delivery } from "./util";
 import type {
   Bootstrap,
   Conversation,
+  GameResponse,
   GameView,
   HomeAssistant,
   LiveEvent,
@@ -87,15 +88,20 @@ export class ChatApi {
     return this.call("shares/dismiss", { share_id: shareId });
   }
 
-  gameCreate(conversationId: string, game: string, options: Record<string, number | string>): Promise<GameView> {
-    return this.call("game/create", { conversation_id: conversationId, game, options });
+  gameCreate(
+    conversationId: string,
+    game: string,
+    options: Record<string, number | string>,
+    setup?: Record<string, string>,
+  ): Promise<GameView> {
+    return this.call("game/create", { conversation_id: conversationId, game, options, ...(setup ? { setup } : {}) });
   }
 
   gameGet(gameId: string): Promise<GameView> {
     return this.call("game/get", { game_id: gameId });
   }
 
-  gameRespond(gameId: string, action: "accept" | "decline" | "cancel"): Promise<GameView> {
+  gameRespond(gameId: string, action: GameResponse): Promise<GameView> {
     return this.call("game/respond", { game_id: gameId, action });
   }
 

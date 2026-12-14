@@ -37,6 +37,7 @@ def async_register_game_commands(hass: HomeAssistant) -> None:
         vol.Required("conversation_id"): str,
         vol.Required("game"): vol.All(str, vol.Length(max=32)),
         vol.Optional("options"): vol.Schema({str: vol.Any(int, str, bool)}),
+        vol.Optional("setup"): vol.Schema({str: vol.All(str, vol.Length(max=200))}),
     }
 )
 @websocket_api.async_response
@@ -44,7 +45,7 @@ def async_register_game_commands(hass: HomeAssistant) -> None:
 async def ws_game_create(hass, connection, msg, data: FamilyChatData) -> None:
     """Invite the other member(s) of a conversation to a game."""
     result = await _service(data).async_create(
-        connection.user.id, msg["conversation_id"], msg["game"], msg.get("options")
+        connection.user.id, msg["conversation_id"], msg["game"], msg.get("options"), msg.get("setup")
     )
     connection.send_result(msg["id"], result)
 
@@ -61,7 +62,7 @@ async def ws_game_get(hass, connection, msg, data: FamilyChatData) -> None:
     {
         vol.Required("type"): "family_chat/game/respond",
         vol.Required("game_id"): str,
-        vol.Required("action"): vol.In(("accept", "decline", "cancel")),
+        vol.Required("action"): vol.In(("accept", "decline", "cancel", "join", "leave", "start")),
     }
 )
 @websocket_api.async_response

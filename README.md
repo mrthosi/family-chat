@@ -53,8 +53,10 @@ their phone.
   (ships, secret choices) to itself. Chess has the complete rules (castling,
   en passant, promotion, checkmate, stalemate, repetition, fifty moves) and
   draw offers; every game can be resigned. "Your turn" arrives as a silent
-  notification, at most every 10 minutes per game. See [Games](#games) for
-  turning them off
+  notification, at most every 10 minutes per game. Group games in any chat,
+  the family wall included: quiz, word guess, dice poker and Who am I?, with
+  English and Hungarian questions and words. See [Games](#games) for how they
+  work and for turning games off
 - Long-press a chat in the list to mark it read or unread, mute it, or hide it
   from your own list (messages are kept; it comes back with the next message)
 - Phone notifications with a **Reply** button, delivered through your own
@@ -163,12 +165,37 @@ not registered, and the app shows no game button. The board of each game is
 a separate small file that the app downloads only when such a game is first
 opened, so the chat itself does not get heavier.
 
+Two-player games (tic-tac-toe, connect four, reversi, battleship, dots and
+boxes, chess, rock-paper-scissors) are offered in direct chats. Group games
+work in any chat, including the family wall: the starter announces the game,
+whoever wants to play taps *Join* on the card, and the starter starts it (it
+starts by itself once everyone in the chat has joined). Players can leave a
+running group game and the others play on; the starter can stop waiting for
+someone who does not answer.
+
+- **Quiz**: everyone answers the same multiple-choice questions at their own
+  pace; 5, 10 or 15 questions, mixed or from one topic.
+- **Word guess**: players take turns to guess a letter or the whole word, with
+  shared lives. Words come from the bundled list, or the starter gives their
+  own word (and a hint) and watches.
+- **Dice poker**: five dice, three rolls a turn, thirteen boxes to fill.
+- **Who am I?**: the starter thinks of someone or something; the others ask
+  yes/no questions in turn and try to guess it within 10, 20 or 30 questions.
+
+The quiz questions and word lists are bundled in English and Hungarian
+(`games/content/`). The content language is chosen when the game is started
+(the starter's app language by default) and is the same for all players; the
+buttons and labels follow each player's own app language.
+
+Games added in a new version are switched on automatically, unless all games
+were switched off.
+
 Game state is stored in a `games` table in `chat.db` (created the first time
 games are enabled) and removed together with its chat card by the message
 retention. Adding a game means a rule module in
 `custom_components/family_chat/games/` (see `base.py`) and a board in
 `frontend/src/games/`; each game declares its player count and the chat
-kinds it can be played in, so group games can be added later.
+kinds it can be played in; group games derive from `GroupRules`.
 
 ## Data
 

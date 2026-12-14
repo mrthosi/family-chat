@@ -55,6 +55,7 @@ STRINGS: dict[str, dict[str, str]] = {
         "share_title": "Share to Family Chat",
         "other_chat": "Other chat…",
         "game_invite": "🎲 {game}: let's play!",
+        "game_join": "🎲 {game}: who's in? Tap to join",
     },
     "hu": {
         "photo": "📷 Fénykép",
@@ -66,6 +67,7 @@ STRINGS: dict[str, dict[str, str]] = {
         "share_title": "Megosztás a Family Chatbe",
         "other_chat": "Másik chat…",
         "game_invite": "🎲 {game}: játsszunk!",
+        "game_join": "🎲 {game}: ki játszik? Csatlakozz!",
     },
 }
 
@@ -205,7 +207,8 @@ class Notifier:
         strings = strings_for(language)
         text = message["text"] or describe_attachments(message["attachments"], strings)
         if game := (message.get("extra") or {}).get("game"):
-            text = strings["game_invite"].format(game=game_name(game["type"], language))
+            key = "game_join" if game.get("lobby") else "game_invite"
+            text = strings[key].format(game=game_name(game["type"], language))
         elif message["text"] and message["attachments"]:
             text = f"{describe_attachments(message['attachments'], strings)} {text}"
         key = (recipient_id, conversation.id)
