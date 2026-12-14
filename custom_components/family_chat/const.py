@@ -31,11 +31,16 @@ KIND_DIRECT: Final = "direct"
 KIND_GROUP: Final = "group"
 KIND_WALL: Final = "wall"
 KIND_SYSTEM: Final = "system"
+# A user's private chat with the computer, where games are played alone.
+KIND_BOT: Final = "bot"
 
 WALL_CONVERSATION_ID: Final = "wall"
 
 # Virtual sender used for messages sent by automations.
 SYSTEM_SENDER_ID: Final = "system"
+# Virtual user id of the computer player (games only).
+BOT_USER_ID: Final = "bot"
+BOT_NAME: Final = "Computer"
 
 # Options
 CONF_EXCLUDED_USERS: Final = "excluded_users"

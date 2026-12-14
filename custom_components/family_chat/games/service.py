@@ -18,10 +18,13 @@ import time
 from typing import TYPE_CHECKING, Any
 import uuid
 
-from ..const import KIND_SYSTEM
+from homeassistant.core import callback
+
+from ..const import BOT_USER_ID, KIND_BOT, KIND_SYSTEM
 from ..manager import ChatError, Forbidden, InvalidInput, NotFound
 from . import game_name
-from .base import GameRules, GroupRules, IllegalMove
+from .base import GameRules, GroupRules, IllegalMove, finish
+from .bots import ALONE, BOT_ID, BOT_LEVELS, Bot, default_level
 
 if TYPE_CHECKING:
     from homeassistant.core import HomeAssistant
@@ -69,6 +72,11 @@ OPEN_STATUSES = (STATUS_INVITED, STATUS_ACTIVE)
 # "Your turn" is announced at most this often per player and game.
 TURN_NOTIFY_SECONDS = 600
 
+# The computer waits this long before its move, so it can be followed.
+BOT_DELAY_SECONDS = 0.8
+
+assert BOT_ID == BOT_USER_ID
+
 STRINGS: dict[str, dict[str, str]] = {
     "en": {
         "your_turn": "🎲 {game}: your turn",
@@ -107,20 +115,58 @@ class GameService:
     """Creates games and validates every move on the server."""
 
     def __init__(
-        self, hass: HomeAssistant, manager: ChatManager, notifier: Notifier, rules: dict[str, GameRules]
+        self,
+        hass: HomeAssistant,
+        manager: ChatManager,
+        notifier: Notifier,
+        rules: dict[str, GameRules],
+        bots: dict[str, Bot] | None = None,
     ) -> None:
         """Initialise the service."""
         self.hass = hass
         self.manager = manager
         self.notifier = notifier
         self.rules = rules
+        self.bots = bots or {}
+        # game id -> the task that makes the computer's moves
+        self._bot_tasks: dict[str, asyncio.Task[None]] = {}
         self._locks: dict[str, asyncio.Lock] = {}
         self._last_turn_notice: dict[tuple[str, str], float] = {}
         self._rng = random.SystemRandom()
 
     async def async_setup(self) -> None:
-        """Create the games table if needed."""
+        """Create the games table if needed; resume games waiting for the computer."""
         await self.hass.async_add_executor_job(self.manager.store.run, _create_schema)
+        ids = await self._db(
+            lambda db: [
+                row[0]
+                for row in db.execute(
+                    "SELECT id FROM games WHERE status = ? AND players LIKE ?",
+                    (STATUS_ACTIVE, f'%"{BOT_ID}"%'),
+                )
+            ]
+        )
+        for game_id in ids:
+            game = await self._load(game_id)
+            if game is not None:
+                self._kick_bot(game)
+
+    @callback
+    def async_stop(self) -> None:
+        """Stop the computer's pending moves."""
+        for task in self._bot_tasks.values():
+            task.cancel()
+        self._bot_tasks.clear()
+
+    def bot_levels(self, game_type: str) -> tuple[str, ...] | None:
+        """Return the levels the computer chat offers for a game (None: not there)."""
+        levels = BOT_LEVELS.get(game_type)
+        if levels is None or game_type not in self.rules:
+            return None
+        # Without its bot module a game can still be played alone, if it allows that.
+        if game_type not in self.bots:
+            levels = tuple(level for level in levels if level == ALONE)
+        return levels or None
 
     def catalog(self) -> list[dict[str, Any]]:
         """Return the enabled games for the client."""
@@ -134,6 +180,8 @@ class GameService:
                 "draw_offers": rules.info.draw_offers,
                 "lobby": rules.info.lobby,
                 "setup": rules.info.setup,
+                # Levels of the computer player; None: not in the computer chat.
+                "bot": list(levels) if (levels := self.bot_levels(rules.info.id)) else None,
             }
             for rules in self.rules.values()
         ]
@@ -286,6 +334,8 @@ class GameService:
         """
         rules = self._rules(game_type)
         conversation = await self.manager.async_conversation_for(user_id, conversation_id)
+        if conversation.kind == KIND_BOT:
+            return await self._create_with_bot(user_id, conversation, rules, options, setup)
         if conversation.kind == KIND_SYSTEM or conversation.kind not in rules.info.kinds:
             raise GameError("this game is not available here")
         members = conversation.active_member_ids()
@@ -333,9 +383,136 @@ class GameService:
         await self._save(game)
         return self.view_for(game, user_id)
 
+    async def _create_with_bot(
+        self,
+        user_id: str,
+        conversation: Conversation,
+        rules: GameRules,
+        options: dict[str, Any] | None,
+        setup: dict[str, Any] | None,
+    ) -> dict[str, Any]:
+        """Start a game in the computer chat: against the computer, or alone."""
+        levels = self.bot_levels(rules.info.id)
+        if levels is None:
+            raise GameError("this game is not available here")
+        given = dict(options or {})
+        level = given.pop("level", default_level(levels))
+        if level not in levels:
+            raise InvalidInput("invalid option level")
+        try:
+            checked = rules.check_options(given)
+            secret = rules.check_setup(setup, checked)
+        except IllegalMove as err:
+            raise InvalidInput(str(err)) from err
+        checked["level"] = level
+        if rules.info.lobby:
+            # The starter keeps seat 0 (the host).
+            players = [user_id] if level == ALONE else [user_id, BOT_ID]
+        else:
+            players = [user_id, BOT_ID]
+            self._rng.shuffle(players)  # who starts is decided by lot
+        now = time.time()
+        game: dict[str, Any] = {
+            "id": uuid.uuid4().hex,
+            "conversation_id": conversation.id,
+            "message_id": None,
+            "type": rules.info.id,
+            "options": checked,
+            "invited_by": user_id,
+            "players": players,
+            "status": STATUS_INVITED,
+            "state": None,
+            "draw_offer": None,
+            "created_at": now,
+            "updated_at": now,
+            "setup": secret,
+        }
+        self._start(game, rules)
+        text = f"🎲 {game_name(rules.info.id, 'en')}"
+        message = await self.manager.async_post(conversation, user_id, text, {"game": self.summary(game)})
+        game["message_id"] = message["id"]
+        await self._save(game)
+        self._kick_bot(game)
+        return self.view_for(game, user_id)
+
+    # -- the computer ------------------------------------------------------
+
+    async def async_bot_chat(self, user_id: str) -> dict[str, Any]:
+        """Return the user's chat with the computer, creating it if needed."""
+        if not any(self.bot_levels(game_type) for game_type in self.rules):
+            raise GameError("no game can be played with the computer")
+        conversation_id = await self.manager.async_bot_conversation(user_id)
+        return await self.manager.async_get_conversation(user_id, conversation_id)
+
+    def _kick_bot(self, game: dict[str, Any]) -> None:
+        """Let the computer move if it is its turn."""
+        if game["status"] != STATUS_ACTIVE or BOT_ID not in game["players"]:
+            return
+        task = self._bot_tasks.get(game["id"])
+        if task is not None and not task.done():
+            return  # it is already thinking and checks again after its move
+        if BOT_ID in self.summary(game)["turn"]:
+            self._bot_tasks[game["id"]] = self.hass.async_create_task(
+                self._bot_loop(game["id"]), f"family_chat bot {game['id']}"
+            )
+
+    async def _bot_loop(self, game_id: str) -> None:
+        """Make the computer's moves for as long as it has to act."""
+        try:
+            while await self._bot_step(game_id):
+                pass
+        finally:
+            if self._bot_tasks.get(game_id) is asyncio.current_task():
+                del self._bot_tasks[game_id]
+
+    async def _bot_step(self, game_id: str) -> bool:
+        """Make one move of the computer; return True if it has to act again."""
+        await asyncio.sleep(BOT_DELAY_SECONDS)
+        async with self._lock(game_id):
+            game = await self._load(game_id)
+            if game is None or game["status"] != STATUS_ACTIVE or BOT_ID not in game["players"]:
+                return False
+            rules = self.rules.get(game["type"])
+            bot = self.bots.get(game["type"])
+            seat = game["players"].index(BOT_ID)
+            if rules is None or seat not in rules.to_move(game["state"]):
+                return False
+            message = await self.hass.async_add_executor_job(
+                self.manager.store.get_message, game["message_id"]
+            )
+            conversation = await self.hass.async_add_executor_job(
+                self.manager.store.get_conversation, game["conversation_id"]
+            )
+            if message is None or message["deleted"] or conversation is None:
+                return False
+            level = game["options"].get("level", default_level(BOT_LEVELS.get(game["type"], ())))
+            state = game["state"]
+            try:
+                if bot is None:
+                    raise IllegalMove("no computer player for this game")
+                seen = state if bot.sees_secrets else rules.view(state, seat)
+                move = await self.hass.async_add_executor_job(bot.choose, seen, seat, level, random.Random())
+                game["state"] = rules.apply(state, seat, move, self._rng)
+            except Exception:
+                # A broken bot must not hold up the game: the computer gives up.
+                _LOGGER.exception("The computer could not move in %s", game["type"])
+                game["state"] = {
+                    **state,
+                    "result": {
+                        "winner": 1 - seat if len(game["players"]) == 2 else None,
+                        "reason": "resigned",
+                    },
+                }
+            if rules.outcome(game["state"]) is not None:
+                game["status"] = STATUS_FINISHED
+            await self._save(game)
+            await self._publish(game, conversation)
+            return game["status"] == STATUS_ACTIVE and seat in rules.to_move(game["state"])
+
     async def async_get(self, user_id: str, game_id: str) -> dict[str, Any]:
         """Return a game as the user may see it."""
         game, _ = await self._game_for(user_id, game_id)
+        self._kick_bot(game)
         return self.view_for(game, user_id)
 
     async def async_respond(self, user_id: str, game_id: str, action: str) -> dict[str, Any]:
@@ -435,6 +612,7 @@ class GameService:
             await self._save(game)
             await self._publish(game, conversation)
         await self._after_change(conversation, game, user_id)
+        self._kick_bot(game)
         return self.view_for(game, user_id)
 
     async def async_resign(self, user_id: str, game_id: str) -> dict[str, Any]:
@@ -445,7 +623,14 @@ class GameService:
             if game["status"] != STATUS_ACTIVE or seat is None:
                 raise GameError("the game is not running")
             rules = self._rules(game["type"])
-            if isinstance(rules, GroupRules):
+            if conversation.kind == KIND_BOT:
+                # Alone or against the computer: quitting ends the game.
+                others = [s for s, p in enumerate(game["players"]) if p != user_id]
+                state = dict(game["state"])
+                finish(state, others[0] if others else None, "resigned")
+                game["state"] = state
+                game["status"] = STATUS_FINISHED
+            elif isinstance(rules, GroupRules):
                 # The others play on without the one who quit.
                 game["state"] = rules.drop(game["state"], seat, self._rng)
                 if rules.outcome(game["state"]) is not None:
@@ -474,6 +659,8 @@ class GameService:
                 if offer is not None:
                     raise GameError("a draw is already offered")
                 game["draw_offer"] = user_id
+                if BOT_ID in game["players"]:
+                    self._bot_answers_draw(game)
             elif offer is None or offer == user_id:
                 raise GameError("there is no draw offer to answer")
             elif action == "accept":
@@ -487,6 +674,17 @@ class GameService:
         if game["status"] == STATUS_FINISHED:
             await self._after_change(conversation, game, user_id)
         return self.view_for(game, user_id)
+
+    def _bot_answers_draw(self, game: dict[str, Any]) -> None:
+        """Let the computer accept or decline a draw offer at once."""
+        bot = self.bots.get(game["type"])
+        rules = self._rules(game["type"])
+        seat = game["players"].index(BOT_ID)
+        level = game["options"].get("level", "")
+        if bot is not None and bot.accept_draw(rules.view(game["state"], seat), seat, level):
+            game["state"] = {**game["state"], "result": {"winner": None, "reason": "agreed"}}
+            game["status"] = STATUS_FINISHED
+        game["draw_offer"] = None
 
     # -- notifications -----------------------------------------------------
 

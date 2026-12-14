@@ -67,7 +67,14 @@ export class FamilyChatGame extends LitElement {
       case "cancelled":
         return t("cancelled");
       case "finished": {
-        const result = !g.winner ? t("draw") : g.winner === this.me ? t("you_won") : t("they_won", { name: this.nameOf(g.winner) });
+        const result =
+          g.players.length === 1
+            ? t("solo_over")
+            : !g.winner
+              ? t("draw")
+              : g.winner === this.me
+                ? t("you_won")
+                : t("they_won", { name: this.nameOf(g.winner) });
         const reason = g.reason ? t(`reason_${g.reason}` as GameStringKey) : "";
         return reason && !reason.startsWith("reason_") ? `${result} · ${reason}` : result;
       }

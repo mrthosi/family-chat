@@ -63,8 +63,9 @@ their phone.
   draw offers; every game can be resigned. "Your turn" arrives as a silent
   notification, at most every 10 minutes per game. Group games in any chat,
   the family wall included: quiz, word guess, dice poker and Who am I?, with
-  English and Hungarian questions and words. See [Games](#games) for how they
-  work and for turning games off
+  English and Hungarian questions and words. Play against the computer
+  (🤖 Computer, easy, medium or hard) or alone in your own computer chat. See
+  [Games](#games) for how they work and for turning games off
 - Shared lists (optional): Home Assistant to-do lists, such as the shopping
   list, pinned under the family wall for everyone. Tick items off, put them
   back, rename or delete them; add from any chat with `/list milk, bread`
@@ -238,6 +239,27 @@ buttons and labels follow each player's own app language.
 
 Games added in a new version are switched on automatically, unless all games
 were switched off.
+
+### Playing against the computer
+
+🤖 Computer appears next to the family members at the top of the chat list
+once games are on. Tapping it opens your own chat with the computer (nobody
+else sees it), where 🎲 New game starts a game at once:
+
+- Against the computer, at three levels (easy, medium, hard): tic-tac-toe
+  (perfect play on 3×3 when hard), connect four, reversi, battleship, dots
+  and boxes, chess (a small built-in engine, from beginner to casual club
+  strength) and rock, paper, scissors (the higher levels look for habits).
+- Alone or with the computer: quiz (the computer knows more answers on higher
+  levels) and dice poker.
+- Alone: word guess, with words picked from the bundled list.
+
+The computer plays on the server, sees only what a person in its seat would
+see (never your ships or your pick), and its moves are checked by the same
+rules as anyone's. It moves after a short pause; chess may think a few
+seconds on hard. A computer player lives in `games/bots/` as a `Bot` with a
+`choose` method, so another kind of player (for example a Home Assistant
+conversation agent) can be plugged in later.
 
 Game state is stored in a `games` table in `chat.db` (created the first time
 games are enabled) and removed together with its chat card by the message
