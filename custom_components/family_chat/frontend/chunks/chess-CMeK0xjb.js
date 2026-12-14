@@ -1,5 +1,5 @@
-import { b as s, A as p, a as v } from "./panel-DL2s697D.js";
-import { B as _, b as y } from "./common-B67a60FC.js";
+import { b as s, A as p, a as v } from "./panel-D-TmLYz4.js";
+import { B as _, b as y } from "./common-DZ8W9kKK.js";
 const k = "abcdefgh", S = { k: "♚", q: "♛", r: "♜", b: "♝", n: "♞", p: "♟" }, U = { q: 1, r: 2, b: 2, n: 2, p: 8 };
 function z(x) {
   return k[x % 8] + String(Math.floor(x / 8) + 1);

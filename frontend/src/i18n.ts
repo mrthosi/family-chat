@@ -17,6 +17,11 @@ const en = {
   delete_group: "Delete group",
   confirm_delete: "Delete this group and all of its messages for everyone?",
   confirm_leave: "Leave this group?",
+  clear_for_me: "Clear history for me",
+  clear_for_everyone: "Clear chat for everyone",
+  confirm_clear_for_me: "Clear the messages so far from your view? The others keep them.",
+  confirm_clear_for_everyone:
+    "Delete every message, photo and game in this chat for everyone? This cannot be undone.",
   mute: "Mute notifications",
   unmute: "Unmute notifications",
   muted: "Muted",
@@ -186,6 +191,11 @@ const hu: Record<StringKey, string> = {
   delete_group: "Csoport törlése",
   confirm_delete: "Törlöd a csoportot és minden üzenetét mindenkinél?",
   confirm_leave: "Kilépsz a csoportból?",
+  clear_for_me: "Előzmények törlése nálam",
+  clear_for_everyone: "Chat ürítése mindenkinél",
+  confirm_clear_for_me: "Eltünteted az eddigi üzeneteket a saját nézetedből? A többieknél megmaradnak.",
+  confirm_clear_for_everyone:
+    "Törlöd a chat összes üzenetét, fotóját és játékát mindenkinél? Ez nem vonható vissza.",
   mute: "Értesítések némítása",
   unmute: "Értesítések visszakapcsolása",
   muted: "Némítva",

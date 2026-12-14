@@ -457,6 +457,32 @@ export class FamilyChatPanel extends LitElement {
     if (this._currentId === id) this._navigate(null);
   }
 
+  /** Drop cached messages of a cleared chat and reload what is left. */
+  private _historyCleared(id: string): void {
+    const messages = new Map(this._messages);
+    messages.delete(id);
+    this._messages = messages;
+    const hasOlder = new Map(this._hasOlder);
+    hasOlder.delete(id);
+    this._hasOlder = hasOlder;
+    if (this._game?.conversation_id === id) this._game = null;
+    if (this._currentId === id) {
+      this._chatSearch = null;
+      void this._loadMessages(id);
+    }
+    void this._refreshConversation(id);
+  }
+
+  private async _clearHistory(conversation: Conversation, everyone: boolean): Promise<void> {
+    if (!window.confirm(this._t(everyone ? "confirm_clear_for_everyone" : "confirm_clear_for_me"))) return;
+    try {
+      await this._api.clearHistory(conversation.id, everyone);
+      this._sheet = null;
+    } catch {
+      this._showToast(this._t("error"));
+    }
+  }
+
   // -- live events -------------------------------------------------------
 
   private _onEvent(event: LiveEvent): void {
@@ -509,6 +535,9 @@ export class FamilyChatPanel extends LitElement {
         break;
       case "conversation_removed":
         this._removeConversation(event.conversation_id);
+        break;
+      case "history_cleared":
+        this._historyCleared(event.conversation_id);
         break;
       case "location":
         if (this._mapView?.data) {
@@ -2355,6 +2384,14 @@ export class FamilyChatPanel extends LitElement {
       >
         ${icon("bellOff")} ${muted ? this._t("unmute") : this._t("mute")}
       </button>
+      <button class="option" @click=${() => this._clearHistory(conversation, false)}>
+        ${icon("broom")} ${this._t("clear_for_me")}
+      </button>
+      ${this._boot?.is_admin && conversation.kind !== "system"
+        ? html`<button class="option danger" @click=${() => this._clearHistory(conversation, true)}>
+            ${icon("broom")} ${this._t("clear_for_everyone")}
+          </button>`
+        : nothing}
       ${isGroup
         ? html`
             <button class="option" @click=${() => (this._sheet = { ...sheet, rename: conversation.name ?? "" })}>

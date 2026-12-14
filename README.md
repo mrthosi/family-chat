@@ -203,6 +203,14 @@ Everything lives in `<config>/family_chat/`: `chat.db` (SQLite) and `media/`.
 Messages older than the retention period (default 365 days) are removed.
 Removing the integration keeps the data.
 
+To tidy up a chat, open its menu (tap the chat's name in the header):
+
+- *Clear history for me* (anyone): hides the messages so far only from you,
+  also from your search results and unread counts. The others keep them.
+- *Clear chat for everyone* (administrators): deletes every message, photo,
+  file and game of the chat for everyone, after a confirmation. The chat and
+  its members stay. Deleting a whole group is also for administrators only.
+
 ## Versions
 
 Every change of `version` in `manifest.json` on `main` publishes a GitHub

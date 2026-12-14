@@ -119,7 +119,15 @@ MIGRATIONS: list[str] = [
         WHERE rowid = new.message_id;
     END;
     """,
+    # Version 4: per-member "clear history for me". Messages created before
+    # cleared_at are hidden from that member only.
+    """
+    ALTER TABLE members ADD COLUMN cleared_at REAL;
+    """,
 ]
+
+# Messages a member may see start at the later of joining and clearing.
+VISIBLE_FROM_SQL = "MAX({m}.joined_at, COALESCE({m}.cleared_at, 0))"
 
 # Markers around matched words in search snippets (never part of chat text).
 SNIPPET_START = "\x02"
@@ -146,6 +154,12 @@ class Member:
     last_read_id: int
     hidden: bool = False
     marked_unread: bool = False
+    cleared_at: float | None = None
+
+    @property
+    def visible_from(self) -> float:
+        """Return the time from which the member sees messages."""
+        return max(self.joined_at, self.cleared_at or 0.0)
 
     @property
     def active(self) -> bool:
@@ -253,6 +267,7 @@ class ChatStore:
                 last_read_id=row["last_read_id"],
                 hidden=row["hidden_at"] is not None,
                 marked_unread=bool(row["marked_unread"]),
+                cleared_at=row["cleared_at"],
             )
         return result
 
@@ -390,6 +405,43 @@ class ChatStore:
                 "UPDATE members SET marked_unread = ? WHERE conversation_id = ? AND user_id = ?",
                 (int(unread), conversation_id, user_id),
             )
+
+    def clear_history_for(self, conversation_id: str, user_id: str, now: float | None = None) -> None:
+        """Hide every message so far from one member; others keep them."""
+        now = now if now is not None else time.time()
+        with self._lock, self._db:
+            self._db.execute(
+                """
+                UPDATE members SET cleared_at = ?, marked_unread = 0
+                WHERE conversation_id = ? AND user_id = ?
+                """,
+                (now, conversation_id, user_id),
+            )
+
+    def clear_conversation(self, conversation_id: str) -> list[str]:
+        """Delete every message of a conversation for everyone.
+
+        Reactions, the search index and games go with the messages (foreign
+        keys and triggers). Uploads not sent yet are kept. Returns the ids of
+        attachments whose files should be removed.
+        """
+        with self._lock, self._db:
+            attachment_ids = [
+                r["id"]
+                for r in self._db.execute(
+                    "SELECT id FROM attachments WHERE conversation_id = ? AND message_id IS NOT NULL",
+                    (conversation_id,),
+                )
+            ]
+            self._db.execute(
+                "DELETE FROM attachments WHERE conversation_id = ? AND message_id IS NOT NULL",
+                (conversation_id,),
+            )
+            self._db.execute("DELETE FROM messages WHERE conversation_id = ?", (conversation_id,))
+            self._db.execute(
+                "UPDATE members SET marked_unread = 0 WHERE conversation_id = ?", (conversation_id,)
+            )
+        return attachment_ids
 
     def delete_conversation(self, conversation_id: str) -> list[str]:
         """Delete a conversation; return ids of its attachments for file cleanup."""
@@ -662,14 +714,14 @@ class ChatStore:
         """
         with self._lock:
             rows = self._db.execute(
-                """
+                f"""
                 SELECT m.conversation_id AS cid,
                     MAX(COUNT(msg.id), m.marked_unread) AS n
                 FROM members m
                 JOIN conversations c ON c.id = m.conversation_id AND c.deleted_at IS NULL
                 LEFT JOIN messages msg ON msg.conversation_id = m.conversation_id
                     AND msg.id > m.last_read_id
-                    AND msg.created_at >= m.joined_at
+                    AND msg.created_at >= {VISIBLE_FROM_SQL.format(m="m")}
                     AND msg.sender_id != m.user_id
                     AND msg.deleted_at IS NULL
                 WHERE m.user_id = ? AND m.left_at IS NULL AND m.hidden_at IS NULL
@@ -793,7 +845,7 @@ class ChatStore:
               AND m.deleted_at IS NULL
               AND c.deleted_at IS NULL
               AND mb.left_at IS NULL
-              AND m.created_at >= mb.joined_at
+              AND m.created_at >= {VISIBLE_FROM_SQL.format(m="mb")}
         """
         params: list[Any] = [user_id, match]
         if conversation_id is not None:
