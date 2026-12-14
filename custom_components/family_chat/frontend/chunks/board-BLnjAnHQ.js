@@ -1,30 +1,31 @@
-import { b as n, i as y, A as c, a as v } from "./panel-CzsjP4BP.js";
+import { b as n, i as y, A as c, a as v } from "./panel-DlIh3by9.js";
 /**
  * @license
  * Copyright 2020 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const k = Symbol.for(""), x = (r) => {
-  if (r?.r === k) return r?._$litStatic$;
-}, $ = (r) => ({ _$litStatic$: r, r: k }), g = /* @__PURE__ */ new Map(), z = (r) => (e, ...t) => {
+const k = Symbol.for(""), x = (i) => {
+  if (i?.r === k) return i?._$litStatic$;
+}, $ = (i) => ({ _$litStatic$: i, r: k }), g = /* @__PURE__ */ new Map(), z = (i) => (e, ...t) => {
   const a = t.length;
   let s, o;
-  const i = [], d = [];
+  const r = [], d = [];
   let _, l = 0, m = !1;
   for (; l < a; ) {
     for (_ = e[l]; l < a && (o = t[l], (s = x(o)) !== void 0); ) _ += s + e[++l], m = !0;
-    l !== a && d.push(o), i.push(_), l++;
+    l !== a && d.push(o), r.push(_), l++;
   }
-  if (l === a && i.push(e[a]), m) {
-    const h = i.join("$$lit$$");
-    (e = g.get(h)) === void 0 && (i.raw = i, g.set(h, e = i)), t = d;
+  if (l === a && r.push(e[a]), m) {
+    const h = r.join("$$lit$$");
+    (e = g.get(h)) === void 0 && (r.raw = r, g.set(h, e = r)), t = d;
   }
-  return r(e, ...t);
+  return i(e, ...t);
 }, j = z(n), p = {
   back: "Back",
   your_turn: "Your turn",
   their_turn: "{name}'s turn",
   you_won: "You won! 🏆",
+  solo_over: "Game over",
   they_won: "{name} won",
   draw: "Draw",
   waiting: "Waiting for {name} to accept",
@@ -145,6 +146,7 @@ const k = Symbol.for(""), x = (r) => {
   your_turn: "Te jössz",
   their_turn: "{name} jön",
   you_won: "Nyertél! 🏆",
+  solo_over: "Vége a játéknak",
   they_won: "{name} nyert",
   draw: "Döntetlen",
   waiting: "Várjuk, hogy {name} elfogadja",
@@ -261,27 +263,27 @@ const k = Symbol.for(""), x = (r) => {
   ans_wrong: "Nem az",
   guess_tag: "Tipp"
 };
-function b(r) {
-  const e = r.toLowerCase().startsWith("hu") ? T : p;
+function b(i) {
+  const e = i.toLowerCase().startsWith("hu") ? T : p;
   return (t, a) => {
     let s = e[t] ?? p[t] ?? t;
     if (a)
-      for (const [o, i] of Object.entries(a)) s = s.replaceAll(`{${o}}`, String(i));
+      for (const [o, r] of Object.entries(a)) s = s.replaceAll(`{${o}}`, String(r));
     return s;
   };
 }
 const w = {
-  tictactoe: () => import("./tictactoe-CAWwGQZX.js"),
-  connect4: () => import("./connect4-BGnggMTF.js"),
-  reversi: () => import("./reversi-DHA70CUx.js"),
-  battleship: () => import("./battleship-BDagZg6e.js"),
-  dots: () => import("./dots-DNyts_md.js"),
-  chess: () => import("./chess-DkOuHrJf.js"),
-  rps: () => import("./rps-B9WZt1VZ.js"),
-  quiz: () => import("./quiz-od3GUt0n.js"),
-  wordguess: () => import("./wordguess-CNVPDbEW.js"),
-  dice: () => import("./dice-Q93t8fnH.js"),
-  whoami: () => import("./whoami-BMSa4PUV.js")
+  tictactoe: () => import("./tictactoe-BMr_3Vnk.js"),
+  connect4: () => import("./connect4-aFRzwvzQ.js"),
+  reversi: () => import("./reversi-BO0oOw2N.js"),
+  battleship: () => import("./battleship-CYFhhjlN.js"),
+  dots: () => import("./dots-B1TN-CAL.js"),
+  chess: () => import("./chess-DGoIcndI.js"),
+  rps: () => import("./rps-CsjBDkqz.js"),
+  quiz: () => import("./quiz-Cw7EyOY2.js"),
+  wordguess: () => import("./wordguess-D2d-AL-l.js"),
+  dice: () => import("./dice-BBIPFOju.js"),
+  whoami: () => import("./whoami-DBlmoyWB.js")
 }, O = "M20,11V13H8L13.5,18.5L12.08,19.92L4.16,12L12.08,4.08L13.5,5.5L8,11H20Z", u = class u extends y {
   constructor() {
     super(...arguments), this.me = "", this.language = "en", this.gameTitle = "", this.drawOffers = !1, this.nameOf = (e) => e, this._loaded = /* @__PURE__ */ new Set(), this._t = b("en");
@@ -304,7 +306,7 @@ const w = {
       case "cancelled":
         return t("cancelled");
       case "finished": {
-        const s = e.winner ? e.winner === this.me ? t("you_won") : t("they_won", { name: this.nameOf(e.winner) }) : t("draw"), o = e.reason ? t(`reason_${e.reason}`) : "";
+        const s = e.players.length === 1 ? t("solo_over") : e.winner ? e.winner === this.me ? t("you_won") : t("they_won", { name: this.nameOf(e.winner) }) : t("draw"), o = e.reason ? t(`reason_${e.reason}`) : "";
         return o && !o.startsWith("reason_") ? `${s} · ${o}` : s;
       }
       default:
@@ -327,8 +329,8 @@ const w = {
       const o = e.seat === 0 && e.turn.length && !e.turn.includes(this.me) ? n`<button
               class="btn"
               @click=${() => {
-        const i = e.turn.map((d) => this.nameOf(d)).join(", ");
-        window.confirm(t("confirm_skip", { names: i })) && this._emit("move", { skip: !0 });
+        const r = e.turn.map((d) => this.nameOf(d)).join(", ");
+        window.confirm(t("confirm_skip", { names: r })) && this._emit("move", { skip: !0 });
       }}
             >
               ${t("skip")}

@@ -20,6 +20,8 @@ from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.event import TrackStates, async_track_state_change_filtered
 
 from .const import (
+    BOT_NAME,
+    BOT_USER_ID,
     DEFAULT_PAGE_SIZE,
     DELIVERIES,
     DELIVERY_NORMAL,
@@ -28,6 +30,7 @@ from .const import (
     EVENT_MESSAGE_RECEIVED,
     EVENT_REACTION,
     EVENT_READ,
+    KIND_BOT,
     KIND_DIRECT,
     KIND_GROUP,
     KIND_SYSTEM,
@@ -355,6 +358,8 @@ class ChatManager:
         """Return a user's display name."""
         if user_id == SYSTEM_SENDER_ID:
             return self.system_name
+        if user_id == BOT_USER_ID:
+            return BOT_NAME
         participant = self.participants.get(user_id)
         return participant.name if participant else "?"
 
@@ -723,7 +728,7 @@ class ChatManager:
     ) -> dict[str, Any]:
         """Store and distribute a message from a participant."""
         conversation = await self._conversation_for(user_id, conversation_id)
-        if conversation.kind == KIND_SYSTEM:
+        if conversation.kind in (KIND_SYSTEM, KIND_BOT):
             raise Forbidden("this conversation is read-only")
         return await self._post_with_delivery(
             conversation,
@@ -752,15 +757,27 @@ class ChatManager:
 
     async def async_system_conversation(self, user_id: str) -> str:
         """Return the id of the user's private conversation with the system sender."""
+        return await self._virtual_conversation(user_id, SYSTEM_SENDER_ID, KIND_SYSTEM)
+
+    async def async_bot_conversation(self, user_id: str) -> str:
+        """Return the id of the user's private conversation with the computer (games)."""
+        conversation_id = await self._virtual_conversation(user_id, BOT_USER_ID, KIND_BOT)
+        conversation = await self._run(self.store.get_conversation, conversation_id)
+        member = conversation.member(user_id) if conversation is not None else None
+        if member is not None and member.hidden:
+            await self._run(self.store.set_hidden, conversation_id, user_id, False)
+            self._broadcast_conversation(conversation_id, [user_id])
+        return conversation_id
+
+    async def _virtual_conversation(self, user_id: str, other_id: str, kind: str) -> str:
+        """Return a user's conversation with a virtual sender, creating it if needed."""
         if not self.is_participant(user_id):
             raise InvalidInput("unknown recipient")
-        key = direct_key(SYSTEM_SENDER_ID, user_id)
+        key = direct_key(other_id, user_id)
         conversation = await self._run(self.store.find_direct, key)
         if conversation is None:
             conversation = await self._run(
-                lambda: self.store.create_conversation(
-                    uuid.uuid4().hex, KIND_SYSTEM, None, None, [user_id], key
-                )
+                lambda: self.store.create_conversation(uuid.uuid4().hex, kind, None, None, [user_id], key)
             )
             self._broadcast_conversation(conversation.id, [user_id])
         return conversation.id
@@ -836,7 +853,7 @@ class ChatManager:
     async def async_nudge(self, user_id: str, conversation_id: str, target_id: str) -> dict[str, Any]:
         """Ask one member of a conversation for attention with a vibration."""
         conversation = await self._conversation_for(user_id, conversation_id)
-        if conversation.kind == KIND_SYSTEM:
+        if conversation.kind in (KIND_SYSTEM, KIND_BOT):
             raise Forbidden("this conversation is read-only")
         return await self._nudge(conversation, user_id, target_id)
 
@@ -968,7 +985,7 @@ class ChatManager:
         """Send a copy of a visible message (with its attachments) to another conversation."""
         source_conversation = await self._conversation_for(user_id, conversation_id)
         target = await self._conversation_for(user_id, target_id)
-        if target.kind == KIND_SYSTEM:
+        if target.kind in (KIND_SYSTEM, KIND_BOT):
             raise Forbidden("this conversation is read-only")
         message = await self._run(self.store.get_message, message_id)
         member = source_conversation.member(user_id)

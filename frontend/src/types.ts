@@ -72,7 +72,7 @@ export interface Message {
   attachments: Attachment[];
 }
 
-export type ConversationKind = "direct" | "group" | "wall" | "system";
+export type ConversationKind = "direct" | "group" | "wall" | "system" | "bot";
 
 export interface Conversation {
   id: string;
@@ -145,6 +145,8 @@ export interface GameInfo {
   lobby: boolean;
   /** Secret text fields asked when starting it: name -> required. */
   setup: Record<string, boolean>;
+  /** Levels of the computer in the computer chat ("none": alone); null: not offered there. */
+  bot?: string[] | null;
 }
 
 export type GameResponse = "accept" | "decline" | "cancel" | "join" | "leave" | "start";

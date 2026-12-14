@@ -69,6 +69,8 @@ interface ChatSearch {
   busy: boolean;
 }
 const SYSTEM_ID = "system";
+/** The computer player of the games; it has a private chat with each user. */
+const BOT_ID = "bot";
 const EDIT_WINDOW_S = 15 * 60;
 
 interface PendingUpload {
@@ -484,6 +486,7 @@ export class FamilyChatPanel extends LitElement {
   private _name(userId: string): string {
     if (userId === this._me) return this._t("you");
     if (userId === SYSTEM_ID) return this._participant(SYSTEM_ID)?.name ?? this._t("home");
+    if (userId === BOT_ID) return this._t("bot_name");
     return this._participant(userId)?.name ?? "?";
   }
 
@@ -501,6 +504,8 @@ export class FamilyChatPanel extends LitElement {
         return this._t("family_wall");
       case "system":
         return this._participant(SYSTEM_ID)?.name ?? this._t("home");
+      case "bot":
+        return this._t("bot_name");
       case "direct": {
         const other = this._otherMember(conversation);
         return other ? this._name(other) : "?";
@@ -511,7 +516,9 @@ export class FamilyChatPanel extends LitElement {
   }
 
   private _sortedConversations(): Conversation[] {
-    return [...this._conversations.values()].filter((c) => !c.hidden).sort((a, b) => {
+    // The computer chat is left out once no game can be played there.
+    const bot = this._botGames().length > 0;
+    return [...this._conversations.values()].filter((c) => !c.hidden && (bot || c.kind !== "bot")).sort((a, b) => {
       // The family wall stays on top; the rest by latest activity.
       if (a.kind === "wall") return -1;
       if (b.kind === "wall") return 1;
@@ -777,6 +784,22 @@ export class FamilyChatPanel extends LitElement {
   private async _openDirect(userId: string): Promise<void> {
     try {
       const conversation = await this._api.openDirect(userId);
+      this._conversations = new Map(this._conversations).set(conversation.id, conversation);
+      this._sheet = null;
+      this._navigate(conversation.id);
+    } catch {
+      this._showToast(this._t("error"));
+    }
+  }
+
+  /** Games that can be played in the computer chat. */
+  private _botGames(): GameInfo[] {
+    return (this._boot?.games ?? []).filter((g) => g.bot?.length);
+  }
+
+  private async _openBotChat(): Promise<void> {
+    try {
+      const conversation = await this._api.gameBotChat();
       this._conversations = new Map(this._conversations).set(conversation.id, conversation);
       this._sheet = null;
       this._navigate(conversation.id);
@@ -1304,6 +1327,9 @@ export class FamilyChatPanel extends LitElement {
     if (userId === SYSTEM_ID) {
       return html`<span class="avatar" style="${style}background:#8e8e93">${icon("home")}</span>`;
     }
+    if (userId === BOT_ID) {
+      return html`<span class="avatar" style="${style}background:#5e5ce6;font-size:${Math.round(size * 0.55)}px">🤖</span>`;
+    }
     if (participant?.picture) {
       return html`<span
         class="avatar ${online ? "online" : ""}"
@@ -1321,6 +1347,7 @@ export class FamilyChatPanel extends LitElement {
       if (other) return this._avatar(other, size);
     }
     if (conversation.kind === "system") return this._avatar(SYSTEM_ID, size);
+    if (conversation.kind === "bot") return this._avatar(BOT_ID, size);
     const color = conversation.kind === "wall" ? "var(--fc-accent)" : avatarColor(conversation.id);
     return html`<span class="avatar" style="width:${size}px;height:${size}px;background:${color}"
       >${icon("group")}</span
@@ -1605,6 +1632,7 @@ export class FamilyChatPanel extends LitElement {
 
   /** Games that can be started in a conversation; none when games are off. */
   private _gamesFor(conversation: Conversation): GameInfo[] {
+    if (conversation.kind === "bot") return this._botGames();
     const members = conversation.members.length;
     return (this._boot?.games ?? []).filter(
       (g) =>
@@ -1622,6 +1650,7 @@ export class FamilyChatPanel extends LitElement {
     if (option === "rounds") return this._t("game_opt_rounds", { n: String(value) });
     if (option === "size") return value === 15 ? this._t("game_opt_gomoku") : `${value}×${value}`;
     if (option === "lang") return this._t(`game_lang_${value}` as StringKey);
+    if (option === "level") return this._t(`game_level_${value}` as StringKey);
     if (option === "topic") return this._t(`game_topic_${value}` as StringKey);
     if (option === "questions" || option === "words" || option === "lives") {
       return this._t(`game_opt_${option}` as StringKey, { n: String(value) });
@@ -1631,6 +1660,7 @@ export class FamilyChatPanel extends LitElement {
 
   /** The default of an option: the content language follows this device. */
   private _gameOptionDefault(option: string, values: (number | string)[]): number | string {
+    if (option === "level" && values.includes("medium")) return "medium";
     if (option === "lang") {
       const mine = this._language.toLowerCase().split("-")[0];
       if (values.includes(mine)) return mine;
@@ -1638,27 +1668,34 @@ export class FamilyChatPanel extends LitElement {
     return values[0];
   }
 
+  /** The options of a game; in the computer chat also the computer's level. */
+  private _gameOptions(game: GameInfo, conversation: Conversation): Record<string, (number | string)[]> {
+    return conversation.kind === "bot" && game.bot ? { level: game.bot, ...game.options } : game.options;
+  }
+
   private _renderGamesSheet(sheet: Extract<Sheet, { kind: "games" }>): TemplateResult {
     const conversation = this._current;
     if (!conversation) return html``;
+    const withBot = conversation.kind === "bot";
     return html`
       <h2>${this._t("games")}</h2>
+      ${withBot ? html`<p class="hint">${this._t("bot_hint")}</p>` : nothing}
       ${this._gamesFor(conversation)
         .filter((game) => !sheet.only || game.id === sheet.only)
         .map((game, index, list) => {
         const chosen = sheet.options[game.id] ?? {};
         const setup = sheet.setup?.[game.id] ?? {};
         const first = game.lobby && (index === 0 || !list[index - 1].lobby);
-        return html`${first && conversation.kind !== "direct" ? html`<h3>${this._t("game_group_hint")}</h3>` : nothing}
+        return html`${first && conversation.kind !== "direct" && !withBot ? html`<h3>${this._t("game_group_hint")}</h3>` : nothing}
           <div class="game-pick">
           <div class="game-pick-row">
             <span class="game-icon">${GAME_ICONS[game.id] ?? "🎲"}</span>
             <b>${this._gameName(game.id)}</b>
             <button class="btn primary" @click=${() => this._createGame(game, chosen, setup)}>
-              ${this._t(game.lobby ? "game_start_group" : "game_invite")}
+              ${this._t(withBot ? "game_play" : game.lobby ? "game_start_group" : "game_invite")}
             </button>
           </div>
-          ${Object.entries(game.setup ?? {}).map(
+          ${Object.entries(withBot ? {} : (game.setup ?? {})).map(
             ([field]) => html`<div class="game-setup">
               <input
                 type="text"
@@ -1677,7 +1714,9 @@ export class FamilyChatPanel extends LitElement {
               />
             </div>`,
           )}
-          ${Object.entries(game.options).map(
+          ${Object.entries(this._gameOptions(game, conversation))
+            .filter(([, values]) => values.length > 1)
+            .map(
             ([option, values]) => html`<div class="chips">
               ${values.map((value) => {
                 const selected = (chosen[option] ?? this._gameOptionDefault(option, values)) === value;
@@ -1707,11 +1746,12 @@ export class FamilyChatPanel extends LitElement {
     const conversation = this._current;
     if (!conversation) return;
     const complete: Record<string, number | string> = {};
-    for (const [option, values] of Object.entries(game.options)) {
+    for (const [option, values] of Object.entries(this._gameOptions(game, conversation))) {
       complete[option] = options[option] ?? this._gameOptionDefault(option, values);
     }
     const secret: Record<string, string> = {};
-    for (const [field, required] of Object.entries(game.setup ?? {})) {
+    const withBot = conversation.kind === "bot";
+    for (const [field, required] of Object.entries(withBot ? {} : (game.setup ?? {}))) {
       const value = (setup[field] ?? "").trim();
       if (value) secret[field] = value;
       else if (required) {
@@ -1721,7 +1761,14 @@ export class FamilyChatPanel extends LitElement {
     }
     this._sheet = null;
     try {
-      await this._api.gameCreate(conversation.id, game.id, complete, Object.keys(secret).length ? secret : undefined);
+      const created = await this._api.gameCreate(
+        conversation.id,
+        game.id,
+        complete,
+        Object.keys(secret).length ? secret : undefined,
+      );
+      // Against the computer (or alone) the game starts at once.
+      if (withBot) await this._openGame(created.id, created);
     } catch (err) {
       this._showToast((err as { message?: string })?.message ?? this._t("error"));
     }
@@ -1752,6 +1799,7 @@ export class FamilyChatPanel extends LitElement {
       case "cancelled":
         return this._t("game_cancelled");
       case "finished":
+        if (game.players.length === 1) return this._t("game_solo_over");
         if (!game.winner) return this._t("game_draw");
         return game.winner === this._me ? this._t("game_won") : this._t("game_lost", { name: this._firstName(game.winner) });
       default:
@@ -1886,14 +1934,18 @@ export class FamilyChatPanel extends LitElement {
       case "rematch": {
         this._game = null;
         const info = this._boot?.games?.find((g) => g.id === game.type);
-        if (info && Object.keys(info.setup ?? {}).length) {
+        const withBot = this._conversations.get(game.conversation_id)?.kind === "bot";
+        if (info && Object.keys(info.setup ?? {}).length && !withBot) {
           // A new secret is needed: open the picker for this game.
           this._sheet = { kind: "games", options: { [game.type]: game.options }, only: game.type };
           break;
         }
-        void this._api.gameCreate(game.conversation_id, game.type, game.options).catch((err) => {
-          this._showToast((err as { message?: string })?.message ?? this._t("error"));
-        });
+        void this._api
+          .gameCreate(game.conversation_id, game.type, game.options)
+          .then((created) => (withBot ? this._openGame(created.id, created) : undefined))
+          .catch((err) => {
+            this._showToast((err as { message?: string })?.message ?? this._t("error"));
+          });
         break;
       }
       case "cancel":
@@ -2163,6 +2215,11 @@ export class FamilyChatPanel extends LitElement {
                 ${this._avatar(p.user_id, 52)}<span>${p.name.split(" ")[0]}</span>
               </button>`,
             )}
+            ${this._botGames().length
+              ? html`<button class="person" @click=${() => this._openBotChat()} title=${this._t("bot_hint")}>
+                  ${this._avatar(BOT_ID, 52)}<span>${this._t("bot_name")}</span>
+                </button>`
+              : nothing}
           </div>
           ${conversations.length || this._boot?.lists?.length
             ? repeat(
@@ -2315,7 +2372,16 @@ export class FamilyChatPanel extends LitElement {
       </div>
       ${conversation.kind === "system"
         ? html`<div class="read-only">${this._t("read_only")}</div>`
-        : this._renderComposer()}
+        : conversation.kind === "bot"
+          ? html`<div class="read-only bot-bar">
+              <span>${this._t("bot_hint")}</span>
+              ${this._gamesFor(conversation).length
+                ? html`<button class="btn primary" @click=${() => (this._sheet = { kind: "games", options: {} })}>
+                    🎲 ${this._t("game_new")}
+                  </button>`
+                : nothing}
+            </div>`
+          : this._renderComposer()}
     `;
   }
 
@@ -2394,6 +2460,7 @@ export class FamilyChatPanel extends LitElement {
 
   private _receipt(conversation: Conversation, message: Message): string {
     const readers = conversation.members.filter((m) => m.user_id !== this._me && m.last_read_id >= message.id);
+    if (conversation.kind === "bot") return "";
     if (conversation.kind === "direct") return readers.length ? this._t("seen") : this._t("delivered");
     if (!readers.length) return this._t("delivered");
     if (readers.length === conversation.members.length - 1) return this._t("seen");
@@ -2602,7 +2669,7 @@ export class FamilyChatPanel extends LitElement {
 
   private _renderContext(message: Message): TemplateResult {
     const mine = message.reactions[this._me];
-    const canReply = this._current?.kind !== "system";
+    const canReply = this._current?.kind !== "system" && this._current?.kind !== "bot";
     return html`<div class="context" @click=${() => (this._context = null)}>
       <div class="emojis" @click=${(ev: Event) => ev.stopPropagation()}>
         ${QUICK_REACTIONS.map(
@@ -2906,7 +2973,7 @@ export class FamilyChatPanel extends LitElement {
   }
 
   private _renderShareSheet(sheet: { kind: "share"; share: Share; text: string }): TemplateResult {
-    const targets = this._sortedConversations().filter((c) => c.kind !== "system");
+    const targets = this._sortedConversations().filter((c) => c.kind !== "system" && c.kind !== "bot");
     const text = sheet.text.trim();
     return html`
       <h2>${this._t("share_title")}</h2>
@@ -2928,7 +2995,7 @@ export class FamilyChatPanel extends LitElement {
   }
 
   private _renderForwardSheet(message: Message): TemplateResult {
-    const targets = this._sortedConversations().filter((c) => c.kind !== "system");
+    const targets = this._sortedConversations().filter((c) => c.kind !== "system" && c.kind !== "bot");
     return html`
       <h2>${this._t("forward_to")}</h2>
       ${targets.map(

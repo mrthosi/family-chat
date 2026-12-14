@@ -928,6 +928,13 @@ export const layoutStyles = css`
     padding-bottom: max(12px, env(safe-area-inset-bottom));
     background: var(--fc-header-bg);
   }
+  .read-only.bot-bar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
 
   /* overlays */
   .scrim {

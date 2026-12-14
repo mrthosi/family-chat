@@ -115,6 +115,11 @@ export class ChatApi {
     return this.call("game/create", { conversation_id: conversationId, game, options, ...(setup ? { setup } : {}) });
   }
 
+  /** The caller's chat with the computer (created on first use). */
+  gameBotChat(): Promise<Conversation> {
+    return this.call("game/bot_chat", {});
+  }
+
   gameGet(gameId: string): Promise<GameView> {
     return this.call("game/get", { game_id: gameId });
   }

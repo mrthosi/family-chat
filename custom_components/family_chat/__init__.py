@@ -208,14 +208,15 @@ async def _async_setup_lists(hass: HomeAssistant, data: FamilyChatData, options:
 async def _async_setup_games(hass: HomeAssistant, data: FamilyChatData, game_ids: list[str]) -> None:
     """Load the enabled games. Nothing of the games is imported when they are off."""
 
-    def _load() -> tuple[Any, Any, dict[str, Any]]:
+    def _load() -> tuple[Any, Any, dict[str, Any], dict[str, Any]]:
         service = importlib.import_module(f"{__package__}.games.service")
         commands = importlib.import_module(f"{__package__}.games.websocket")
         games = importlib.import_module(f"{__package__}.games")
-        return service, commands, games.load_rules(game_ids)
+        bots = importlib.import_module(f"{__package__}.games.bots")
+        return service, commands, games.load_rules(game_ids), bots.load_bots(game_ids)
 
-    service, commands, rules = await hass.async_add_import_executor_job(_load)
-    data.games = service.GameService(hass, data.manager, data.notifier, rules)
+    service, commands, rules, bots = await hass.async_add_import_executor_job(_load)
+    data.games = service.GameService(hass, data.manager, data.notifier, rules, bots)
     await data.games.async_setup()
     commands.async_register_game_commands(hass)
 
@@ -365,6 +366,8 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         return False
     data: FamilyChatData | None = hass.data.pop(DOMAIN, None)
     if data is not None:
+        if data.games is not None:
+            data.games.async_stop()
         data.notifier.async_stop()
         data.manager.async_stop()
         await hass.async_add_executor_job(data.manager.store.close)

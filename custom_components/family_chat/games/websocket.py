@@ -27,7 +27,15 @@ def async_register_game_commands(hass: HomeAssistant) -> None:
     if hass.data.get(_REGISTERED):
         return
     hass.data[_REGISTERED] = True
-    for command in (ws_game_create, ws_game_get, ws_game_respond, ws_game_move, ws_game_resign, ws_game_draw):
+    for command in (
+        ws_game_create,
+        ws_game_get,
+        ws_game_respond,
+        ws_game_move,
+        ws_game_resign,
+        ws_game_draw,
+        ws_game_bot_chat,
+    ):
         websocket_api.async_register_command(hass, command)
 
 
@@ -111,3 +119,11 @@ async def ws_game_draw(hass, connection, msg, data: FamilyChatData) -> None:
     """Offer or answer a draw."""
     result = await _service(data).async_draw(connection.user.id, msg["game_id"], msg["action"])
     connection.send_result(msg["id"], result)
+
+
+@websocket_api.websocket_command({vol.Required("type"): "family_chat/game/bot_chat"})
+@websocket_api.async_response
+@_chat_command
+async def ws_game_bot_chat(hass, connection, msg, data: FamilyChatData) -> None:
+    """Open the caller's chat with the computer."""
+    connection.send_result(msg["id"], await _service(data).async_bot_chat(connection.user.id))
