@@ -15,6 +15,7 @@ from pathlib import Path
 import re
 import secrets
 import shutil
+import struct
 import time
 import unicodedata
 from urllib.parse import unquote
@@ -43,6 +44,70 @@ INLINE_MIME_TYPES = frozenset(
 THUMBNAIL_MIME_TYPES = frozenset({"image/jpeg", "image/png", "image/webp"})
 MAX_THUMBNAIL_BYTES = 2 * 1024 * 1024
 MAX_FILENAME_LENGTH = 120
+
+
+def sniff_image(data: bytes) -> tuple[str, int | None, int | None] | None:
+    """Return (MIME type, width, height) of a JPEG, PNG, WebP or GIF image.
+
+    Only the file header is inspected, so no imaging library is needed.
+    Returns None if the bytes are not one of these image types.
+    """
+    if data.startswith(b"\x89PNG\r\n\x1a\n"):
+        if len(data) >= 24:
+            width, height = struct.unpack(">II", data[16:24])
+            return "image/png", width, height
+        return "image/png", None, None
+    if data[:6] in (b"GIF87a", b"GIF89a"):
+        if len(data) >= 10:
+            width, height = struct.unpack("<HH", data[6:10])
+            return "image/gif", width, height
+        return "image/gif", None, None
+    if data[:4] == b"RIFF" and data[8:12] == b"WEBP":
+        return ("image/webp", *_webp_size(data))
+    if data.startswith(b"\xff\xd8"):
+        return ("image/jpeg", *_jpeg_size(data))
+    return None
+
+
+def _webp_size(data: bytes) -> tuple[int | None, int | None]:
+    chunk = data[12:16]
+    try:
+        if chunk == b"VP8X":
+            width = int.from_bytes(data[24:27], "little") + 1
+            height = int.from_bytes(data[27:30], "little") + 1
+            return width, height
+        if chunk == b"VP8 ":
+            width, height = struct.unpack("<HH", data[26:30])
+            return width & 0x3FFF, height & 0x3FFF
+        if chunk == b"VP8L":
+            bits = int.from_bytes(data[21:25], "little")
+            return (bits & 0x3FFF) + 1, ((bits >> 14) & 0x3FFF) + 1
+    except (struct.error, IndexError):
+        pass
+    return None, None
+
+
+def _jpeg_size(data: bytes) -> tuple[int | None, int | None]:
+    """Read the size from the first start-of-frame marker."""
+    index = 2
+    length = len(data)
+    while index + 9 < length:
+        if data[index] != 0xFF:
+            index += 1
+            continue
+        marker = data[index + 1]
+        if marker == 0xFF:
+            index += 1
+            continue
+        if marker in (0xD8, 0x01) or 0xD0 <= marker <= 0xD7:
+            index += 2
+            continue
+        segment = int.from_bytes(data[index + 2 : index + 4], "big")
+        if 0xC0 <= marker <= 0xCF and marker not in (0xC4, 0xC8, 0xCC):
+            height, width = struct.unpack(">HH", data[index + 5 : index + 9])
+            return (width or None), (height or None)
+        index += 2 + segment
+    return None, None
 
 
 def new_attachment_id() -> str:
@@ -104,6 +169,12 @@ class MediaStore:
         target = self.path_for(attachment_id, thumb)
         target.parent.mkdir(parents=True, exist_ok=True)
         os.replace(temp, target)
+
+    def write(self, attachment_id: str, data: bytes) -> None:
+        """Store file content created on the server (e.g. a camera snapshot)."""
+        temp = self.temp_path(attachment_id)
+        temp.write_bytes(data)
+        self.commit(attachment_id, temp)
 
     def copy(self, source_id: str, target_id: str) -> None:
         """Duplicate an attachment's files (hard link when possible)."""

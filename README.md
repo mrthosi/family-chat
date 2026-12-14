@@ -83,7 +83,8 @@ their phone.
 - `sensor.family_chat_<person>_unread_messages` (count) and
   `binary_sensor.family_chat_<person>_has_unread_messages` (on/off) for every
   participant
-- `family_chat.send_message` action and `family_chat_*` events for automations
+- `family_chat.send_message` action (text, camera snapshots, image files) and
+  `family_chat_*` events for automations
 
 ## Installation (HACS)
 
@@ -188,6 +189,13 @@ data:
   to: person.lili        # omit to post on the family wall
   message: The car is fully charged.
   delivery: silent       # normal (default), silent or urgent
+```
+
+```yaml
+action: family_chat.send_message
+data:
+  message: Someone is at the door.
+  camera: camera.front_door   # snapshot taken by Family Chat; or image: /path/to/file.jpg
 ```
 
 ```yaml

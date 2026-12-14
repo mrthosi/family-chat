@@ -1104,6 +1104,28 @@ class ChatManager:
         """Raise unless the user may upload into the conversation."""
         await self._conversation_for(user_id, conversation_id)
 
+    async def async_add_image(
+        self,
+        conversation_id: str,
+        uploader_id: str,
+        content: bytes,
+        mime: str,
+        filename: str,
+        width: int | None = None,
+        height: int | None = None,
+    ) -> str:
+        """Store an image created on the server (automation) as an unsent attachment."""
+        if self.media is None:
+            raise InvalidInput("media storage is not available")
+        attachment_id = new_attachment_id()
+        await self._run(self.media.write, attachment_id, content)
+        await self._run(
+            lambda: self.store.add_attachment(
+                attachment_id, conversation_id, uploader_id, mime, len(content), filename, width, height
+            )
+        )
+        return attachment_id
+
     async def async_attachment_for(self, user_id: str, attachment_id: str) -> dict[str, Any]:
         """Return attachment metadata if the user may see it."""
         attachment = await self._run(self.store.get_attachment, attachment_id)

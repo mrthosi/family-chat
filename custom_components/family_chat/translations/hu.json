@@ -70,7 +70,15 @@
         },
         "message": {
           "name": "Üzenet",
-          "description": "Az üzenet szövege."
+          "description": "Az üzenet szövege. Kép vagy kamera esetén elhagyható."
+        },
+        "camera": {
+          "name": "Kamerakép",
+          "description": "Kamerák, amelyekről pillanatkép készül és az üzenethez csatolódik."
+        },
+        "image": {
+          "name": "Képfájl",
+          "description": "Csatolandó képfájl elérési útja (JPEG, PNG, WebP vagy GIF), például egy camera.snapshot által mentett kép. A mappájának szerepelnie kell az allowlist_external_dirs listában."
         },
         "delivery": {
           "name": "Kézbesítés",

@@ -1,7 +1,7 @@
 {
   "domain": "family_chat",
   "name": "Family Chat",
-  "after_dependencies": ["mobile_app", "script"],
+  "after_dependencies": ["camera", "mobile_app", "script"],
   "codeowners": ["@mrthosi"],
   "config_flow": true,
   "dependencies": ["frontend", "http", "panel_custom", "person", "websocket_api"],
@@ -11,5 +11,5 @@
   "issue_tracker": "https://github.com/mrthosi/family-chat/issues",
   "requirements": [],
   "single_config_entry": true,
-  "version": "0.10.0"
+  "version": "0.11.0"
 }
