@@ -178,11 +178,13 @@ export interface Share {
 
 // The subset of the Home Assistant frontend object this panel uses.
 export interface HomeAssistant {
+  connected?: boolean;
   connection: {
     sendMessagePromise<T>(msg: Record<string, unknown>): Promise<T>;
     subscribeMessage<T>(
       callback: (msg: T) => void,
       msg: Record<string, unknown>,
+      options?: { resubscribe?: boolean },
     ): Promise<() => Promise<void>>;
     addEventListener(event: string, cb: () => void): void;
     removeEventListener(event: string, cb: () => void): void;

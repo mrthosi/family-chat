@@ -1,4 +1,4 @@
-import { b as n, i as y, A as c, a as v } from "./panel-D-TmLYz4.js";
+import { b as n, i as y, A as c, a as v } from "./panel-C4bv791X.js";
 /**
  * @license
  * Copyright 2020 Google LLC
@@ -271,17 +271,17 @@ function b(r) {
   };
 }
 const w = {
-  tictactoe: () => import("./tictactoe-BufFOqCi.js"),
-  connect4: () => import("./connect4-B2roaDwU.js"),
-  reversi: () => import("./reversi-DEeJZzBO.js"),
-  battleship: () => import("./battleship-z9dLJdAY.js"),
-  dots: () => import("./dots-nSWaVqIa.js"),
-  chess: () => import("./chess-CMeK0xjb.js"),
-  rps: () => import("./rps-Bcfxe9l_.js"),
-  quiz: () => import("./quiz-BNmNJmm1.js"),
-  wordguess: () => import("./wordguess-B39JZ2lX.js"),
-  dice: () => import("./dice-vjlb9PZx.js"),
-  whoami: () => import("./whoami-CzBv6cbw.js")
+  tictactoe: () => import("./tictactoe-tVlYtAsZ.js"),
+  connect4: () => import("./connect4-CDZ8Ujnx.js"),
+  reversi: () => import("./reversi-wClo5v9z.js"),
+  battleship: () => import("./battleship-VZ6yEVmU.js"),
+  dots: () => import("./dots-_8Hhv3zY.js"),
+  chess: () => import("./chess-E9KEJwE4.js"),
+  rps: () => import("./rps-CB03CwLm.js"),
+  quiz: () => import("./quiz-Bv0MbRoc.js"),
+  wordguess: () => import("./wordguess-BBJPeDf_.js"),
+  dice: () => import("./dice-CV7mNUid.js"),
+  whoami: () => import("./whoami-CDyVM63I.js")
 }, O = "M20,11V13H8L13.5,18.5L12.08,19.92L4.16,12L12.08,4.08L13.5,5.5L8,11H20Z", u = class u extends y {
   constructor() {
     super(...arguments), this.me = "", this.language = "en", this.gameTitle = "", this.drawOffers = !1, this.nameOf = (e) => e, this._loaded = /* @__PURE__ */ new Set(), this._t = b("en");
