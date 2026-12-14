@@ -198,6 +198,9 @@ a person from the UI, it is sent as that person.
 Events: `family_chat_message_received`, `family_chat_reaction`,
 `family_chat_read`.
 
+All fields, events, the unread sensors and more examples:
+[docs/automations.md](docs/automations.md).
+
 ## Games
 
 Games are on by default and can be switched off one by one, or all at once,
