@@ -262,3 +262,53 @@ export function hassChanged(value?: HomeAssistant, old?: HomeAssistant): boolean
     value.themes?.darkMode !== old.themes?.darkMode
   );
 }
+
+const LIST_COMMANDS = new Set(["lista", "list", "bevásárlás", "bevasarlas"]);
+
+/**
+ * Read a "/lista milk, bread" command (English: /list). Returns the text
+ * after the command (maybe empty), or null when the message is no list command.
+ */
+export function parseListCommand(text: string): string | null {
+  const match = /^\/(\p{L}+)(?:\s+|$)/u.exec(text.trimStart());
+  if (!match || !LIST_COMMANDS.has(match[1].toLowerCase())) return null;
+  return text.trimStart().slice(match[0].length).trim();
+}
+
+/** Whether a route id names a to-do list entity instead of a conversation. */
+export function isListId(id: string | null | undefined): boolean {
+  return !!id && id.startsWith("todo.");
+}
+
+/** Compare form of a list item: no case, accents or extra spaces (as the server does). */
+export function normalizeItem(text: string): string {
+  return text
+    .normalize("NFKD")
+    .replace(/\p{M}/gu, "")
+    .toLowerCase()
+    .split(/\s+/)
+    .filter(Boolean)
+    .join(" ");
+}
+
+/**
+ * Items that match what is being typed: those starting with it first, then
+ * those containing it (whole words of it, accents ignored).
+ */
+export function matchItems<T extends { summary: string }>(items: T[], typed: string, limit = 6): T[] {
+  const query = normalizeItem(typed);
+  if (query.length < 2) return [];
+  const starts: T[] = [];
+  const contains: T[] = [];
+  for (const item of items) {
+    const key = normalizeItem(item.summary);
+    if (key.startsWith(query) || key.split(" ").some((word) => word.startsWith(query))) starts.push(item);
+    else if (key.includes(query)) contains.push(item);
+  }
+  return [...starts, ...contains].slice(0, limit);
+}
+
+/** Symbol of a shared list: a cart for shopping lists, a clipboard otherwise. */
+export function listIcon(list: { entity_id: string; name: string }): string {
+  return /shop|bevás|bevas|grocer|einkauf/i.test(`${list.entity_id} ${list.name}`) ? "🛒" : "📋";
+}

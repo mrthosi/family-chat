@@ -51,6 +51,11 @@ CONF_URGENT_SENDERS: Final = "urgent_senders"
 CONF_GAMES: Final = "games"
 # The games the options form offered when it was saved (to switch on new ones).
 CONF_GAMES_OFFERED: Final = "games_offered"
+# Home Assistant to-do lists (todo.* entities) shown as shared list chats;
+# an empty list turns the feature off.
+CONF_TODO_LISTS: Final = "todo_lists"
+# Send a silent notification to the others when someone adds to a list.
+CONF_LIST_NOTIFY: Final = "list_notify"
 
 DEFAULT_NOTIFY_SCRIPT: Final = "script.announce"
 DEFAULT_RETENTION_DAYS: Final = 365
@@ -59,6 +64,7 @@ DEFAULT_SYSTEM_NAME: Final = "Home"
 DEFAULT_CLEAR_ON_READ: Final = False
 DEFAULT_DISMISS_AFTER_REPLY: Final = False
 DEFAULT_SHARE_LOCATION: Final = True
+DEFAULT_LIST_NOTIFY: Final = False
 
 # How a message is announced to its recipients.
 DELIVERY_NORMAL: Final = "normal"
@@ -76,6 +82,10 @@ NUDGE_COOLDOWN_SECONDS: Final = 60
 NUDGE_NOTIFICATION_TYPE: Final = "nudge"
 # Android vibrationPattern: pause, buzz, pause, buzz... in milliseconds.
 NUDGE_VIBRATION: Final = "0, 500, 200, 500, 200, 500"
+
+# Shared lists: longest item text, most items added at once.
+MAX_LIST_ITEM_LENGTH: Final = 255
+MAX_LIST_ITEMS_PER_ADD: Final = 50
 
 # Limits
 MAX_TEXT_LENGTH: Final = 8000

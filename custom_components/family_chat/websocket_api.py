@@ -138,6 +138,8 @@ async def ws_bootstrap(hass, connection, msg, data: FamilyChatData) -> None:
     result = await data.manager.async_bootstrap(connection.user.id)
     result["conversations"] = [_sign_conversation(hass, connection, c) for c in result["conversations"]]
     result["games"] = data.games.catalog() if data.games is not None else []
+    result["lists"] = data.lists.lists() if data.lists is not None else []
+    result["list_seen"] = data.lists.seen_for(connection.user.id) if data.lists is not None else {}
     connection.send_result(msg["id"], result)
 
 

@@ -27,6 +27,8 @@ class FamilyChatData:
     options: dict[str, Any] = field(default_factory=dict)
     # games.service.GameService when games are enabled, otherwise None.
     games: Any = None
+    # lists.ListService when shared lists are chosen, otherwise None.
+    lists: Any = None
 
 
 def get_data(hass: HomeAssistant) -> FamilyChatData | None:

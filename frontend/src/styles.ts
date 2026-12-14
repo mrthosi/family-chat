@@ -479,6 +479,11 @@ export const layoutStyles = css`
   }
 
   /* avatars */
+  .avatar.list-avatar {
+    background: var(--fc-surface);
+    font-size: 24px;
+    font-weight: 400;
+  }
   .avatar {
     position: relative;
     border-radius: 50%;

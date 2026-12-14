@@ -65,6 +65,11 @@ their phone.
   the family wall included: quiz, word guess, dice poker and Who am I?, with
   English and Hungarian questions and words. See [Games](#games) for how they
   work and for turning games off
+- Shared lists (optional): Home Assistant to-do lists, such as the shopping
+  list, pinned under the family wall for everyone. Tick items off, put them
+  back, rename or delete them; add from any chat with `/list milk, bread`
+  (`/lista`) or *Add to list* in a message's menu. Nothing is added twice. See
+  [Shared lists](#shared-lists)
 - Long-press a chat in the list to mark it read or unread, mute it, or hide it
   from your own list (messages are kept; it comes back with the next message)
 - Phone notifications with a **Reply** button, delivered through your own
@@ -233,6 +238,38 @@ retention. Adding a game means a rule module in
 `custom_components/family_chat/games/` (see `base.py`) and a board in
 `frontend/src/games/`; each game declares its player count and the chat
 kinds it can be played in; group games derive from `GroupRules`.
+
+## Shared lists
+
+Pick one or more to-do lists (`todo.*` entities, for example the built-in
+**Shopping list** or a **Local To-do** list) under *Shared lists* in the
+integration's options. Each one appears under the family wall in everyone's
+chat list, showing what is still open. The items stay in the to-do entity
+itself, so the list is the same one you see in the Home Assistant app, can
+fill by voice ("add milk to the shopping list") or use in automations. With no
+list chosen the feature is off and its code is not loaded.
+
+- Open the list to see the open items; tap one to tick it off. Completed items
+  are folded away at the bottom; tap one to put it back on the list, or
+  *Delete completed* to clear them.
+- Type in the box at the bottom to add (several at once separated by commas or
+  on separate lines). While you type, items already on the list or completed
+  earlier show up as suggestions; tap a completed one to put it back.
+- Swipe an item sideways, or long-press (right-click) it, to delete it (with
+  *Undo*) or rename it.
+- From any chat: `/list milk, bread` (or `/lista`) or long-press a message and
+  choose *Add to list*. With several lists you pick which one.
+- No duplicates: an item that is already on the list (ignoring case, accents
+  and extra spaces) is not added again. If it was completed it is put back on
+  the list, otherwise you get "Already on the list".
+- Unread badge: items someone else added since you last opened the list show
+  as a count on the list and a dot next to the item, in step across your
+  devices. Without new items the list shows how many are open (in grey).
+- *Notify about new list items* (option, off by default) sends the others a
+  silent notification when someone adds to a list from the chat.
+
+Only what a list supports is offered: a list that cannot delete items shows
+no delete, and so on.
 
 ## Data
 

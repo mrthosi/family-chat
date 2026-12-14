@@ -3,6 +3,7 @@ import { repeat } from "lit/directives/repeat.js";
 import { ChatApi } from "./api";
 import { translator, resolveLanguage, type StringKey, type Translate } from "./i18n";
 import { icon } from "./icons";
+import type { ListAction } from "./lists";
 import type { MapPerson, MapPin } from "./map";
 import { layoutStyles, themeStyles } from "./styles";
 import type {
@@ -14,6 +15,8 @@ import type {
   GameSummary,
   GameView,
   HomeAssistant,
+  ListAddResult,
+  ListInfo,
   LiveEvent,
   MapData,
   Message,
@@ -21,6 +24,7 @@ import type {
   SearchResult,
   Share,
   Theme,
+  TodoItem,
 } from "./types";
 import {
   avatarColor,
@@ -33,8 +37,11 @@ import {
   hassChanged,
   initials,
   isEmojiOnly,
+  isListId,
   linkify,
+  listIcon,
   parseDelivery,
+  parseListCommand,
   prepareFile,
   sameDay,
   splitSnippet,
@@ -80,6 +87,7 @@ type Sheet =
   | { kind: "details"; message: Message }
   | { kind: "forward"; message: Message }
   | { kind: "share"; share: Share; text: string }
+  | { kind: "list_pick"; text: string }
   | {
       kind: "games";
       options: Record<string, Record<string, number | string>>;
@@ -161,6 +169,10 @@ export class FamilyChatPanel extends LitElement {
     _shares: { state: true },
     _mapView: { state: true },
     _game: { state: true },
+    _todo: { state: true },
+    _listSeen: { state: true },
+    _listFresh: { state: true },
+    _listChunk: { state: true },
   };
 
   hass!: HomeAssistant;
@@ -195,6 +207,15 @@ export class FamilyChatPanel extends LitElement {
   private _mapView: { focusUser: string | null; pin: MapPin | null; data: MapData | null } | null = null;
   /** The game shown full screen; its board code is loaded on demand. */
   private _game: GameView | null = null;
+  /** Items of the shared lists, live from Home Assistant (entity id -> items). */
+  private _todo = new Map<string, TodoItem[]>();
+  private _todoUnsubs: (() => Promise<void>)[] = [];
+  /** Open items the user has seen, per list; a list without entry was never opened. */
+  private _listSeen = new Map<string, Set<string>>();
+  /** Items that were new when the open list was opened (highlighted there). */
+  private _listFresh: { entityId: string; uids: Set<string> } | null = null;
+  /** The list view's code is loaded (on first open). */
+  private _listChunk = false;
   private _searchTimer?: number;
   private _flashTimer?: number;
   private _searchSeq = 0;
@@ -231,6 +252,7 @@ export class FamilyChatPanel extends LitElement {
     window.visualViewport?.removeEventListener("resize", this._fitToViewport);
     this._detachConnection();
     this._dropSubscription();
+    this._dropListSubscriptions();
     window.clearTimeout(this._retryTimer);
     window.clearInterval(this._typingTimer);
     this._started = false;
@@ -275,7 +297,9 @@ export class FamilyChatPanel extends LitElement {
   protected updated(changed: PropertyValues): void {
     if (changed.has("route") || changed.has("_boot")) {
       const id = this._currentId;
-      if (id && this._boot && !this._messages.has(id)) void this._loadMessages(id);
+      if (isListId(id)) {
+        if (!this._listChunk) void import("./lists").then(() => (this._listChunk = true));
+      } else if (id && this._boot && !this._messages.has(id)) void this._loadMessages(id);
       if (id && this._boot) void this._markRead(id);
       this._reportViewing();
       if (changed.has("route")) {
@@ -286,6 +310,8 @@ export class FamilyChatPanel extends LitElement {
         if (this._chatSearch && !this._jumping) this._chatSearch = null;
       }
     }
+    if (changed.has("route")) this._listFresh = null;
+    if (changed.has("route") || changed.has("_todo") || changed.has("_boot")) this._markListSeen();
     if (this._stickToBottom) this._scrollToBottom();
   }
 
@@ -344,6 +370,7 @@ export class FamilyChatPanel extends LitElement {
       this._dropSubscription();
       this._unsubscribe = unsubscribe;
       this._retryDelay = RETRY_MIN_MS;
+      void this._subscribeLists(seq);
       if (reconnect) await this._catchUp();
     } catch (err) {
       if (seq !== this._connectSeq) return;
@@ -372,6 +399,7 @@ export class FamilyChatPanel extends LitElement {
     this._boot = boot;
     this._error = null;
     this._shares = boot.shares ?? [];
+    this._listSeen = new Map(Object.entries(boot.list_seen ?? {}).map(([id, uids]) => [id, new Set(uids)]));
     this._offerShare();
   }
 
@@ -399,10 +427,13 @@ export class FamilyChatPanel extends LitElement {
     this._connectSeq++;
     window.clearTimeout(this._retryTimer);
     this._unsubscribe = undefined;
+    // The list subscriptions ended with the socket too.
+    this._todoUnsubs = [];
   };
 
   private _onVisibility = (): void => {
     this._reportViewing();
+    this._markListSeen();
     if (document.visibilityState === "visible" && this._currentId) void this._markRead(this._currentId);
   };
 
@@ -416,6 +447,12 @@ export class FamilyChatPanel extends LitElement {
     const path = this.route?.path ?? "";
     const id = path.replace(/^\//, "").split("/")[0];
     return id || null;
+  }
+
+  /** The shared list open in place of a conversation, if any. */
+  private get _currentList(): ListInfo | undefined {
+    const id = this._currentId;
+    return isListId(id) ? this._boot?.lists?.find((l) => l.entity_id === id) : undefined;
   }
 
   private get _current(): Conversation | undefined {
@@ -618,6 +655,9 @@ export class FamilyChatPanel extends LitElement {
       case "history_cleared":
         this._historyCleared(event.conversation_id);
         break;
+      case "list_seen":
+        this._listSeen = new Map(this._listSeen).set(event.entity_id, new Set(event.uids));
+        break;
       case "location":
         if (this._mapView?.data) {
           const others = this._mapView.data.people.filter((p) => p.user_id !== event.user_id);
@@ -803,6 +843,18 @@ export class FamilyChatPanel extends LitElement {
     if (!id) return;
     if (this._editing) {
       await this._saveEdit();
+      return;
+    }
+    const listText = this._boot?.lists?.length && !this._pending.length ? parseListCommand(this._draft) : null;
+    if (listText !== null) {
+      if (!listText) {
+        this._showToast(this._t("list_command_empty"));
+        return;
+      }
+      this._draft = "";
+      const textarea = this.renderRoot.querySelector("textarea");
+      if (textarea) textarea.style.height = "";
+      this._addToList(listText);
       return;
     }
     const parsed = parseDelivery(this._draft);
@@ -1303,14 +1355,19 @@ export class FamilyChatPanel extends LitElement {
       return html`<div class="app"><div class="empty-pane"></div></div>`;
     }
     const current = this._current;
-    const showList = !this.narrow || !current;
-    const showChat = !this.narrow || !!current;
+    const list = current ? undefined : this._currentList;
+    const showList = !this.narrow || (!current && !list);
+    const showChat = !this.narrow || !!current || !!list;
     return html`
       <div class="app">
         ${showList ? this._renderList() : nothing}
         ${showChat
           ? html`<div class="pane-chat">
-              ${current ? this._renderChat(current) : html`<div class="empty-pane">${this._t("title")}</div>`}
+              ${current
+                ? this._renderChat(current)
+                : list
+                  ? this._renderListView(list)
+                  : html`<div class="empty-pane">${this._t("title")}</div>`}
             </div>`
           : nothing}
       </div>
@@ -1322,6 +1379,212 @@ export class FamilyChatPanel extends LitElement {
       ${this._game ? this._renderGame(this._game) : nothing}
       ${this._toast ? html`<div class="toast">${this._toast}</div>` : nothing}
     `;
+  }
+
+  // -- shared lists (optional) ----------------------------------------------
+
+  /** Follow the items of every shared list (they are few) for the list rows. */
+  private async _subscribeLists(seq: number): Promise<void> {
+    this._dropListSubscriptions();
+    const lists = (this._boot?.lists ?? []).filter((l) => l.available);
+    const unsubs = await Promise.all(
+      lists.map((list) =>
+        this._api
+          .subscribeTodo(list.entity_id, (items) => {
+            this._todo = new Map(this._todo).set(list.entity_id, items);
+          })
+          .catch(() => undefined),
+      ),
+    );
+    const live = unsubs.filter((u): u is () => Promise<void> => !!u);
+    if (seq !== this._connectSeq) {
+      for (const unsub of live) void unsub().catch(() => undefined);
+      return;
+    }
+    this._todoUnsubs = live;
+  }
+
+  /** Open items of a list the user has not seen yet (none on a never opened list). */
+  private _listUnread(entityId: string): string[] {
+    const seen = this._listSeen.get(entityId);
+    const items = this._todo.get(entityId);
+    if (!seen || !items) return [];
+    return items.filter((i) => i.status !== "completed" && !seen.has(i.uid)).map((i) => i.uid);
+  }
+
+  /** The open list is in view: everything on it is seen now (on all devices). */
+  private _markListSeen(): void {
+    const list = this._current ? undefined : this._currentList;
+    if (!list || document.visibilityState !== "visible") return;
+    const items = this._todo.get(list.entity_id);
+    if (!items) return;
+    const unread = this._listUnread(list.entity_id);
+    // Highlight what was new when the list was opened; later changes (often
+    // one's own, before the server's "seen" arrives) are not marked.
+    if (this._listFresh?.entityId !== list.entity_id) this._listFresh = { entityId: list.entity_id, uids: new Set(unread) };
+    if (this._listSeen.has(list.entity_id) && !unread.length) return;
+    const open = items.filter((i) => i.status !== "completed").map((i) => i.uid);
+    this._listSeen = new Map(this._listSeen).set(list.entity_id, new Set(open));
+    void this._api.listSeen(list.entity_id, open).catch(() => undefined);
+  }
+
+  private _dropListSubscriptions(): void {
+    const unsubs = this._todoUnsubs;
+    this._todoUnsubs = [];
+    for (const unsub of unsubs) void unsub().catch(() => undefined);
+  }
+
+  /** The family wall, then the shared lists, then the other conversations. */
+  private _listEntries(conversations: Conversation[]): (Conversation | ListInfo)[] {
+    const lists = this._boot?.lists ?? [];
+    if (!lists.length) return conversations;
+    const wall = conversations[0]?.kind === "wall" ? 1 : 0;
+    return [...conversations.slice(0, wall), ...lists, ...conversations.slice(wall)];
+  }
+
+  private _addableLists(): ListInfo[] {
+    return (this._boot?.lists ?? []).filter((l) => l.available && l.can_add);
+  }
+
+  private _renderListRow(list: ListInfo): TemplateResult {
+    const items = this._todo.get(list.entity_id);
+    const open = items?.filter((i) => i.status !== "completed") ?? [];
+    const preview = !list.available
+      ? this._t("list_unavailable")
+      : items === undefined
+        ? ""
+        : open.length
+          ? open.map((i) => i.summary).join(", ")
+          : this._t("list_all_done");
+    const active = this._currentId === list.entity_id;
+    const unread = this._listUnread(list.entity_id).length;
+    return html`
+      <button
+        class="conv list-row ${unread ? "unread" : ""} ${active ? "active" : ""}"
+        @click=${() => this._navigate(list.entity_id)}
+      >
+        <span class="avatar list-avatar" style="width:50px;height:50px">${listIcon(list)}</span>
+        <div class="body">
+          <div class="row">
+            <span class="name">${list.name}</span>
+          </div>
+          <div class="row">
+            <span class="preview">${preview}</span>
+            ${unread
+              ? html`<span class="badge" title=${this._t("list_new_items")}>${unread}</span>`
+              : open.length
+                ? html`<span class="badge muted">${open.length}</span>`
+                : nothing}
+          </div>
+        </div>
+      </button>
+    `;
+  }
+
+  private _renderListView(list: ListInfo): TemplateResult {
+    if (!this._listChunk) return html`<div class="empty-pane"></div>`;
+    return html`<family-chat-list
+      .info=${list}
+      .items=${this._todo.get(list.entity_id)}
+      .fresh=${this._listFresh?.entityId === list.entity_id ? this._listFresh.uids : null}
+      .t=${this._t}
+      ?narrow=${this.narrow}
+      @list-action=${(ev: CustomEvent<ListAction>) => this._onListAction(list, ev.detail)}
+    ></family-chat-list>`;
+  }
+
+  private _renderListPickSheet(text: string): TemplateResult {
+    return html`
+      <h2>${this._t("list_pick")}</h2>
+      ${this._addableLists().map(
+        (list) => html`<button class="option" @click=${() => this._addToList(text, list.entity_id)}>
+          <span class="avatar list-avatar" style="width:40px;height:40px">${listIcon(list)}</span> ${list.name}
+        </button>`,
+      )}
+    `;
+  }
+
+  /** Change the local copy of a list right away; the subscription confirms it. */
+  private _patchTodo(entityId: string, fn: (items: TodoItem[]) => TodoItem[]): void {
+    const items = this._todo.get(entityId);
+    if (items) this._todo = new Map(this._todo).set(entityId, fn(items));
+  }
+
+  /**
+   * Add items to a list (from /lista, a message's menu or the list itself).
+   * With several lists, asks which one first.
+   */
+  private _addToList(text: string, entityId?: string, fromList = false): void {
+    const lists = this._addableLists();
+    if (!lists.length) {
+      this._showToast(this._t("list_none"));
+      return;
+    }
+    if (!entityId) {
+      if (lists.length > 1) {
+        this._sheet = { kind: "list_pick", text };
+        return;
+      }
+      entityId = lists[0].entity_id;
+    }
+    if (this._sheet?.kind === "list_pick") this._sheet = null;
+    void this._api
+      .listAdd(entityId, [text])
+      .then(({ results }) => {
+        const summary = this._listResultText(results, !fromList);
+        if (summary) this._showToast(summary);
+      })
+      .catch((err) => this._showToast((err as { message?: string })?.message ?? this._t("error")));
+  }
+
+  private _listResultText(results: ListAddResult[], withAdded: boolean): string {
+    const items = (kind: ListAddResult["result"]) =>
+      results
+        .filter((r) => r.result === kind)
+        .map((r) => r.item)
+        .join(", ");
+    const parts: string[] = [];
+    if (withAdded && items("added")) parts.push(this._t("list_added", { items: items("added") }));
+    if (items("restored")) parts.push(this._t("list_restored", { items: items("restored") }));
+    if (items("exists")) parts.push(this._t("list_exists", { items: items("exists") }));
+    return parts.join(" · ");
+  }
+
+  private _onListAction(list: ListInfo, action: ListAction): void {
+    const id = list.entity_id;
+    const failed = (err: unknown) => this._showToast((err as { message?: string })?.message ?? this._t("error"));
+    switch (action.action) {
+      case "back":
+        this._navigate(null);
+        break;
+      case "add":
+        this._addToList(action.text, id, true);
+        break;
+      case "toggle":
+        this._patchTodo(id, (items) =>
+          items.map((i) => (i.uid === action.uid ? { ...i, status: action.done ? "completed" : "needs_action" } : i)),
+        );
+        void this._api.listSetDone(id, action.uid, action.done).catch(failed);
+        break;
+      case "rename":
+        this._patchTodo(id, (items) => items.map((i) => (i.uid === action.uid ? { ...i, summary: action.text } : i)));
+        void this._api.listRename(id, action.uid, action.text).catch((err) => {
+          failed(err);
+          // Show the real name again.
+          void this._subscribeLists(this._connectSeq);
+        });
+        break;
+      case "remove": {
+        const uids = new Set(action.items.map((i) => i.uid));
+        this._patchTodo(id, (items) => items.filter((i) => !uids.has(i.uid)));
+        void this._api.listRemove(id, [...uids]).catch(failed);
+        break;
+      }
+      case "clear_completed":
+        this._patchTodo(id, (items) => items.filter((i) => i.status !== "completed"));
+        void this._api.listClearCompleted(id).catch(failed);
+        break;
+    }
   }
 
   // -- family map ----------------------------------------------------------
@@ -1901,11 +2164,11 @@ export class FamilyChatPanel extends LitElement {
               </button>`,
             )}
           </div>
-          ${conversations.length
+          ${conversations.length || this._boot?.lists?.length
             ? repeat(
-                conversations,
-                (c) => c.id,
-                (c) => this._renderConversationRow(c),
+                this._listEntries(conversations),
+                (entry) => ("entity_id" in entry ? entry.entity_id : entry.id),
+                (entry) => ("entity_id" in entry ? this._renderListRow(entry) : this._renderConversationRow(entry)),
               )
             : html`<p class="placeholder">${this._t("no_conversations")}</p>`}
     `;
@@ -2369,6 +2632,16 @@ export class FamilyChatPanel extends LitElement {
         >
           ${this._t("details")}
         </button>
+        ${message.text && !message.extra?.game && this._addableLists().length
+          ? html`<button
+              @click=${() => {
+                this._context = null;
+                this._addToList(message.text);
+              }}
+            >
+              ${listIcon(this._addableLists()[0])} ${this._t("list_add_to")}
+            </button>`
+          : nothing}
         ${message.extra?.game
           ? nothing
           : html`<button
@@ -2425,6 +2698,9 @@ export class FamilyChatPanel extends LitElement {
         break;
       case "games":
         body = this._renderGamesSheet(sheet);
+        break;
+      case "list_pick":
+        body = this._renderListPickSheet(sheet.text);
         break;
     }
     return html`<div class="scrim" @click=${() => (this._sheet = null)}>
