@@ -7,7 +7,7 @@ connection is shared and guarded by a lock.
 
 from __future__ import annotations
 
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 import json
 import sqlite3
@@ -543,6 +543,22 @@ class ChatStore:
                 }
             )
         return result
+
+    def set_extra(self, message_id: int, extra: dict[str, Any]) -> None:
+        """Replace a message's extra data (used by cards that change, like games)."""
+        with self._lock, self._db:
+            self._db.execute(
+                "UPDATE messages SET extra = ? WHERE id = ? AND deleted_at IS NULL",
+                (json.dumps(extra), message_id),
+            )
+
+    def run(self, func: Callable[[sqlite3.Connection], Any]) -> Any:
+        """Run ``func`` with the connection inside a transaction.
+
+        For optional features that keep their own tables (games).
+        """
+        with self._lock, self._db:
+            return func(self._db)
 
     def edit_message(self, message_id: int, text: str, now: float | None = None) -> None:
         """Replace a message's text and mark it as edited."""

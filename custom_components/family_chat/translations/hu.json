@@ -23,14 +23,16 @@
           "max_upload_mb": "Maximális feltöltési méret (MB)",
           "dismiss_after_reply": "Értesítés bezárása válasz után",
           "share_location": "Helymegosztás alapértelmezésként",
-          "urgent_senders": "Kik küldhetnek sürgős üzenetet"
+          "urgent_senders": "Kik küldhetnek sürgős üzenetet",
+          "games": "Játékok"
         },
         "data_description": {
           "notify_script": "Minden új üzenetnél meghívódik, pl. script.announce.",
           "clear_on_read": "Ha a beszélgetést máshol elolvassák, a scriptet clear_notification üzenettel hívja.",
           "dismiss_after_reply": "Kikapcsolva az értesítés nyitva marad, így újra lehet belőle válaszolni (órán hasznos).",
           "share_location": "A chat fejlécében látszik mindenki zónája, és minden üzenethez eltárolódik a küldő zónája és GPS-helye. Mindenki felülírhatja a saját chatbeállításaiban.",
-          "urgent_senders": "A sürgős üzenet a címzett telefonján a némítást és a ne zavarj módot is áttöri. Üresen hagyva csak az adminisztrátorok. Beszélgetésenként legfeljebb 5 percenként egy."
+          "urgent_senders": "A sürgős üzenet a címzett telefonján a némítást és a ne zavarj módot is áttöri. Üresen hagyva csak az adminisztrátorok. Beszélgetésenként legfeljebb 5 percenként egy.",
+          "games": "Kétszemélyes játékok a közvetlen chatekben. Ha mindet kiveszed, a játékok teljesen kikapcsolnak: a kódjuk be sem töltődik, és az appban sem jelenik meg semmi belőlük."
         }
       }
     }
@@ -77,6 +79,17 @@
         "normal": "Normál",
         "silent": "Csendes",
         "urgent": "Sürgős"
+      }
+    },
+    "games": {
+      "options": {
+        "tictactoe": "Amőba",
+        "connect4": "Négy a sorban",
+        "reversi": "Reversi",
+        "battleship": "Torpedó",
+        "dots": "Pötty és doboz",
+        "chess": "Sakk",
+        "rps": "Kő, papír, olló"
       }
     }
   }

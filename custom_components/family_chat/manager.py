@@ -380,6 +380,24 @@ class ChatManager:
 
     _require_participant = ensure_participant
 
+    async def async_conversation_for(self, user_id: str, conversation_id: str) -> Conversation:
+        """Return the conversation if the user is an active member (public alias)."""
+        return await self._conversation_for(user_id, conversation_id)
+
+    async def async_post(
+        self, conversation: Conversation, sender_id: str, text: str, extra: dict[str, Any]
+    ) -> dict[str, Any]:
+        """Post a message with extra data on behalf of a feature module (games)."""
+        return await self._post(conversation, sender_id, text, None, [], extra=extra)
+
+    async def async_publish_update(self, conversation_id: str, message_id: int) -> dict[str, Any]:
+        """Send a changed message to the members' clients."""
+        return await self._publish_update(conversation_id, message_id)
+
+    def send_to_user(self, user_id: str, payload: dict[str, Any]) -> None:
+        """Send a live event to every client of a user."""
+        self._send_to_user(user_id, payload)
+
     async def _conversation_for(self, user_id: str, conversation_id: str) -> Conversation:
         """Return the conversation if the user is an active member."""
         self._require_participant(user_id)
@@ -793,6 +811,8 @@ class ChatManager:
     ) -> dict[str, Any]:
         """Change the text of an own message within the edit window."""
         message = await self._own_message(user_id, conversation_id, message_id)
+        if (message.get("extra") or {}).get("game"):
+            raise Forbidden("a game cannot be edited")
         if time.time() - message["created_at"] > EDIT_WINDOW_SECONDS:
             raise Forbidden("the message can no longer be edited")
         text = (text or "").strip()
@@ -846,6 +866,8 @@ class ChatManager:
             or message["created_at"] < member.joined_at
         ):
             raise NotFound("message")
+        if (message.get("extra") or {}).get("game"):
+            raise Forbidden("a game cannot be forwarded")
         copies: list[str] = []
         for attachment in message["attachments"]:
             new_id = new_attachment_id()
