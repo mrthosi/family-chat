@@ -58,7 +58,12 @@ export interface Message {
   reply_to: number | null;
   edited_at: number | null;
   deleted: boolean;
-  extra: { forwarded?: boolean; location?: MessageLocation; delivery?: "silent" | "urgent" } | null;
+  extra: {
+    forwarded?: boolean;
+    location?: MessageLocation;
+    delivery?: "silent" | "urgent";
+    game?: GameSummary;
+  } | null;
   reactions: Record<string, string>;
   attachments: Attachment[];
 }
@@ -93,6 +98,48 @@ export interface Bootstrap {
   can_send_urgent?: boolean;
   /** Content shared from other apps that still needs a conversation. */
   shares?: Share[];
+  /** Enabled games; empty when games are turned off. */
+  games?: GameInfo[];
+}
+
+/** A game the server offers (games are optional). */
+export interface GameInfo {
+  id: string;
+  min_players: number;
+  max_players: number;
+  /** Conversation kinds it can be played in. */
+  kinds: ConversationKind[];
+  /** option -> allowed values; the first is the default. */
+  options: Record<string, (number | string)[]>;
+  draw_offers: boolean;
+}
+
+export type GameStatus = "invited" | "active" | "finished" | "declined" | "cancelled";
+
+/** The public part of a game, kept on its chat card. */
+export interface GameSummary {
+  id: string;
+  type: string;
+  status: GameStatus;
+  options: Record<string, number | string>;
+  invited_by: string;
+  /** User ids in seat order (seat 0 first). */
+  players: string[];
+  /** Users who have to act now. */
+  turn: string[];
+  winner: string | null;
+  reason: string | null;
+  draw_offer: string | null;
+}
+
+/** A game as the current user may see it. */
+export interface GameView extends GameSummary {
+  conversation_id: string;
+  message_id: number;
+  seat: number | null;
+  // Shape depends on the game; see games/*.ts.
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  state: any;
 }
 
 export type Theme = "classic" | "green" | "midnight";
@@ -109,7 +156,8 @@ export type LiveEvent =
   | { type: "conversation_removed"; conversation_id: string }
   | { type: "share"; share: Share }
   | { type: "location"; user_id: string; location: MessageLocation }
-  | { type: "share_closed"; share_id: string };
+  | { type: "share_closed"; share_id: string }
+  | { type: "game"; conversation_id: string; game: GameView };
 
 /** Text or a link shared from another app, waiting for a conversation. */
 export interface Share {

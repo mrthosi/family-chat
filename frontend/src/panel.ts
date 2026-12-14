@@ -1,7 +1,7 @@
 import { LitElement, html, nothing, type PropertyValues, type TemplateResult } from "lit";
 import { repeat } from "lit/directives/repeat.js";
 import { ChatApi } from "./api";
-import { translator, resolveLanguage, type Translate } from "./i18n";
+import { translator, resolveLanguage, type StringKey, type Translate } from "./i18n";
 import { icon } from "./icons";
 import type { MapPerson, MapPin } from "./map";
 import { layoutStyles, themeStyles } from "./styles";
@@ -9,6 +9,9 @@ import type {
   Attachment,
   Bootstrap,
   Conversation,
+  GameInfo,
+  GameSummary,
+  GameView,
   HomeAssistant,
   LiveEvent,
   MapData,
@@ -72,7 +75,19 @@ type Sheet =
   | { kind: "quick" }
   | { kind: "details"; message: Message }
   | { kind: "forward"; message: Message }
-  | { kind: "share"; share: Share; text: string };
+  | { kind: "share"; share: Share; text: string }
+  | { kind: "games"; options: Record<string, Record<string, number | string>> };
+
+/** Small symbol of each game on its chat card and in the picker. */
+const GAME_ICONS: Record<string, string> = {
+  tictactoe: "⭕",
+  connect4: "🔴",
+  reversi: "⚫",
+  battleship: "🚢",
+  dots: "🔲",
+  chess: "♟️",
+  rps: "✊",
+};
 
 interface Route {
   prefix: string;
@@ -117,6 +132,7 @@ export class FamilyChatPanel extends LitElement {
     _flashId: { state: true },
     _shares: { state: true },
     _mapView: { state: true },
+    _game: { state: true },
   };
 
   hass!: HomeAssistant;
@@ -149,6 +165,8 @@ export class FamilyChatPanel extends LitElement {
   private _flashId: number | null = null;
   private _shares: Share[] = [];
   private _mapView: { focusUser: string | null; pin: MapPin | null; data: MapData | null } | null = null;
+  /** The game shown full screen; its board code is loaded on demand. */
+  private _game: GameView | null = null;
   private _searchTimer?: number;
   private _flashTimer?: number;
   private _searchSeq = 0;
@@ -482,6 +500,9 @@ export class FamilyChatPanel extends LitElement {
         this._shares = [...this._shares.filter((s) => s.id !== event.share.id), event.share];
         this._offerShare();
         break;
+      case "game":
+        if (this._game?.id === event.game.id) this._game = event.game;
+        break;
       case "share_closed":
         this._shares = this._shares.filter((s) => s.id !== event.share_id);
         if (this._sheet?.kind === "share" && this._sheet.share.id === event.share_id) {
@@ -763,6 +784,7 @@ export class FamilyChatPanel extends LitElement {
     return (
       message.sender_id === this._me &&
       !message.deleted &&
+      !message.extra?.game &&
       (!!message.text || message.attachments.length > 0) &&
       Date.now() / 1000 - message.created_at < EDIT_WINDOW_S
     );
@@ -1051,6 +1073,7 @@ export class FamilyChatPanel extends LitElement {
   private _preview(message: Message | null): string {
     if (!message) return "";
     if (message.deleted) return this._t("deleted_message");
+    if (message.extra?.game) return `🎲 ${this._gameName(message.extra.game.type)}`;
     let text = message.text;
     if (!text && message.attachments.length) {
       const mime = message.attachments[0].mime;
@@ -1089,6 +1112,7 @@ export class FamilyChatPanel extends LitElement {
       ${this._sendMenu ? this._renderSendMenu() : nothing}
       ${this._viewer ? this._renderViewer(this._viewer) : nothing}
       ${this._mapView ? this._renderMap(this._mapView) : nothing}
+      ${this._game ? this._renderGame(this._game) : nothing}
       ${this._toast ? html`<div class="toast">${this._toast}</div>` : nothing}
     `;
   }
@@ -1105,6 +1129,205 @@ export class FamilyChatPanel extends LitElement {
     } catch {
       this._showToast(this._t("error"));
     }
+  }
+
+  // -- games (optional) ----------------------------------------------------
+
+  /** Games that can be started in a conversation; none when games are off. */
+  private _gamesFor(conversation: Conversation): GameInfo[] {
+    const members = conversation.members.length;
+    return (this._boot?.games ?? []).filter(
+      (g) => g.kinds.includes(conversation.kind) && members >= g.min_players && members <= g.max_players,
+    );
+  }
+
+  private _gameName(type: string): string {
+    const key = `game_${type}` as StringKey;
+    const name = this._t(key);
+    return name === key ? type : name;
+  }
+
+  private _gameOptionLabel(option: string, value: number | string): string {
+    if (option === "rounds") return this._t("game_opt_rounds", { n: String(value) });
+    if (option === "size") return value === 15 ? this._t("game_opt_gomoku") : `${value}×${value}`;
+    return String(value);
+  }
+
+  private _renderGamesSheet(sheet: Extract<Sheet, { kind: "games" }>): TemplateResult {
+    const conversation = this._current;
+    if (!conversation) return html``;
+    return html`
+      <h2>${this._t("games")}</h2>
+      ${this._gamesFor(conversation).map((game) => {
+        const chosen = sheet.options[game.id] ?? {};
+        return html`<div class="game-pick">
+          <div class="game-pick-row">
+            <span class="game-icon">${GAME_ICONS[game.id] ?? "🎲"}</span>
+            <b>${this._gameName(game.id)}</b>
+            <button class="btn primary" @click=${() => this._createGame(game, chosen)}>${this._t("game_invite")}</button>
+          </div>
+          ${Object.entries(game.options).map(
+            ([option, values]) => html`<div class="chips">
+              ${values.map((value) => {
+                const selected = (chosen[option] ?? values[0]) === value;
+                return html`<button
+                  class="chip ${selected ? "on" : ""}"
+                  @click=${() =>
+                    (this._sheet = {
+                      kind: "games",
+                      options: { ...sheet.options, [game.id]: { ...chosen, [option]: value } },
+                    })}
+                >
+                  ${this._gameOptionLabel(option, value)}
+                </button>`;
+              })}
+            </div>`,
+          )}
+        </div>`;
+      })}
+    `;
+  }
+
+  private async _createGame(game: GameInfo, options: Record<string, number | string>): Promise<void> {
+    const conversation = this._current;
+    if (!conversation) return;
+    this._sheet = null;
+    try {
+      await this._api.gameCreate(conversation.id, game.id, options);
+    } catch (err) {
+      this._showToast((err as { message?: string })?.message ?? this._t("error"));
+    }
+  }
+
+  private _gameStatus(game: GameSummary): string {
+    const other = game.players.find((p) => p !== this._me) ?? game.invited_by;
+    switch (game.status) {
+      case "invited":
+        return game.invited_by === this._me
+          ? this._t("game_waiting", { name: this._firstName(other) })
+          : this._t("game_invited_you", { name: this._firstName(game.invited_by) });
+      case "declined":
+        return this._t("game_declined");
+      case "cancelled":
+        return this._t("game_cancelled");
+      case "finished":
+        if (!game.winner) return this._t("game_draw");
+        return game.winner === this._me ? this._t("game_won") : this._t("game_lost", { name: this._firstName(game.winner) });
+      default:
+        return game.turn.includes(this._me)
+          ? this._t("game_your_turn")
+          : this._t("game_their_turn", { name: this._firstName(game.turn[0] ?? other) });
+    }
+  }
+
+  private _renderGameCard(game: GameSummary): TemplateResult {
+    const invitedMe = game.status === "invited" && game.invited_by !== this._me && game.players.includes(this._me);
+    const myTurn = game.status === "active" && game.turn.includes(this._me);
+    const openable = game.status === "active" || game.status === "finished";
+    return html`<div
+      class="game-card ${myTurn ? "my-turn" : ""} ${openable ? "openable" : ""}"
+      @click=${() => openable && this._openGame(game.id)}
+    >
+      <span class="game-icon">${GAME_ICONS[game.type] ?? "🎲"}</span>
+      <div class="game-text">
+        <b>${this._gameName(game.type)}</b>
+        <span>${this._gameStatus(game)}</span>
+      </div>
+      ${invitedMe
+        ? html`<div class="game-buttons" @click=${(ev: Event) => ev.stopPropagation()}>
+            <button class="btn" @click=${() => this._respondGame(game.id, "decline")}>${this._t("game_decline")}</button>
+            <button class="btn primary" @click=${() => this._respondGame(game.id, "accept")}>
+              ${this._t("game_accept")}
+            </button>
+          </div>`
+        : game.status === "invited" && game.invited_by === this._me
+          ? html`<button
+              class="btn"
+              @click=${(ev: Event) => {
+                ev.stopPropagation();
+                void this._respondGame(game.id, "cancel");
+              }}
+            >
+              ${this._t("cancel")}
+            </button>`
+          : openable
+            ? html`<span class="game-open">${this._t("game_open")} ›</span>`
+            : nothing}
+    </div>`;
+  }
+
+  private async _respondGame(gameId: string, action: "accept" | "decline" | "cancel"): Promise<void> {
+    try {
+      const game = await this._api.gameRespond(gameId, action);
+      if (action === "accept") await this._openGame(game.id, game);
+    } catch (err) {
+      this._showToast((err as { message?: string })?.message ?? this._t("error"));
+    }
+  }
+
+  private async _openGame(gameId: string, known?: GameView): Promise<void> {
+    try {
+      // The board code is a separate file, loaded the first time a game opens.
+      const [game] = await Promise.all([known ?? this._api.gameGet(gameId), import("./games/board")]);
+      this._game = game;
+    } catch (err) {
+      this._showToast((err as { message?: string })?.message ?? this._t("error"));
+    }
+  }
+
+  private async _gameRequest(request: Promise<GameView>): Promise<void> {
+    try {
+      const game = await request;
+      if (this._game?.id === game.id) this._game = game;
+    } catch (err) {
+      this._showToast((err as { message?: string })?.message ?? this._t("error"));
+    }
+  }
+
+  private _onGameAction(ev: CustomEvent<{ action: string; move?: Record<string, unknown> }>): void {
+    const game = this._game;
+    if (!game) return;
+    const { action, move } = ev.detail;
+    switch (action) {
+      case "move":
+        void this._gameRequest(this._api.gameMove(game.id, move ?? {}));
+        break;
+      case "resign":
+        void this._gameRequest(this._api.gameResign(game.id));
+        break;
+      case "draw_offer":
+      case "draw_accept":
+      case "draw_decline":
+        void this._gameRequest(this._api.gameDraw(game.id, action.slice(5) as "offer" | "accept" | "decline"));
+        break;
+      case "rematch":
+        this._game = null;
+        void this._api.gameCreate(game.conversation_id, game.type, game.options).catch((err) => {
+          this._showToast((err as { message?: string })?.message ?? this._t("error"));
+        });
+        break;
+      case "cancel":
+        void this._gameRequest(this._api.gameRespond(game.id, "cancel"));
+        break;
+      case "close":
+        this._game = null;
+        break;
+    }
+  }
+
+  private _renderGame(game: GameView): TemplateResult {
+    const info = this._boot?.games?.find((g) => g.id === game.type);
+    return html`<div class="game-view">
+      <family-chat-game
+        .game=${game}
+        .me=${this._me}
+        .language=${this._language}
+        .gameTitle=${this._gameName(game.type)}
+        .drawOffers=${info?.draw_offers ?? false}
+        .nameOf=${(userId: string) => this._firstName(userId)}
+        @game-action=${this._onGameAction}
+      ></family-chat-game>
+    </div>`;
   }
 
   private _mapTilesToken = () => this._api.mapTilesToken();
@@ -1458,6 +1681,16 @@ export class FamilyChatPanel extends LitElement {
             ${subtitle ? html`<div class="sub">${subtitle}</div>` : nothing}
           </div>
         </button>
+        ${this._gamesFor(conversation).length
+          ? html`<button
+              class="icon-btn"
+              @click=${() => (this._sheet = { kind: "games", options: {} })}
+              aria-label=${this._t("games")}
+              title=${this._t("games")}
+            >
+              ${icon("dice")}
+            </button>`
+          : nothing}
         <button class="icon-btn" @click=${this._openChatSearch} aria-label=${this._t("search")} title=${this._t("search")}>
           ${icon("search")}
         </button>
@@ -1593,7 +1826,9 @@ export class FamilyChatPanel extends LitElement {
         <div class="stack">
           ${opts.first && opts.showNames && !out ? html`<div class="sender">${this._name(message.sender_id)}</div>` : nothing}
           ${media.length ? this._renderMedia(media) : nothing}
-          ${message.deleted
+          ${message.extra?.game && !message.deleted
+            ? this._renderGameCard(message.extra.game)
+            : message.deleted
             ? html`<div class="bubble deleted">${this._t("deleted_message")}</div>`
             : message.text || files.length || message.reply_to || message.extra?.forwarded
               ? html`<div class="bubble ${emojiOnly ? "emoji" : ""} ${message.extra?.delivery === "urgent" ? "urgent" : ""}">
@@ -1773,7 +2008,9 @@ export class FamilyChatPanel extends LitElement {
       </div>
       <div class="menu" @click=${(ev: Event) => ev.stopPropagation()}>
         ${canReply ? html`<button @click=${() => this._startReply(message)}>${this._t("reply")}</button>` : nothing}
-        ${message.text ? html`<button @click=${() => this._copy(message)}>${this._t("copy")}</button>` : nothing}
+        ${message.text && !message.extra?.game
+          ? html`<button @click=${() => this._copy(message)}>${this._t("copy")}</button>`
+          : nothing}
         ${this._canEdit(message) ? html`<button @click=${() => this._startEdit(message)}>${this._t("edit")}</button>` : nothing}
         <button
           @click=${() => {
@@ -1783,14 +2020,16 @@ export class FamilyChatPanel extends LitElement {
         >
           ${this._t("details")}
         </button>
-        <button
-          @click=${() => {
-            this._context = null;
-            this._sheet = { kind: "forward", message };
-          }}
-        >
-          ${this._t("forward")}
-        </button>
+        ${message.extra?.game
+          ? nothing
+          : html`<button
+              @click=${() => {
+                this._context = null;
+                this._sheet = { kind: "forward", message };
+              }}
+            >
+              ${this._t("forward")}
+            </button>`}
         ${message.sender_id === this._me
           ? html`<button class="danger" @click=${() => this._deleteMessage(message)}>${this._t("delete_message")}</button>`
           : nothing}
@@ -1834,6 +2073,9 @@ export class FamilyChatPanel extends LitElement {
         break;
       case "details":
         body = this._renderDetailsSheet(sheet.message);
+        break;
+      case "games":
+        body = this._renderGamesSheet(sheet);
         break;
     }
     return html`<div class="scrim" @click=${() => (this._sheet = null)}>

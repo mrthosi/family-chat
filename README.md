@@ -45,6 +45,16 @@ their phone.
   arrive without sound; urgent ones ring even when the recipient muted the
   phone or the chat. Only administrators (or the people chosen in the options)
   may send urgent messages, at most one per conversation every 5 minutes
+- Games (optional) in two-person chats: tic-tac-toe (3×3 or 15×15 five in a
+  row), connect four, reversi, battleship, dots and boxes, chess and rock,
+  paper, scissors. Tap 🎲 in the chat header to invite the other person; the
+  game appears in the chat as a card that shows whose turn it is, and opens
+  the board. The server checks every move and keeps hidden information
+  (ships, secret choices) to itself. Chess has the complete rules (castling,
+  en passant, promotion, checkmate, stalemate, repetition, fifty moves) and
+  draw offers; every game can be resigned. "Your turn" arrives as a silent
+  notification, at most every 10 minutes per game. See [Games](#games) for
+  turning them off
 - Long-press a chat in the list to mark it read or unread, mute it, or hide it
   from your own list (messages are kept; it comes back with the next message)
 - Phone notifications with a **Reply** button, delivered through your own
@@ -143,6 +153,22 @@ that person.
 
 Events: `family_chat_message_received`, `family_chat_reaction`,
 `family_chat_read`.
+
+## Games
+
+Games are on by default and can be switched off one by one, or all at once,
+in the integration options (*Games*). Untick all of them and nothing of the
+games is loaded: their Python modules are not imported, their commands are
+not registered, and the app shows no game button. The board of each game is
+a separate small file that the app downloads only when such a game is first
+opened, so the chat itself does not get heavier.
+
+Game state is stored in a `games` table in `chat.db` (created the first time
+games are enabled) and removed together with its chat card by the message
+retention. Adding a game means a rule module in
+`custom_components/family_chat/games/` (see `base.py`) and a board in
+`frontend/src/games/`; each game declares its player count and the chat
+kinds it can be played in, so group games can be added later.
 
 ## Data
 

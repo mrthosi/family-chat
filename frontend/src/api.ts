@@ -1,5 +1,15 @@
 import type { Delivery } from "./util";
-import type { Bootstrap, Conversation, HomeAssistant, LiveEvent, MapData, Message, SearchResult, Theme } from "./types";
+import type {
+  Bootstrap,
+  Conversation,
+  GameView,
+  HomeAssistant,
+  LiveEvent,
+  MapData,
+  Message,
+  SearchResult,
+  Theme,
+} from "./types";
 
 /** Thin typed wrapper around the family_chat WebSocket commands. */
 export class ChatApi {
@@ -75,6 +85,30 @@ export class ChatApi {
 
   dismissShare(shareId: string): Promise<void> {
     return this.call("shares/dismiss", { share_id: shareId });
+  }
+
+  gameCreate(conversationId: string, game: string, options: Record<string, number | string>): Promise<GameView> {
+    return this.call("game/create", { conversation_id: conversationId, game, options });
+  }
+
+  gameGet(gameId: string): Promise<GameView> {
+    return this.call("game/get", { game_id: gameId });
+  }
+
+  gameRespond(gameId: string, action: "accept" | "decline" | "cancel"): Promise<GameView> {
+    return this.call("game/respond", { game_id: gameId, action });
+  }
+
+  gameMove(gameId: string, move: Record<string, unknown>): Promise<GameView> {
+    return this.call("game/move", { game_id: gameId, move });
+  }
+
+  gameResign(gameId: string): Promise<GameView> {
+    return this.call("game/resign", { game_id: gameId });
+  }
+
+  gameDraw(gameId: string, action: "offer" | "accept" | "decline"): Promise<GameView> {
+    return this.call("game/draw", { game_id: gameId, action });
   }
 
   map(): Promise<MapData> {
