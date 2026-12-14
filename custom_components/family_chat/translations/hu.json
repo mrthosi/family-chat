@@ -26,7 +26,8 @@
           "urgent_senders": "Kik küldhetnek sürgős üzenetet",
           "games": "Játékok",
           "todo_lists": "Közös listák",
-          "list_notify": "Értesítés új listaelemről"
+          "list_notify": "Értesítés új listaelemről",
+          "show_in_sidebar": "Megjelenés az oldalsávban"
         },
         "data_description": {
           "notify_script": "Minden új üzenetnél meghívódik, pl. script.announce.",
@@ -36,7 +37,8 @@
           "urgent_senders": "A sürgős üzenet a címzett telefonján a némítást és a ne zavarj módot is áttöri. Üresen hagyva csak az adminisztrátorok. Beszélgetésenként legfeljebb 5 percenként egy.",
           "games": "Kétszemélyes játékok a kettes beszélgetésekben, csoportos játékok (kvíz, szókitaláló, kockapóker, Ki vagyok én?) bármelyik beszélgetésben. Ha mindet kikapcsolod, a játékok kódja be sem töltődik, és a játékok nem jelennek meg az appban. A későbbi verziókban érkező új játékok bekapcsolva jönnek, amíg ki nem kapcsolod őket.",
           "todo_lists": "Teendőlisták (például a bevásárlólista), amelyeket mindenki lát a chatlista tetején. Bármelyik chatből felírható rá tétel: /lista tej. Üresen hagyva a közös listák ki vannak kapcsolva.",
-          "list_notify": "Halk értesítést küld a többieknek, ha valaki új tételt ír fel."
+          "list_notify": "Halk értesítést küld a többieknek, ha valaki új tételt ír fel.",
+          "show_in_sidebar": "Mindenkinél megjeleníti a Family Chat ikont az oldalsávban. Kapcsold ki, ha a chatet egy irányítópultról, a Family Chat indítókártyával nyitják meg: a chat ugyanúgy működik, csak az oldalsáv ikonja tűnik el."
         }
       }
     }

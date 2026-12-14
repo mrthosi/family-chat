@@ -30,6 +30,7 @@ from .const import (
     CONF_NOTIFY_SCRIPT,
     CONF_RETENTION_DAYS,
     CONF_SHARE_LOCATION,
+    CONF_SHOW_IN_SIDEBAR,
     CONF_SYSTEM_NAME,
     CONF_TODO_LISTS,
     CONF_URGENT_SENDERS,
@@ -42,6 +43,7 @@ from .const import (
     DEFAULT_NOTIFY_SCRIPT,
     DEFAULT_RETENTION_DAYS,
     DEFAULT_SHARE_LOCATION,
+    DEFAULT_SHOW_IN_SIDEBAR,
     DEFAULT_SYSTEM_NAME,
     DELIVERIES,
     DELIVERY_NORMAL,
@@ -101,6 +103,7 @@ def _options(entry: ConfigEntry) -> dict[str, Any]:
         CONF_GAMES: enabled_games(entry.options.get(CONF_GAMES), entry.options.get(CONF_GAMES_OFFERED)),
         CONF_TODO_LISTS: entry.options.get(CONF_TODO_LISTS, []),
         CONF_LIST_NOTIFY: entry.options.get(CONF_LIST_NOTIFY, DEFAULT_LIST_NOTIFY),
+        CONF_SHOW_IN_SIDEBAR: entry.options.get(CONF_SHOW_IN_SIDEBAR, DEFAULT_SHOW_IN_SIDEBAR),
     }
 
 
@@ -175,7 +178,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         # a user's default screen (HA only offers dashboards there).
         version = await hass.async_add_executor_job(_frontend_version)
         frontend.add_extra_js_url(hass, f"{STATIC_URL}/{LAUNCHER_FILENAME}?v={version}")
-    await _async_register_panel(hass)
+    await _async_register_panel(hass, options[CONF_SHOW_IN_SIDEBAR])
     _register_services(hass)
 
     async def _purge(_now: Any = None) -> None:
@@ -217,15 +220,22 @@ async def _async_setup_games(hass: HomeAssistant, data: FamilyChatData, game_ids
     commands.async_register_game_commands(hass)
 
 
-async def _async_register_panel(hass: HomeAssistant) -> None:
+async def _async_register_panel(hass: HomeAssistant, show_in_sidebar: bool) -> None:
+    """Register the chat panel.
+
+    Without a sidebar title Home Assistant leaves the panel out of the sidebar,
+    but it still opens at /family-chat, from the launcher card and from
+    notifications. Changing the option reloads the entry, which registers the
+    panel again.
+    """
     if PANEL_URL_PATH in hass.data.get(frontend.DATA_PANELS, {}):
         return
     await panel_custom.async_register_panel(
         hass,
         frontend_url_path=PANEL_URL_PATH,
         webcomponent_name=PANEL_ELEMENT,
-        sidebar_title=NAME,
-        sidebar_icon=PANEL_ICON,
+        sidebar_title=NAME if show_in_sidebar else None,
+        sidebar_icon=PANEL_ICON if show_in_sidebar else None,
         module_url=f"{STATIC_URL}/{PANEL_FILENAME}?v={await hass.async_add_executor_job(_frontend_version)}",
         embed_iframe=False,
         require_admin=False,
