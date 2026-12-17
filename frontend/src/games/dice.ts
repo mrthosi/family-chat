@@ -1,9 +1,8 @@
 import { css, html, nothing, type PropertyValues, type TemplateResult } from "lit";
 import { BoardElement, boardStyles } from "./common";
-import { UPPER, diceScore } from "./dice-score";
+import { LOWER, UPPER, allowedBoxes, diceScore, isJoker } from "./dice-score";
 import type { GameStringKey } from "./strings";
 
-const LOWER = ["three_kind", "four_kind", "full_house", "small_straight", "large_straight", "five_kind", "chance"];
 const FACES = ["", "⚀", "⚁", "⚂", "⚃", "⚄", "⚅"];
 const ROLLS = 3;
 
@@ -21,14 +20,16 @@ class DiceBoard extends BoardElement {
 
   private _row(box: string, seats: number[], sheets: Record<string, number>[], canScore: boolean): TemplateResult {
     const dice: number[] = this.state.dice;
+    const mine = this.seat !== null ? sheets[this.seat] : undefined;
+    const allowed = canScore && mine ? allowedBoxes(dice, mine) : [];
     return html`<tr>
       <th>${this.t(`box_${box}` as GameStringKey)}</th>
       ${seats.map((seat) => {
         const value = sheets[seat][box];
         if (value !== undefined) return html`<td>${value}</td>`;
-        if (canScore && seat === this.seat) {
+        if (seat === this.seat && allowed.includes(box)) {
           return html`<td>
-            <button class="pick" @click=${() => this.move({ box })}>${diceScore(box, dice)}</button>
+            <button class="pick" @click=${() => this.move({ box })}>${diceScore(box, dice, mine)}</button>
           </td>`;
         }
         return html`<td></td>`;
@@ -47,6 +48,8 @@ class DiceBoard extends BoardElement {
     const canHold = mine && rolls > 0 && rolls < ROLLS;
     const canScore = mine && rolls > 0;
     const last = s.last;
+    const extra: number[] = s.extra ?? seats.map(() => 0);
+    const joker = canScore && this.seat !== null && isJoker(dice, sheets[this.seat]);
     return html`<div class="panel">
       ${last
         ? html`<div class="center small muted">
@@ -56,6 +59,7 @@ class DiceBoard extends BoardElement {
               box: this.t(`box_${last.box}` as GameStringKey),
             })}
             ${last.dice.map((d: number) => FACES[d]).join("")}
+            ${last.bonus ? html`<b class="bonus">+${last.bonus}</b>` : nothing}
           </div>`
         : nothing}
       ${this.active
@@ -75,6 +79,7 @@ class DiceBoard extends BoardElement {
             ${mine
               ? html`<div class="center small muted">
                     ${rolls === 0 ? "" : canHold ? this.t("tap_to_hold") : this.t("pick_box")}
+                    ${joker ? html`<div class="joker">${this.t("joker")}</div>` : nothing}
                   </div>
                   <div class="center">
                     <button
@@ -106,6 +111,12 @@ class DiceBoard extends BoardElement {
               ${seats.map((seat) => html`<td>${this._upper(sheets[seat]) >= 63 ? 35 : `${this._upper(sheets[seat])}/63`}</td>`)}
             </tr>
             ${LOWER.map((box) => this._row(box, seats, sheets, canScore))}
+            ${extra.some((n) => n > 0)
+              ? html`<tr class="sum">
+                  <th>${this.t("five_bonus")}</th>
+                  ${seats.map((seat) => html`<td>${extra[seat] || ""}</td>`)}
+                </tr>`
+              : nothing}
             <tr class="sum total">
               <th>${this.t("total")}</th>
               ${seats.map((seat) => html`<td>${s.scores[seat]}</td>`)}
@@ -203,6 +214,15 @@ class DiceBoard extends BoardElement {
         color: var(--fc-text);
         font-weight: 700;
         font-size: 15px;
+      }
+      .joker,
+      .bonus {
+        color: var(--fc-accent);
+        font-weight: 700;
+      }
+      .joker {
+        font-size: 15px;
+        margin-top: 2px;
       }
       .pick {
         min-width: 36px;

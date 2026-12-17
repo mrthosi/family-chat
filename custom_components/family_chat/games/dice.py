@@ -3,6 +3,12 @@
 Scoring follows the well-known family dice game: the upper section counts
 one face (35 bonus points for 63 or more), the lower section scores
 combinations.
+
+Joker rule: five of a kind when the "5 of a kind" box is already filled earns
+a 100 point bonus if that box holds 50. The dice must then go in the matching
+upper box if it is still open; otherwise any open lower box scores in full
+(25, 30 or 40 for the full house and straights); only when the lower section
+is full may another upper box be zeroed.
 """
 
 from __future__ import annotations
@@ -27,10 +33,31 @@ BOXES = UPPER + LOWER
 BONUS_AT = 63
 BONUS = 35
 ROLLS = 3
+FIVE_BONUS = 100
+JOKER_POINTS = {"full_house": 25, "small_straight": 30, "large_straight": 40}
 
 
-def score(box: str, dice: list[int]) -> int:
-    """Return what the dice are worth in a box."""
+def is_joker(dice: list[int], sheet: dict[str, int] | None) -> bool:
+    """Return whether the joker rule applies: five of a kind, its box filled."""
+    return bool(sheet) and "five_kind" in sheet and len(set(dice)) == 1 and dice[0] > 0
+
+
+def allowed(dice: list[int], sheet: dict[str, int]) -> list[str]:
+    """Return the boxes the dice may go in."""
+    open_boxes = [box for box in BOXES if box not in sheet]
+    if not is_joker(dice, sheet):
+        return open_boxes
+    upper = UPPER[dice[0] - 1]
+    if upper not in sheet:
+        return [upper]
+    lower = [box for box in open_boxes if box in LOWER]
+    return lower or open_boxes
+
+
+def score(box: str, dice: list[int], sheet: dict[str, int] | None = None) -> int:
+    """Return what the dice are worth in a box (``sheet`` enables the joker rule)."""
+    if box in JOKER_POINTS and is_joker(dice, sheet):
+        return JOKER_POINTS[box]
     counts = Counter(dice)
     most = max(counts.values())
     faces = set(dice)
@@ -53,10 +80,10 @@ def score(box: str, dice: list[int]) -> int:
     return sum(dice)  # chance
 
 
-def total(sheet: dict[str, int]) -> int:
-    """Return the total of a score sheet, with the upper bonus."""
+def total(sheet: dict[str, int], extra: int = 0) -> int:
+    """Return the total of a score sheet, with the upper and 5 of a kind bonuses."""
     upper = sum(sheet.get(box, 0) for box in UPPER)
-    return sum(sheet.values()) + (BONUS if upper >= BONUS_AT else 0)
+    return sum(sheet.values()) + (BONUS if upper >= BONUS_AT else 0) + extra
 
 
 class DicePoker(GroupRules):
@@ -81,6 +108,7 @@ class DicePoker(GroupRules):
             "rolls": 0,
             "sheets": [{} for _ in range(players)],
             "scores": [0] * players,
+            "extra": [0] * players,  # 5 of a kind bonuses
             "last": None,  # {"seat", "box", "points", "dice"} of the previous turn
             "left": [],
             "result": None,
@@ -112,10 +140,16 @@ class DicePoker(GroupRules):
             raise IllegalMove("box already used")
         if state["rolls"] == 0:
             raise IllegalMove("roll first")
-        points = score(box, state["dice"])
+        dice = state["dice"]
+        if box not in allowed(dice, sheet):
+            raise IllegalMove("joker: box not allowed")
+        extra = state.setdefault("extra", [0] * len(state["sheets"]))
+        bonus = FIVE_BONUS if is_joker(dice, sheet) and sheet["five_kind"] == 50 else 0
+        extra[seat] += bonus
+        points = score(box, dice, sheet)
         sheet[box] = points
-        state["scores"][seat] = total(sheet)
-        state["last"] = {"seat": seat, "box": box, "points": points, "dice": state["dice"]}
+        state["scores"][seat] = total(sheet, extra[seat])
+        state["last"] = {"seat": seat, "box": box, "points": points, "dice": dice, "bonus": bonus}
         self._next_turn(state)
 
     def _next_turn(self, state: State) -> None:

@@ -9,7 +9,7 @@ import pytest
 from custom_components.family_chat.games import FIRST_GAMES, GAMES, enabled_games
 from custom_components.family_chat.games.base import IllegalMove
 from custom_components.family_chat.games.content import load
-from custom_components.family_chat.games.dice import BOXES, RULES as DICE, score, total
+from custom_components.family_chat.games.dice import BOXES, RULES as DICE, allowed, score, total
 from custom_components.family_chat.games.quiz import RULES as QUIZ, TOPICS
 from custom_components.family_chat.games.whoami import RULES as WHOAMI
 from custom_components.family_chat.games.wordguess import ALPHABETS, RULES as WORDGUESS
@@ -178,10 +178,56 @@ def test_dice_game() -> None:
     for _ in range(len(BOXES) * 2 - 1):
         seat = DICE.to_move(state)[0]
         state = DICE.apply(state, seat, {"roll": True}, RNG)
-        free = next(box for box in BOXES if box not in state["sheets"][seat])
+        free = allowed(state["dice"], state["sheets"][seat])[0]
         state = DICE.apply(state, seat, {"box": free}, RNG)
     assert DICE.outcome(state) is not None
     assert all(len(sheet) == len(BOXES) for sheet in state["sheets"])
+
+
+def test_dice_joker() -> None:
+    fours = [4, 4, 4, 4, 4]
+    # 5 of a kind box still open: no joker.
+    assert score("large_straight", fours, {}) == 0
+    assert allowed(fours, {}) == list(BOXES)
+    # Box filled: the matching upper box first.
+    sheet = {"five_kind": 0}
+    assert allowed(fours, sheet) == ["fours"]
+    # Upper box filled: any open lower box, in full.
+    sheet = {"five_kind": 0, "fours": 8, "chance": 20}
+    lower = ["three_kind", "four_kind", "full_house", "small_straight", "large_straight"]
+    assert allowed(fours, sheet) == lower
+    assert score("large_straight", fours, sheet) == 40
+    assert score("small_straight", fours, sheet) == 30
+    assert score("full_house", fours, sheet) == 25
+    assert score("four_kind", fours, sheet) == 20
+    # Lower section full: an upper box, zeroed.
+    sheet = {box: 0 for box in BOXES if box not in ("ones", "sixes")}
+    assert allowed(fours, sheet) == ["ones", "sixes"]
+    assert score("ones", fours, sheet) == 0
+
+
+def test_dice_joker_move() -> None:
+    state = DICE.new_state(2, DICE.default_options(), RNG)
+    seat = DICE.to_move(state)[0]
+    state["sheets"][seat] = {"five_kind": 50, "fours": 12}
+    state["dice"], state["rolls"] = [4, 4, 4, 4, 4], 3
+    with pytest.raises(IllegalMove):
+        DICE.apply(state, seat, {"box": "ones"}, RNG)
+    state = DICE.apply(state, seat, {"box": "large_straight"}, RNG)
+    assert state["sheets"][seat]["large_straight"] == 40
+    assert state["extra"][seat] == 100
+    assert state["scores"][seat] == 50 + 12 + 40 + 100
+    assert state["last"]["bonus"] == 100
+    # A zeroed 5 of a kind box gives the joker but no bonus; old games lack "extra".
+    other = DICE.to_move(state)[0]
+    del state["extra"]
+    state["sheets"][other] = {"five_kind": 0}
+    state["dice"], state["rolls"] = [2, 2, 2, 2, 2], 1
+    with pytest.raises(IllegalMove):
+        DICE.apply(state, other, {"box": "chance"}, RNG)
+    state = DICE.apply(state, other, {"box": "twos"}, RNG)
+    assert state["sheets"][other]["twos"] == 10
+    assert state["extra"][other] == 0
 
 
 def test_dice_skip_and_quit() -> None:

@@ -6,7 +6,7 @@ from collections import Counter
 import random
 
 from ..base import Move, State
-from ..dice import BOXES, ROLLS, UPPER, score
+from ..dice import BOXES, ROLLS, UPPER, allowed, score
 from . import EASY, HARD, Bot
 
 # What a box is usually worth: filling it with less is a loss, with more a gain.
@@ -28,16 +28,16 @@ TYPICAL = {
 SAMPLES = 60
 
 
-def _worth(box: str, dice: list[int]) -> float:
-    points = score(box, dice)
+def _worth(box: str, dice: list[int], sheet: dict[str, int]) -> float:
+    points = score(box, dice, sheet)
     value = points - TYPICAL[box]
     if box in UPPER and points >= 3 * (UPPER.index(box) + 1):
         value += 6  # on the way to the upper bonus
     return value
 
 
-def _best_box(dice: list[int], open_boxes: list[str]) -> tuple[float, str]:
-    return max((_worth(box, dice), box) for box in open_boxes)
+def _best_box(dice: list[int], sheet: dict[str, int]) -> tuple[float, str]:
+    return max((_worth(box, dice, sheet), box) for box in allowed(dice, sheet))
 
 
 def _keep_most(dice: list[int]) -> list[bool]:
@@ -73,11 +73,11 @@ class DiceBot(Bot):
         if level == EASY:
             if left and len(set(dice)) > 1:
                 return {"roll": True, "held": _keep_most(dice)}
-            return {"box": max(open_boxes, key=lambda box: score(box, dice))}
-        now, box = _best_box(dice, open_boxes)
+            return {"box": max(allowed(dice, sheet), key=lambda box: score(box, dice, sheet))}
+        now, box = _best_box(dice, sheet)
         if left:
             if level == HARD:
-                held, expected = self._best_hold(dice, open_boxes, rng)
+                held, expected = self._best_hold(dice, sheet, rng)
                 if expected > now + 0.5:
                     return {"roll": True, "held": held}
             elif now < 10:
@@ -87,7 +87,7 @@ class DiceBot(Bot):
         return {"box": box}
 
     @staticmethod
-    def _best_hold(dice: list[int], open_boxes: list[str], rng: random.Random) -> tuple[list[bool], float]:
+    def _best_hold(dice: list[int], sheet: dict[str, int], rng: random.Random) -> tuple[list[bool], float]:
         """Return the dice to keep with the best average outcome of one more roll."""
         best: tuple[float, list[bool]] = (-1e9, [True] * 5)
         seen: set[tuple[int, ...]] = set()
@@ -100,7 +100,7 @@ class DiceBot(Bot):
             total = 0.0
             for _ in range(SAMPLES):
                 rolled = [d if h else rng.randint(1, 6) for d, h in zip(dice, held, strict=True)]
-                total += _best_box(rolled, open_boxes)[0]
+                total += _best_box(rolled, sheet)[0]
             average = total / SAMPLES
             if average > best[0]:
                 best = (average, held)

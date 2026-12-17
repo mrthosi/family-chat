@@ -1,0 +1,154 @@
+// Short rules of every game, shown by the "?" button of the game screen.
+// One line per rule; the first line is the goal.
+
+type Rules = Record<string, string[]>;
+
+const en: Rules = {
+  tictactoe: [
+    "Get your marks in a row: three on the 3×3 board, five on the 15×15 board.",
+    "Players take turns to put one mark in an empty cell.",
+    "Rows count across, down and diagonally.",
+    "If the board fills up with no row, it is a draw.",
+  ],
+  connect4: [
+    "Get four of your discs in a row on the 7×6 grid.",
+    "Tap a column: your disc falls to its lowest free cell.",
+    "Rows count across, down and diagonally.",
+    "If the grid fills up with no row, it is a draw.",
+  ],
+  reversi: [
+    "Have more discs of your colour than your opponent when the board is full or nobody can move.",
+    "Place a disc so that it closes in a straight line of the opponent's discs between it and one of yours; those discs turn to your colour.",
+    "Lines count across, down and diagonally, several at once.",
+    "Only moves that turn over at least one disc are allowed. If you have none, your turn passes.",
+  ],
+  battleship: [
+    "Sink all of your opponent's ships first.",
+    "Both fleets are on a 10×10 grid: ships of 5, 4, 3, 3 and 2 cells. Ships never touch, not even at a corner.",
+    "Shuffle until you like your fleet, then tap Ready.",
+    "Take turns to fire at one cell of the opponent's waters. You see whether it was a hit; a sunk ship is shown whole.",
+  ],
+  dots: [
+    "Close more boxes than your opponent.",
+    "Take turns to draw one line between two neighbouring dots.",
+    "If your line closes a box, the box is yours and you draw again.",
+    "When every line is drawn, the most boxes wins.",
+  ],
+  chess: [
+    "Checkmate the opponent's king. White moves first.",
+    "Every rule of chess applies: castling, en passant and promotion.",
+    "Stalemate, threefold repetition, the fifty-move rule and too little material end the game in a draw.",
+    "You may also offer a draw, or resign.",
+  ],
+  rps: [
+    "Win most of the rounds (best of 1, 3 or 5).",
+    "Both players choose in secret: rock, paper or scissors.",
+    "Rock beats scissors, scissors beat paper, paper beats rock.",
+    "Tied rounds do not count and are played again.",
+  ],
+  quiz: [
+    "Answer the most questions right.",
+    "Everyone gets the same multiple-choice question and answers at their own pace.",
+    "The next question comes when everyone has answered. The host can skip whoever is not answering.",
+    "Every right answer is worth 1 point.",
+  ],
+  wordguess: [
+    "Find the hidden words letter by letter, and collect the most points.",
+    "Players take turns to guess one letter or the whole word.",
+    "A right letter is worth 1 point for each place it appears. Solving the word earns a point for every letter still hidden, plus 3.",
+    "A wrong guess costs one of the shared lives. When they run out, the word is lost.",
+    "If the host gave the word, the host does not guess, and wins if nobody finds it.",
+  ],
+  dice: [
+    "Score the most points with five dice over 13 turns.",
+    "Each turn you may roll up to three times. Tap dice to keep them between rolls.",
+    "Then write the dice in one empty box. A box that does not fit scores 0.",
+    "Upper boxes count only that face. 63 or more in them earns a 35 point bonus.",
+    "3 and 4 of a kind and Chance count all five dice. Full house 25, small straight (4 in a row) 30, large straight (5 in a row) 40, 5 of a kind 50.",
+    "Joker: if you roll 5 of a kind again after that box is filled, you get 100 bonus points (only if the box holds 50). You must use the matching upper box if it is empty; otherwise any empty lower box scores in full; when the lower section is full, you zero an upper box.",
+  ],
+  whoami: [
+    "The host thinks of someone or something; the others find out who or what.",
+    "Guessers take turns to ask a yes/no question or to make a guess.",
+    "The host answers: yes, no, maybe, or got it.",
+    "Whoever guesses right wins. If nobody does within the question limit, the host wins.",
+  ],
+};
+
+const hu: Rules = {
+  tictactoe: [
+    "Rakj ki egy sort a jeleidből: a 3×3-as táblán hármat, a 15×15-ösön ötöt.",
+    "Felváltva tesztek egy-egy jelet egy üres mezőre.",
+    "Vízszintes, függőleges és átlós sor is számít.",
+    "Ha betelik a tábla, és nincs sor, döntetlen.",
+  ],
+  connect4: [
+    "Rakj ki négy korongot egy sorban a 7×6-os rácson.",
+    "Koppints egy oszlopra: a korong a legalsó szabad helyre esik.",
+    "Vízszintes, függőleges és átlós sor is számít.",
+    "Ha betelik a rács, és nincs sor, döntetlen.",
+  ],
+  reversi: [
+    "Legyen több korongod a táblán, mint az ellenfélnek, amikor betelik, vagy senki nem tud lépni.",
+    "Úgy tedd le a korongod, hogy egy egyenes vonalban közrezárd az ellenfél korongjait egy saját korongoddal: ezek a te színedre fordulnak.",
+    "Vízszintesen, függőlegesen és átlósan is, egyszerre több irányban is fordíthatsz.",
+    "Csak olyan lépés szabályos, ami legalább egy korongot átfordít. Ha nincs ilyen, kimaradsz.",
+  ],
+  battleship: [
+    "Süllyeszd el elsőként az ellenfél összes hajóját.",
+    "Mindkét flotta 10×10-es rácson van: 5, 4, 3, 3 és 2 mezős hajók. A hajók sarokkal sem érintkeznek.",
+    "Keverd újra, amíg tetszik a flottád, aztán nyomd meg a Kész gombot.",
+    "Felváltva lőtök az ellenfél vizének egy mezőjére. Látod, hogy talált-e; az elsüllyedt hajó teljes egészében megjelenik.",
+  ],
+  dots: [
+    "Zárj be több négyzetet, mint az ellenfél.",
+    "Felváltva húztok egy vonalat két szomszédos pont közé.",
+    "Ha a vonalad bezár egy négyzetet, az a tiéd, és újra te jössz.",
+    "Ha minden vonal megvan, az nyer, akinek több négyzete van.",
+  ],
+  chess: [
+    "Adj mattot az ellenfél királyának. Világos kezd.",
+    "A sakk minden szabálya érvényes: sáncolás, menet közbeni ütés, gyalogátváltozás.",
+    "Patt, háromszori ismétlés, az 50 lépéses szabály és a mattadásra elégtelen anyag döntetlent jelent.",
+    "Döntetlent is ajánlhatsz, vagy feladhatod.",
+  ],
+  rps: [
+    "Nyerd meg a fordulók többségét (1, 3 vagy 5 fordulóból).",
+    "Mindketten titokban választotok: kő, papír vagy olló.",
+    "A kő üti az ollót, az olló a papírt, a papír a követ.",
+    "A döntetlen forduló nem számít, újrajátsszátok.",
+  ],
+  quiz: [
+    "Válaszolj helyesen a legtöbb kérdésre.",
+    "Mindenki ugyanazt a feleletválasztós kérdést kapja, és a saját tempójában válaszol.",
+    "A következő kérdés akkor jön, ha mindenki válaszolt. A kezdő átugorhatja, aki nem válaszol.",
+    "Minden jó válasz 1 pont.",
+  ],
+  wordguess: [
+    "Találd ki a rejtett szavakat betűről betűre, és gyűjts minél több pontot.",
+    "Felváltva tippeltek egy betűt vagy a teljes szót.",
+    "Egy jó betű annyi pont, ahányszor szerepel. Aki kitalálja a szót, minden még rejtett betűért kap egy pontot, plusz 3-at.",
+    "Minden rossz tipp elvesz egy közös életet. Ha elfogynak, a szó elveszett.",
+    "Ha a kezdő adta a szót, ő nem tippel, és ő nyer, ha senki nem találja ki.",
+  ],
+  dice: [
+    "Gyűjts minél több pontot öt kockával, 13 körön át.",
+    "Egy körben legfeljebb háromszor dobhatsz. A dobások között koppints a megtartandó kockákra.",
+    "Utána írd be a dobást egy üres rubrikába. Ha nem illik bele, 0 pont.",
+    "A felső rubrikák csak az adott számot adják össze. Ha ezek együtt elérik a 63-at, 35 pont bónusz jár.",
+    "A drill, a póker és az esély mind az öt kockát összeadja. Full 25, kis sor (4 egymás után) 30, nagy sor (5 egymás után) 40, nagypóker 50.",
+    "Joker: ha a nagypóker rubrika már be van írva, és újra nagypókert dobsz, 100 pont bónusz jár (csak ha ott 50 áll). Ilyenkor a megfelelő felső rubrikába kell írnod, ha üres; ha nem, bármelyik üres alsó rubrika teljes értékkel számít; ha az alsó rész tele van, egy felső rubrikába 0 kerül.",
+  ],
+  whoami: [
+    "A kezdő gondol valakire vagy valamire, a többiek kitalálják.",
+    "A tippelők felváltva tesznek fel egy igen/nem kérdést, vagy tippelnek.",
+    "A kezdő gombbal válaszol: igen, nem, talán vagy eltaláltad.",
+    "Aki kitalálja, nyer. Ha a kérdések elfogynak, és senki nem találta ki, a kezdő nyer.",
+  ],
+};
+
+/** The rules of a game in the device language (English if not Hungarian). */
+export function gameRules(type: string, language: string): string[] {
+  const table = language.toLowerCase().startsWith("hu") ? hu : en;
+  return table[type] ?? en[type] ?? [];
+}

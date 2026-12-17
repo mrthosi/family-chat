@@ -236,9 +236,14 @@ someone who does not answer.
 - **Word guess**: players take turns to guess a letter or the whole word, with
   shared lives. Words come from the bundled list, or the starter gives their
   own word (and a hint) and watches.
-- **Dice poker**: five dice, three rolls a turn, thirteen boxes to fill.
+- **Dice poker**: five dice, three rolls a turn, thirteen boxes to fill, with
+  the joker rule (another 5 of a kind earns 100 bonus points and may fill a
+  lower box in full).
 - **Who am I?**: the starter thinks of someone or something; the others ask
   yes/no questions in turn and try to guess it within 10, 20 or 30 questions.
+
+Every game screen has a **?** button with the short rules of the game, in
+English or Hungarian.
 
 The quiz questions and word lists are bundled in English and Hungarian
 (`games/content/`). The content language is chosen when the game is started
