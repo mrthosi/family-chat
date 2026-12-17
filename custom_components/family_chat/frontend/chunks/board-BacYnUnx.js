@@ -1,0 +1,720 @@
+import { b as o, i as v, A as d, a as z } from "./panel-Cc-RS7H9.js";
+/**
+ * @license
+ * Copyright 2020 Google LLC
+ * SPDX-License-Identifier: BSD-3-Clause
+ */
+const w = Symbol.for(""), x = (n) => {
+  if (n?.r === w) return n?._$litStatic$;
+}, j = (n) => ({ _$litStatic$: n, r: w }), p = /* @__PURE__ */ new Map(), $ = (n) => (e, ...t) => {
+  const s = t.length;
+  let a, r;
+  const i = [], c = [];
+  let h, l = 0, f = !1;
+  for (; l < s; ) {
+    for (h = e[l]; l < s && (r = t[l], (a = x(r)) !== void 0); ) h += a + e[++l], f = !0;
+    l !== s && c.push(r), i.push(h), l++;
+  }
+  if (l === s && i.push(e[s]), f) {
+    const m = i.join("$$lit$$");
+    (e = p.get(m)) === void 0 && (i.raw = i, p.set(m, e = i)), t = c;
+  }
+  return n(e, ...t);
+}, A = $(o), k = {
+  tictactoe: [
+    "Get your marks in a row: three on the 3×3 board, five on the 15×15 board.",
+    "Players take turns to put one mark in an empty cell.",
+    "Rows count across, down and diagonally.",
+    "If the board fills up with no row, it is a draw."
+  ],
+  connect4: [
+    "Get four of your discs in a row on the 7×6 grid.",
+    "Tap a column: your disc falls to its lowest free cell.",
+    "Rows count across, down and diagonally.",
+    "If the grid fills up with no row, it is a draw."
+  ],
+  reversi: [
+    "Have more discs of your colour than your opponent when the board is full or nobody can move.",
+    "Place a disc so that it closes in a straight line of the opponent's discs between it and one of yours; those discs turn to your colour.",
+    "Lines count across, down and diagonally, several at once.",
+    "Only moves that turn over at least one disc are allowed. If you have none, your turn passes."
+  ],
+  battleship: [
+    "Sink all of your opponent's ships first.",
+    "Both fleets are on a 10×10 grid: ships of 5, 4, 3, 3 and 2 cells. Ships never touch, not even at a corner.",
+    "Shuffle until you like your fleet, then tap Ready.",
+    "Take turns to fire at one cell of the opponent's waters. You see whether it was a hit; a sunk ship is shown whole."
+  ],
+  dots: [
+    "Close more boxes than your opponent.",
+    "Take turns to draw one line between two neighbouring dots.",
+    "If your line closes a box, the box is yours and you draw again.",
+    "When every line is drawn, the most boxes wins."
+  ],
+  chess: [
+    "Checkmate the opponent's king. White moves first.",
+    "Every rule of chess applies: castling, en passant and promotion.",
+    "Stalemate, threefold repetition, the fifty-move rule and too little material end the game in a draw.",
+    "You may also offer a draw, or resign."
+  ],
+  rps: [
+    "Win most of the rounds (best of 1, 3 or 5).",
+    "Both players choose in secret: rock, paper or scissors.",
+    "Rock beats scissors, scissors beat paper, paper beats rock.",
+    "Tied rounds do not count and are played again."
+  ],
+  quiz: [
+    "Answer the most questions right.",
+    "Everyone gets the same multiple-choice question and answers at their own pace.",
+    "The next question comes when everyone has answered. The host can skip whoever is not answering.",
+    "Every right answer is worth 1 point."
+  ],
+  wordguess: [
+    "Find the hidden words letter by letter, and collect the most points.",
+    "Players take turns to guess one letter or the whole word.",
+    "A right letter is worth 1 point for each place it appears. Solving the word earns a point for every letter still hidden, plus 3.",
+    "A wrong guess costs one of the shared lives. When they run out, the word is lost.",
+    "If the host gave the word, the host does not guess, and wins if nobody finds it."
+  ],
+  dice: [
+    "Score the most points with five dice over 13 turns.",
+    "Each turn you may roll up to three times. Tap dice to keep them between rolls.",
+    "Then write the dice in one empty box. A box that does not fit scores 0.",
+    "Upper boxes count only that face. 63 or more in them earns a 35 point bonus.",
+    "3 and 4 of a kind and Chance count all five dice. Full house 25, small straight (4 in a row) 30, large straight (5 in a row) 40, 5 of a kind 50.",
+    "Joker: if you roll 5 of a kind again after that box is filled, you get 100 bonus points (only if the box holds 50). You must use the matching upper box if it is empty; otherwise any empty lower box scores in full; when the lower section is full, you zero an upper box."
+  ],
+  whoami: [
+    "The host thinks of someone or something; the others find out who or what.",
+    "Guessers take turns to ask a yes/no question or to make a guess.",
+    "The host answers: yes, no, maybe, or got it.",
+    "Whoever guesses right wins. If nobody does within the question limit, the host wins."
+  ]
+}, T = {
+  tictactoe: [
+    "Rakj ki egy sort a jeleidből: a 3×3-as táblán hármat, a 15×15-ösön ötöt.",
+    "Felváltva tesztek egy-egy jelet egy üres mezőre.",
+    "Vízszintes, függőleges és átlós sor is számít.",
+    "Ha betelik a tábla, és nincs sor, döntetlen."
+  ],
+  connect4: [
+    "Rakj ki négy korongot egy sorban a 7×6-os rácson.",
+    "Koppints egy oszlopra: a korong a legalsó szabad helyre esik.",
+    "Vízszintes, függőleges és átlós sor is számít.",
+    "Ha betelik a rács, és nincs sor, döntetlen."
+  ],
+  reversi: [
+    "Legyen több korongod a táblán, mint az ellenfélnek, amikor betelik, vagy senki nem tud lépni.",
+    "Úgy tedd le a korongod, hogy egy egyenes vonalban közrezárd az ellenfél korongjait egy saját korongoddal: ezek a te színedre fordulnak.",
+    "Vízszintesen, függőlegesen és átlósan is, egyszerre több irányban is fordíthatsz.",
+    "Csak olyan lépés szabályos, ami legalább egy korongot átfordít. Ha nincs ilyen, kimaradsz."
+  ],
+  battleship: [
+    "Süllyeszd el elsőként az ellenfél összes hajóját.",
+    "Mindkét flotta 10×10-es rácson van: 5, 4, 3, 3 és 2 mezős hajók. A hajók sarokkal sem érintkeznek.",
+    "Keverd újra, amíg tetszik a flottád, aztán nyomd meg a Kész gombot.",
+    "Felváltva lőtök az ellenfél vizének egy mezőjére. Látod, hogy talált-e; az elsüllyedt hajó teljes egészében megjelenik."
+  ],
+  dots: [
+    "Zárj be több négyzetet, mint az ellenfél.",
+    "Felváltva húztok egy vonalat két szomszédos pont közé.",
+    "Ha a vonalad bezár egy négyzetet, az a tiéd, és újra te jössz.",
+    "Ha minden vonal megvan, az nyer, akinek több négyzete van."
+  ],
+  chess: [
+    "Adj mattot az ellenfél királyának. Világos kezd.",
+    "A sakk minden szabálya érvényes: sáncolás, menet közbeni ütés, gyalogátváltozás.",
+    "Patt, háromszori ismétlés, az 50 lépéses szabály és a mattadásra elégtelen anyag döntetlent jelent.",
+    "Döntetlent is ajánlhatsz, vagy feladhatod."
+  ],
+  rps: [
+    "Nyerd meg a fordulók többségét (1, 3 vagy 5 fordulóból).",
+    "Mindketten titokban választotok: kő, papír vagy olló.",
+    "A kő üti az ollót, az olló a papírt, a papír a követ.",
+    "A döntetlen forduló nem számít, újrajátsszátok."
+  ],
+  quiz: [
+    "Válaszolj helyesen a legtöbb kérdésre.",
+    "Mindenki ugyanazt a feleletválasztós kérdést kapja, és a saját tempójában válaszol.",
+    "A következő kérdés akkor jön, ha mindenki válaszolt. A kezdő átugorhatja, aki nem válaszol.",
+    "Minden jó válasz 1 pont."
+  ],
+  wordguess: [
+    "Találd ki a rejtett szavakat betűről betűre, és gyűjts minél több pontot.",
+    "Felváltva tippeltek egy betűt vagy a teljes szót.",
+    "Egy jó betű annyi pont, ahányszor szerepel. Aki kitalálja a szót, minden még rejtett betűért kap egy pontot, plusz 3-at.",
+    "Minden rossz tipp elvesz egy közös életet. Ha elfogynak, a szó elveszett.",
+    "Ha a kezdő adta a szót, ő nem tippel, és ő nyer, ha senki nem találja ki."
+  ],
+  dice: [
+    "Gyűjts minél több pontot öt kockával, 13 körön át.",
+    "Egy körben legfeljebb háromszor dobhatsz. A dobások között koppints a megtartandó kockákra.",
+    "Utána írd be a dobást egy üres rubrikába. Ha nem illik bele, 0 pont.",
+    "A felső rubrikák csak az adott számot adják össze. Ha ezek együtt elérik a 63-at, 35 pont bónusz jár.",
+    "A drill, a póker és az esély mind az öt kockát összeadja. Full 25, kis sor (4 egymás után) 30, nagy sor (5 egymás után) 40, nagypóker 50.",
+    "Joker: ha a nagypóker rubrika már be van írva, és újra nagypókert dobsz, 100 pont bónusz jár (csak ha ott 50 áll). Ilyenkor a megfelelő felső rubrikába kell írnod, ha üres; ha nem, bármelyik üres alsó rubrika teljes értékkel számít; ha az alsó rész tele van, egy felső rubrikába 0 kerül."
+  ],
+  whoami: [
+    "A kezdő gondol valakire vagy valamire, a többiek kitalálják.",
+    "A tippelők felváltva tesznek fel egy igen/nem kérdést, vagy tippelnek.",
+    "A kezdő gombbal válaszol: igen, nem, talán vagy eltaláltad.",
+    "Aki kitalálja, nyer. Ha a kérdések elfogynak, és senki nem találta ki, a kezdő nyer."
+  ]
+};
+function S(n, e) {
+  return (e.toLowerCase().startsWith("hu") ? T : k)[n] ?? k[n] ?? [];
+}
+const b = {
+  back: "Back",
+  your_turn: "Your turn",
+  their_turn: "{name}'s turn",
+  you_won: "You won! 🏆",
+  solo_over: "Game over",
+  they_won: "{name} won",
+  draw: "Draw",
+  waiting: "Waiting for {name} to accept",
+  invited: "{name} invites you",
+  declined: "Declined",
+  cancelled: "Cancelled",
+  accept: "Play",
+  decline: "Not now",
+  cancel: "Cancel",
+  resign: "Resign",
+  confirm_resign: "Give up this game?",
+  offer_draw: "Offer a draw",
+  draw_offered: "Draw offered",
+  draw_offered_by: "{name} offers a draw",
+  accept_draw: "Accept draw",
+  decline_draw: "Decline",
+  rematch: "New game",
+  you: "You",
+  reason_line: "",
+  reason_full: "The board is full",
+  reason_score: "",
+  reason_sunk: "All ships sunk",
+  reason_checkmate: "Checkmate",
+  reason_stalemate: "Stalemate",
+  reason_repetition: "Threefold repetition",
+  reason_fifty_moves: "Fifty-move rule",
+  reason_material: "Not enough material",
+  reason_agreed: "Agreed",
+  reason_resigned: "Resigned",
+  check: "Check!",
+  white: "White",
+  black: "Black",
+  promote: "Promote to",
+  passed: "{name} could not move and passed",
+  place_ships: "Place your fleet",
+  shuffle: "Shuffle",
+  ready: "Ready",
+  waiting_ships: "Waiting for {name} to place the fleet",
+  your_fleet: "Your fleet",
+  enemy_waters: "Opponent's waters",
+  hits: "Hits: {n}",
+  rock: "Rock",
+  paper: "Paper",
+  scissors: "Scissors",
+  choose: "Choose!",
+  you_chose: "You chose {choice}. Waiting for {name}…",
+  they_chose: "{name} has chosen",
+  round: "Round {n}",
+  tie: "Tie",
+  first_to: "First to {n} wins",
+  score: "{a} : {b}",
+  waiting_for: "Waiting for {names}",
+  skip: "Don't wait",
+  confirm_skip: "Go on without waiting for {names}?",
+  quit: "Leave game",
+  confirm_quit: "Leave this game? The others play on.",
+  reason_hanged: "The word was not found",
+  reason_guessed: "",
+  reason_not_guessed: "Nobody found it",
+  reason_abandoned: "Everyone left",
+  left: "left",
+  points: "{n} pts",
+  question_of: "Question {n} of {total}",
+  answered: "Answered",
+  previous: "Previous question",
+  right_answer: "Right answer: {answer}",
+  got_it: "Got it: {names}",
+  nobody: "nobody",
+  scores: "Scores",
+  results: "Results",
+  word_of: "Word {n} of {total}",
+  lives_left: "Lives: {n}",
+  hint: "Hint: {hint}",
+  your_word: "Your word: {word}",
+  guess_word: "Guess the whole word",
+  guess: "Guess",
+  last_letter: "{name}: {letter}",
+  last_word: "{name} guessed: {word}",
+  solved_by: "Found by {name}",
+  not_solved: "Not found",
+  roll: "Roll",
+  rolls_left: "Roll ({n} left)",
+  tap_to_hold: "Tap the dice you want to keep",
+  pick_box: "Pick a box to score",
+  scored: "{name}: {points} pts in {box}",
+  upper_bonus: "Bonus (63+)",
+  total: "Total",
+  five_bonus: "5 of a kind bonus",
+  joker: "Joker! 5 of a kind again",
+  rules: "Rules",
+  close: "Close",
+  box_ones: "Ones",
+  box_twos: "Twos",
+  box_threes: "Threes",
+  box_fours: "Fours",
+  box_fives: "Fives",
+  box_sixes: "Sixes",
+  box_three_kind: "3 of a kind",
+  box_four_kind: "4 of a kind",
+  box_full_house: "Full house",
+  box_small_straight: "Small straight",
+  box_large_straight: "Large straight",
+  box_five_kind: "5 of a kind",
+  box_chance: "Chance",
+  your_secret: "Your secret: {secret}",
+  secret_was: "It was: {secret}",
+  questions_left: "Questions: {n} / {limit}",
+  ask_placeholder: "Ask a yes/no question, or guess",
+  ask: "Ask",
+  make_guess: "Guess!",
+  answer_it: "{name} asks:",
+  answer_guess: "{name} guesses:",
+  waiting_host: "Waiting for {name} to answer",
+  ans_yes: "Yes",
+  ans_no: "No",
+  ans_maybe: "Maybe",
+  ans_correct: "Got it!",
+  ans_wrong: "No",
+  guess_tag: "Guess"
+}, H = {
+  back: "Vissza",
+  your_turn: "Te jössz",
+  their_turn: "{name} jön",
+  you_won: "Nyertél! 🏆",
+  solo_over: "Vége a játéknak",
+  they_won: "{name} nyert",
+  draw: "Döntetlen",
+  waiting: "Várjuk, hogy {name} elfogadja",
+  invited: "{name} meghívott",
+  declined: "Elutasítva",
+  cancelled: "Visszavonva",
+  accept: "Játszom",
+  decline: "Most nem",
+  cancel: "Visszavonás",
+  resign: "Feladom",
+  confirm_resign: "Feladod ezt a játékot?",
+  offer_draw: "Döntetlen ajánlása",
+  draw_offered: "Döntetlent ajánlottál",
+  draw_offered_by: "{name} döntetlent ajánl",
+  accept_draw: "Elfogadom",
+  decline_draw: "Nem",
+  rematch: "Új játék",
+  you: "Te",
+  reason_line: "",
+  reason_full: "Betelt a tábla",
+  reason_score: "",
+  reason_sunk: "Minden hajó elsüllyedt",
+  reason_checkmate: "Matt",
+  reason_stalemate: "Patt",
+  reason_repetition: "Háromszori ismétlés",
+  reason_fifty_moves: "Ötvenlépéses szabály",
+  reason_material: "Nincs elég anyag a mattoláshoz",
+  reason_agreed: "Közös megegyezéssel",
+  reason_resigned: "Feladta",
+  check: "Sakk!",
+  white: "Világos",
+  black: "Sötét",
+  promote: "Átváltozás",
+  passed: "{name} nem tudott lépni, passzolt",
+  place_ships: "Helyezd el a flottádat",
+  shuffle: "Újrakeverés",
+  ready: "Kész",
+  waiting_ships: "Várjuk, hogy {name} elhelyezze a flottáját",
+  your_fleet: "A te flottád",
+  enemy_waters: "Az ellenfél vizei",
+  hits: "Találat: {n}",
+  rock: "Kő",
+  paper: "Papír",
+  scissors: "Olló",
+  choose: "Válassz!",
+  you_chose: "Ezt választottad: {choice}. Várjuk: {name}…",
+  they_chose: "{name} már választott",
+  round: "{n}. kör",
+  tie: "Döntetlen",
+  first_to: "{n} nyert körig tart",
+  score: "{a} : {b}",
+  waiting_for: "Várjuk: {names}",
+  skip: "Ne várjunk",
+  confirm_skip: "Továbblépsz anélkül, hogy megvárnád: {names}?",
+  quit: "Kiszállok",
+  confirm_quit: "Kiszállsz ebből a játékból? A többiek folytatják.",
+  reason_hanged: "Nem sikerült kitalálni a szót",
+  reason_guessed: "",
+  reason_not_guessed: "Senki sem találta ki",
+  reason_abandoned: "Mindenki kiszállt",
+  left: "kiszállt",
+  points: "{n} pont",
+  question_of: "{n}. kérdés / {total}",
+  answered: "Válaszolt",
+  previous: "Előző kérdés",
+  right_answer: "Jó válasz: {answer}",
+  got_it: "Eltalálta: {names}",
+  nobody: "senki",
+  scores: "Pontok",
+  results: "Eredmények",
+  word_of: "{n}. szó / {total}",
+  lives_left: "Élet: {n}",
+  hint: "Segítség: {hint}",
+  your_word: "A te szavad: {word}",
+  guess_word: "Tippeld meg az egész szót",
+  guess: "Tipp",
+  last_letter: "{name}: {letter}",
+  last_word: "{name} tippje: {word}",
+  solved_by: "Kitalálta: {name}",
+  not_solved: "Nem találták ki",
+  roll: "Dobás",
+  rolls_left: "Dobás (még {n})",
+  tap_to_hold: "Koppints a kockákra, amiket megtartasz",
+  pick_box: "Válassz rubrikát",
+  scored: "{name}: {points} pont – {box}",
+  upper_bonus: "Bónusz (63+)",
+  total: "Összesen",
+  five_bonus: "Nagypóker bónusz",
+  joker: "Joker! Újra nagypóker",
+  rules: "Játékszabály",
+  close: "Bezárás",
+  box_ones: "Egyesek",
+  box_twos: "Kettesek",
+  box_threes: "Hármasok",
+  box_fours: "Négyesek",
+  box_fives: "Ötösök",
+  box_sixes: "Hatosok",
+  box_three_kind: "Drill",
+  box_four_kind: "Póker",
+  box_full_house: "Full",
+  box_small_straight: "Kis sor",
+  box_large_straight: "Nagy sor",
+  box_five_kind: "Nagypóker",
+  box_chance: "Esély",
+  your_secret: "Erre gondoltál: {secret}",
+  secret_was: "A megoldás: {secret}",
+  questions_left: "Kérdések: {n} / {limit}",
+  ask_placeholder: "Kérdezz igen/nem kérdést, vagy tippelj",
+  ask: "Kérdezek",
+  make_guess: "Tippelek!",
+  answer_it: "{name} kérdezi:",
+  answer_guess: "{name} tippje:",
+  waiting_host: "Várjuk, hogy {name} válaszoljon",
+  ans_yes: "Igen",
+  ans_no: "Nem",
+  ans_maybe: "Talán",
+  ans_correct: "Eltaláltad!",
+  ans_wrong: "Nem az",
+  guess_tag: "Tipp"
+};
+function _(n) {
+  const e = n.toLowerCase().startsWith("hu") ? H : b;
+  return (t, s) => {
+    let a = e[t] ?? b[t] ?? t;
+    if (s)
+      for (const [r, i] of Object.entries(s)) a = a.replaceAll(`{${r}}`, String(i));
+    return a;
+  };
+}
+const y = {
+  tictactoe: () => import("./tictactoe-QJfT2bDO.js"),
+  connect4: () => import("./connect4-DpuOJAIE.js"),
+  reversi: () => import("./reversi-BtsHMa_n.js"),
+  battleship: () => import("./battleship-CIK1sG0R.js"),
+  dots: () => import("./dots-CO2DQJ0w.js"),
+  chess: () => import("./chess-Cxukj6DH.js"),
+  rps: () => import("./rps-DxquG9kE.js"),
+  quiz: () => import("./quiz-HLxQDXJr.js"),
+  wordguess: () => import("./wordguess-B0cQIacq.js"),
+  dice: () => import("./dice-GTzTYW2O.js"),
+  whoami: () => import("./whoami-De_CIdMX.js")
+}, E = "M20,11V13H8L13.5,18.5L12.08,19.92L4.16,12L12.08,4.08L13.5,5.5L8,11H20Z", O = "M15.07,11.25L14.17,12.17C13.45,12.89 13,13.5 13,15H11V14.5C11,13.39 11.45,12.39 12.17,11.67L13.41,10.41C13.78,10.05 14,9.55 14,9C14,7.89 13.1,7 12,7A2,2 0 0,0 10,9H8A4,4 0 0,1 12,5A4,4 0 0,1 16,9C16,9.88 15.64,10.67 15.07,11.25M13,19H11V17H13M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12C22,6.47 17.5,2 12,2Z", u = class u extends v {
+  constructor() {
+    super(...arguments), this.me = "", this.language = "en", this.gameTitle = "", this.drawOffers = !1, this.nameOf = (e) => e, this._loaded = /* @__PURE__ */ new Set(), this._rules = !1, this._t = _("en");
+  }
+  willUpdate(e) {
+    e.has("language") && (this._t = _(this.language));
+    const t = this.game?.type;
+    t && !this._loaded.has(t) && y[t] && y[t]().then(() => this._loaded = /* @__PURE__ */ new Set([...this._loaded, t]));
+  }
+  _emit(e, t) {
+    this.dispatchEvent(new CustomEvent("game-action", { detail: { action: e, move: t }, bubbles: !0, composed: !0 }));
+  }
+  _status() {
+    const e = this.game, t = this._t, s = e.players.find((a) => a !== this.me) ?? e.invited_by;
+    switch (e.status) {
+      case "invited":
+        return e.invited_by === this.me ? t("waiting", { name: this.nameOf(s) }) : t("invited", { name: this.nameOf(e.invited_by) });
+      case "declined":
+        return t("declined");
+      case "cancelled":
+        return t("cancelled");
+      case "finished": {
+        const a = e.players.length === 1 ? t("solo_over") : e.winner ? e.winner === this.me ? t("you_won") : t("they_won", { name: this.nameOf(e.winner) }) : t("draw"), r = e.reason ? t(`reason_${e.reason}`) : "";
+        return r && !r.startsWith("reason_") ? `${a} · ${r}` : a;
+      }
+      default:
+        return e.turn.includes(this.me) ? t("your_turn") : e.turn.length > 1 ? t("waiting_for", { names: e.turn.map((a) => this.nameOf(a)).join(", ") }) : t("their_turn", { name: this.nameOf(e.turn[0] ?? s) });
+    }
+  }
+  _actions() {
+    const e = this.game, t = this._t, s = e.seat !== null;
+    if (e.status === "invited")
+      return e.invited_by === this.me ? o`<button class="btn" @click=${() => this._emit("cancel")}>${t("cancel")}</button>` : d;
+    if (e.status === "finished")
+      return s ? o`<button class="btn primary" @click=${() => this._emit("rematch")}>${t("rematch")}</button>` : d;
+    if (e.status !== "active" || !s) return d;
+    let a = d;
+    if (this.drawOffers && (e.draw_offer && e.draw_offer !== this.me ? a = o`<div class="offer">
+          <span>${t("draw_offered_by", { name: this.nameOf(e.draw_offer) })}</span>
+          <button class="btn" @click=${() => this._emit("draw_decline")}>${t("decline_draw")}</button>
+          <button class="btn primary" @click=${() => this._emit("draw_accept")}>${t("accept_draw")}</button>
+        </div>` : e.draw_offer === this.me ? a = o`<span class="muted">${t("draw_offered")}</span>` : a = o`<button class="btn" @click=${() => this._emit("draw_offer")}>${t("offer_draw")}</button>`), e.lobby) {
+      const r = e.seat === 0 && e.turn.length && !e.turn.includes(this.me) ? o`<button
+              class="btn"
+              @click=${() => {
+        const i = e.turn.map((c) => this.nameOf(c)).join(", ");
+        window.confirm(t("confirm_skip", { names: i })) && this._emit("move", { skip: !0 });
+      }}
+            >
+              ${t("skip")}
+            </button>` : d;
+      return o`${r}
+        <button
+          class="btn danger"
+          @click=${() => {
+        window.confirm(t("confirm_quit")) && this._emit("resign");
+      }}
+        >
+          ${t("quit")}
+        </button>`;
+    }
+    return o`${a}
+      <button
+        class="btn danger"
+        @click=${() => {
+      window.confirm(t("confirm_resign")) && this._emit("resign");
+    }}
+      >
+        ${t("resign")}
+      </button>`;
+  }
+  _board() {
+    const e = this.game;
+    if (!e.state) return o``;
+    if (!this._loaded.has(e.type)) return o`<div class="loading">…</div>`;
+    const t = j(`family-chat-board-${e.type}`);
+    return A`<${t}
+      .state=${e.state}
+      .seat=${e.seat}
+      .myTurn=${e.status === "active" && e.turn.includes(this.me)}
+      .active=${e.status === "active"}
+      .players=${e.players}
+      .t=${this._t}
+      .nameOf=${this.nameOf}
+      @board-move=${(s) => this._emit("move", s.detail)}
+    ></${t}>`;
+  }
+  _rulesSheet() {
+    const [e, ...t] = S(this.game.type, this.language);
+    return o`<section class="rules" role="region" aria-label=${this._t("rules")}>
+      <div class="rules-head">
+        <b>${this._t("rules")}</b>
+        <button class="btn" @click=${() => this._rules = !1}>${this._t("close")}</button>
+      </div>
+      <p class="goal">${e}</p>
+      <ul>
+        ${t.map((s) => o`<li>${s}</li>`)}
+      </ul>
+    </section>`;
+  }
+  render() {
+    const e = this.game, t = e.status === "active" && e.turn.includes(this.me);
+    return o`
+      <header>
+        <button class="icon-btn" @click=${() => this._emit("close")} aria-label=${this._t("back")}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d=${E}></path></svg>
+        </button>
+        <h1>${this.gameTitle}</h1>
+        <button
+          class="icon-btn help ${this._rules ? "on" : ""}"
+          @click=${() => this._rules = !this._rules}
+          aria-label=${this._t("rules")}
+          aria-expanded=${this._rules ? "true" : "false"}
+          title=${this._t("rules")}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d=${O}></path></svg>
+        </button>
+      </header>
+      ${this._rules ? this._rulesSheet() : d}
+      <main>
+        <div class="status ${t ? "mine" : ""}">${this._status()}</div>
+        ${this._board()}
+        <div class="actions">${this._actions()}</div>
+      </main>
+    `;
+  }
+};
+u.properties = {
+  game: { attribute: !1 },
+  me: { attribute: !1 },
+  language: { attribute: !1 },
+  gameTitle: { attribute: !1 },
+  drawOffers: { attribute: !1 },
+  nameOf: { attribute: !1 },
+  _loaded: { state: !0 },
+  _rules: { state: !0 }
+}, u.styles = z`
+    :host {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      color: var(--fc-text);
+      font-family: var(--fc-font);
+    }
+    * {
+      box-sizing: border-box;
+    }
+    button {
+      font: inherit;
+      color: inherit;
+      background: none;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px;
+      padding-top: max(8px, env(safe-area-inset-top));
+      background: var(--fc-header-bg);
+      color: var(--fc-header-fg);
+      border-bottom: 1px solid var(--fc-divider);
+    }
+    header h1 {
+      font-size: 18px;
+      margin: 0;
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .help {
+      opacity: 0.8;
+    }
+    .help.on {
+      opacity: 1;
+      background: rgba(127, 127, 127, 0.2);
+    }
+    .rules {
+      max-height: 55%;
+      overflow-y: auto;
+      padding: 10px 16px 12px;
+      background: var(--fc-surface);
+      border-bottom: 1px solid var(--fc-divider);
+      font-size: 14px;
+      line-height: 1.45;
+    }
+    .rules-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .rules-head .btn {
+      padding: 5px 14px;
+      background: var(--fc-bg);
+    }
+    .rules .goal {
+      font-weight: 600;
+      margin: 8px 0 6px;
+    }
+    .rules ul {
+      margin: 0;
+      padding-left: 20px;
+    }
+    .rules li {
+      margin: 3px 0;
+    }
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+    }
+    .icon-btn svg {
+      width: 24px;
+      height: 24px;
+      fill: currentColor;
+    }
+    main {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 12px max(16px, env(safe-area-inset-bottom));
+    }
+    .status {
+      text-align: center;
+      font-size: 17px;
+      font-weight: 600;
+      margin: 4px 0 12px;
+      min-height: 24px;
+    }
+    .status.mine {
+      color: var(--fc-accent);
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      margin-top: 18px;
+    }
+    .offer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+    }
+    .btn {
+      padding: 9px 18px;
+      border-radius: 20px;
+      font-weight: 600;
+      background: var(--fc-surface);
+    }
+    .btn.primary {
+      background: var(--fc-accent);
+      color: #fff;
+    }
+    .btn.danger {
+      color: var(--fc-danger);
+    }
+    .muted {
+      color: var(--fc-muted);
+    }
+    .loading {
+      text-align: center;
+      padding: 40px;
+      color: var(--fc-muted);
+    }
+  `;
+let g = u;
+customElements.get("family-chat-game") || customElements.define("family-chat-game", g);
+export {
+  g as FamilyChatGame
+};
