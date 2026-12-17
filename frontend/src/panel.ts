@@ -1,4 +1,5 @@
 import { LitElement, html, nothing, type PropertyValues, type TemplateResult } from "lit";
+import { loadChunk } from "./chunk";
 import { repeat } from "lit/directives/repeat.js";
 import { ChatApi } from "./api";
 import { translator, resolveLanguage, type StringKey, type Translate } from "./i18n";
@@ -300,7 +301,7 @@ export class FamilyChatPanel extends LitElement {
     if (changed.has("route") || changed.has("_boot")) {
       const id = this._currentId;
       if (isListId(id)) {
-        if (!this._listChunk) void import("./lists").then(() => (this._listChunk = true));
+        if (!this._listChunk) void loadChunk(() => import("./lists")).then(() => (this._listChunk = true));
       } else if (id && this._boot && !this._messages.has(id)) void this._loadMessages(id);
       if (id && this._boot) void this._markRead(id);
       this._reportViewing();
@@ -1621,7 +1622,7 @@ export class FamilyChatPanel extends LitElement {
     this._mapView = { focusUser, pin, data: this._mapView?.data ?? null };
     try {
       // Leaflet is only loaded when the map is first opened.
-      const [data] = await Promise.all([this._api.map(), import("./map")]);
+      const [data] = await Promise.all([this._api.map(), loadChunk(() => import("./map"))]);
       if (this._mapView) this._mapView = { ...this._mapView, data };
     } catch {
       this._showToast(this._t("error"));
@@ -1899,7 +1900,7 @@ export class FamilyChatPanel extends LitElement {
   private async _openGame(gameId: string, known?: GameView): Promise<void> {
     try {
       // The board code is a separate file, loaded the first time a game opens.
-      const [game] = await Promise.all([known ?? this._api.gameGet(gameId), import("./games/board")]);
+      const [game] = await Promise.all([known ?? this._api.gameGet(gameId), loadChunk(() => import("./games/board"))]);
       this._game = game;
     } catch (err) {
       this._showToast((err as { message?: string })?.message ?? this._t("error"));

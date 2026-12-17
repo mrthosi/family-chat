@@ -1,5 +1,6 @@
 import { LitElement, css, html, nothing, type PropertyValues, type TemplateResult } from "lit";
 import { html as staticHtml, unsafeStatic } from "lit/static-html.js";
+import { loadChunk } from "../chunk";
 import type { GameView } from "../types";
 import { gameRules } from "./rules";
 import { gameTranslator, type GameStringKey, type GameTranslate } from "./strings";
@@ -50,7 +51,7 @@ export class FamilyChatGame extends LitElement {
     if (changed.has("language")) this._t = gameTranslator(this.language);
     const type = this.game?.type;
     if (type && !this._loaded.has(type) && BOARDS[type]) {
-      void BOARDS[type]().then(() => (this._loaded = new Set([...this._loaded, type])));
+      void loadChunk(BOARDS[type]).then(() => (this._loaded = new Set([...this._loaded, type])));
     }
   }
 
