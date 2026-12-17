@@ -194,7 +194,8 @@ def test_dice_joker() -> None:
     assert allowed(fours, sheet) == ["fours"]
     # Upper box filled: any open lower box, in full.
     sheet = {"five_kind": 0, "fours": 8, "chance": 20}
-    assert allowed(fours, sheet) == ["three_kind", "four_kind", "full_house", "small_straight", "large_straight"]
+    lower = ["three_kind", "four_kind", "full_house", "small_straight", "large_straight"]
+    assert allowed(fours, sheet) == lower
     assert score("large_straight", fours, sheet) == 40
     assert score("small_straight", fours, sheet) == 30
     assert score("full_house", fours, sheet) == 25
