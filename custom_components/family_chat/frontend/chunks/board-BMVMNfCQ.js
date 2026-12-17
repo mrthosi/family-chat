@@ -1,18 +1,18 @@
-import { b as o, i as v, A as d, a as z } from "./panel-Cc-RS7H9.js";
+import { b as o, i as v, d as z, A as d, a as x } from "./panel-BPLFiuUx.js";
 /**
  * @license
  * Copyright 2020 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const w = Symbol.for(""), x = (n) => {
+const w = Symbol.for(""), j = (n) => {
   if (n?.r === w) return n?._$litStatic$;
-}, j = (n) => ({ _$litStatic$: n, r: w }), p = /* @__PURE__ */ new Map(), $ = (n) => (e, ...t) => {
+}, $ = (n) => ({ _$litStatic$: n, r: w }), p = /* @__PURE__ */ new Map(), A = (n) => (e, ...t) => {
   const s = t.length;
   let a, r;
   const i = [], c = [];
   let h, l = 0, f = !1;
   for (; l < s; ) {
-    for (h = e[l]; l < s && (r = t[l], (a = x(r)) !== void 0); ) h += a + e[++l], f = !0;
+    for (h = e[l]; l < s && (r = t[l], (a = j(r)) !== void 0); ) h += a + e[++l], f = !0;
     l !== s && c.push(r), i.push(h), l++;
   }
   if (l === s && i.push(e[s]), f) {
@@ -20,7 +20,7 @@ const w = Symbol.for(""), x = (n) => {
     (e = p.get(m)) === void 0 && (i.raw = i, p.set(m, e = i)), t = c;
   }
   return n(e, ...t);
-}, A = $(o), k = {
+}, T = A(o), k = {
   tictactoe: [
     "Get your marks in a row: three on the 3×3 board, five on the 15×15 board.",
     "Players take turns to put one mark in an empty cell.",
@@ -90,7 +90,7 @@ const w = Symbol.for(""), x = (n) => {
     "The host answers: yes, no, maybe, or got it.",
     "Whoever guesses right wins. If nobody does within the question limit, the host wins."
   ]
-}, T = {
+}, S = {
   tictactoe: [
     "Rakj ki egy sort a jeleidből: a 3×3-as táblán hármat, a 15×15-ösön ötöt.",
     "Felváltva tesztek egy-egy jelet egy üres mezőre.",
@@ -161,8 +161,8 @@ const w = Symbol.for(""), x = (n) => {
     "Aki kitalálja, nyer. Ha a kérdések elfogynak, és senki nem találta ki, a kezdő nyer."
   ]
 };
-function S(n, e) {
-  return (e.toLowerCase().startsWith("hu") ? T : k)[n] ?? k[n] ?? [];
+function H(n, e) {
+  return (e.toLowerCase().startsWith("hu") ? S : k)[n] ?? k[n] ?? [];
 }
 const b = {
   back: "Back",
@@ -289,7 +289,7 @@ const b = {
   ans_correct: "Got it!",
   ans_wrong: "No",
   guess_tag: "Guess"
-}, H = {
+}, E = {
   back: "Vissza",
   your_turn: "Te jössz",
   their_turn: "{name} jön",
@@ -416,7 +416,7 @@ const b = {
   guess_tag: "Tipp"
 };
 function _(n) {
-  const e = n.toLowerCase().startsWith("hu") ? H : b;
+  const e = n.toLowerCase().startsWith("hu") ? E : b;
   return (t, s) => {
     let a = e[t] ?? b[t] ?? t;
     if (s)
@@ -425,25 +425,25 @@ function _(n) {
   };
 }
 const y = {
-  tictactoe: () => import("./tictactoe-QJfT2bDO.js"),
-  connect4: () => import("./connect4-DpuOJAIE.js"),
-  reversi: () => import("./reversi-BtsHMa_n.js"),
-  battleship: () => import("./battleship-CIK1sG0R.js"),
-  dots: () => import("./dots-CO2DQJ0w.js"),
-  chess: () => import("./chess-Cxukj6DH.js"),
-  rps: () => import("./rps-DxquG9kE.js"),
-  quiz: () => import("./quiz-HLxQDXJr.js"),
-  wordguess: () => import("./wordguess-B0cQIacq.js"),
-  dice: () => import("./dice-GTzTYW2O.js"),
-  whoami: () => import("./whoami-De_CIdMX.js")
-}, E = "M20,11V13H8L13.5,18.5L12.08,19.92L4.16,12L12.08,4.08L13.5,5.5L8,11H20Z", O = "M15.07,11.25L14.17,12.17C13.45,12.89 13,13.5 13,15H11V14.5C11,13.39 11.45,12.39 12.17,11.67L13.41,10.41C13.78,10.05 14,9.55 14,9C14,7.89 13.1,7 12,7A2,2 0 0,0 10,9H8A4,4 0 0,1 12,5A4,4 0 0,1 16,9C16,9.88 15.64,10.67 15.07,11.25M13,19H11V17H13M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12C22,6.47 17.5,2 12,2Z", u = class u extends v {
+  tictactoe: () => import("./tictactoe-DZDuAMv7.js"),
+  connect4: () => import("./connect4-CV6A_Bx8.js"),
+  reversi: () => import("./reversi-30gU5Pxj.js"),
+  battleship: () => import("./battleship-C-2JLfel.js"),
+  dots: () => import("./dots-CmYgjSrs.js"),
+  chess: () => import("./chess-BaXOV-JN.js"),
+  rps: () => import("./rps-CMltKYWt.js"),
+  quiz: () => import("./quiz-Cb-vVCEC.js"),
+  wordguess: () => import("./wordguess-DdJ_tIwG.js"),
+  dice: () => import("./dice-BsKK2oqA.js"),
+  whoami: () => import("./whoami-D4asWnZ2.js")
+}, O = "M20,11V13H8L13.5,18.5L12.08,19.92L4.16,12L12.08,4.08L13.5,5.5L8,11H20Z", V = "M15.07,11.25L14.17,12.17C13.45,12.89 13,13.5 13,15H11V14.5C11,13.39 11.45,12.39 12.17,11.67L13.41,10.41C13.78,10.05 14,9.55 14,9C14,7.89 13.1,7 12,7A2,2 0 0,0 10,9H8A4,4 0 0,1 12,5A4,4 0 0,1 16,9C16,9.88 15.64,10.67 15.07,11.25M13,19H11V17H13M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12C22,6.47 17.5,2 12,2Z", u = class u extends v {
   constructor() {
     super(...arguments), this.me = "", this.language = "en", this.gameTitle = "", this.drawOffers = !1, this.nameOf = (e) => e, this._loaded = /* @__PURE__ */ new Set(), this._rules = !1, this._t = _("en");
   }
   willUpdate(e) {
     e.has("language") && (this._t = _(this.language));
     const t = this.game?.type;
-    t && !this._loaded.has(t) && y[t] && y[t]().then(() => this._loaded = /* @__PURE__ */ new Set([...this._loaded, t]));
+    t && !this._loaded.has(t) && y[t] && z(y[t]).then(() => this._loaded = /* @__PURE__ */ new Set([...this._loaded, t]));
   }
   _emit(e, t) {
     this.dispatchEvent(new CustomEvent("game-action", { detail: { action: e, move: t }, bubbles: !0, composed: !0 }));
@@ -511,8 +511,8 @@ const y = {
     const e = this.game;
     if (!e.state) return o``;
     if (!this._loaded.has(e.type)) return o`<div class="loading">…</div>`;
-    const t = j(`family-chat-board-${e.type}`);
-    return A`<${t}
+    const t = $(`family-chat-board-${e.type}`);
+    return T`<${t}
       .state=${e.state}
       .seat=${e.seat}
       .myTurn=${e.status === "active" && e.turn.includes(this.me)}
@@ -524,7 +524,7 @@ const y = {
     ></${t}>`;
   }
   _rulesSheet() {
-    const [e, ...t] = S(this.game.type, this.language);
+    const [e, ...t] = H(this.game.type, this.language);
     return o`<section class="rules" role="region" aria-label=${this._t("rules")}>
       <div class="rules-head">
         <b>${this._t("rules")}</b>
@@ -541,7 +541,7 @@ const y = {
     return o`
       <header>
         <button class="icon-btn" @click=${() => this._emit("close")} aria-label=${this._t("back")}>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d=${E}></path></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d=${O}></path></svg>
         </button>
         <h1>${this.gameTitle}</h1>
         <button
@@ -551,7 +551,7 @@ const y = {
           aria-expanded=${this._rules ? "true" : "false"}
           title=${this._t("rules")}
         >
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d=${O}></path></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d=${V}></path></svg>
         </button>
       </header>
       ${this._rules ? this._rulesSheet() : d}
@@ -572,7 +572,7 @@ u.properties = {
   nameOf: { attribute: !1 },
   _loaded: { state: !0 },
   _rules: { state: !0 }
-}, u.styles = z`
+}, u.styles = x`
     :host {
       display: flex;
       flex-direction: column;
