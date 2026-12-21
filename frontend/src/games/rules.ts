@@ -91,6 +91,19 @@ const en: Rules = {
     "With secret words on, every writer gets a word to work into their sentence. The words are revealed at the end.",
     "With three or more players, everyone then votes for the funniest sentence (not their own). Most votes wins; without a vote there is no winner.",
   ],
+  teamquiz: [
+    "Two teams answer the same multiple-choice questions; the team with more right answers wins.",
+    "The teams are drawn at random. With an odd number of players the computer can help the smaller team: it suggests an answer, but it is right only about two times out of three.",
+    "Talk it over in your team's own chat (the other team can't see it) and tap an answer. The team's answer is locked once more than half of the team picks the same one.",
+    "When both teams have answered, the right answer is shown and the next question comes.",
+  ],
+  spy: [
+    "Everyone gets the same secret place, except one player: the spy, who doesn't know it.",
+    "Players take turns to ask someone a question about the place; whoever answered asks next. Ask so that the spy can't work out the place, but the others can tell you know it.",
+    "After the set number of questions (or when the host calls it) everyone votes for who they think the spy is.",
+    "If the spy gets the most votes, they get one guess at the place: right, the spy wins; wrong, everyone else wins. If someone else gets the most votes, or it is a tie, the spy wins.",
+    "On their turn the spy may guess the place at any time instead of asking: right, the spy wins; wrong, everyone else wins.",
+  ],
 };
 
 const hu: Rules = {
@@ -180,6 +193,19 @@ const hu: Rules = {
     "Választhattok műfajt (mese, krimi, horror, sci-fi, szerelmes), ehhez illő kezdőmondatot kaptok.",
     "Titkos szavakkal mindenki kap egy szót, amit bele kell csempésznie a mondatába. A végén kiderül, ki mit kapott.",
     "Legalább három játékosnál a végén mindenki szavaz a legviccesebb mondatra (a sajátjára nem). A legtöbb szavazat nyer; szavazás nélkül nincs győztes.",
+  ],
+  teamquiz: [
+    "Két csapat ugyanazokra a feleletválasztós kérdésekre válaszol; az nyer, amelyiknek több jó válasza van.",
+    "A csapatokat a gép sorsolja. Páratlan létszámnál a gép segíthet a kisebb csapatnak: javasol egy választ, de csak nagyjából háromból kétszer van igaza.",
+    "Beszéljétek meg a csapat saját csevegőjében (a másik csapat nem látja), és bökjetek egy válaszra. A csapat válasza akkor dől el, ha a csapat több mint fele ugyanazt választja.",
+    "Ha mindkét csapat válaszolt, kiderül a helyes válasz, és jön a következő kérdés.",
+  ],
+  spy: [
+    "Mindenki ugyanazt a titkos helyszínt kapja, kivéve egy játékost: a kémet, aki nem tudja, hol vagytok.",
+    "Sorban kérdeztek valakit a helyszínről; aki válaszolt, az kérdez legközelebb. Úgy kérdezz, hogy a kém ne jöjjön rá a helyszínre, de a többiek lássák, hogy te tudod.",
+    "A beállított számú kérdés után (vagy ha a házigazda úgy dönt) mindenki szavaz, szerinte ki a kém.",
+    "Ha a kém kapja a legtöbb szavazatot, még egyszer tippelhet a helyszínre: ha eltalálja, ő nyer, ha nem, a többiek. Ha más kapja a legtöbbet, vagy holtverseny van, a kém nyer.",
+    "A kém a saját körében kérdezés helyett bármikor tippelhet a helyszínre: ha eltalálja, nyert, ha nem, a többiek nyertek.",
   ],
 };
 

@@ -37,7 +37,7 @@ def test_registry_loads_only_requested() -> None:
     assert set(load_rules(list(GAMES))) == set(GAMES)
     for game_id, rule in load_rules(list(GAMES)).items():
         assert rule.info.id == game_id
-        assert rule.info.min_players <= 2 <= rule.info.max_players
+        assert rule.info.min_players <= 3 and rule.info.max_players >= 2
 
 
 def test_options() -> None:

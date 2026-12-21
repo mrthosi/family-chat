@@ -1,26 +1,26 @@
-import { b as o, i as z, d as v, A as d, a as j } from "./panel-C1vxGU5I.js";
+import { b as o, i as z, d as v, A as d, a as j } from "./panel-DmyqXyIx.js";
 /**
  * @license
  * Copyright 2020 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const b = Symbol.for(""), x = (n) => {
-  if (n?.r === b) return n?._$litStatic$;
-}, $ = (n) => ({ _$litStatic$: n, r: b }), k = /* @__PURE__ */ new Map(), A = (n) => (e, ...t) => {
-  const s = t.length;
-  let a, r;
-  const i = [], h = [];
-  let u, l = 0, m = !1;
-  for (; l < s; ) {
-    for (u = e[l]; l < s && (r = t[l], (a = x(r)) !== void 0); ) u += a + e[++l], m = !0;
-    l !== s && h.push(r), i.push(u), l++;
+const b = Symbol.for(""), x = (r) => {
+  if (r?.r === b) return r?._$litStatic$;
+}, A = (r) => ({ _$litStatic$: r, r: b }), y = /* @__PURE__ */ new Map(), $ = (r) => (e, ...t) => {
+  const a = t.length;
+  let s, i;
+  const n = [], h = [];
+  let u, l = 0, p = !1;
+  for (; l < a; ) {
+    for (u = e[l]; l < a && (i = t[l], (s = x(i)) !== void 0); ) u += s + e[++l], p = !0;
+    l !== a && h.push(i), n.push(u), l++;
   }
-  if (l === s && i.push(e[s]), m) {
-    const f = i.join("$$lit$$");
-    (e = k.get(f)) === void 0 && (i.raw = i, k.set(f, e = i)), t = h;
+  if (l === a && n.push(e[a]), p) {
+    const g = n.join("$$lit$$");
+    (e = y.get(g)) === void 0 && (n.raw = n, y.set(g, e = n)), t = h;
   }
-  return n(e, ...t);
-}, T = A(o), y = {
+  return r(e, ...t);
+}, T = $(o), k = {
   tictactoe: [
     "Get your marks in a row: three on the 3×3 board, five on the 15×15 board.",
     "Players take turns to put one mark in an empty cell.",
@@ -107,6 +107,19 @@ const b = Symbol.for(""), x = (n) => {
     "Pick a genre (fairy tale, mystery, spooky, sci-fi, love story) for a matching opening line.",
     "With secret words on, every writer gets a word to work into their sentence. The words are revealed at the end.",
     "With three or more players, everyone then votes for the funniest sentence (not their own). Most votes wins; without a vote there is no winner."
+  ],
+  teamquiz: [
+    "Two teams answer the same multiple-choice questions; the team with more right answers wins.",
+    "The teams are drawn at random. With an odd number of players the computer can help the smaller team: it suggests an answer, but it is right only about two times out of three.",
+    "Talk it over in your team's own chat (the other team can't see it) and tap an answer. The team's answer is locked once more than half of the team picks the same one.",
+    "When both teams have answered, the right answer is shown and the next question comes."
+  ],
+  spy: [
+    "Everyone gets the same secret place, except one player: the spy, who doesn't know it.",
+    "Players take turns to ask someone a question about the place; whoever answered asks next. Ask so that the spy can't work out the place, but the others can tell you know it.",
+    "After the set number of questions (or when the host calls it) everyone votes for who they think the spy is.",
+    "If the spy gets the most votes, they get one guess at the place: right, the spy wins; wrong, everyone else wins. If someone else gets the most votes, or it is a tie, the spy wins.",
+    "On their turn the spy may guess the place at any time instead of asking: right, the spy wins; wrong, everyone else wins."
   ]
 }, S = {
   tictactoe: [
@@ -195,12 +208,25 @@ const b = Symbol.for(""), x = (n) => {
     "Választhattok műfajt (mese, krimi, horror, sci-fi, szerelmes), ehhez illő kezdőmondatot kaptok.",
     "Titkos szavakkal mindenki kap egy szót, amit bele kell csempésznie a mondatába. A végén kiderül, ki mit kapott.",
     "Legalább három játékosnál a végén mindenki szavaz a legviccesebb mondatra (a sajátjára nem). A legtöbb szavazat nyer; szavazás nélkül nincs győztes."
+  ],
+  teamquiz: [
+    "Két csapat ugyanazokra a feleletválasztós kérdésekre válaszol; az nyer, amelyiknek több jó válasza van.",
+    "A csapatokat a gép sorsolja. Páratlan létszámnál a gép segíthet a kisebb csapatnak: javasol egy választ, de csak nagyjából háromból kétszer van igaza.",
+    "Beszéljétek meg a csapat saját csevegőjében (a másik csapat nem látja), és bökjetek egy válaszra. A csapat válasza akkor dől el, ha a csapat több mint fele ugyanazt választja.",
+    "Ha mindkét csapat válaszolt, kiderül a helyes válasz, és jön a következő kérdés."
+  ],
+  spy: [
+    "Mindenki ugyanazt a titkos helyszínt kapja, kivéve egy játékost: a kémet, aki nem tudja, hol vagytok.",
+    "Sorban kérdeztek valakit a helyszínről; aki válaszolt, az kérdez legközelebb. Úgy kérdezz, hogy a kém ne jöjjön rá a helyszínre, de a többiek lássák, hogy te tudod.",
+    "A beállított számú kérdés után (vagy ha a házigazda úgy dönt) mindenki szavaz, szerinte ki a kém.",
+    "Ha a kém kapja a legtöbb szavazatot, még egyszer tippelhet a helyszínre: ha eltalálja, ő nyer, ha nem, a többiek. Ha más kapja a legtöbbet, vagy holtverseny van, a kém nyer.",
+    "A kém a saját körében kérdezés helyett bármikor tippelhet a helyszínre: ha eltalálja, nyert, ha nem, a többiek nyertek."
   ]
 };
-function H(n, e) {
-  return (e.toLowerCase().startsWith("hu") ? S : y)[n] ?? y[n] ?? [];
+function H(r, e) {
+  return (e.toLowerCase().startsWith("hu") ? S : k)[r] ?? k[r] ?? [];
 }
-const p = {
+const _ = {
   back: "Back",
   your_turn: "Your turn",
   their_turn: "{name}'s turn",
@@ -368,8 +394,46 @@ const p = {
   genre_crime: "Mystery",
   genre_horror: "Spooky",
   genre_scifi: "Sci-fi",
-  genre_love: "Love story"
-}, C = {
+  genre_love: "Love story",
+  reason_spy_guessed: "The spy named the place",
+  reason_spy_wrong: "The spy guessed the wrong place",
+  reason_spy_caught: "The spy was caught",
+  reason_spy_escaped: "The spy got away",
+  spy_you_are: "You are the spy! 🕵️",
+  spy_you_are_hint: "Find out the place from the questions, and don't give yourself away.",
+  spy_place: "The place: {place}",
+  spy_place_hint: "One of you is the spy and doesn't know it. Ask so that the spy can't guess.",
+  spy_asked: "Questions: {n} of {total}",
+  spy_ask_to: "Ask someone:",
+  spy_ask_placeholder: "Your question",
+  spy_send: "Send",
+  spy_answer_to: "{name} asks you:",
+  spy_answer_placeholder: "Your answer",
+  spy_asking: "{name} is asking…",
+  spy_answering: "{name} is answering…",
+  spy_guess_now: "Guess the place now",
+  spy_guess_pick: "Which place is it? A wrong guess loses.",
+  spy_guess_cancel: "Not yet",
+  spy_vote: "Who is the spy? Vote:",
+  spy_voted: "Your vote is in. Waiting for {names}",
+  spy_caught: "{name} was caught as the spy and gets one guess at the place",
+  spy_was: "The spy was: {name}",
+  spy_place_was: "The place was: {place}",
+  spy_guessed_place: "The spy guessed: {place}",
+  spy_places: "Possible places",
+  team_a: "Blue team",
+  team_b: "Red team",
+  team_yours: "Your team: {team}",
+  team_helper: "🤖 The computer helps the smaller team",
+  team_hint: "🤖 The computer thinks: {answer}",
+  team_locked: "Your team answered: {answer}",
+  team_other_done: "The other team has answered",
+  team_other_thinking: "The other team is thinking",
+  team_majority: "The answer is locked when more than half of the team picks it.",
+  team_chat_placeholder: "Message to your team",
+  team_score: "{a} – {b}",
+  team_both: "Both teams: {answer}"
+}, q = {
   back: "Vissza",
   your_turn: "Te jössz",
   their_turn: "{name} jön",
@@ -537,37 +601,77 @@ const p = {
   genre_crime: "Krimi",
   genre_horror: "Horror",
   genre_scifi: "Sci-fi",
-  genre_love: "Szerelmes"
+  genre_love: "Szerelmes",
+  reason_spy_guessed: "A kém kitalálta a helyszínt",
+  reason_spy_wrong: "A kém rossz helyszínt tippelt",
+  reason_spy_caught: "Lebukott a kém",
+  reason_spy_escaped: "A kém megúszta",
+  spy_you_are: "Te vagy a kém! 🕵️",
+  spy_you_are_hint: "Találd ki a kérdésekből a helyszínt, és ne bukj le.",
+  spy_place: "A helyszín: {place}",
+  spy_place_hint: "Egyikőtök a kém, ő nem tudja. Úgy kérdezz, hogy ne jöjjön rá.",
+  spy_asked: "Kérdések: {n} / {total}",
+  spy_ask_to: "Kérdezz valakit:",
+  spy_ask_placeholder: "A kérdésed",
+  spy_send: "Küldés",
+  spy_answer_to: "{name} kérdezi tőled:",
+  spy_answer_placeholder: "A válaszod",
+  spy_asking: "{name} kérdez…",
+  spy_answering: "{name} válaszol…",
+  spy_guess_now: "Tippelek a helyszínre",
+  spy_guess_pick: "Melyik a helyszín? Ha rossz, vesztettél.",
+  spy_guess_cancel: "Még nem",
+  spy_vote: "Ki a kém? Szavazz:",
+  spy_voted: "Leadtad a szavazatod. Várjuk: {names}",
+  spy_caught: "{name} lebukott, de még egyszer tippelhet a helyszínre",
+  spy_was: "A kém: {name}",
+  spy_place_was: "A helyszín: {place}",
+  spy_guessed_place: "A kém tippje: {place}",
+  spy_places: "Lehetséges helyszínek",
+  team_a: "Kék csapat",
+  team_b: "Piros csapat",
+  team_yours: "A csapatod: {team}",
+  team_helper: "🤖 A kisebb csapatnak a gép segít",
+  team_hint: "🤖 A gép szerint: {answer}",
+  team_locked: "A csapatod válasza: {answer}",
+  team_other_done: "A másik csapat már válaszolt",
+  team_other_thinking: "A másik csapat gondolkodik",
+  team_majority: "A válasz akkor dől el, ha a csapat több mint fele azt választja.",
+  team_chat_placeholder: "Üzenet a csapatnak",
+  team_score: "{a} – {b}",
+  team_both: "Mindkét csapat: {answer}"
 };
-function _(n) {
-  const e = n.toLowerCase().startsWith("hu") ? C : p;
-  return (t, s) => {
-    let a = e[t] ?? p[t] ?? t;
-    if (s)
-      for (const [r, i] of Object.entries(s)) a = a.replaceAll(`{${r}}`, String(i));
-    return a;
+function f(r) {
+  const e = r.toLowerCase().startsWith("hu") ? q : _;
+  return (t, a) => {
+    let s = e[t] ?? _[t] ?? t;
+    if (a)
+      for (const [i, n] of Object.entries(a)) s = s.replaceAll(`{${i}}`, String(n));
+    return s;
   };
 }
 const w = {
-  tictactoe: () => import("./tictactoe-DKIIQOOu.js"),
-  connect4: () => import("./connect4-CIZ83p4H.js"),
-  reversi: () => import("./reversi-CUx6vkgQ.js"),
-  battleship: () => import("./battleship-CAJjFPVa.js"),
-  dots: () => import("./dots-wisDRXgV.js"),
-  chess: () => import("./chess-BGrQd-ia.js"),
-  rps: () => import("./rps-BUxKZjXK.js"),
-  quiz: () => import("./quiz-BNGwvayJ.js"),
-  wordguess: () => import("./wordguess-CXV1dfe9.js"),
-  dice: () => import("./dice-BtzuZuV8.js"),
-  whoami: () => import("./whoami-B57iAaVq.js"),
-  sketch: () => import("./sketch-BSiyWQC-.js"),
-  story: () => import("./story-C-oCrQwp.js")
+  tictactoe: () => import("./tictactoe-DZ-Hivom.js"),
+  connect4: () => import("./connect4-CN20fLrP.js"),
+  reversi: () => import("./reversi-YWeOlBCq.js"),
+  battleship: () => import("./battleship-Fhh6104V.js"),
+  dots: () => import("./dots-PaL-jXBH.js"),
+  chess: () => import("./chess-CUcZh4_Q.js"),
+  rps: () => import("./rps-CzJserbT.js"),
+  quiz: () => import("./quiz-CpnsNwY6.js"),
+  wordguess: () => import("./wordguess-C4n2XzNg.js"),
+  dice: () => import("./dice-BrDo_S2n.js"),
+  whoami: () => import("./whoami-cm8U3V6l.js"),
+  sketch: () => import("./sketch-Bpr798bH.js"),
+  story: () => import("./story-CbtepDDM.js"),
+  teamquiz: () => import("./teamquiz-Br0Fa_If.js"),
+  spy: () => import("./spy-BQrZPo1P.js")
 }, V = "M20,11V13H8L13.5,18.5L12.08,19.92L4.16,12L12.08,4.08L13.5,5.5L8,11H20Z", E = "M15.07,11.25L14.17,12.17C13.45,12.89 13,13.5 13,15H11V14.5C11,13.39 11.45,12.39 12.17,11.67L13.41,10.41C13.78,10.05 14,9.55 14,9C14,7.89 13.1,7 12,7A2,2 0 0,0 10,9H8A4,4 0 0,1 12,5A4,4 0 0,1 16,9C16,9.88 15.64,10.67 15.07,11.25M13,19H11V17H13M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12C22,6.47 17.5,2 12,2Z", c = class c extends z {
   constructor() {
-    super(...arguments), this.me = "", this.language = "en", this.gameTitle = "", this.drawOffers = !1, this.nameOf = (e) => e, this._loaded = /* @__PURE__ */ new Set(), this._rules = !1, this._t = _("en");
+    super(...arguments), this.me = "", this.language = "en", this.gameTitle = "", this.drawOffers = !1, this.nameOf = (e) => e, this._loaded = /* @__PURE__ */ new Set(), this._rules = !1, this._t = f("en");
   }
   willUpdate(e) {
-    e.has("language") && (this._t = _(this.language));
+    e.has("language") && (this._t = f(this.language));
     const t = this.game?.type;
     t && !this._loaded.has(t) && w[t] && v(w[t]).then(() => this._loaded = /* @__PURE__ */ new Set([...this._loaded, t]));
   }
@@ -575,45 +679,45 @@ const w = {
     this.dispatchEvent(new CustomEvent("game-action", { detail: { action: e, move: t }, bubbles: !0, composed: !0 }));
   }
   _status() {
-    const e = this.game, t = this._t, s = e.players.find((a) => a !== this.me) ?? e.invited_by;
+    const e = this.game, t = this._t, a = e.players.find((s) => s !== this.me) ?? e.invited_by;
     switch (e.status) {
       case "invited":
-        return e.invited_by === this.me ? t("waiting", { name: this.nameOf(s) }) : t("invited", { name: this.nameOf(e.invited_by) });
+        return e.invited_by === this.me ? t("waiting", { name: this.nameOf(a) }) : t("invited", { name: this.nameOf(e.invited_by) });
       case "declined":
         return t("declined");
       case "cancelled":
         return t("cancelled");
       case "finished": {
-        const a = e.players.length === 1 ? t("solo_over") : e.reason === "story" ? t("story_done") : e.winner ? e.winner === this.me ? t("you_won") : t("they_won", { name: this.nameOf(e.winner) }) : t("draw"), r = e.reason ? t(`reason_${e.reason}`) : "";
-        return r && !r.startsWith("reason_") ? `${a} · ${r}` : a;
+        const s = e.players.length === 1 ? t("solo_over") : e.reason === "story" ? t("story_done") : e.winners && e.winners.length > 1 ? e.winners.includes(this.me) ? t("you_won") : t("they_won", { name: e.winners.map((n) => this.nameOf(n)).join(", ") }) : e.winner ? e.winner === this.me ? t("you_won") : t("they_won", { name: this.nameOf(e.winner) }) : t("draw"), i = e.reason ? t(`reason_${e.reason}`) : "";
+        return i && !i.startsWith("reason_") ? `${s} · ${i}` : s;
       }
       default:
-        return e.turn.includes(this.me) ? t("your_turn") : e.turn.length > 1 ? t("waiting_for", { names: e.turn.map((a) => this.nameOf(a)).join(", ") }) : t("their_turn", { name: this.nameOf(e.turn[0] ?? s) });
+        return e.turn.includes(this.me) ? t("your_turn") : e.turn.length > 1 ? t("waiting_for", { names: e.turn.map((s) => this.nameOf(s)).join(", ") }) : t("their_turn", { name: this.nameOf(e.turn[0] ?? a) });
     }
   }
   _actions() {
-    const e = this.game, t = this._t, s = e.seat !== null;
+    const e = this.game, t = this._t, a = e.seat !== null;
     if (e.status === "invited")
       return e.invited_by === this.me ? o`<button class="btn" @click=${() => this._emit("cancel")}>${t("cancel")}</button>` : d;
     if (e.status === "finished")
-      return s ? o`<button class="btn primary" @click=${() => this._emit("rematch")}>${t("rematch")}</button>` : d;
-    if (e.status !== "active" || !s) return d;
-    let a = d;
-    if (this.drawOffers && (e.draw_offer && e.draw_offer !== this.me ? a = o`<div class="offer">
+      return a ? o`<button class="btn primary" @click=${() => this._emit("rematch")}>${t("rematch")}</button>` : d;
+    if (e.status !== "active" || !a) return d;
+    let s = d;
+    if (this.drawOffers && (e.draw_offer && e.draw_offer !== this.me ? s = o`<div class="offer">
           <span>${t("draw_offered_by", { name: this.nameOf(e.draw_offer) })}</span>
           <button class="btn" @click=${() => this._emit("draw_decline")}>${t("decline_draw")}</button>
           <button class="btn primary" @click=${() => this._emit("draw_accept")}>${t("accept_draw")}</button>
-        </div>` : e.draw_offer === this.me ? a = o`<span class="muted">${t("draw_offered")}</span>` : a = o`<button class="btn" @click=${() => this._emit("draw_offer")}>${t("offer_draw")}</button>`), e.lobby) {
-      const r = e.seat === 0 && e.turn.length && !e.turn.includes(this.me) ? o`<button
+        </div>` : e.draw_offer === this.me ? s = o`<span class="muted">${t("draw_offered")}</span>` : s = o`<button class="btn" @click=${() => this._emit("draw_offer")}>${t("offer_draw")}</button>`), e.lobby) {
+      const i = e.seat === 0 && e.turn.length && !e.turn.includes(this.me) ? o`<button
               class="btn"
               @click=${() => {
-        const i = e.turn.map((h) => this.nameOf(h)).join(", ");
-        window.confirm(t("confirm_skip", { names: i })) && this._emit("move", { skip: !0 });
+        const n = e.turn.map((h) => this.nameOf(h)).join(", ");
+        window.confirm(t("confirm_skip", { names: n })) && this._emit("move", { skip: !0 });
       }}
             >
               ${t("skip")}
             </button>` : d;
-      return o`${r}
+      return o`${i}
         <button
           class="btn danger"
           @click=${() => {
@@ -623,7 +727,7 @@ const w = {
           ${t("quit")}
         </button>`;
     }
-    return o`${a}
+    return o`${s}
       <button
         class="btn danger"
         @click=${() => {
@@ -637,7 +741,7 @@ const w = {
     const e = this.game;
     if (!e.state) return o``;
     if (!this._loaded.has(e.type)) return o`<div class="loading">…</div>`;
-    const t = $(`family-chat-board-${e.type}`);
+    const t = A(`family-chat-board-${e.type}`);
     return T`<${t}
       .state=${e.state}
       .seat=${e.seat}
@@ -646,7 +750,7 @@ const w = {
       .players=${e.players}
       .t=${this._t}
       .nameOf=${this.nameOf}
-      @board-move=${(s) => this._emit("move", s.detail)}
+      @board-move=${(a) => this._emit("move", a.detail)}
     ></${t}>`;
   }
   _rulesSheet() {
@@ -658,7 +762,7 @@ const w = {
       </div>
       <p class="goal">${e}</p>
       <ul>
-        ${t.map((s) => o`<li>${s}</li>`)}
+        ${t.map((a) => o`<li>${a}</li>`)}
       </ul>
     </section>`;
   }
@@ -839,8 +943,8 @@ c.properties = {
       color: var(--fc-muted);
     }
   `;
-let g = c;
-customElements.get("family-chat-game") || customElements.define("family-chat-game", g);
+let m = c;
+customElements.get("family-chat-game") || customElements.define("family-chat-game", m);
 export {
-  g as FamilyChatGame
+  m as FamilyChatGame
 };

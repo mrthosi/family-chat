@@ -20,6 +20,8 @@ const BOARDS: Record<string, () => Promise<unknown>> = {
   whoami: () => import("./whoami"),
   sketch: () => import("./sketch"),
   story: () => import("./story"),
+  teamquiz: () => import("./teamquiz"),
+  spy: () => import("./spy"),
 };
 
 const BACK = "M20,11V13H8L13.5,18.5L12.08,19.92L4.16,12L12.08,4.08L13.5,5.5L8,11H20Z";
@@ -80,6 +82,10 @@ export class FamilyChatGame extends LitElement {
             ? t("solo_over")
             : g.reason === "story"
               ? t("story_done")
+              : g.winners && g.winners.length > 1
+                ? g.winners.includes(this.me)
+                  ? t("you_won")
+                  : t("they_won", { name: g.winners.map((u) => this.nameOf(u)).join(", ") })
               : !g.winner
               ? t("draw")
               : g.winner === this.me
