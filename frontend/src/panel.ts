@@ -1667,6 +1667,9 @@ export class FamilyChatPanel extends LitElement {
     if (option === "level") return this._t(`game_level_${value}` as StringKey);
     if (option === "topic") return this._t(`game_topic_${value}` as StringKey);
     if (option === "see") return this._t(`game_see_${value}` as StringKey);
+    if (option === "genre" || option === "secret" || option === "vote") {
+      return this._t(`game_${option}_${value}` as StringKey);
+    }
     if (option === "laps" || option === "time") return this._t(`game_opt_${option}` as StringKey, { n: String(value) });
     if (option === "questions" || option === "words" || option === "lives") {
       return this._t(`game_opt_${option}` as StringKey, { n: String(value) });

@@ -87,7 +87,9 @@ const en: Rules = {
     "Players take turns in a drawn order. The story starts from an opening line: the host's own, or a random one.",
     "You only see the sentence before yours (or only its last few words), so keep it going as best you can.",
     "Once everyone has written in every round, the whole story is revealed with the names of the writers.",
-    "There is no winner: the fun is reading it at the end.",
+    "Pick a genre (fairy tale, mystery, spooky, sci-fi, love story) for a matching opening line.",
+    "With secret words on, every writer gets a word to work into their sentence. The words are revealed at the end.",
+    "With three or more players, everyone then votes for the funniest sentence (not their own). Most votes wins; without a vote there is no winner.",
   ],
 };
 
@@ -175,7 +177,9 @@ const hu: Rules = {
     "Kisorsolt sorrendben írtok. A történet egy kezdőmondattal indul: a kezdő sajátjával vagy egy véletlennel.",
     "Csak az előző mondatot látod (vagy csak az utolsó pár szavát), ehhez kell kapcsolódnod.",
     "Ha minden kör lement, a gép felfedi az egész történetet, az írók nevével együtt.",
-    "Nincs győztes: a móka a végén a felolvasás.",
+    "Választhattok műfajt (mese, krimi, horror, sci-fi, szerelmes), ehhez illő kezdőmondatot kaptok.",
+    "Titkos szavakkal mindenki kap egy szót, amit bele kell csempésznie a mondatába. A végén kiderül, ki mit kapott.",
+    "Legalább három játékosnál a végén mindenki szavaz a legviccesebb mondatra (a sajátjára nem). A legtöbb szavazat nyer; szavazás nélkül nincs győztes.",
   ],
 };
 

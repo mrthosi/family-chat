@@ -1,4 +1,4 @@
-import { b as o, i as z, d as v, A as d, a as j } from "./panel-DwR5AYvp.js";
+import { b as o, i as z, d as v, A as d, a as j } from "./panel-C1vxGU5I.js";
 /**
  * @license
  * Copyright 2020 Google LLC
@@ -6,7 +6,7 @@ import { b as o, i as z, d as v, A as d, a as j } from "./panel-DwR5AYvp.js";
  */
 const b = Symbol.for(""), x = (n) => {
   if (n?.r === b) return n?._$litStatic$;
-}, $ = (n) => ({ _$litStatic$: n, r: b }), p = /* @__PURE__ */ new Map(), A = (n) => (e, ...t) => {
+}, $ = (n) => ({ _$litStatic$: n, r: b }), k = /* @__PURE__ */ new Map(), A = (n) => (e, ...t) => {
   const s = t.length;
   let a, r;
   const i = [], h = [];
@@ -17,10 +17,10 @@ const b = Symbol.for(""), x = (n) => {
   }
   if (l === s && i.push(e[s]), m) {
     const f = i.join("$$lit$$");
-    (e = p.get(f)) === void 0 && (i.raw = i, p.set(f, e = i)), t = h;
+    (e = k.get(f)) === void 0 && (i.raw = i, k.set(f, e = i)), t = h;
   }
   return n(e, ...t);
-}, T = A(o), k = {
+}, T = A(o), y = {
   tictactoe: [
     "Get your marks in a row: three on the 3×3 board, five on the 15×15 board.",
     "Players take turns to put one mark in an empty cell.",
@@ -104,9 +104,11 @@ const b = Symbol.for(""), x = (n) => {
     "Players take turns in a drawn order. The story starts from an opening line: the host's own, or a random one.",
     "You only see the sentence before yours (or only its last few words), so keep it going as best you can.",
     "Once everyone has written in every round, the whole story is revealed with the names of the writers.",
-    "There is no winner: the fun is reading it at the end."
+    "Pick a genre (fairy tale, mystery, spooky, sci-fi, love story) for a matching opening line.",
+    "With secret words on, every writer gets a word to work into their sentence. The words are revealed at the end.",
+    "With three or more players, everyone then votes for the funniest sentence (not their own). Most votes wins; without a vote there is no winner."
   ]
-}, H = {
+}, S = {
   tictactoe: [
     "Rakj ki egy sort a jeleidből: a 3×3-as táblán hármat, a 15×15-ösön ötöt.",
     "Felváltva tesztek egy-egy jelet egy üres mezőre.",
@@ -190,13 +192,15 @@ const b = Symbol.for(""), x = (n) => {
     "Kisorsolt sorrendben írtok. A történet egy kezdőmondattal indul: a kezdő sajátjával vagy egy véletlennel.",
     "Csak az előző mondatot látod (vagy csak az utolsó pár szavát), ehhez kell kapcsolódnod.",
     "Ha minden kör lement, a gép felfedi az egész történetet, az írók nevével együtt.",
-    "Nincs győztes: a móka a végén a felolvasás."
+    "Választhattok műfajt (mese, krimi, horror, sci-fi, szerelmes), ehhez illő kezdőmondatot kaptok.",
+    "Titkos szavakkal mindenki kap egy szót, amit bele kell csempésznie a mondatába. A végén kiderül, ki mit kapott.",
+    "Legalább három játékosnál a végén mindenki szavaz a legviccesebb mondatra (a sajátjára nem). A legtöbb szavazat nyer; szavazás nélkül nincs győztes."
   ]
 };
-function S(n, e) {
-  return (e.toLowerCase().startsWith("hu") ? H : k)[n] ?? k[n] ?? [];
+function H(n, e) {
+  return (e.toLowerCase().startsWith("hu") ? S : y)[n] ?? y[n] ?? [];
 }
-const y = {
+const p = {
   back: "Back",
   your_turn: "Your turn",
   their_turn: "{name}'s turn",
@@ -352,7 +356,19 @@ const y = {
   story_next: "After them: {names}",
   story_title: "Our story",
   story_copy: "Copy story",
-  story_copied: "Copied"
+  story_copied: "Copied",
+  story_word: "Your secret word: {word}",
+  story_word_hint: "Work it into your sentence; the others find out at the end.",
+  story_vote: "Vote for the funniest sentence (not your own)",
+  story_voted: "Your vote is in. Waiting for {names}",
+  story_votes: "{n} votes",
+  story_used: "used",
+  reason_votes: "Most votes",
+  genre_fairy: "Fairy tale",
+  genre_crime: "Mystery",
+  genre_horror: "Spooky",
+  genre_scifi: "Sci-fi",
+  genre_love: "Love story"
 }, C = {
   back: "Vissza",
   your_turn: "Te jössz",
@@ -509,32 +525,44 @@ const y = {
   story_next: "Utána: {names}",
   story_title: "A közös történetünk",
   story_copy: "Történet másolása",
-  story_copied: "Kimásolva"
+  story_copied: "Kimásolva",
+  story_word: "A titkos szavad: {word}",
+  story_word_hint: "Csempészd bele a mondatodba; a többiek csak a végén tudják meg.",
+  story_vote: "Szavazz a legviccesebb mondatra (a sajátodra nem lehet)",
+  story_voted: "Leadtad a szavazatod. Várjuk: {names}",
+  story_votes: "{n} szavazat",
+  story_used: "benne van",
+  reason_votes: "A legtöbb szavazat",
+  genre_fairy: "Mese",
+  genre_crime: "Krimi",
+  genre_horror: "Horror",
+  genre_scifi: "Sci-fi",
+  genre_love: "Szerelmes"
 };
 function _(n) {
-  const e = n.toLowerCase().startsWith("hu") ? C : y;
+  const e = n.toLowerCase().startsWith("hu") ? C : p;
   return (t, s) => {
-    let a = e[t] ?? y[t] ?? t;
+    let a = e[t] ?? p[t] ?? t;
     if (s)
       for (const [r, i] of Object.entries(s)) a = a.replaceAll(`{${r}}`, String(i));
     return a;
   };
 }
 const w = {
-  tictactoe: () => import("./tictactoe-BUmUmndJ.js"),
-  connect4: () => import("./connect4-vwE91sVJ.js"),
-  reversi: () => import("./reversi-DlFm2XAz.js"),
-  battleship: () => import("./battleship-Br2nGffG.js"),
-  dots: () => import("./dots-BTAKrmim.js"),
-  chess: () => import("./chess-NdUQGrvK.js"),
-  rps: () => import("./rps-BPvs-OOZ.js"),
-  quiz: () => import("./quiz-CvteKglU.js"),
-  wordguess: () => import("./wordguess-D2A6PlZF.js"),
-  dice: () => import("./dice-Bx-6oJME.js"),
-  whoami: () => import("./whoami-DomF7HsF.js"),
-  sketch: () => import("./sketch-BydaF0Ks.js"),
-  story: () => import("./story-87qQFVEm.js")
-}, E = "M20,11V13H8L13.5,18.5L12.08,19.92L4.16,12L12.08,4.08L13.5,5.5L8,11H20Z", O = "M15.07,11.25L14.17,12.17C13.45,12.89 13,13.5 13,15H11V14.5C11,13.39 11.45,12.39 12.17,11.67L13.41,10.41C13.78,10.05 14,9.55 14,9C14,7.89 13.1,7 12,7A2,2 0 0,0 10,9H8A4,4 0 0,1 12,5A4,4 0 0,1 16,9C16,9.88 15.64,10.67 15.07,11.25M13,19H11V17H13M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12C22,6.47 17.5,2 12,2Z", c = class c extends z {
+  tictactoe: () => import("./tictactoe-DKIIQOOu.js"),
+  connect4: () => import("./connect4-CIZ83p4H.js"),
+  reversi: () => import("./reversi-CUx6vkgQ.js"),
+  battleship: () => import("./battleship-CAJjFPVa.js"),
+  dots: () => import("./dots-wisDRXgV.js"),
+  chess: () => import("./chess-BGrQd-ia.js"),
+  rps: () => import("./rps-BUxKZjXK.js"),
+  quiz: () => import("./quiz-BNGwvayJ.js"),
+  wordguess: () => import("./wordguess-CXV1dfe9.js"),
+  dice: () => import("./dice-BtzuZuV8.js"),
+  whoami: () => import("./whoami-B57iAaVq.js"),
+  sketch: () => import("./sketch-BSiyWQC-.js"),
+  story: () => import("./story-C-oCrQwp.js")
+}, V = "M20,11V13H8L13.5,18.5L12.08,19.92L4.16,12L12.08,4.08L13.5,5.5L8,11H20Z", E = "M15.07,11.25L14.17,12.17C13.45,12.89 13,13.5 13,15H11V14.5C11,13.39 11.45,12.39 12.17,11.67L13.41,10.41C13.78,10.05 14,9.55 14,9C14,7.89 13.1,7 12,7A2,2 0 0,0 10,9H8A4,4 0 0,1 12,5A4,4 0 0,1 16,9C16,9.88 15.64,10.67 15.07,11.25M13,19H11V17H13M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12C22,6.47 17.5,2 12,2Z", c = class c extends z {
   constructor() {
     super(...arguments), this.me = "", this.language = "en", this.gameTitle = "", this.drawOffers = !1, this.nameOf = (e) => e, this._loaded = /* @__PURE__ */ new Set(), this._rules = !1, this._t = _("en");
   }
@@ -622,7 +650,7 @@ const w = {
     ></${t}>`;
   }
   _rulesSheet() {
-    const [e, ...t] = S(this.game.type, this.language);
+    const [e, ...t] = H(this.game.type, this.language);
     return o`<section class="rules" role="region" aria-label=${this._t("rules")}>
       <div class="rules-head">
         <b>${this._t("rules")}</b>
@@ -639,7 +667,7 @@ const w = {
     return o`
       <header>
         <button class="icon-btn" @click=${() => this._emit("close")} aria-label=${this._t("back")}>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d=${E}></path></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d=${V}></path></svg>
         </button>
         <h1>${this.gameTitle}</h1>
         <button
@@ -649,7 +677,7 @@ const w = {
           aria-expanded=${this._rules ? "true" : "false"}
           title=${this._t("rules")}
         >
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d=${O}></path></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d=${E}></path></svg>
         </button>
       </header>
       ${this._rules ? this._rulesSheet() : d}
