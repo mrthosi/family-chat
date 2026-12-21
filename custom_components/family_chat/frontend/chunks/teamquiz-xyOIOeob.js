@@ -1,6 +1,6 @@
-import { b as e, A as c, a as y } from "./panel-DmyqXyIx.js";
-import { B as g, b as k } from "./common-BSh3k00q.js";
-const N = ["A", "B", "C", "D"], q = ["team_a", "team_b"], m = class m extends g {
+import { b as e, A as o, a as y } from "./panel-CKxHz-Sb.js";
+import { B as $, b as k } from "./common-DvCsrR5p.js";
+const N = ["A", "B", "C", "D"], q = ["team_a", "team_b"], u = class u extends $ {
   constructor() {
     super(...arguments), this._text = "";
   }
@@ -12,30 +12,30 @@ const N = ["A", "B", "C", "D"], q = ["team_a", "team_b"], m = class m extends g 
     return this.t(q[s]);
   }
   _review(s, t, l) {
-    const n = (o) => o === null ? "–" : s.answers[o], [a, i] = t.locked, d = (o) => o === t.correct ? "✓" : "✗";
+    const n = (c) => c === null ? "–" : s.answers[c], [r, a] = t.locked, d = (c) => c === t.correct ? "✓" : "✗";
     return e`<div class="card review">
       <div class="muted small">${l}</div>
       <div class="qtext">${s.text}</div>
       <div class="right">${this.t("right_answer", { answer: s.answers[t.correct] })}</div>
-      ${a === i ? e`<div class="small">${d(a)} ${this.t("team_both", { answer: n(a) })}</div>` : e`<div class="small">${d(a)} ${this._teamName(0)}: ${n(a)}</div>
-            <div class="small">${d(i)} ${this._teamName(1)}: ${n(i)}</div>`}
+      ${r === a ? e`<div class="small">${d(r)} ${this.t("team_both", { answer: n(r) })}</div>` : e`<div class="small">${d(r)} ${this._teamName(0)}: ${n(r)}</div>
+            <div class="small">${d(a)} ${this._teamName(1)}: ${n(a)}</div>`}
     </div>`;
   }
   _teams() {
     const s = this.state.teams, t = this.state.scores, l = this.state.left;
     return e`<div class="teams">
       ${s.map(
-      (n, a) => e`<div class="team t${a} ${this.state.team === a ? "mine" : ""}">
+      (n, r) => e`<div class="team t${r} ${this.state.team === r ? "mine" : ""}">
             <div class="team-head">
-              <span>${this._teamName(a)}</span><b>${this.t("points", { n: t[a] })}</b>
+              <span>${this._teamName(r)}</span><b>${this.t("points", { n: t[r] })}</b>
             </div>
             <div class="members">
               ${n.map(
-        (i) => e`<span class="member ${l.includes(i) ? "gone" : ""}"
-                    >${this.seatName(i)}${l.includes(i) ? ` (${this.t("left")})` : ""}</span
+        (a) => e`<span class="member ${l.includes(a) ? "gone" : ""}"
+                    >${this.seatName(a)}${l.includes(a) ? ` (${this.t("left")})` : ""}</span
                   >`
       )}
-              ${this.state.helped === a ? e`<span class="member bot">🤖</span>` : c}
+              ${this.state.helped === r ? e`<span class="member bot">🤖</span>` : o}
             </div>
           </div>`
     )}
@@ -69,41 +69,41 @@ const N = ["A", "B", "C", "D"], q = ["team_a", "team_b"], m = class m extends g 
       return e`<div class="panel">
         <h3>${this.t("results")}</h3>
         ${this._teams()}
-        ${t.map((h, r) => this._review(s[r], h, this.t("question_of", { n: r + 1, total: l })))}
+        ${t.map((h, i) => this._review(s[i], h, this.t("question_of", { n: i + 1, total: l })))}
       </div>`;
-    const n = this.state.index, a = s[n], i = this.state.team, d = this.state.picks, o = this.state.locked, u = this.seat === null ? void 0 : d[String(this.seat)], p = i === null ? null : o[i], b = i === null ? null : o[1 - i], w = i !== null && p === null && this.seat !== null && !this.state.left.includes(this.seat), f = t.length ? t[t.length - 1] : null, x = this.state.hint, _ = (h) => Object.entries(d).filter(([, r]) => r === h).map(([r]) => this.seatName(Number(r)));
+    const n = this.state.index, r = s[n], a = this.state.team, d = this.state.picks, c = this.state.locked, v = this.seat === null ? void 0 : d[String(this.seat)], p = a === null ? null : c[a], b = a === null ? null : c[1 - a], w = a !== null && p === null && this.seat !== null && !this.state.left.includes(this.seat), f = t.length ? t[t.length - 1] : null, m = Array.isArray(this.state.hint) ? this.state.hint : [], _ = (h) => Object.entries(d).filter(([, i]) => i === h).map(([i]) => this.seatName(Number(i)));
     return e`<div class="panel">
       ${this._teams()}
-      ${i !== null ? e`<div class="center small">${this.t("team_yours", { team: this._teamName(i) })}</div>` : c}
-      ${f ? this._review(s[n - 1], f, this.t("previous")) : c}
+      ${a !== null ? e`<div class="center small">${this.t("team_yours", { team: this._teamName(a) })}</div>` : o}
+      ${f ? this._review(s[n - 1], f, this.t("previous")) : o}
       <div class="muted small center">${this.t("question_of", { n: n + 1, total: l })}</div>
-      <div class="qtext big">${a.text}</div>
+      <div class="qtext big">${r.text}</div>
       <div class="answers">
-        ${a.answers.map((h, r) => {
-      const $ = _(r);
+        ${r.answers.map((h, i) => {
+      const g = _(i);
       return e`<button
-            class="answer ${u === r ? "picked" : ""} ${p === r ? "locked" : ""}"
-            ?disabled=${!w || u === r}
-            @click=${() => this.move({ answer: r })}
+            class="answer ${v === i ? "picked" : ""} ${p === i ? "locked" : ""} ${m.includes(i) ? "struck" : ""}"
+            ?disabled=${!w || v === i || m.includes(i)}
+            @click=${() => this.move({ answer: i })}
           >
-            <span class="letter">${N[r]}</span>
+            <span class="letter">${N[i]}</span>
             <span class="text"
-              >${h}${$.length ? e`<span class="who">${$.join(", ")}</span>` : c}</span
+              >${h}${g.length ? e`<span class="who">${g.join(", ")}</span>` : o}</span
             >
-            ${x === r ? e`<span class="bot-pick">🤖</span>` : c}
+            ${m.includes(i) ? e`<span class="bot-pick">🤖✗</span>` : o}
           </button>`;
     })}
       </div>
-      ${x !== null && p === null ? e`<div class="small center hint">${this.t("team_hint", { answer: a.answers[x] })}</div>` : c}
-      ${p != null ? e`<div class="small center hint">${this.t("team_locked", { answer: a.answers[p] })}</div>` : e`<div class="muted small center hint">${this.t("team_majority")}</div>`}
-      ${i !== null ? e`<div class="muted small center">
+      ${m.length && p === null ? e`<div class="small center hint">${this.t("team_hint")}</div>` : o}
+      ${p != null ? e`<div class="small center hint">${this.t("team_locked", { answer: r.answers[p] })}</div>` : e`<div class="muted small center hint">${this.t("team_majority")}</div>`}
+      ${a !== null ? e`<div class="muted small center">
             ${this.t(b !== null ? "team_other_done" : "team_other_thinking")}
-          </div>` : c}
+          </div>` : o}
       ${this._chat()}
     </div>`;
   }
 };
-m.properties = { ...g.properties, _text: { state: !0 } }, m.styles = [
+u.properties = { ...$.properties, _text: { state: !0 } }, u.styles = [
   k,
   y`
       h3 {
@@ -195,6 +195,12 @@ m.properties = { ...g.properties, _text: { state: !0 } }, m.styles = [
       .answer[disabled] {
         cursor: default;
       }
+      .answer.struck {
+        opacity: 0.4;
+      }
+      .answer.struck .text {
+        text-decoration: line-through;
+      }
       .answer.picked {
         border-color: var(--fc-accent);
       }
@@ -256,5 +262,5 @@ m.properties = { ...g.properties, _text: { state: !0 } }, m.styles = [
       }
     `
 ];
-let v = m;
-customElements.define("family-chat-board-teamquiz", v);
+let x = u;
+customElements.define("family-chat-board-teamquiz", x);

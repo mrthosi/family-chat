@@ -90,6 +90,10 @@ def test_teamquiz_teams_lock_and_score() -> None:
     assert TEAMQUIZ.view(state, small[0])["hint"] == state["hint"]
     assert TEAMQUIZ.view(state, big[0])["hint"] is None
     correct = state["questions"][0]["correct"]
+    # The computer strikes out two wrong answers, never the right one.
+    assert len(state["hint"]) == 2 and correct not in state["hint"]
+    with pytest.raises(IllegalMove):
+        TEAMQUIZ.apply(state, small[0], {"answer": state["hint"][0]}, RNG)
     # Team chat stays in the team.
     state = TEAMQUIZ.apply(state, big[0], {"say": "I think it's A"}, RNG)
     assert TEAMQUIZ.view(state, big[1])["chat"][-1]["text"] == "I think it's A"
@@ -104,7 +108,8 @@ def test_teamquiz_teams_lock_and_score() -> None:
     assert TEAMQUIZ.view(state, small[0])["locked"] == [-1, None]
     with pytest.raises(IllegalMove):
         TEAMQUIZ.apply(state, big[0], {"answer": 0}, RNG)
-    state = TEAMQUIZ.apply(state, small[0], {"answer": (correct + 1) % 4}, RNG)
+    wrong = next(i for i in range(4) if i != correct and i not in state["hint"])
+    state = TEAMQUIZ.apply(state, small[0], {"answer": wrong}, RNG)
     assert state["index"] == 1 and state["scores"] == [1, 0]
     for _ in range(4):
         state = TEAMQUIZ.apply(state, 0, {"skip": True}, RNG)

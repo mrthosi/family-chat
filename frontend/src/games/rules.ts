@@ -93,7 +93,7 @@ const en: Rules = {
   ],
   teamquiz: [
     "Two teams answer the same multiple-choice questions; the team with more right answers wins.",
-    "The teams are drawn at random. With an odd number of players the computer can help the smaller team: it suggests an answer, but it is right only about two times out of three.",
+    "The teams are drawn at random. With an odd number of players the computer can help the smaller team: it strikes out two wrong answers of every question, so it never misleads.",
     "Talk it over in your team's own chat (the other team can't see it) and tap an answer. The team's answer is locked once more than half of the team picks the same one.",
     "When both teams have answered, the right answer is shown and the next question comes.",
   ],
@@ -196,7 +196,7 @@ const hu: Rules = {
   ],
   teamquiz: [
     "Két csapat ugyanazokra a feleletválasztós kérdésekre válaszol; az nyer, amelyiknek több jó válasza van.",
-    "A csapatokat a gép sorsolja. Páratlan létszámnál a gép segíthet a kisebb csapatnak: javasol egy választ, de csak nagyjából háromból kétszer van igaza.",
+    "A csapatokat a gép sorsolja. Páratlan létszámnál a gép segíthet a kisebb csapatnak: minden kérdésnél kihúz két rossz választ, így sosem vezet félre.",
     "Beszéljétek meg a csapat saját csevegőjében (a másik csapat nem látja), és bökjetek egy válaszra. A csapat válasza akkor dől el, ha a csapat több mint fele ugyanazt választja.",
     "Ha mindkét csapat válaszolt, kiderül a helyes válasz, és jön a következő kérdés.",
   ],

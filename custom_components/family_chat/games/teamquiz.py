@@ -5,8 +5,8 @@ team chat and pick an answer; the team's answer is locked once more than
 half of its members (still playing) pick the same one. When both teams have
 locked in (or the host skips), the right answer is shown and a right team
 answer is worth a point. With an odd number of players the smaller team can
-get the computer as a helper (``helper: "on"``): it suggests an answer, right
-about two times out of three.
+get the computer as a helper (``helper: "on"``): it strikes out two wrong
+answers of every question (a "50:50"), so it helps but never misleads.
 """
 
 from __future__ import annotations
@@ -20,7 +20,7 @@ from .quiz import TOPICS
 
 _CONTENT = load("quiz")
 
-HELPER_RIGHT = 0.65
+HELPER_REMOVES = 2
 MAX_CHAT = 60
 
 
@@ -64,7 +64,7 @@ class TeamQuiz(GroupRules):
             "index": 0,
             "picks": {},  # str(seat) -> answer index, for the current question
             "locked": [None, None],  # each team's locked answer
-            "hint": None,  # the computer's suggestion for the helped team
+            "hint": None,  # the wrong answers the computer struck out for the helped team
             "history": [],  # [{"locked": [...], "correct": n}, ...]
             "chat": [[], []],  # each team's messages: {"seat", "text"}
             "scores": [0, 0],
@@ -79,12 +79,8 @@ class TeamQuiz(GroupRules):
             state["hint"] = None
             return
         question = state["questions"][state["index"]]
-        if rng.random() < HELPER_RIGHT:
-            state["hint"] = question["correct"]
-        else:
-            state["hint"] = rng.choice(
-                [i for i in range(len(question["answers"])) if i != question["correct"]]
-            )
+        wrong = [i for i in range(len(question["answers"])) if i != question["correct"]]
+        state["hint"] = sorted(rng.sample(wrong, min(HELPER_REMOVES, len(wrong) - 1)))
 
     @staticmethod
     def team_of(state: State, seat: int) -> int:
@@ -123,7 +119,10 @@ class TeamQuiz(GroupRules):
         if state["locked"][team] is not None:
             raise IllegalMove("your team has answered")
         question = state["questions"][state["index"]]
-        state["picks"][str(seat)] = int_field(move, "answer", 0, len(question["answers"]))
+        answer = int_field(move, "answer", 0, len(question["answers"]))
+        if team == state["helped"] and isinstance(state["hint"], list) and answer in state["hint"]:
+            raise IllegalMove("the computer struck out that answer")
+        state["picks"][str(seat)] = answer
         self._check_lock(state, team, rng)
 
     def _check_lock(self, state: State, team: int, rng: random.Random) -> None:

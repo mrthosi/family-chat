@@ -272,8 +272,8 @@ Team games, which also work with an odd number of players:
   quiz questions. Each team talks it over in its own chat (the other team
   cannot see it), and its answer is locked once more than half of the team
   picks it. The team with more right answers wins. With an odd number of
-  players the computer can help the smaller team by suggesting an answer,
-  which is right about two times out of three. Team quiz also works in direct
+  players the computer can help the smaller team: it strikes
+  out two wrong answers of every question, so it never misleads. Team quiz also works in direct
   chats, one against one.
 - **Who is the spy?** (3 or more players): everyone sees the same secret
   place, except the spy. Players take turns to ask someone a question about it;

@@ -36,7 +36,7 @@ def test_content() -> None:
     words = load("sketch")
     openings = load("story")
     for language in ("en", "hu"):
-        assert len(words[language]) >= 150
+        assert len(words[language]) >= 500
         assert len(set(words[language])) == len(words[language])
         assert set(openings[language]) == set(GENRES) - {"any"}
         assert all(len(lines) >= 8 for lines in openings[language].values())
