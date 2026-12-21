@@ -1,5 +1,5 @@
-import { b as e, A as r, a as c } from "./panel-wmG9wOGv.js";
-import { B as o, b as p } from "./common-B0B1plmy.js";
+import { b as e, A as r, a as c } from "./panel-DwR5AYvp.js";
+import { B as o, b as p } from "./common-BHViNau-.js";
 const a = class a extends o {
   constructor() {
     super(...arguments), this._text = "", this._copied = !1;

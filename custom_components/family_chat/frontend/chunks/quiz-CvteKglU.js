@@ -1,6 +1,6 @@
-import { b as r, a as f } from "./panel-wmG9wOGv.js";
-import { B as u, b as g } from "./common-B0B1plmy.js";
-const m = ["A", "B", "C", "D"], c = class c extends u {
+import { b as i, a as u } from "./panel-DwR5AYvp.js";
+import { B as m, b as $ } from "./common-BHViNau-.js";
+const b = ["A", "B", "C", "D"], d = class d extends m {
   /** Who got a finished question right. */
   _winners(s) {
     const t = s.answers.map((n, e) => n === s.correct ? this.seatName(e) : null).filter((n) => n !== null);
@@ -8,50 +8,51 @@ const m = ["A", "B", "C", "D"], c = class c extends u {
   }
   _review(s, t, n) {
     const e = this.seat === null ? null : t.answers[this.seat];
-    return r`<div class="card review">
+    return i`<div class="card review">
       <div class="muted small">${n}</div>
       <div class="qtext">${s.text}</div>
       <div class="right">${this.t("right_answer", { answer: s.answers[t.correct] })}</div>
-      ${e != null && e !== t.correct ? r`<div class="wrong">✗ ${s.answers[e]}</div>` : ""}
+      ${e != null && e !== t.correct ? i`<div class="wrong">✗ ${s.answers[e]}</div>` : ""}
       <div class="muted small">${this.t("got_it", { names: this._winners(t) })}</div>
     </div>`;
   }
   render() {
-    const s = this.state.questions, t = this.state.history, n = this.state.scores, e = this.state.left, d = this.state.total ?? s.length;
+    const s = this.state.questions, t = this.state.history, n = this.state.scores, e = this.state.left, h = this.state.total ?? s.length;
     if (!this.active)
-      return r`<div class="panel">
+      return i`<div class="panel">
         <h3>${this.t("results")}</h3>
         ${this.scoreboard(n, e)}
-        ${t.map((i, a) => this._review(s[a], i, this.t("question_of", { n: a + 1, total: d })))}
+        ${t.map((r, a) => this._review(s[a], r, this.t("question_of", { n: a + 1, total: h })))}
       </div>`;
-    const l = this.state.index, p = s[l], h = this.state.answers, v = this.seat === null ? null : h[this.seat], x = this.myTurn && v === null, w = t.length ? t[t.length - 1] : null;
-    return r`<div class="panel">
-      ${w ? this._review(s[l - 1], w, this.t("previous")) : ""}
-      <div class="muted small center">${this.t("question_of", { n: l + 1, total: d })}</div>
+    const c = this.state.index, p = s[c], v = this.state.answers, l = this.seat === null ? null : v[this.seat], f = this.state.changed ?? [], w = this.seat !== null && l !== null && !f[this.seat] && !e.includes(this.seat), g = this.myTurn && l === null || w, x = t.length ? t[t.length - 1] : null;
+    return i`<div class="panel">
+      ${x ? this._review(s[c - 1], x, this.t("previous")) : ""}
+      <div class="muted small center">${this.t("question_of", { n: c + 1, total: h })}</div>
       <div class="qtext big">${p.text}</div>
       <div class="answers">
         ${p.answers.map(
-      (i, a) => r`<button
-            class="answer ${v === a ? "picked" : ""}"
-            ?disabled=${!x}
+      (r, a) => i`<button
+            class="answer ${l === a ? "picked" : ""}"
+            ?disabled=${!g || l === a}
             @click=${() => this.move({ answer: a })}
           >
-            <span class="letter">${m[a]}</span><span>${i}</span>
+            <span class="letter">${b[a]}</span><span>${r}</span>
           </button>`
     )}
       </div>
+      ${w ? i`<div class="muted small center hint">${this.t("change_once")}</div>` : ""}
       <div class="status-row">
-        ${h.map(
-      (i, a) => e.includes(a) ? "" : r`<span class="pill ${i !== null ? "done" : ""}">${i !== null ? "✓ " : ""}${this.seatName(a)}</span>`
+        ${v.map(
+      (r, a) => e.includes(a) ? "" : i`<span class="pill ${r !== null ? "done" : ""}">${r !== null ? "✓ " : ""}${this.seatName(a)}</span>`
     )}
       </div>
       ${this.scoreboard(n, e)}
     </div>`;
   }
 };
-c.styles = [
-  g,
-  f`
+d.styles = [
+  $,
+  u`
       h3 {
         text-align: center;
         margin: 4px 0;
@@ -78,6 +79,9 @@ c.styles = [
       }
       .wrong {
         color: var(--fc-danger, #e5484d);
+      }
+      .hint {
+        margin-top: 8px;
       }
       .answers {
         display: grid;
@@ -139,5 +143,5 @@ c.styles = [
       }
     `
 ];
-let o = c;
+let o = d;
 customElements.define("family-chat-board-quiz", o);

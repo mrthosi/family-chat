@@ -61,7 +61,7 @@ def test_quiz_flow_and_hidden_answers() -> None:
     assert len(view["questions"]) == 1
     assert view["answers"] == [None, -1, None]
     with pytest.raises(IllegalMove):
-        QUIZ.apply(state, 1, {"answer": 0}, RNG)
+        QUIZ.apply(state, 1, {"answer": correct}, RNG)  # the same answer again
     with pytest.raises(IllegalMove):
         QUIZ.apply(state, 1, {"skip": True}, RNG)  # only the host skips
     state = QUIZ.apply(state, 0, {"answer": (correct + 1) % 4}, RNG)
@@ -274,3 +274,34 @@ def test_whoami_limit_and_host_quit() -> None:
     state = WHOAMI.start(3, options, {"secret": "x"}, RNG)
     state = WHOAMI.drop(state, 0, RNG)
     assert WHOAMI.outcome(state).reason == "abandoned"
+
+
+def test_quiz_change_answer_once() -> None:
+    options = QUIZ.check_options({"lang": "en", "questions": 5})
+    state = QUIZ.new_state(3, options, RNG)
+    state = QUIZ.apply(state, 0, {"answer": 0}, RNG)
+    # Same answer again: refused; another one: allowed once.
+    with pytest.raises(IllegalMove):
+        QUIZ.apply(state, 0, {"answer": 0}, RNG)
+    state = QUIZ.apply(state, 0, {"answer": 1}, RNG)
+    assert state["answers"][0] == 1
+    with pytest.raises(IllegalMove):
+        QUIZ.apply(state, 0, {"answer": 2}, RNG)
+    # The next question resets it; once everyone answered, no more changes.
+    state = QUIZ.apply(state, 1, {"answer": 0}, RNG)
+    state = QUIZ.apply(state, 2, {"answer": 0}, RNG)
+    assert state["index"] == 1
+    assert state["changed"] == [False, False, False]
+    assert state["history"][0]["answers"][0] == 1
+    state = QUIZ.apply(state, 2, {"answer": 3}, RNG)
+    state = QUIZ.apply(state, 2, {"answer": 2}, RNG)
+    assert state["answers"][2] == 2
+
+
+def test_quiz_old_state_without_changed() -> None:
+    options = QUIZ.check_options({"lang": "en", "questions": 5})
+    state = QUIZ.new_state(2, options, RNG)
+    del state["changed"]  # a game started before this version
+    state = QUIZ.apply(state, 0, {"answer": 0}, RNG)
+    state = QUIZ.apply(state, 0, {"answer": 1}, RNG)
+    assert state["changed"] == [True, False]

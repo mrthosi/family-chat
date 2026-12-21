@@ -54,7 +54,10 @@ class QuizBoard extends BoardElement {
     const question = questions[index];
     const answers: (number | null)[] = this.state.answers;
     const mine = this.seat === null ? null : answers[this.seat];
-    const canAnswer = this.myTurn && mine === null;
+    const changed: boolean[] = this.state.changed ?? [];
+    // An answer may be changed once, until everyone has answered.
+    const canChange = this.seat !== null && mine !== null && !changed[this.seat] && !left.includes(this.seat);
+    const canAnswer = (this.myTurn && mine === null) || canChange;
     const last = history.length ? history[history.length - 1] : null;
     return html`<div class="panel">
       ${last ? this._review(questions[index - 1], last, this.t("previous")) : ""}
@@ -64,13 +67,14 @@ class QuizBoard extends BoardElement {
         ${question.answers.map(
           (answer, i) => html`<button
             class="answer ${mine === i ? "picked" : ""}"
-            ?disabled=${!canAnswer}
+            ?disabled=${!canAnswer || mine === i}
             @click=${() => this.move({ answer: i })}
           >
             <span class="letter">${LETTERS[i]}</span><span>${answer}</span>
           </button>`,
         )}
       </div>
+      ${canChange ? html`<div class="muted small center hint">${this.t("change_once")}</div>` : ""}
       <div class="status-row">
         ${answers.map((answer, seat) =>
           left.includes(seat)
@@ -111,6 +115,9 @@ class QuizBoard extends BoardElement {
       }
       .wrong {
         color: var(--fc-danger, #e5484d);
+      }
+      .hint {
+        margin-top: 8px;
       }
       .answers {
         display: grid;

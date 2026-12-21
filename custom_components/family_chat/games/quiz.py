@@ -1,7 +1,8 @@
 """Quiz: everyone answers the same multiple-choice questions at their own pace.
 
 The next question comes when every player has answered (or the host skips
-the ones who have not). A right answer is worth one point.
+the ones who have not). Until then everyone may change their answer once.
+A right answer is worth one point.
 """
 
 from __future__ import annotations
@@ -9,7 +10,7 @@ from __future__ import annotations
 import random
 from typing import Any
 
-from .base import GameInfo, GroupRules, Move, State, int_field
+from .base import GameInfo, GroupRules, IllegalMove, Move, State, int_field
 from .content import LANGUAGES, load
 
 _CONTENT = load("quiz")
@@ -43,6 +44,7 @@ class Quiz(GroupRules):
             "questions": questions,
             "index": 0,
             "answers": [None] * players,
+            "changed": [False] * players,  # who has changed their answer to this question
             "history": [],  # [{"answers": [...], "correct": n}, ...] per finished question
             "scores": [0] * players,
             "left": [],
@@ -58,9 +60,23 @@ class Quiz(GroupRules):
             if answer is None and seat not in state["left"]
         ]
 
+    def require_turn(self, state: State, seat: int) -> None:
+        """Also let a player who answered change it once, while the question is open."""
+        if self.outcome(state) is None and state["answers"][seat] is not None and seat not in state["left"]:
+            if state.get("changed", [False] * len(state["answers"]))[seat]:
+                raise IllegalMove("the answer was already changed")
+            return
+        super().require_turn(state, seat)
+
     def _apply(self, state: State, seat: int, move: Move, rng: random.Random) -> None:
         question = state["questions"][state["index"]]
-        state["answers"][seat] = int_field(move, "answer", 0, len(question["answers"]))
+        answer = int_field(move, "answer", 0, len(question["answers"]))
+        changed = state.setdefault("changed", [False] * len(state["answers"]))
+        if state["answers"][seat] is not None:
+            if answer == state["answers"][seat]:
+                raise IllegalMove("that is already your answer")
+            changed[seat] = True
+        state["answers"][seat] = answer
         if not self.to_move(state):
             self._next(state)
 
@@ -80,6 +96,7 @@ class Quiz(GroupRules):
                 state["scores"][seat] += 1
         state["history"].append({"answers": state["answers"], "correct": correct})
         state["answers"] = [None] * len(state["answers"])
+        state["changed"] = [False] * len(state["answers"])
         state["index"] += 1
         if state["index"] >= len(state["questions"]):
             seats = self.active_seats(state, list(range(len(state["scores"]))))

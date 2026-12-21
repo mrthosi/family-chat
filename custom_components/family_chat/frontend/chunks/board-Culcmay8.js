@@ -1,4 +1,4 @@
-import { b as o, i as z, d as v, A as d, a as j } from "./panel-wmG9wOGv.js";
+import { b as o, i as z, d as v, A as d, a as j } from "./panel-DwR5AYvp.js";
 /**
  * @license
  * Copyright 2020 Google LLC
@@ -10,10 +10,10 @@ const b = Symbol.for(""), x = (n) => {
   const s = t.length;
   let a, r;
   const i = [], h = [];
-  let c, l = 0, m = !1;
+  let u, l = 0, m = !1;
   for (; l < s; ) {
-    for (c = e[l]; l < s && (r = t[l], (a = x(r)) !== void 0); ) c += a + e[++l], m = !0;
-    l !== s && h.push(r), i.push(c), l++;
+    for (u = e[l]; l < s && (r = t[l], (a = x(r)) !== void 0); ) u += a + e[++l], m = !0;
+    l !== s && h.push(r), i.push(u), l++;
   }
   if (l === s && i.push(e[s]), m) {
     const f = i.join("$$lit$$");
@@ -66,6 +66,7 @@ const b = Symbol.for(""), x = (n) => {
   quiz: [
     "Answer the most questions right.",
     "Everyone gets the same multiple-choice question and answers at their own pace.",
+    "You may change your answer once, until everyone has answered.",
     "The next question comes when everyone has answered. The host can skip whoever is not answering.",
     "Every right answer is worth 1 point."
   ],
@@ -151,6 +152,7 @@ const b = Symbol.for(""), x = (n) => {
   quiz: [
     "Válaszolj helyesen a legtöbb kérdésre.",
     "Mindenki ugyanazt a feleletválasztós kérdést kapja, és a saját tempójában válaszol.",
+    "A válaszodat egyszer módosíthatod, amíg mindenki nem válaszolt.",
     "A következő kérdés akkor jön, ha mindenki válaszolt. A kezdő átugorhatja, aki nem válaszol.",
     "Minden jó válasz 1 pont."
   ],
@@ -319,6 +321,7 @@ const y = {
   ans_correct: "Got it!",
   ans_wrong: "No",
   guess_tag: "Guess",
+  change_once: "You can change your answer once, until everyone has answered.",
   reason_story: "",
   story_done: "The story is ready",
   draw_pick: "Pick a word to draw",
@@ -475,6 +478,7 @@ const y = {
   ans_correct: "Eltaláltad!",
   ans_wrong: "Nem az",
   guess_tag: "Tipp",
+  change_once: "Egyszer még módosíthatod a válaszod, amíg mindenki nem válaszolt.",
   reason_story: "",
   story_done: "Kész a történet",
   draw_pick: "Válassz egy szót, amit lerajzolsz",
@@ -517,20 +521,20 @@ function _(n) {
   };
 }
 const w = {
-  tictactoe: () => import("./tictactoe-5k4USMvG.js"),
-  connect4: () => import("./connect4-C83Tu6VX.js"),
-  reversi: () => import("./reversi-CbYRgaNi.js"),
-  battleship: () => import("./battleship-CqlWlWP2.js"),
-  dots: () => import("./dots-DBoK2RMu.js"),
-  chess: () => import("./chess-9ODGHqIN.js"),
-  rps: () => import("./rps-BNGFgW-M.js"),
-  quiz: () => import("./quiz-D8G5GkTH.js"),
-  wordguess: () => import("./wordguess-BAAl8VFJ.js"),
-  dice: () => import("./dice-BiXSjcPc.js"),
-  whoami: () => import("./whoami-Bg1en-3Z.js"),
-  sketch: () => import("./sketch-DKsBDa3r.js"),
-  story: () => import("./story-AV6ETp2z.js")
-}, E = "M20,11V13H8L13.5,18.5L12.08,19.92L4.16,12L12.08,4.08L13.5,5.5L8,11H20Z", O = "M15.07,11.25L14.17,12.17C13.45,12.89 13,13.5 13,15H11V14.5C11,13.39 11.45,12.39 12.17,11.67L13.41,10.41C13.78,10.05 14,9.55 14,9C14,7.89 13.1,7 12,7A2,2 0 0,0 10,9H8A4,4 0 0,1 12,5A4,4 0 0,1 16,9C16,9.88 15.64,10.67 15.07,11.25M13,19H11V17H13M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12C22,6.47 17.5,2 12,2Z", u = class u extends z {
+  tictactoe: () => import("./tictactoe-BUmUmndJ.js"),
+  connect4: () => import("./connect4-vwE91sVJ.js"),
+  reversi: () => import("./reversi-DlFm2XAz.js"),
+  battleship: () => import("./battleship-Br2nGffG.js"),
+  dots: () => import("./dots-BTAKrmim.js"),
+  chess: () => import("./chess-NdUQGrvK.js"),
+  rps: () => import("./rps-BPvs-OOZ.js"),
+  quiz: () => import("./quiz-CvteKglU.js"),
+  wordguess: () => import("./wordguess-D2A6PlZF.js"),
+  dice: () => import("./dice-Bx-6oJME.js"),
+  whoami: () => import("./whoami-DomF7HsF.js"),
+  sketch: () => import("./sketch-BydaF0Ks.js"),
+  story: () => import("./story-87qQFVEm.js")
+}, E = "M20,11V13H8L13.5,18.5L12.08,19.92L4.16,12L12.08,4.08L13.5,5.5L8,11H20Z", O = "M15.07,11.25L14.17,12.17C13.45,12.89 13,13.5 13,15H11V14.5C11,13.39 11.45,12.39 12.17,11.67L13.41,10.41C13.78,10.05 14,9.55 14,9C14,7.89 13.1,7 12,7A2,2 0 0,0 10,9H8A4,4 0 0,1 12,5A4,4 0 0,1 16,9C16,9.88 15.64,10.67 15.07,11.25M13,19H11V17H13M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12C22,6.47 17.5,2 12,2Z", c = class c extends z {
   constructor() {
     super(...arguments), this.me = "", this.language = "en", this.gameTitle = "", this.drawOffers = !1, this.nameOf = (e) => e, this._loaded = /* @__PURE__ */ new Set(), this._rules = !1, this._t = _("en");
   }
@@ -657,7 +661,7 @@ const w = {
     `;
   }
 };
-u.properties = {
+c.properties = {
   game: { attribute: !1 },
   me: { attribute: !1 },
   language: { attribute: !1 },
@@ -666,7 +670,7 @@ u.properties = {
   nameOf: { attribute: !1 },
   _loaded: { state: !0 },
   _rules: { state: !0 }
-}, u.styles = j`
+}, c.styles = j`
     :host {
       display: flex;
       flex-direction: column;
@@ -807,7 +811,7 @@ u.properties = {
       color: var(--fc-muted);
     }
   `;
-let g = u;
+let g = c;
 customElements.get("family-chat-game") || customElements.define("family-chat-game", g);
 export {
   g as FamilyChatGame
