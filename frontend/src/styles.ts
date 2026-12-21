@@ -1166,11 +1166,16 @@ export const layoutStyles = css`
     max-width: 100%;
     max-height: 100%;
   }
-  .viewer .close {
+  .viewer-actions {
     position: absolute;
     top: max(10px, env(safe-area-inset-top));
     right: 10px;
+    display: flex;
+    gap: 6px;
+  }
+  .viewer-actions .icon-btn {
     color: #fff;
+    background: rgba(0, 0, 0, 0.45);
   }
   .toast {
     position: absolute;

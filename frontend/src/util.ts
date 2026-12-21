@@ -1,5 +1,6 @@
 // Pure helpers: formatting, link detection and client-side media processing.
 
+import { loadChunk } from "./chunk";
 import type { HomeAssistant } from "./types";
 
 const URL_RE = /\bhttps?:\/\/[^\s<>"']+[^\s<>"'.,;:!?)\]]/gi;
@@ -145,11 +146,51 @@ function renamed(filename: string, ext: string): string {
   return (dot > 0 ? filename.slice(0, dot) : filename || "photo") + ext;
 }
 
+// Image types every browser can show; others (e.g. HEIC) are listed as files.
+const VIEWABLE_IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp", "image/gif"]);
+
+/** Whether an attachment is shown as a picture or video rather than a file. */
+export function isVisualMedia(mime: string): boolean {
+  return VIEWABLE_IMAGE_TYPES.has(mime) || mime.startsWith("video/");
+}
+
+const HEIF_TYPES = new Set(["image/heic", "image/heif", "image/heic-sequence", "image/heif-sequence"]);
+const HEIF_BRANDS = new Set(["heic", "heix", "heim", "heis", "hevc", "hevx", "mif1", "msf1"]);
+
+/** Whether a file is a HEIC/HEIF photo, by type, name or file header. */
+export async function isHeif(file: Blob & { name?: string }): Promise<boolean> {
+  if (HEIF_TYPES.has(file.type.toLowerCase())) return true;
+  if (/\.(heic|heif|hif)$/i.test(file.name ?? "")) return true;
+  if (file.type && file.type !== "application/octet-stream") return false;
+  return isHeifHeader(new Uint8Array(await file.slice(0, 12).arrayBuffer()));
+}
+
+/** Whether the first bytes are an ISO-BMFF "ftyp" box with a HEIF brand. */
+export function isHeifHeader(head: Uint8Array): boolean {
+  if (head.length < 12) return false;
+  const text = String.fromCharCode(...head.slice(4, 12));
+  return text.startsWith("ftyp") && HEIF_BRANDS.has(text.slice(4));
+}
+
+/** Decode a photo, also HEIC, which most browsers (Chrome, Edge) cannot. */
+async function decodeImage(file: File): Promise<ImageBitmap> {
+  const options = { imageOrientation: "from-image" } as ImageBitmapOptions;
+  try {
+    return await createImageBitmap(file, options);
+  } catch (err) {
+    if (!(await isHeif(file))) throw err;
+    // libheif in WebAssembly, about 1 MB compressed: loaded only when needed.
+    const { heicTo } = await loadChunk(() => import("heic-to"));
+    return heicTo({ blob: file, type: "bitmap", options });
+  }
+}
+
 /** Downscale photos to keep uploads fast; make a poster frame for videos. */
 export async function prepareFile(file: File): Promise<PreparedFile> {
-  if (file.type.startsWith("image/") && file.type !== "image/gif") {
+  const heif = await isHeif(file);
+  if ((file.type.startsWith("image/") && file.type !== "image/gif") || heif) {
     try {
-      const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" } as ImageBitmapOptions);
+      const bitmap = await decodeImage(file);
       const full = drawScaled(bitmap, bitmap.width, bitmap.height, MAX_IMAGE_EDGE);
       const thumb = drawScaled(bitmap, bitmap.width, bitmap.height, THUMB_EDGE);
       bitmap.close();
@@ -165,7 +206,7 @@ export async function prepareFile(file: File): Promise<PreparedFile> {
         previewUrl: URL.createObjectURL(encoded),
       };
     } catch {
-      // The browser cannot decode it (e.g. HEIC on Android): send as is.
+      // The browser cannot decode it: send as a file.
       return { file, filename: file.name };
     }
   }
