@@ -157,6 +157,18 @@ const en = {
   story_title: "Our story",
   story_copy: "Copy story",
   story_copied: "Copied",
+  story_word: "Your secret word: {word}",
+  story_word_hint: "Work it into your sentence; the others find out at the end.",
+  story_vote: "Vote for the funniest sentence (not your own)",
+  story_voted: "Your vote is in. Waiting for {names}",
+  story_votes: "{n} votes",
+  story_used: "used",
+  reason_votes: "Most votes",
+  genre_fairy: "Fairy tale",
+  genre_crime: "Mystery",
+  genre_horror: "Spooky",
+  genre_scifi: "Sci-fi",
+  genre_love: "Love story",
 } as const;
 
 export type GameStringKey = keyof typeof en;
@@ -318,6 +330,18 @@ const hu: Record<GameStringKey, string> = {
   story_title: "A közös történetünk",
   story_copy: "Történet másolása",
   story_copied: "Kimásolva",
+  story_word: "A titkos szavad: {word}",
+  story_word_hint: "Csempészd bele a mondatodba; a többiek csak a végén tudják meg.",
+  story_vote: "Szavazz a legviccesebb mondatra (a sajátodra nem lehet)",
+  story_voted: "Leadtad a szavazatod. Várjuk: {names}",
+  story_votes: "{n} szavazat",
+  story_used: "benne van",
+  reason_votes: "A legtöbb szavazat",
+  genre_fairy: "Mese",
+  genre_crime: "Krimi",
+  genre_horror: "Horror",
+  genre_scifi: "Sci-fi",
+  genre_love: "Szerelmes",
 };
 
 export type GameTranslate = (key: GameStringKey, vars?: Record<string, string | number>) => string;

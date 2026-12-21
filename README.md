@@ -259,8 +259,11 @@ someone who does not answer.
   along the way.
 - **Story chain**: everyone adds one sentence in turn, seeing only the
   sentence before theirs (or only its last few words). It starts from the
-  starter's own opening line or a random one, and the whole story is revealed
-  with its writers at the end.
+  starter's own opening line or a random one of the chosen genre (fairy tale,
+  mystery, spooky, sci-fi, love story). Each writer can get a secret word to
+  work into their sentence. The whole story is revealed with its writers (and
+  their words) at the end, and with three or more players everyone votes for
+  the funniest sentence.
 
 Every game screen has a **?** button with the short rules of the game, in
 English or Hungarian.

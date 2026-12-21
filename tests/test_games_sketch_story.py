@@ -10,7 +10,7 @@ from custom_components.family_chat.games import sketch as draw_module
 from custom_components.family_chat.games.base import IllegalMove
 from custom_components.family_chat.games.content import load
 from custom_components.family_chat.games.sketch import RULES as DRAW, simplify
-from custom_components.family_chat.games.story import RULES as STORY
+from custom_components.family_chat.games.story import GENRES, RULES as STORY
 
 RNG = random.Random(3)
 
@@ -38,7 +38,8 @@ def test_content() -> None:
     for language in ("en", "hu"):
         assert len(words[language]) >= 150
         assert len(set(words[language])) == len(words[language])
-        assert len(openings[language]) >= 20
+        assert set(openings[language]) == set(GENRES) - {"any"}
+        assert all(len(lines) >= 8 for lines in openings[language].values())
 
 
 def test_simplify() -> None:
@@ -146,7 +147,7 @@ def test_draw_drop_and_skip(clock: Clock) -> None:
 
 
 def test_story_flow() -> None:
-    options = STORY.check_options({"lang": "hu", "laps": 2, "see": "words"})
+    options = STORY.check_options({"lang": "hu", "laps": 2, "see": "words", "vote": "off", "secret": "off"})
     state = STORY.start(3, options, {"opening": "Egyszer volt, hol nem volt, volt egyszer egy sárkány."}, RNG)
     assert len(state["turns"]) == 6
     writer = STORY.to_move(state)[0]
@@ -174,9 +175,9 @@ def test_story_flow() -> None:
 
 
 def test_story_random_opening_skip_and_drop() -> None:
-    options = STORY.check_options({"lang": "en", "laps": 1})
+    options = STORY.check_options({"lang": "en", "laps": 1, "vote": "off"})
     state = STORY.start(3, options, {}, RNG)
-    assert state["opening"] in load("story")["en"]
+    assert any(state["opening"] in lines for lines in load("story")["en"].values())
     writer = STORY.to_move(state)[0]
     assert STORY.view(state, writer)["previous"] == state["opening"]
     state = STORY.apply(state, 0, {"skip": True}, RNG)
@@ -185,3 +186,54 @@ def test_story_random_opening_skip_and_drop() -> None:
     if STORY.outcome(state) is None:
         state = STORY.apply(state, STORY.to_move(state)[0], {"text": "The end."}, RNG)
     assert STORY.outcome(state).reason == "story"
+
+
+def test_story_genre_secret_words_and_votes() -> None:
+    options = STORY.check_options({"lang": "en", "laps": 1, "genre": "horror"})
+    state = STORY.start(3, options, {}, RNG)
+    assert state["opening"] in load("story")["en"]["horror"]
+    assert state["voting"] is True
+    words = state["words"]
+    assert len(words) == 3 and all(words)
+    writer = STORY.to_move(state)[0]
+    assert STORY.view(state, writer)["word"] == words[0]
+    other = next(seat for seat in range(3) if seat != writer)
+    assert STORY.view(state, other)["word"] is None
+    assert STORY.view(state, other)["words"] is None
+    for _ in range(3):
+        seat = STORY.to_move(state)[0]
+        state = STORY.apply(state, seat, {"text": f"Line by {seat}."}, RNG)
+    # Everyone wrote: the story is shown and the players vote.
+    assert state["phase"] == "vote" and STORY.outcome(state) is None
+    assert sorted(STORY.to_move(state)) == [0, 1, 2]
+    assert [line["word"] for line in state["lines"]] == words
+    view = STORY.view(state, 0)
+    assert view["lines"][0]["text"].startswith("Line by")
+    own = next(i for i, line in enumerate(state["lines"]) if line["seat"] == 0)
+    with pytest.raises(IllegalMove):
+        STORY.apply(state, 0, {"vote": own}, RNG)
+    target = next(i for i, line in enumerate(state["lines"]) if line["seat"] == 1)
+    state = STORY.apply(state, 0, {"vote": target}, RNG)
+    assert STORY.view(state, 2)["votes"] == {"0": -1}
+    state = STORY.apply(state, 2, {"vote": target}, RNG)
+    state = STORY.apply(state, 1, {"vote": own}, RNG)
+    outcome = STORY.outcome(state)
+    assert outcome.winner == 1 and outcome.reason == "votes"
+    assert state["scores"] == [1, 2, 0]
+
+
+def test_story_vote_skip_and_two_players() -> None:
+    options = STORY.check_options({"lang": "hu", "laps": 1})
+    # With two players there is no vote.
+    state = STORY.start(2, options, {}, RNG)
+    for _ in range(2):
+        state = STORY.apply(state, STORY.to_move(state)[0], {"text": "Valami."}, RNG)
+    assert STORY.outcome(state).reason == "story"
+    # The host stops waiting for the votes.
+    state = STORY.start(3, options, {}, RNG)
+    for _ in range(3):
+        state = STORY.apply(state, STORY.to_move(state)[0], {"text": "Valami."}, RNG)
+    target = next(i for i, line in enumerate(state["lines"]) if line["seat"] != 0)
+    state = STORY.apply(state, 0, {"vote": target}, RNG)
+    state = STORY.apply(state, 0, {"skip": True}, RNG)
+    assert STORY.outcome(state).winner == state["lines"][target]["seat"]

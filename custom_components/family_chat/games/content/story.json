@@ -1,66 +1,122 @@
 {
-"en": [
+"en": {
+"fairy": [
 "One morning the cat woke up and found that it could talk.",
-"Nobody knew why the old lighthouse lit up again last night.",
-"Grandma's suitcase was much heavier than it should have been.",
 "The fridge door opened by itself, and a small voice said hello.",
 "On the first day of the holidays it started to snow upwards.",
-"The map we found in the attic showed our street, with an X in the garden.",
 "The dog came home wearing a tiny golden crown.",
 "When the school bell rang, the whole class had turned into penguins.",
-"The new neighbours moved in at midnight, and they had no shadows.",
-"Dad's old bicycle had a button that nobody had ever dared to press.",
-"The robot vacuum cleaner left a note on the kitchen table.",
 "A hot air balloon landed right in the middle of the football pitch.",
-"The last cookie in the jar was gone, and there were tiny footprints in the flour.",
 "Our car's GPS suddenly said: turn left, towards the dragon.",
 "The wizard's phone kept ringing during the most important spell.",
-"Under the bed there was a door that had not been there yesterday.",
 "The goldfish looked worried, and that had never happened before.",
-"Everyone in town got the same strange letter on the same morning.",
-"The snowman in the garden had moved two metres closer to the house.",
 "A pirate ship sailed slowly down the river behind the supermarket.",
-"The elevator had a button for the thirteenth floor, but the building had only ten.",
 "Granddad said the forest behind the hill was enchanted, and we laughed.",
 "The birthday cake started to sing before anyone lit the candles.",
-"The museum's dinosaur skeleton was missing one bone in the morning.",
 "It was the hottest day of summer when the ice cream van arrived with a penguin at the wheel.",
 "Our teacher came to school on a horse and did not explain why.",
-"The library book was due back in the year 2087.",
-"The moon looked unusually close tonight, as if it were listening.",
 "Somebody had planted a tree in the living room overnight.",
 "The tiny dragon was afraid of only one thing: soap bubbles."
 ],
-"hu": [
+"crime": [
+"Nobody knew why the old lighthouse lit up again last night.",
+"Grandma's suitcase was much heavier than it should have been.",
+"The map we found in the attic showed our street, with an X in the garden.",
+"The last cookie in the jar was gone, and there were tiny footprints in the flour.",
+"Everyone in town got the same strange letter on the same morning.",
+"The museum's dinosaur skeleton was missing one bone in the morning.",
+"The detective noticed that the parrot had seen everything.",
+"At the village fair, the prize-winning pumpkin disappeared overnight."
+],
+"horror": [
+"The new neighbours moved in at midnight, and they had no shadows.",
+"Under the bed there was a door that had not been there yesterday.",
+"The snowman in the garden had moved two metres closer to the house.",
+"The elevator had a button for the thirteenth floor, but the building had only ten.",
+"Every night at midnight, someone knocked three times on the attic door.",
+"The old doll in the shop window turned its head when we walked past.",
+"The fog came in from the lake, and with it came the whispers.",
+"In the photo from the class trip there was one more child than in the class."
+],
+"scifi": [
+"Dad's old bicycle had a button that nobody had ever dared to press.",
+"The robot vacuum cleaner left a note on the kitchen table.",
+"The library book was due back in the year 2087.",
+"The moon looked unusually close tonight, as if it were listening.",
+"The spaceship landed in the school car park exactly at lunchtime.",
+"In the year 3000, the last paper book was found in a cellar.",
+"The new home robot could do everything, except stop telling jokes.",
+"When Lili pressed the button on the remote control, time stopped."
+],
+"love": [
+"Every morning a red rose was waiting on the bench in the park.",
+"The letter had been lost for fifty years before the postman finally delivered it.",
+"At the ball, the prince danced with everyone, but he was looking for only one person.",
+"The baker's apprentice baked a heart-shaped cake every Friday, and nobody knew who it was for.",
+"Two lighthouses stood on opposite shores, and their keepers signalled to each other every night.",
+"On the train she dropped her glove, and he ran after her all the way to the next town.",
+"The two old neighbours had argued over the fence for forty years, until one spring morning.",
+"The swan on the lake had been waiting for someone every day since autumn."
+]
+},
+"hu": {
+"fairy": [
 "Egy reggel a macska arra ébredt, hogy tud beszélni.",
-"Senki sem tudta, miért gyulladt ki tegnap éjjel újra a régi világítótorony.",
-"Nagyi bőröndje sokkal nehezebb volt, mint amilyennek lennie kellett volna.",
 "A hűtő ajtaja magától kinyílt, és egy vékony hang azt mondta: szia!",
 "A szünet első napján elkezdett felfelé esni a hó.",
-"A padláson talált térképen a mi utcánk volt, a kertben egy nagy X-szel.",
 "A kutya egy apró aranykoronával a fején jött haza.",
 "Amikor megszólalt a csengő, az egész osztály pingvinné változott.",
-"Az új szomszédok éjfélkor költöztek be, és nem volt árnyékuk.",
-"Apa régi biciklijén volt egy gomb, amit még soha senki nem mert megnyomni.",
-"A robotporszívó egy cetlit hagyott a konyhaasztalon.",
 "Egy hőlégballon szállt le pont a focipálya közepére.",
-"Eltűnt az utolsó keksz a dobozból, a lisztben pedig apró lábnyomok voltak.",
 "Az autó navigációja hirtelen megszólalt: forduljon balra, a sárkány felé.",
 "A varázsló telefonja pont a legfontosabb varázslat közben csörgött.",
-"Az ágy alatt volt egy ajtó, ami tegnap még nem volt ott.",
 "Az aranyhal aggódva nézett, és ilyen még sosem fordult elő.",
-"A városban mindenki ugyanazt a furcsa levelet kapta ugyanazon a reggelen.",
-"A kerti hóember két méterrel közelebb került a házhoz.",
 "Egy kalózhajó úszott lassan a folyón a bevásárlóközpont mögött.",
-"A liftben volt egy gomb a tizenharmadik emeletre, pedig a ház csak tízemeletes.",
 "Nagyapa azt mondta, hogy a domb mögötti erdő el van varázsolva, mi meg nevettünk.",
 "A születésnapi torta énekelni kezdett, mielőtt bárki meggyújtotta volna a gyertyákat.",
-"Reggelre hiányzott egy csont a múzeum dinoszauruszcsontvázából.",
 "A nyár legmelegebb napján érkezett a fagyiskocsi, a volánnál egy pingvinnel.",
 "A tanító néni lóháton jött az iskolába, és nem mondta meg, miért.",
-"A könyvtári könyvet 2087-ben kellett visszavinni.",
-"A Hold ma éjjel szokatlanul közel volt, mintha hallgatózna.",
 "Valaki az éjjel elültetett egy fát a nappaliban.",
 "A kis sárkány csak egyetlen dologtól félt: a buborékoktól."
+],
+"crime": [
+"Senki sem tudta, miért gyulladt ki tegnap éjjel újra a régi világítótorony.",
+"Nagyi bőröndje sokkal nehezebb volt, mint amilyennek lennie kellett volna.",
+"A padláson talált térképen a mi utcánk volt, a kertben egy nagy X-szel.",
+"Eltűnt az utolsó keksz a dobozból, a lisztben pedig apró lábnyomok voltak.",
+"A városban mindenki ugyanazt a furcsa levelet kapta ugyanazon a reggelen.",
+"Reggelre hiányzott egy csont a múzeum dinoszauruszcsontvázából.",
+"A nyomozó észrevette, hogy a papagáj mindent látott.",
+"A falusi vásáron egyik éjjelről a másikra eltűnt a díjnyertes tök."
+],
+"horror": [
+"Az új szomszédok éjfélkor költöztek be, és nem volt árnyékuk.",
+"Az ágy alatt volt egy ajtó, ami tegnap még nem volt ott.",
+"A kerti hóember két méterrel közelebb került a házhoz.",
+"A liftben volt egy gomb a tizenharmadik emeletre, pedig a ház csak tízemeletes.",
+"Minden éjfélkor valaki háromszor kopogott a padlásajtón.",
+"A kirakatban álló régi baba elfordította a fejét, amikor elmentünk mellette.",
+"A tó felől beúszott a köd, és vele jöttek a suttogások.",
+"Az osztálykiránduláson készült fotón eggyel több gyerek volt, mint az osztályban."
+],
+"scifi": [
+"Apa régi biciklijén volt egy gomb, amit még soha senki nem mert megnyomni.",
+"A robotporszívó egy cetlit hagyott a konyhaasztalon.",
+"A könyvtári könyvet 2087-ben kellett visszavinni.",
+"A Hold ma éjjel szokatlanul közel volt, mintha hallgatózna.",
+"Az űrhajó pontosan ebédidőben szállt le az iskola parkolójában.",
+"A 3000. évben egy pincében megtalálták az utolsó papírkönyvet.",
+"Az új házi robot mindenre képes volt, csak a viccmesélést nem tudta abbahagyni.",
+"Amikor Lili megnyomta a gombot a távirányítón, megállt az idő."
+],
+"love": [
+"Minden reggel egy szál vörös rózsa várt a parki padon.",
+"A levél ötven évig kallódott, mire a postás végre kézbesítette.",
+"A bálon a herceg mindenkivel táncolt, de csak egyvalakit keresett.",
+"A pékinas minden pénteken szív alakú tortát sütött, és senki sem tudta, kinek.",
+"Két világítótorony állt a két parton, és az őreik minden éjjel jeleztek egymásnak.",
+"A vonaton elejtette a kesztyűjét, ő pedig utána futott egészen a következő városig.",
+"A két öreg szomszéd negyven évig veszekedett a kerítés fölött, egészen egy tavaszi reggelig.",
+"A tavon úszó hattyú ősz óta minden nap várt valakit."
 ]
+}
 }

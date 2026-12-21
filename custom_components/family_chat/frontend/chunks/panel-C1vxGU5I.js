@@ -263,7 +263,7 @@ z.elementStyles = [], z.shadowRootOptions = { mode: "open" }, z[j("elementProper
  * SPDX-License-Identifier: BSD-3-Clause
  */
 const mt = globalThis, At = (n) => n, W = mt.trustedTypes, Mt = W ? W.createPolicy("lit-html", { createHTML: (n) => n }) : void 0, Xt = "$lit$", $ = `lit$${Math.random().toFixed(9).slice(2)}$`, Jt = "?" + $, we = `<${Jt}>`, S = document, P = () => S.createComment(""), U = (n) => n === null || typeof n != "object" && typeof n != "function", gt = Array.isArray, xe = (n) => gt(n) || typeof n?.[Symbol.iterator] == "function", tt = `[ 	
-\f\r]`, H = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, zt = /-->/g, Tt = />/g, w = RegExp(`>|${tt}(?:([^\\s"'>=/]+)(${tt}*=${tt}*(?:[^ 	
+\f\r]`, R = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, zt = /-->/g, Tt = />/g, w = RegExp(`>|${tt}(?:([^\\s"'>=/]+)(${tt}*=${tt}*(?:[^ 	
 \f\r"'\`<>=]|("|')|))|$)`, "g"), Ct = /'/g, Et = /"/g, te = /^(?:script|style|textarea|title)$/i, ee = (n) => (t, ...e) => ({ _$litType$: n, strings: t, values: e }), o = ee(1), ke = ee(2), A = Symbol.for("lit-noChange"), h = Symbol.for("lit-nothing"), Lt = /* @__PURE__ */ new WeakMap(), k = S.createTreeWalker(S, 129);
 function ie(n, t) {
   if (!gt(n) || !n.hasOwnProperty("raw")) throw Error("invalid template strings array");
@@ -271,23 +271,23 @@ function ie(n, t) {
 }
 const Se = (n, t) => {
   const e = n.length - 1, i = [];
-  let s, a = t === 2 ? "<svg>" : t === 3 ? "<math>" : "", r = H;
+  let s, a = t === 2 ? "<svg>" : t === 3 ? "<math>" : "", r = R;
   for (let l = 0; l < e; l++) {
     const c = n[l];
     let p, d, _ = -1, u = 0;
-    for (; u < c.length && (r.lastIndex = u, d = r.exec(c), d !== null); ) u = r.lastIndex, r === H ? d[1] === "!--" ? r = zt : d[1] !== void 0 ? r = Tt : d[2] !== void 0 ? (te.test(d[2]) && (s = RegExp("</" + d[2], "g")), r = w) : d[3] !== void 0 && (r = w) : r === w ? d[0] === ">" ? (r = s ?? H, _ = -1) : d[1] === void 0 ? _ = -2 : (_ = r.lastIndex - d[2].length, p = d[1], r = d[3] === void 0 ? w : d[3] === '"' ? Et : Ct) : r === Et || r === Ct ? r = w : r === zt || r === Tt ? r = H : (r = w, s = void 0);
+    for (; u < c.length && (r.lastIndex = u, d = r.exec(c), d !== null); ) u = r.lastIndex, r === R ? d[1] === "!--" ? r = zt : d[1] !== void 0 ? r = Tt : d[2] !== void 0 ? (te.test(d[2]) && (s = RegExp("</" + d[2], "g")), r = w) : d[3] !== void 0 && (r = w) : r === w ? d[0] === ">" ? (r = s ?? R, _ = -1) : d[1] === void 0 ? _ = -2 : (_ = r.lastIndex - d[2].length, p = d[1], r = d[3] === void 0 ? w : d[3] === '"' ? Et : Ct) : r === Et || r === Ct ? r = w : r === zt || r === Tt ? r = R : (r = w, s = void 0);
     const m = r === w && n[l + 1].startsWith("/>") ? " " : "";
-    a += r === H ? c + we : _ >= 0 ? (i.push(p), c.slice(0, _) + Xt + c.slice(_) + $ + m) : c + $ + (_ === -2 ? l : m);
+    a += r === R ? c + we : _ >= 0 ? (i.push(p), c.slice(0, _) + Xt + c.slice(_) + $ + m) : c + $ + (_ === -2 ? l : m);
   }
   return [ie(n, a + (n[e] || "<?>") + (t === 2 ? "</svg>" : t === 3 ? "</math>" : "")), i];
 };
-class O {
+class N {
   constructor({ strings: t, _$litType$: e }, i) {
     let s;
     this.parts = [];
     let a = 0, r = 0;
     const l = t.length - 1, c = this.parts, [p, d] = Se(t, e);
-    if (this.el = O.createElement(p, i), k.currentNode = this.el.content, e === 2 || e === 3) {
+    if (this.el = N.createElement(p, i), k.currentNode = this.el.content, e === 2 || e === 3) {
       const _ = this.el.content.firstChild;
       _.replaceWith(..._.childNodes);
     }
@@ -383,7 +383,7 @@ class E {
     this._$AH !== h && U(this._$AH) ? this._$AA.nextSibling.data = t : this.T(S.createTextNode(t)), this._$AH = t;
   }
   $(t) {
-    const { values: e, _$litType$: i } = t, s = typeof i == "number" ? this._$AC(t) : (i.el === void 0 && (i.el = O.createElement(ie(i.h, i.h[0]), this.options)), i);
+    const { values: e, _$litType$: i } = t, s = typeof i == "number" ? this._$AC(t) : (i.el === void 0 && (i.el = N.createElement(ie(i.h, i.h[0]), this.options)), i);
     if (this._$AH?._$AD === s) this._$AH.p(e);
     else {
       const a = new Ae(s, this), r = a.u(this.options);
@@ -392,7 +392,7 @@ class E {
   }
   _$AC(t) {
     let e = Lt.get(t.strings);
-    return e === void 0 && Lt.set(t.strings, e = new O(t)), e;
+    return e === void 0 && Lt.set(t.strings, e = new N(t)), e;
   }
   k(t) {
     gt(this._$AH) || (this._$AH = [], this._$AR());
@@ -477,8 +477,8 @@ class Ce {
   }
 }
 const Ee = { I: E }, Le = mt.litHtmlPolyfillSupport;
-Le?.(O, E), (mt.litHtmlVersions ??= []).push("3.3.3");
-const Re = (n, t, e) => {
+Le?.(N, E), (mt.litHtmlVersions ??= []).push("3.3.3");
+const He = (n, t, e) => {
   const i = e?.renderBefore ?? t;
   let s = i._$litPart$;
   if (s === void 0) {
@@ -503,7 +503,7 @@ let D = class extends z {
   }
   update(t) {
     const e = this.render();
-    this.hasUpdated || (this.renderOptions.isConnected = this.isConnected), super.update(t), this._$Do = Re(e, this.renderRoot, this.renderOptions);
+    this.hasUpdated || (this.renderOptions.isConnected = this.isConnected), super.update(t), this._$Do = He(e, this.renderRoot, this.renderOptions);
   }
   connectedCallback() {
     super.connectedCallback(), this._$Do?.setConnected(!0);
@@ -516,10 +516,10 @@ let D = class extends z {
   }
 };
 D._$litElement$ = !0, D.finalized = !0, ft.litElementHydrateSupport?.({ LitElement: D });
-const He = ft.litElementPolyfillSupport;
-He?.({ LitElement: D });
+const Re = ft.litElementPolyfillSupport;
+Re?.({ LitElement: D });
 (ft.litElementVersions ??= []).push("4.2.2");
-const Rt = "family-chat-chunk-reload", Ht = 6e4;
+const Ht = "family-chat-chunk-reload", Rt = 6e4;
 function Ve(n) {
   const t = String(n?.message ?? n);
   return /dynamically imported module|Importing a module script failed|error loading dynamically imported|Failed to fetch module/i.test(
@@ -533,10 +533,10 @@ async function K(n) {
     if (Ve(t)) {
       let e = 0;
       try {
-        e = Number(sessionStorage.getItem(Rt) ?? 0), Date.now() - e > Ht && sessionStorage.setItem(Rt, String(Date.now()));
+        e = Number(sessionStorage.getItem(Ht) ?? 0), Date.now() - e > Rt && sessionStorage.setItem(Ht, String(Date.now()));
       } catch {
       }
-      if (Date.now() - e > Ht)
+      if (Date.now() - e > Rt)
         return window.location.reload(), new Promise(() => {
         });
     }
@@ -590,7 +590,7 @@ const { I: Ue } = Ee, Vt = (n) => n, jt = () => document.createComment(""), V = 
     }
   }
   return e;
-}, x = (n, t, e = n) => (n._$AI(t, e), n), Oe = {}, Ne = (n, t = Oe) => n._$AH = t, qe = (n) => n._$AH, et = (n) => {
+}, x = (n, t, e = n) => (n._$AI(t, e), n), Ne = {}, Oe = (n, t = Ne) => n._$AH = t, qe = (n) => n._$AH, et = (n) => {
   n._$AR(), n._$AA.remove();
 };
 /**
@@ -645,7 +645,7 @@ const Dt = (n, t, e) => {
       const v = s[_++];
       v !== null && et(v);
     }
-    return this.ut = r, Ne(n, c), A;
+    return this.ut = r, Oe(n, c), A;
   }
 });
 class Ge {
@@ -1034,6 +1034,16 @@ Call me when you can`,
   game_see_words: "See only its last words",
   game_setup_opening: "Opening line (optional; else a random one)",
   game_story_done: "The story is ready 📖",
+  game_genre_any: "Any genre",
+  game_genre_fairy: "Fairy tale",
+  game_genre_crime: "Mystery",
+  game_genre_horror: "Spooky",
+  game_genre_scifi: "Sci-fi",
+  game_genre_love: "Love story",
+  game_secret_on: "Secret words",
+  game_secret_off: "No secret words",
+  game_vote_on: "Vote at the end",
+  game_vote_off: "No vote",
   game_start_group: "Start",
   game_group_hint: "Group games: whoever wants to play joins on the card.",
   game_lang_en: "English",
@@ -1269,6 +1279,16 @@ Hívj, ha tudsz`,
   game_see_words: "Csak az utolsó szavak látszanak",
   game_setup_opening: "Kezdőmondat (nem kötelező; különben véletlen)",
   game_story_done: "Kész a történet 📖",
+  game_genre_any: "Bármilyen műfaj",
+  game_genre_fairy: "Mese",
+  game_genre_crime: "Krimi",
+  game_genre_horror: "Horror",
+  game_genre_scifi: "Sci-fi",
+  game_genre_love: "Szerelmes",
+  game_secret_on: "Titkos szavak",
+  game_secret_off: "Titkos szavak nélkül",
+  game_vote_on: "Szavazás a végén",
+  game_vote_off: "Szavazás nélkül",
   game_start_group: "Indítás",
   game_group_hint: "Csoportos játékok: aki játszani szeretne, a kártyán csatlakozik.",
   game_lang_en: "English",
@@ -2705,10 +2725,10 @@ function Xe(n) {
     const l = n[s.start], c = s.start + 4 + (l === 0 ? 2 : 4);
     for (const b of it(n, c, s.end)) {
       if (b.type !== "infe") continue;
-      const N = n[b.start];
-      if (N < 2) continue;
-      const R = N === 2 ? 2 : 4, q = M(t, b.start + 4, R);
-      if (oe(n, b.start + 4 + R + 2) === "Exif") {
+      const O = n[b.start];
+      if (O < 2) continue;
+      const H = O === 2 ? 2 : 4, q = M(t, b.start + 4, H);
+      if (oe(n, b.start + 4 + H + 2) === "Exif") {
         r = q;
         break;
       }
@@ -2721,10 +2741,10 @@ function Xe(n) {
     const v = p < 2 ? 2 : 4, L = M(t, d, v);
     d += v;
     for (let b = 0; b < L; b++) {
-      const N = M(t, d, v);
+      const O = M(t, d, v);
       d += v;
-      let R = 0;
-      (p === 1 || p === 2) && (R = t.getUint16(d) & 15, d += 2), d += 2;
+      let H = 0;
+      (p === 1 || p === 2) && (H = t.getUint16(d) & 15, d += 2), d += 2;
       const q = M(t, d, m);
       d += m;
       const he = t.getUint16(d);
@@ -2737,8 +2757,8 @@ function Xe(n) {
         const de = M(t, d, u);
         d += u, bt.push(n.subarray(q + $t, q + $t + de));
       }
-      if (N !== r) continue;
-      if (R !== 0) return null;
+      if (O !== r) continue;
+      if (H !== 0) return null;
       const J = Z(bt), vt = J.subarray(4 + new DataView(J.buffer, J.byteOffset).getUint32(0));
       return vt.length < 8 ? null : Z([new Uint8Array(re), vt]);
     }
@@ -2793,11 +2813,11 @@ function Ut(n) {
   const t = n.trim().split(/\s+/).filter(Boolean);
   return t.length ? (t[0][0] + (t.length > 1 ? t[t.length - 1][0] : "")).toUpperCase() : "?";
 }
-const Ot = ["#e57373", "#f06292", "#ba68c8", "#7986cb", "#4fc3f7", "#4db6ac", "#81c784", "#ffb74d", "#a1887f"];
+const Nt = ["#e57373", "#f06292", "#ba68c8", "#7986cb", "#4fc3f7", "#4db6ac", "#81c784", "#ffb74d", "#a1887f"];
 function st(n) {
   let t = 0;
   for (const e of n) t = t * 31 + e.charCodeAt(0) >>> 0;
-  return Ot[t % Ot.length];
+  return Nt[t % Nt.length];
 }
 function T(n, t) {
   const e = new Date(n * 1e3), i = new Date(t * 1e3);
@@ -2821,7 +2841,7 @@ function oi(n) {
   const t = Math.round(n);
   return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`;
 }
-async function Nt(n) {
+async function Ot(n) {
   try {
     if (navigator.clipboard && window.isSecureContext)
       return await navigator.clipboard.writeText(n), !0;
@@ -2971,7 +2991,7 @@ function It(n) {
 function Gt(n) {
   return n.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase().split(/\s+/).filter(Boolean).join(" ");
 }
-function Hi(n, t, e = 6) {
+function Ri(n, t, e = 6) {
   const i = Gt(t);
   if (i.length < 2) return [];
   const s = [], a = [];
@@ -3038,7 +3058,7 @@ const Bt = "/family-chat", xi = ["❤️", "👍", "😂", "😮", "😢", "🙏
   updated(t) {
     if (t.has("route") || t.has("_boot")) {
       const e = this._currentId;
-      It(e) ? this._listChunk || K(() => import("./lists-DNTJcFcj.js")).then(() => this._listChunk = !0) : e && this._boot && !this._messages.has(e) && this._loadMessages(e), e && this._boot && this._markRead(e), this._reportViewing(), t.has("route") && (this._fitToViewport(), this._stickToBottom = !0, this._replyTo = null, this._editing && this._cancelEdit(), this._chatSearch && !this._jumping && (this._chatSearch = null));
+      It(e) ? this._listChunk || K(() => import("./lists-BvUqGggw.js")).then(() => this._listChunk = !0) : e && this._boot && !this._messages.has(e) && this._loadMessages(e), e && this._boot && this._markRead(e), this._reportViewing(), t.has("route") && (this._fitToViewport(), this._stickToBottom = !0, this._replyTo = null, this._editing && this._cancelEdit(), this._chatSearch && !this._jumping && (this._chatSearch = null));
     }
     t.has("route") && (this._listFresh = null), (t.has("route") || t.has("_todo") || t.has("_boot")) && this._markListSeen(), this._stickToBottom && this._scrollToBottom();
   }
@@ -3581,7 +3601,7 @@ const Bt = "/family-chat", xi = ["❤️", "👍", "😂", "😮", "😢", "🙏
   }
   async _copy(t) {
     this._context = null;
-    const e = await Nt(t.text);
+    const e = await Ot(t.text);
     this._showToast(e ? this._t("copied") : this._t("error"));
   }
   _startReply(t) {
@@ -3923,7 +3943,7 @@ const Bt = "/family-chat", xi = ["❤️", "👍", "😂", "😮", "😢", "🙏
   async _openMap(t = null, e = null) {
     this._sheet = null, this._mapView = { focusUser: t, pin: e, data: this._mapView?.data ?? null };
     try {
-      const [i] = await Promise.all([this._api.map(), K(() => import("./map-CuKLd7OD.js"))]);
+      const [i] = await Promise.all([this._api.map(), K(() => import("./map-h08id3lF.js"))]);
       this._mapView && (this._mapView = { ...this._mapView, data: i });
     } catch {
       this._showToast(this._t("error"));
@@ -3943,7 +3963,7 @@ const Bt = "/family-chat", xi = ["❤️", "👍", "😂", "😮", "😢", "🙏
     return i === e ? t : i;
   }
   _gameOptionLabel(t, e) {
-    return t === "rounds" ? this._t("game_opt_rounds", { n: String(e) }) : t === "size" ? e === 15 ? this._t("game_opt_gomoku") : `${e}×${e}` : t === "lang" ? this._t(`game_lang_${e}`) : t === "level" ? this._t(`game_level_${e}`) : t === "topic" ? this._t(`game_topic_${e}`) : t === "see" ? this._t(`game_see_${e}`) : t === "laps" || t === "time" ? this._t(`game_opt_${t}`, { n: String(e) }) : t === "questions" || t === "words" || t === "lives" ? this._t(`game_opt_${t}`, { n: String(e) }) : String(e);
+    return t === "rounds" ? this._t("game_opt_rounds", { n: String(e) }) : t === "size" ? e === 15 ? this._t("game_opt_gomoku") : `${e}×${e}` : t === "lang" ? this._t(`game_lang_${e}`) : t === "level" ? this._t(`game_level_${e}`) : t === "topic" ? this._t(`game_topic_${e}`) : t === "see" ? this._t(`game_see_${e}`) : t === "genre" || t === "secret" || t === "vote" ? this._t(`game_${t}_${e}`) : t === "laps" || t === "time" ? this._t(`game_opt_${t}`, { n: String(e) }) : t === "questions" || t === "words" || t === "lives" ? this._t(`game_opt_${t}`, { n: String(e) }) : String(e);
   }
   /** The default of an option: the content language follows this device. */
   _gameOptionDefault(t, e) {
@@ -4127,7 +4147,7 @@ const Bt = "/family-chat", xi = ["❤️", "👍", "😂", "😮", "😢", "🙏
   }
   async _openGame(t, e) {
     try {
-      const [i] = await Promise.all([e ?? this._api.gameGet(t), K(() => import("./board-Culcmay8.js"))]);
+      const [i] = await Promise.all([e ?? this._api.gameGet(t), K(() => import("./board-Ae4ZXqV6.js"))]);
       this._game = i;
     } catch (i) {
       this._showToast(i?.message ?? this._t("error"));
@@ -4918,7 +4938,7 @@ const Bt = "/family-chat", xi = ["❤️", "👍", "😂", "😮", "😢", "🙏
       <button
         class="option"
         @click=${async () => {
-      const l = await Nt(e.id);
+      const l = await Ot(e.id);
       this._showToast(l ? this._t("copied") : this._t("error"));
     }}
       >
@@ -5144,7 +5164,7 @@ export {
   K as d,
   D as i,
   at as l,
-  Hi as m,
+  Ri as m,
   Gt as n,
   _e as r,
   ke as w

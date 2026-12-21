@@ -454,7 +454,11 @@ async def test_story_game_ends_with_notice(
     admin, kid = hass_admin_user.id, hass_read_only_user.id
     conversation_id = await _direct(hass, hass_admin_user, hass_read_only_user)
     game = await service.async_create(
-        admin, conversation_id, "story", {"lang": "en", "laps": 1}, {"opening": "Once upon a time."}
+        admin,
+        conversation_id,
+        "story",
+        {"lang": "en", "laps": 1, "secret": "off"},
+        {"opening": "Once upon a time."},
     )
     game = await service.async_respond(kid, game["id"], "join")
     first = game["turn"][0]
