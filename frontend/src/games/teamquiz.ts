@@ -126,7 +126,8 @@ class TeamQuizBoard extends BoardElement {
     const other = team === null ? null : locked[1 - team];
     const canPick = team !== null && ours === null && this.seat !== null && !this.state.left.includes(this.seat);
     const last = history.length ? history[history.length - 1] : null;
-    const hint: number | null = this.state.hint;
+    // The wrong answers the computer struck out (older games: one suggested answer, not shown).
+    const struck: number[] = Array.isArray(this.state.hint) ? this.state.hint : [];
     // Who of my team picked what.
     const votes = (i: number) =>
       Object.entries(picks)
@@ -144,20 +145,20 @@ class TeamQuizBoard extends BoardElement {
         ${question.answers.map((answer, i) => {
           const names = votes(i);
           return html`<button
-            class="answer ${mine === i ? "picked" : ""} ${ours === i ? "locked" : ""}"
-            ?disabled=${!canPick || mine === i}
+            class="answer ${mine === i ? "picked" : ""} ${ours === i ? "locked" : ""} ${struck.includes(i) ? "struck" : ""}"
+            ?disabled=${!canPick || mine === i || struck.includes(i)}
             @click=${() => this.move({ answer: i })}
           >
             <span class="letter">${LETTERS[i]}</span>
             <span class="text"
               >${answer}${names.length ? html`<span class="who">${names.join(", ")}</span>` : nothing}</span
             >
-            ${hint === i ? html`<span class="bot-pick">🤖</span>` : nothing}
+            ${struck.includes(i) ? html`<span class="bot-pick">🤖✗</span>` : nothing}
           </button>`;
         })}
       </div>
-      ${hint !== null && ours === null
-        ? html`<div class="small center hint">${this.t("team_hint", { answer: question.answers[hint] })}</div>`
+      ${struck.length && ours === null
+        ? html`<div class="small center hint">${this.t("team_hint")}</div>`
         : nothing}
       ${ours !== null && ours !== undefined
         ? html`<div class="small center hint">${this.t("team_locked", { answer: question.answers[ours] })}</div>`
@@ -262,6 +263,12 @@ class TeamQuizBoard extends BoardElement {
       }
       .answer[disabled] {
         cursor: default;
+      }
+      .answer.struck {
+        opacity: 0.4;
+      }
+      .answer.struck .text {
+        text-decoration: line-through;
       }
       .answer.picked {
         border-color: var(--fc-accent);

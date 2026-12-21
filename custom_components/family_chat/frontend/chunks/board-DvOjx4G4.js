@@ -1,4 +1,4 @@
-import { b as o, i as z, d as v, A as d, a as j } from "./panel-DmyqXyIx.js";
+import { b as o, i as z, d as v, A as d, a as j } from "./panel-CKxHz-Sb.js";
 /**
  * @license
  * Copyright 2020 Google LLC
@@ -7,15 +7,15 @@ import { b as o, i as z, d as v, A as d, a as j } from "./panel-DmyqXyIx.js";
 const b = Symbol.for(""), x = (r) => {
   if (r?.r === b) return r?._$litStatic$;
 }, A = (r) => ({ _$litStatic$: r, r: b }), y = /* @__PURE__ */ new Map(), $ = (r) => (e, ...t) => {
-  const a = t.length;
-  let s, i;
+  const s = t.length;
+  let a, i;
   const n = [], h = [];
   let u, l = 0, p = !1;
-  for (; l < a; ) {
-    for (u = e[l]; l < a && (i = t[l], (s = x(i)) !== void 0); ) u += s + e[++l], p = !0;
-    l !== a && h.push(i), n.push(u), l++;
+  for (; l < s; ) {
+    for (u = e[l]; l < s && (i = t[l], (a = x(i)) !== void 0); ) u += a + e[++l], p = !0;
+    l !== s && h.push(i), n.push(u), l++;
   }
-  if (l === a && n.push(e[a]), p) {
+  if (l === s && n.push(e[s]), p) {
     const g = n.join("$$lit$$");
     (e = y.get(g)) === void 0 && (n.raw = n, y.set(g, e = n)), t = h;
   }
@@ -110,7 +110,7 @@ const b = Symbol.for(""), x = (r) => {
   ],
   teamquiz: [
     "Two teams answer the same multiple-choice questions; the team with more right answers wins.",
-    "The teams are drawn at random. With an odd number of players the computer can help the smaller team: it suggests an answer, but it is right only about two times out of three.",
+    "The teams are drawn at random. With an odd number of players the computer can help the smaller team: it strikes out two wrong answers of every question, so it never misleads.",
     "Talk it over in your team's own chat (the other team can't see it) and tap an answer. The team's answer is locked once more than half of the team picks the same one.",
     "When both teams have answered, the right answer is shown and the next question comes."
   ],
@@ -211,7 +211,7 @@ const b = Symbol.for(""), x = (r) => {
   ],
   teamquiz: [
     "Két csapat ugyanazokra a feleletválasztós kérdésekre válaszol; az nyer, amelyiknek több jó válasza van.",
-    "A csapatokat a gép sorsolja. Páratlan létszámnál a gép segíthet a kisebb csapatnak: javasol egy választ, de csak nagyjából háromból kétszer van igaza.",
+    "A csapatokat a gép sorsolja. Páratlan létszámnál a gép segíthet a kisebb csapatnak: minden kérdésnél kihúz két rossz választ, így sosem vezet félre.",
     "Beszéljétek meg a csapat saját csevegőjében (a másik csapat nem látja), és bökjetek egy válaszra. A csapat válasza akkor dől el, ha a csapat több mint fele ugyanazt választja.",
     "Ha mindkét csapat válaszolt, kiderül a helyes válasz, és jön a következő kérdés."
   ],
@@ -425,7 +425,7 @@ const _ = {
   team_b: "Red team",
   team_yours: "Your team: {team}",
   team_helper: "🤖 The computer helps the smaller team",
-  team_hint: "🤖 The computer thinks: {answer}",
+  team_hint: "🤖 The computer struck out two wrong answers",
   team_locked: "Your team answered: {answer}",
   team_other_done: "The other team has answered",
   team_other_thinking: "The other team is thinking",
@@ -632,7 +632,7 @@ const _ = {
   team_b: "Piros csapat",
   team_yours: "A csapatod: {team}",
   team_helper: "🤖 A kisebb csapatnak a gép segít",
-  team_hint: "🤖 A gép szerint: {answer}",
+  team_hint: "🤖 A gép kihúzott két rossz választ",
   team_locked: "A csapatod válasza: {answer}",
   team_other_done: "A másik csapat már válaszolt",
   team_other_thinking: "A másik csapat gondolkodik",
@@ -643,29 +643,29 @@ const _ = {
 };
 function f(r) {
   const e = r.toLowerCase().startsWith("hu") ? q : _;
-  return (t, a) => {
-    let s = e[t] ?? _[t] ?? t;
-    if (a)
-      for (const [i, n] of Object.entries(a)) s = s.replaceAll(`{${i}}`, String(n));
-    return s;
+  return (t, s) => {
+    let a = e[t] ?? _[t] ?? t;
+    if (s)
+      for (const [i, n] of Object.entries(s)) a = a.replaceAll(`{${i}}`, String(n));
+    return a;
   };
 }
 const w = {
-  tictactoe: () => import("./tictactoe-DZ-Hivom.js"),
-  connect4: () => import("./connect4-CN20fLrP.js"),
-  reversi: () => import("./reversi-YWeOlBCq.js"),
-  battleship: () => import("./battleship-Fhh6104V.js"),
-  dots: () => import("./dots-PaL-jXBH.js"),
-  chess: () => import("./chess-CUcZh4_Q.js"),
-  rps: () => import("./rps-CzJserbT.js"),
-  quiz: () => import("./quiz-CpnsNwY6.js"),
-  wordguess: () => import("./wordguess-C4n2XzNg.js"),
-  dice: () => import("./dice-BrDo_S2n.js"),
-  whoami: () => import("./whoami-cm8U3V6l.js"),
-  sketch: () => import("./sketch-Bpr798bH.js"),
-  story: () => import("./story-CbtepDDM.js"),
-  teamquiz: () => import("./teamquiz-Br0Fa_If.js"),
-  spy: () => import("./spy-BQrZPo1P.js")
+  tictactoe: () => import("./tictactoe-D6ZKwtDS.js"),
+  connect4: () => import("./connect4-DPthTZMh.js"),
+  reversi: () => import("./reversi-BIXh-3AJ.js"),
+  battleship: () => import("./battleship-DdKRSEPI.js"),
+  dots: () => import("./dots-B1reJae2.js"),
+  chess: () => import("./chess-CEt3wkRu.js"),
+  rps: () => import("./rps-2QXHelPt.js"),
+  quiz: () => import("./quiz-BYs1q7zr.js"),
+  wordguess: () => import("./wordguess-89mUvWcQ.js"),
+  dice: () => import("./dice-u9YBvWnu.js"),
+  whoami: () => import("./whoami-Cxfc04FA.js"),
+  sketch: () => import("./sketch-B0qPhvwU.js"),
+  story: () => import("./story-B6VfmeVi.js"),
+  teamquiz: () => import("./teamquiz-xyOIOeob.js"),
+  spy: () => import("./spy-DS8FdZYs.js")
 }, V = "M20,11V13H8L13.5,18.5L12.08,19.92L4.16,12L12.08,4.08L13.5,5.5L8,11H20Z", E = "M15.07,11.25L14.17,12.17C13.45,12.89 13,13.5 13,15H11V14.5C11,13.39 11.45,12.39 12.17,11.67L13.41,10.41C13.78,10.05 14,9.55 14,9C14,7.89 13.1,7 12,7A2,2 0 0,0 10,9H8A4,4 0 0,1 12,5A4,4 0 0,1 16,9C16,9.88 15.64,10.67 15.07,11.25M13,19H11V17H13M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12C22,6.47 17.5,2 12,2Z", c = class c extends z {
   constructor() {
     super(...arguments), this.me = "", this.language = "en", this.gameTitle = "", this.drawOffers = !1, this.nameOf = (e) => e, this._loaded = /* @__PURE__ */ new Set(), this._rules = !1, this._t = f("en");
@@ -679,35 +679,35 @@ const w = {
     this.dispatchEvent(new CustomEvent("game-action", { detail: { action: e, move: t }, bubbles: !0, composed: !0 }));
   }
   _status() {
-    const e = this.game, t = this._t, a = e.players.find((s) => s !== this.me) ?? e.invited_by;
+    const e = this.game, t = this._t, s = e.players.find((a) => a !== this.me) ?? e.invited_by;
     switch (e.status) {
       case "invited":
-        return e.invited_by === this.me ? t("waiting", { name: this.nameOf(a) }) : t("invited", { name: this.nameOf(e.invited_by) });
+        return e.invited_by === this.me ? t("waiting", { name: this.nameOf(s) }) : t("invited", { name: this.nameOf(e.invited_by) });
       case "declined":
         return t("declined");
       case "cancelled":
         return t("cancelled");
       case "finished": {
-        const s = e.players.length === 1 ? t("solo_over") : e.reason === "story" ? t("story_done") : e.winners && e.winners.length > 1 ? e.winners.includes(this.me) ? t("you_won") : t("they_won", { name: e.winners.map((n) => this.nameOf(n)).join(", ") }) : e.winner ? e.winner === this.me ? t("you_won") : t("they_won", { name: this.nameOf(e.winner) }) : t("draw"), i = e.reason ? t(`reason_${e.reason}`) : "";
-        return i && !i.startsWith("reason_") ? `${s} · ${i}` : s;
+        const a = e.players.length === 1 ? t("solo_over") : e.reason === "story" ? t("story_done") : e.winners && e.winners.length > 1 ? e.winners.includes(this.me) ? t("you_won") : t("they_won", { name: e.winners.map((n) => this.nameOf(n)).join(", ") }) : e.winner ? e.winner === this.me ? t("you_won") : t("they_won", { name: this.nameOf(e.winner) }) : t("draw"), i = e.reason ? t(`reason_${e.reason}`) : "";
+        return i && !i.startsWith("reason_") ? `${a} · ${i}` : a;
       }
       default:
-        return e.turn.includes(this.me) ? t("your_turn") : e.turn.length > 1 ? t("waiting_for", { names: e.turn.map((s) => this.nameOf(s)).join(", ") }) : t("their_turn", { name: this.nameOf(e.turn[0] ?? a) });
+        return e.turn.includes(this.me) ? t("your_turn") : e.turn.length > 1 ? t("waiting_for", { names: e.turn.map((a) => this.nameOf(a)).join(", ") }) : t("their_turn", { name: this.nameOf(e.turn[0] ?? s) });
     }
   }
   _actions() {
-    const e = this.game, t = this._t, a = e.seat !== null;
+    const e = this.game, t = this._t, s = e.seat !== null;
     if (e.status === "invited")
       return e.invited_by === this.me ? o`<button class="btn" @click=${() => this._emit("cancel")}>${t("cancel")}</button>` : d;
     if (e.status === "finished")
-      return a ? o`<button class="btn primary" @click=${() => this._emit("rematch")}>${t("rematch")}</button>` : d;
-    if (e.status !== "active" || !a) return d;
-    let s = d;
-    if (this.drawOffers && (e.draw_offer && e.draw_offer !== this.me ? s = o`<div class="offer">
+      return s ? o`<button class="btn primary" @click=${() => this._emit("rematch")}>${t("rematch")}</button>` : d;
+    if (e.status !== "active" || !s) return d;
+    let a = d;
+    if (this.drawOffers && (e.draw_offer && e.draw_offer !== this.me ? a = o`<div class="offer">
           <span>${t("draw_offered_by", { name: this.nameOf(e.draw_offer) })}</span>
           <button class="btn" @click=${() => this._emit("draw_decline")}>${t("decline_draw")}</button>
           <button class="btn primary" @click=${() => this._emit("draw_accept")}>${t("accept_draw")}</button>
-        </div>` : e.draw_offer === this.me ? s = o`<span class="muted">${t("draw_offered")}</span>` : s = o`<button class="btn" @click=${() => this._emit("draw_offer")}>${t("offer_draw")}</button>`), e.lobby) {
+        </div>` : e.draw_offer === this.me ? a = o`<span class="muted">${t("draw_offered")}</span>` : a = o`<button class="btn" @click=${() => this._emit("draw_offer")}>${t("offer_draw")}</button>`), e.lobby) {
       const i = e.seat === 0 && e.turn.length && !e.turn.includes(this.me) ? o`<button
               class="btn"
               @click=${() => {
@@ -727,7 +727,7 @@ const w = {
           ${t("quit")}
         </button>`;
     }
-    return o`${s}
+    return o`${a}
       <button
         class="btn danger"
         @click=${() => {
@@ -750,7 +750,7 @@ const w = {
       .players=${e.players}
       .t=${this._t}
       .nameOf=${this.nameOf}
-      @board-move=${(a) => this._emit("move", a.detail)}
+      @board-move=${(s) => this._emit("move", s.detail)}
     ></${t}>`;
   }
   _rulesSheet() {
@@ -762,7 +762,7 @@ const w = {
       </div>
       <p class="goal">${e}</p>
       <ul>
-        ${t.map((a) => o`<li>${a}</li>`)}
+        ${t.map((s) => o`<li>${s}</li>`)}
       </ul>
     </section>`;
   }
