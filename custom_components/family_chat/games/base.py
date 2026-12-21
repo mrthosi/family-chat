@@ -218,6 +218,15 @@ def finish(state: State, winner: int | None, reason: str) -> None:
     state["result"] = {"winner": winner, "reason": reason}
 
 
+def finish_team(state: State, winners: list[int], reason: str) -> None:
+    """Record a team outcome: every seat in ``winners`` won (empty: a draw)."""
+    state["result"] = {
+        "winner": winners[0] if len(winners) == 1 else None,
+        "reason": reason,
+        "winners": winners,
+    }
+
+
 def int_field(move: Move, name: str, low: int, high: int) -> int:
     """Return an integer field of a move in [low, high), rejecting bad input."""
     value = move.get(name)

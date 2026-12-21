@@ -71,7 +71,8 @@ their phone.
   en passant, promotion, checkmate, stalemate, repetition, fifty moves) and
   draw offers; every game can be resigned. "Your turn" arrives as a silent
   notification, at most every 10 minutes per game. Group games in any chat,
-  the family wall included: quiz, word guess, dice poker, Who am I?, draw and guess and story chain, with
+  the family wall included: quiz, word guess, dice poker, Who am I?, draw and guess, story chain, and the
+  team games team quiz and Who is the spy?, with
   English and Hungarian questions and words. Play against the computer
   (🤖 Computer, easy, medium or hard) or alone in your own computer chat. See
   [Games](#games) for how they work and for turning games off
@@ -264,6 +265,25 @@ someone who does not answer.
   work into their sentence. The whole story is revealed with its writers (and
   their words) at the end, and with three or more players everyone votes for
   the funniest sentence.
+
+Team games, which also work with an odd number of players:
+
+- **Team quiz**: the players are drawn into two teams that answer the same
+  quiz questions. Each team talks it over in its own chat (the other team
+  cannot see it), and its answer is locked once more than half of the team
+  picks it. The team with more right answers wins. With an odd number of
+  players the computer can help the smaller team by suggesting an answer,
+  which is right about two times out of three. Team quiz also works in direct
+  chats, one against one.
+- **Who is the spy?** (3 or more players): everyone sees the same secret
+  place, except the spy. Players take turns to ask someone a question about it;
+  after the set number of questions everyone votes for the spy. A caught spy
+  can still win by naming the place, and the spy may guess the place at any
+  time on their turn. 36 places in English and Hungarian.
+
+The game picker sorts the games into categories (board games, quick and
+lucky, quiz and words, creative, team games), with a chip for each category
+at the top to show only that one.
 
 Every game screen has a **?** button with the short rules of the game, in
 English or Hungarian.

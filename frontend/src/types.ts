@@ -167,6 +167,8 @@ export interface GameSummary {
   /** Users who have to act now. */
   turn: string[];
   winner: string | null;
+  /** Team games: everyone who won. */
+  winners?: string[];
   reason: string | null;
   draw_offer: string | null;
   /** Group game: while "invited", players holds those who joined so far. */

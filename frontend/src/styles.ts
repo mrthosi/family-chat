@@ -1248,6 +1248,16 @@ export const layoutStyles = css`
     font-size: 14px;
     font-weight: 600;
   }
+  .chips.game-cats {
+    margin: 0 0 4px;
+  }
+  h3.game-cat {
+    margin: 16px 0 0;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--fc-muted);
+  }
   .game-pick {
     padding: 10px 0;
     border-bottom: 1px solid var(--fc-divider);

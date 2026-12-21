@@ -125,7 +125,9 @@
         "dice": "Dice poker",
         "whoami": "Who am I?",
         "sketch": "Draw and guess",
-        "story": "Story chain"
+        "story": "Story chain",
+        "teamquiz": "Team quiz",
+        "spy": "Who is the spy?"
       }
     }
   }

@@ -125,7 +125,9 @@
         "dice": "Kockapóker",
         "whoami": "Ki vagyok én?",
         "sketch": "Rajzolós találgatás",
-        "story": "Közös történet"
+        "story": "Közös történet",
+        "teamquiz": "Csapatkvíz",
+        "spy": "Ki a kém?"
       }
     }
   }

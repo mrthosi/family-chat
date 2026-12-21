@@ -99,6 +99,8 @@ type Sheet =
       setup?: Record<string, Record<string, string>>;
       /** Only this game (e.g. "new game" of one that needs a secret). */
       only?: string;
+      /** The category shown; none: all, under headers. */
+      category?: string;
     };
 
 /** Small symbol of each game on its chat card and in the picker. */
@@ -116,7 +118,22 @@ const GAME_ICONS: Record<string, string> = {
   whoami: "🕵️",
   sketch: "🎨",
   story: "📖",
+  teamquiz: "👥",
+  spy: "🔍",
 };
+
+/** Categories of the game picker, in order; a game not listed goes last. */
+const GAME_CATEGORIES: [string, string[]][] = [
+  ["board", ["tictactoe", "connect4", "reversi", "dots", "chess", "battleship"]],
+  ["quick", ["rps", "dice"]],
+  ["words", ["quiz", "wordguess", "whoami"]],
+  ["creative", ["sketch", "story"]],
+  ["team", ["teamquiz", "spy"]],
+];
+
+function gameCategory(id: string): string {
+  return GAME_CATEGORIES.find(([, ids]) => ids.includes(id))?.[0] ?? "other";
+}
 
 /** Labels of the setup fields in the game picker. */
 const SETUP_LABELS: Record<string, StringKey> = {
@@ -1667,7 +1684,7 @@ export class FamilyChatPanel extends LitElement {
     if (option === "level") return this._t(`game_level_${value}` as StringKey);
     if (option === "topic") return this._t(`game_topic_${value}` as StringKey);
     if (option === "see") return this._t(`game_see_${value}` as StringKey);
-    if (option === "genre" || option === "secret" || option === "vote") {
+    if (option === "genre" || option === "secret" || option === "vote" || option === "helper") {
       return this._t(`game_${option}_${value}` as StringKey);
     }
     if (option === "laps" || option === "time") return this._t(`game_opt_${option}` as StringKey, { n: String(value) });
@@ -1696,16 +1713,47 @@ export class FamilyChatPanel extends LitElement {
     const conversation = this._current;
     if (!conversation) return html``;
     const withBot = conversation.kind === "bot";
+    const order = (id: string) => {
+      const at = GAME_CATEGORIES.findIndex(([, ids]) => ids.includes(id));
+      return at < 0 ? GAME_CATEGORIES.length : at;
+    };
+    const games = this._gamesFor(conversation)
+      .map((game, index) => ({ game, index }))
+      .sort((a, b) => order(a.game.id) - order(b.game.id) || a.index - b.index)
+      .map(({ game }) => game);
+    const tabs = GAME_CATEGORIES.map(([category]) => category).filter((category) =>
+      games.some((game) => gameCategory(game.id) === category),
+    );
+    const groupGames = games.some((game) => game.lobby) && conversation.kind !== "direct" && !withBot;
     return html`
       <h2>${this._t("games")}</h2>
       ${withBot ? html`<p class="hint">${this._t("bot_hint")}</p>` : nothing}
-      ${this._gamesFor(conversation)
-        .filter((game) => !sheet.only || game.id === sheet.only)
+      ${groupGames && !sheet.only ? html`<p class="hint">${this._t("game_group_hint")}</p>` : nothing}
+      ${tabs.length > 1 && !sheet.only
+        ? html`<div class="chips game-cats">
+            ${["all", ...tabs].map(
+              (category) => html`<button
+                class="chip ${(sheet.category ?? "all") === category ? "on" : ""}"
+                @click=${() => (this._sheet = { ...sheet, category: category === "all" ? undefined : category })}
+              >
+                ${this._t(`game_cat_${category}` as StringKey)}
+              </button>`,
+            )}
+          </div>`
+        : nothing}
+      ${games
+        .filter((game) => (sheet.only ? game.id === sheet.only : !sheet.category || gameCategory(game.id) === sheet.category))
         .map((game, index, list) => {
         const chosen = sheet.options[game.id] ?? {};
         const setup = sheet.setup?.[game.id] ?? {};
-        const first = game.lobby && (index === 0 || !list[index - 1].lobby);
-        return html`${first && conversation.kind !== "direct" && !withBot ? html`<h3>${this._t("game_group_hint")}</h3>` : nothing}
+        const category = gameCategory(game.id);
+        const header =
+          tabs.length > 1 &&
+          !sheet.only &&
+          !sheet.category &&
+          category !== "other" &&
+          (index === 0 || gameCategory(list[index - 1].id) !== category);
+        return html`${header ? html`<h3 class="game-cat">${this._t(`game_cat_${category}` as StringKey)}</h3>` : nothing}
           <div class="game-pick">
           <div class="game-pick-row">
             <span class="game-icon">${GAME_ICONS[game.id] ?? "🎲"}</span>
@@ -1820,6 +1868,11 @@ export class FamilyChatPanel extends LitElement {
       case "finished":
         if (game.players.length === 1) return this._t("game_solo_over");
         if (game.reason === "story") return this._t("game_story_done");
+        if (game.winners && game.winners.length > 1) {
+          return game.winners.includes(this._me)
+            ? this._t("game_won")
+            : this._t("game_lost", { name: game.winners.map((u) => this._firstName(u)).join(", ") });
+        }
         if (!game.winner) return this._t("game_draw");
         return game.winner === this._me ? this._t("game_won") : this._t("game_lost", { name: this._firstName(game.winner) });
       default:

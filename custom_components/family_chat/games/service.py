@@ -87,6 +87,7 @@ STRINGS: dict[str, dict[str, str]] = {
         "declined": "🎲 {game}: {name} declined",
         "started": "🎲 {game}: the game has started",
         "reason_story": "📖 {game}: the story is ready, read it!",
+        "team_lost": "🎲 {game}: the other side won",
     },
     "hu": {
         "your_turn": "🎲 {game}: te jössz",
@@ -96,6 +97,7 @@ STRINGS: dict[str, dict[str, str]] = {
         "declined": "🎲 {game}: {name} nem kért belőle",
         "started": "🎲 {game}: indul a játék",
         "reason_story": "📖 {game}: kész a történet, olvasd el!",
+        "team_lost": "🎲 {game}: a másik csapat nyert",
     },
 }
 
@@ -300,6 +302,7 @@ class GameService:
             "players": game["players"],
             "turn": [],
             "winner": None,
+            "winners": [],  # team games: everyone who won
             "reason": None,
             "draw_offer": game["draw_offer"],
             "lobby": False,
@@ -313,6 +316,8 @@ class GameService:
             if outcome is not None:
                 result["winner"] = None if outcome.winner is None else game["players"][outcome.winner]
                 result["reason"] = outcome.reason
+                seats = (game["state"].get("result") or {}).get("winners") or []
+                result["winners"] = [game["players"][seat] for seat in seats if seat < len(game["players"])]
         return result
 
     def view_for(self, game: dict[str, Any], user_id: str) -> dict[str, Any]:
@@ -787,6 +792,11 @@ class GameService:
                     continue
                 if special in STRINGS["en"]:
                     await self._notify(conversation, game, user_id, special)
+                elif summary["winners"]:
+                    if user_id in summary["winners"]:
+                        await self._notify(conversation, game, user_id, "won")
+                    else:
+                        await self._notify(conversation, game, user_id, "team_lost")
                 elif summary["winner"] is None:
                     await self._notify(conversation, game, user_id, "draw")
                 elif summary["winner"] == user_id:

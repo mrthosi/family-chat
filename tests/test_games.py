@@ -43,6 +43,8 @@ async def test_games_listed_in_bootstrap(hass: HomeAssistant, setup_chat, hass_w
         "whoami",
         "sketch",
         "story",
+        "teamquiz",
+        "spy",
     ]
     quiz = next(game for game in result["games"] if game["id"] == "quiz")
     assert quiz["lobby"] is True
