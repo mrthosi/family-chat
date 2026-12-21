@@ -242,7 +242,7 @@ someone who does not answer.
 
 - **Quiz**: everyone answers the same multiple-choice questions at their own
   pace (each may change their answer once until everyone has answered); 5, 10
-  or 15 questions, mixed or from one of eight topics, 400 questions in all.
+  or 15 questions, mixed or from one of eight topics, 500 questions in all.
 - **Word guess**: players take turns to guess a letter or the whole word, with
   shared lives. Words come from the bundled list, or the starter gives their
   own word (and a hint) and watches.
