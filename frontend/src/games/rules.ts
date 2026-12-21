@@ -73,6 +73,21 @@ const en: Rules = {
     "The host answers: yes, no, maybe, or got it.",
     "Whoever guesses right wins. If nobody does within the question limit, the host wins.",
   ],
+  sketch: [
+    "Guess what the others draw, and draw so that they guess it. Most points win.",
+    "Players take turns to draw. The drawer picks one of three words (or types an own one) and draws it on the canvas.",
+    "The others type guesses. Accents and capitals do not matter. A guess one letter off is marked as close, only for you.",
+    "The first to find the word gets 5 points, the second 4, the third 3, everyone after that 2. The drawer gets 2 points for each player who finds it.",
+    "The drawing has a time limit. Halfway through, and again at three quarters for long words, a letter is shown as a hint.",
+    "No letters or numbers in the drawing!",
+  ],
+  story: [
+    "Write a story together, one sentence each, without seeing the whole of it.",
+    "Players take turns in a drawn order. The story starts from an opening line: the host's own, or a random one.",
+    "You only see the sentence before yours (or only its last few words), so keep it going as best you can.",
+    "Once everyone has written in every round, the whole story is revealed with the names of the writers.",
+    "There is no winner: the fun is reading it at the end.",
+  ],
 };
 
 const hu: Rules = {
@@ -144,6 +159,21 @@ const hu: Rules = {
     "A tippelők felváltva tesznek fel egy igen/nem kérdést, vagy tippelnek.",
     "A kezdő gombbal válaszol: igen, nem, talán vagy eltaláltad.",
     "Aki kitalálja, nyer. Ha a kérdések elfogynak, és senki nem találta ki, a kezdő nyer.",
+  ],
+  sketch: [
+    "Találd ki, mit rajzolnak a többiek, és rajzolj úgy, hogy kitalálják. A legtöbb pont nyer.",
+    "Felváltva rajzoltok. A rajzoló három szó közül választ (vagy beír egy sajátot), és lerajzolja a vásznon.",
+    "A többiek tippeket írnak. Az ékezet és a kis- vagy nagybetű nem számít. Ha egy betűn múlik, csak neked jelzi, hogy közel jársz.",
+    "Aki elsőként kitalálja, 5 pontot kap, a második 4-et, a harmadik 3-at, a többiek 2-t. A rajzoló minden kitalálóért 2 pontot kap.",
+    "A rajzolásra korlátozott idő jut. Félidőben, hosszú szavaknál háromnegyed időnél is, egy betű segítségként megjelenik.",
+    "A rajzon ne legyen betű vagy szám!",
+  ],
+  story: [
+    "Írjatok közösen egy történetet, mindenki egy-egy mondatot, úgy, hogy senki nem látja az egészet.",
+    "Kisorsolt sorrendben írtok. A történet egy kezdőmondattal indul: a kezdő sajátjával vagy egy véletlennel.",
+    "Csak az előző mondatot látod (vagy csak az utolsó pár szavát), ehhez kell kapcsolódnod.",
+    "Ha minden kör lement, a gép felfedi az egész történetet, az írók nevével együtt.",
+    "Nincs győztes: a móka a végén a felolvasás.",
   ],
 };
 

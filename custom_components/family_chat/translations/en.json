@@ -123,7 +123,9 @@
         "quiz": "Quiz",
         "wordguess": "Word guess",
         "dice": "Dice poker",
-        "whoami": "Who am I?"
+        "whoami": "Who am I?",
+        "sketch": "Draw and guess",
+        "story": "Story chain"
       }
     }
   }

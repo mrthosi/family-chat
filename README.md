@@ -71,7 +71,7 @@ their phone.
   en passant, promotion, checkmate, stalemate, repetition, fifty moves) and
   draw offers; every game can be resigned. "Your turn" arrives as a silent
   notification, at most every 10 minutes per game. Group games in any chat,
-  the family wall included: quiz, word guess, dice poker and Who am I?, with
+  the family wall included: quiz, word guess, dice poker, Who am I?, draw and guess and story chain, with
   English and Hungarian questions and words. Play against the computer
   (🤖 Computer, easy, medium or hard) or alone in your own computer chat. See
   [Games](#games) for how they work and for turning games off
@@ -250,6 +250,16 @@ someone who does not answer.
   lower box in full).
 - **Who am I?**: the starter thinks of someone or something; the others ask
   yes/no questions in turn and try to guess it within 10, 20 or 30 questions.
+- **Draw and guess**: players take turns to draw. The drawer picks one of
+  three words (or types their own) and draws it on a shared canvas; the others
+  see the picture grow and type guesses. Faster guessers earn more points, and
+  the drawer earns points for every player who finds the word. Each drawing
+  has a time limit (60 to 180 seconds); letters of the word appear as hints
+  along the way.
+- **Story chain**: everyone adds one sentence in turn, seeing only the
+  sentence before theirs (or only its last few words). It starts from the
+  starter's own opening line or a random one, and the whole story is revealed
+  with its writers at the end.
 
 Every game screen has a **?** button with the short rules of the game, in
 English or Hungarian.

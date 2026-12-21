@@ -123,6 +123,14 @@ class GameRules:
         """Return what a seat (None: a spectator) may see of the state."""
         return state
 
+    def deadline(self, state: State) -> float | None:
+        """Return when (Unix time) the game moves on by itself; None: it never does."""
+        return None
+
+    def timeout(self, state: State, rng: random.Random) -> State:
+        """Return the state after the deadline has passed (a timed game must override it)."""
+        raise NotImplementedError
+
     # helpers ---------------------------------------------------------------
 
     def require_turn(self, state: State, seat: int) -> None:
