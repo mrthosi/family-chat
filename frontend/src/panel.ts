@@ -114,6 +114,8 @@ const GAME_ICONS: Record<string, string> = {
   wordguess: "🔤",
   dice: "🎲",
   whoami: "🕵️",
+  sketch: "🎨",
+  story: "📖",
 };
 
 /** Labels of the setup fields in the game picker. */
@@ -122,6 +124,7 @@ const SETUP_LABELS: Record<string, StringKey> = {
   "wordguess.hint": "game_setup_word_hint",
   "whoami.secret": "game_setup_secret",
   "whoami.hint": "game_setup_secret_hint",
+  "story.opening": "game_setup_opening",
 };
 
 interface Route {
@@ -1663,6 +1666,8 @@ export class FamilyChatPanel extends LitElement {
     if (option === "lang") return this._t(`game_lang_${value}` as StringKey);
     if (option === "level") return this._t(`game_level_${value}` as StringKey);
     if (option === "topic") return this._t(`game_topic_${value}` as StringKey);
+    if (option === "see") return this._t(`game_see_${value}` as StringKey);
+    if (option === "laps" || option === "time") return this._t(`game_opt_${option}` as StringKey, { n: String(value) });
     if (option === "questions" || option === "words" || option === "lives") {
       return this._t(`game_opt_${option}` as StringKey, { n: String(value) });
     }
@@ -1710,7 +1715,7 @@ export class FamilyChatPanel extends LitElement {
             ([field]) => html`<div class="game-setup">
               <input
                 type="text"
-                maxlength=${field === "hint" ? 60 : 30}
+                maxlength=${field === "hint" ? 60 : field === "opening" ? 300 : 30}
                 .value=${setup[field] ?? ""}
                 placeholder=${this._t(SETUP_LABELS[`${game.id}.${field}`] ?? "games")}
                 @input=${(ev: Event) => {
@@ -1811,6 +1816,7 @@ export class FamilyChatPanel extends LitElement {
         return this._t("game_cancelled");
       case "finished":
         if (game.players.length === 1) return this._t("game_solo_over");
+        if (game.reason === "story") return this._t("game_story_done");
         if (!game.winner) return this._t("game_draw");
         return game.winner === this._me ? this._t("game_won") : this._t("game_lost", { name: this._firstName(game.winner) });
       default:

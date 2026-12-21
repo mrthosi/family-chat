@@ -1,23 +1,23 @@
-import { b as o, i as v, d as z, A as d, a as x } from "./panel-DXIu3x_C.js";
+import { b as o, i as z, d as v, A as d, a as j } from "./panel-wmG9wOGv.js";
 /**
  * @license
  * Copyright 2020 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const w = Symbol.for(""), j = (n) => {
-  if (n?.r === w) return n?._$litStatic$;
-}, $ = (n) => ({ _$litStatic$: n, r: w }), p = /* @__PURE__ */ new Map(), A = (n) => (e, ...t) => {
+const b = Symbol.for(""), x = (n) => {
+  if (n?.r === b) return n?._$litStatic$;
+}, $ = (n) => ({ _$litStatic$: n, r: b }), p = /* @__PURE__ */ new Map(), A = (n) => (e, ...t) => {
   const s = t.length;
   let a, r;
-  const i = [], c = [];
-  let h, l = 0, f = !1;
+  const i = [], h = [];
+  let c, l = 0, m = !1;
   for (; l < s; ) {
-    for (h = e[l]; l < s && (r = t[l], (a = j(r)) !== void 0); ) h += a + e[++l], f = !0;
-    l !== s && c.push(r), i.push(h), l++;
+    for (c = e[l]; l < s && (r = t[l], (a = x(r)) !== void 0); ) c += a + e[++l], m = !0;
+    l !== s && h.push(r), i.push(c), l++;
   }
-  if (l === s && i.push(e[s]), f) {
-    const m = i.join("$$lit$$");
-    (e = p.get(m)) === void 0 && (i.raw = i, p.set(m, e = i)), t = c;
+  if (l === s && i.push(e[s]), m) {
+    const f = i.join("$$lit$$");
+    (e = p.get(f)) === void 0 && (i.raw = i, p.set(f, e = i)), t = h;
   }
   return n(e, ...t);
 }, T = A(o), k = {
@@ -89,8 +89,23 @@ const w = Symbol.for(""), j = (n) => {
     "Guessers take turns to ask a yes/no question or to make a guess.",
     "The host answers: yes, no, maybe, or got it.",
     "Whoever guesses right wins. If nobody does within the question limit, the host wins."
+  ],
+  sketch: [
+    "Guess what the others draw, and draw so that they guess it. Most points win.",
+    "Players take turns to draw. The drawer picks one of three words (or types an own one) and draws it on the canvas.",
+    "The others type guesses. Accents and capitals do not matter. A guess one letter off is marked as close, only for you.",
+    "The first to find the word gets 5 points, the second 4, the third 3, everyone after that 2. The drawer gets 2 points for each player who finds it.",
+    "The drawing has a time limit. Halfway through, and again at three quarters for long words, a letter is shown as a hint.",
+    "No letters or numbers in the drawing!"
+  ],
+  story: [
+    "Write a story together, one sentence each, without seeing the whole of it.",
+    "Players take turns in a drawn order. The story starts from an opening line: the host's own, or a random one.",
+    "You only see the sentence before yours (or only its last few words), so keep it going as best you can.",
+    "Once everyone has written in every round, the whole story is revealed with the names of the writers.",
+    "There is no winner: the fun is reading it at the end."
   ]
-}, S = {
+}, H = {
   tictactoe: [
     "Rakj ki egy sort a jeleidből: a 3×3-as táblán hármat, a 15×15-ösön ötöt.",
     "Felváltva tesztek egy-egy jelet egy üres mezőre.",
@@ -159,12 +174,27 @@ const w = Symbol.for(""), j = (n) => {
     "A tippelők felváltva tesznek fel egy igen/nem kérdést, vagy tippelnek.",
     "A kezdő gombbal válaszol: igen, nem, talán vagy eltaláltad.",
     "Aki kitalálja, nyer. Ha a kérdések elfogynak, és senki nem találta ki, a kezdő nyer."
+  ],
+  sketch: [
+    "Találd ki, mit rajzolnak a többiek, és rajzolj úgy, hogy kitalálják. A legtöbb pont nyer.",
+    "Felváltva rajzoltok. A rajzoló három szó közül választ (vagy beír egy sajátot), és lerajzolja a vásznon.",
+    "A többiek tippeket írnak. Az ékezet és a kis- vagy nagybetű nem számít. Ha egy betűn múlik, csak neked jelzi, hogy közel jársz.",
+    "Aki elsőként kitalálja, 5 pontot kap, a második 4-et, a harmadik 3-at, a többiek 2-t. A rajzoló minden kitalálóért 2 pontot kap.",
+    "A rajzolásra korlátozott idő jut. Félidőben, hosszú szavaknál háromnegyed időnél is, egy betű segítségként megjelenik.",
+    "A rajzon ne legyen betű vagy szám!"
+  ],
+  story: [
+    "Írjatok közösen egy történetet, mindenki egy-egy mondatot, úgy, hogy senki nem látja az egészet.",
+    "Kisorsolt sorrendben írtok. A történet egy kezdőmondattal indul: a kezdő sajátjával vagy egy véletlennel.",
+    "Csak az előző mondatot látod (vagy csak az utolsó pár szavát), ehhez kell kapcsolódnod.",
+    "Ha minden kör lement, a gép felfedi az egész történetet, az írók nevével együtt.",
+    "Nincs győztes: a móka a végén a felolvasás."
   ]
 };
-function H(n, e) {
-  return (e.toLowerCase().startsWith("hu") ? S : k)[n] ?? k[n] ?? [];
+function S(n, e) {
+  return (e.toLowerCase().startsWith("hu") ? H : k)[n] ?? k[n] ?? [];
 }
-const b = {
+const y = {
   back: "Back",
   your_turn: "Your turn",
   their_turn: "{name}'s turn",
@@ -288,8 +318,39 @@ const b = {
   ans_maybe: "Maybe",
   ans_correct: "Got it!",
   ans_wrong: "No",
-  guess_tag: "Guess"
-}, E = {
+  guess_tag: "Guess",
+  reason_story: "",
+  story_done: "The story is ready",
+  draw_pick: "Pick a word to draw",
+  draw_own: "Or your own word",
+  draw_go: "Draw it",
+  draw_picking: "{name} is choosing a word…",
+  draw_drawing: "{name} is drawing",
+  draw_you_draw: "Draw: {word}",
+  draw_guess_placeholder: "Your guess",
+  draw_close: "{text} – close!",
+  draw_found: "{name} found it! ✅",
+  draw_you_found: "You found it: {word} ✅",
+  draw_was: "It was: {word}",
+  draw_by: "Drawn by {name}",
+  draw_undo: "Undo",
+  draw_clear: "Clear",
+  draw_end: "Give up",
+  confirm_draw_end: "End this drawing? Nobody gets more points for it.",
+  draw_round: "Round {n} of {total}",
+  draw_letters: "{n} letters",
+  draw_full: "The drawing is full",
+  story_first: "Start the story after this opening:",
+  story_continue: "Continue the story. You only see this:",
+  story_placeholder: "Write the next sentence",
+  story_send: "Add",
+  story_written: "Sentences: {n} of {total}",
+  story_waiting: "{name} is writing…",
+  story_next: "After them: {names}",
+  story_title: "Our story",
+  story_copy: "Copy story",
+  story_copied: "Copied"
+}, C = {
   back: "Vissza",
   your_turn: "Te jössz",
   their_turn: "{name} jön",
@@ -413,37 +474,70 @@ const b = {
   ans_maybe: "Talán",
   ans_correct: "Eltaláltad!",
   ans_wrong: "Nem az",
-  guess_tag: "Tipp"
+  guess_tag: "Tipp",
+  reason_story: "",
+  story_done: "Kész a történet",
+  draw_pick: "Válassz egy szót, amit lerajzolsz",
+  draw_own: "Vagy egy saját szó",
+  draw_go: "Ezt rajzolom",
+  draw_picking: "{name} szót választ…",
+  draw_drawing: "{name} rajzol",
+  draw_you_draw: "Rajzold le: {word}",
+  draw_guess_placeholder: "Mi lehet ez?",
+  draw_close: "{text} – közel jársz!",
+  draw_found: "{name} kitalálta! ✅",
+  draw_you_found: "Kitaláltad: {word} ✅",
+  draw_was: "A megoldás: {word}",
+  draw_by: "Rajzolta: {name}",
+  draw_undo: "Vissza",
+  draw_clear: "Törlés",
+  draw_end: "Feladom",
+  confirm_draw_end: "Befejezed ezt a rajzot? Erre már senki nem kap pontot.",
+  draw_round: "{n}. kör / {total}",
+  draw_letters: "{n} betű",
+  draw_full: "Betelt a rajz",
+  story_first: "Folytasd a történetet ez után a kezdés után:",
+  story_continue: "Folytasd a történetet. Csak ennyit látsz belőle:",
+  story_placeholder: "Írd meg a következő mondatot",
+  story_send: "Hozzáírom",
+  story_written: "Mondatok: {n} / {total}",
+  story_waiting: "{name} ír…",
+  story_next: "Utána: {names}",
+  story_title: "A közös történetünk",
+  story_copy: "Történet másolása",
+  story_copied: "Kimásolva"
 };
 function _(n) {
-  const e = n.toLowerCase().startsWith("hu") ? E : b;
+  const e = n.toLowerCase().startsWith("hu") ? C : y;
   return (t, s) => {
-    let a = e[t] ?? b[t] ?? t;
+    let a = e[t] ?? y[t] ?? t;
     if (s)
       for (const [r, i] of Object.entries(s)) a = a.replaceAll(`{${r}}`, String(i));
     return a;
   };
 }
-const y = {
-  tictactoe: () => import("./tictactoe-CYMEDihA.js"),
-  connect4: () => import("./connect4-rfAFkK_j.js"),
-  reversi: () => import("./reversi-BHzr84TQ.js"),
-  battleship: () => import("./battleship-ehy-oFYs.js"),
-  dots: () => import("./dots-CZYnWcWK.js"),
-  chess: () => import("./chess-BP0Xbvvu.js"),
-  rps: () => import("./rps-Y8-Xo7wS.js"),
-  quiz: () => import("./quiz-JljMBPKT.js"),
-  wordguess: () => import("./wordguess-CMsfaHCX.js"),
-  dice: () => import("./dice-BOrxnYsj.js"),
-  whoami: () => import("./whoami-BWlKcCTV.js")
-}, O = "M20,11V13H8L13.5,18.5L12.08,19.92L4.16,12L12.08,4.08L13.5,5.5L8,11H20Z", V = "M15.07,11.25L14.17,12.17C13.45,12.89 13,13.5 13,15H11V14.5C11,13.39 11.45,12.39 12.17,11.67L13.41,10.41C13.78,10.05 14,9.55 14,9C14,7.89 13.1,7 12,7A2,2 0 0,0 10,9H8A4,4 0 0,1 12,5A4,4 0 0,1 16,9C16,9.88 15.64,10.67 15.07,11.25M13,19H11V17H13M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12C22,6.47 17.5,2 12,2Z", u = class u extends v {
+const w = {
+  tictactoe: () => import("./tictactoe-5k4USMvG.js"),
+  connect4: () => import("./connect4-C83Tu6VX.js"),
+  reversi: () => import("./reversi-CbYRgaNi.js"),
+  battleship: () => import("./battleship-CqlWlWP2.js"),
+  dots: () => import("./dots-DBoK2RMu.js"),
+  chess: () => import("./chess-9ODGHqIN.js"),
+  rps: () => import("./rps-BNGFgW-M.js"),
+  quiz: () => import("./quiz-D8G5GkTH.js"),
+  wordguess: () => import("./wordguess-BAAl8VFJ.js"),
+  dice: () => import("./dice-BiXSjcPc.js"),
+  whoami: () => import("./whoami-Bg1en-3Z.js"),
+  sketch: () => import("./sketch-DKsBDa3r.js"),
+  story: () => import("./story-AV6ETp2z.js")
+}, E = "M20,11V13H8L13.5,18.5L12.08,19.92L4.16,12L12.08,4.08L13.5,5.5L8,11H20Z", O = "M15.07,11.25L14.17,12.17C13.45,12.89 13,13.5 13,15H11V14.5C11,13.39 11.45,12.39 12.17,11.67L13.41,10.41C13.78,10.05 14,9.55 14,9C14,7.89 13.1,7 12,7A2,2 0 0,0 10,9H8A4,4 0 0,1 12,5A4,4 0 0,1 16,9C16,9.88 15.64,10.67 15.07,11.25M13,19H11V17H13M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12C22,6.47 17.5,2 12,2Z", u = class u extends z {
   constructor() {
     super(...arguments), this.me = "", this.language = "en", this.gameTitle = "", this.drawOffers = !1, this.nameOf = (e) => e, this._loaded = /* @__PURE__ */ new Set(), this._rules = !1, this._t = _("en");
   }
   willUpdate(e) {
     e.has("language") && (this._t = _(this.language));
     const t = this.game?.type;
-    t && !this._loaded.has(t) && y[t] && z(y[t]).then(() => this._loaded = /* @__PURE__ */ new Set([...this._loaded, t]));
+    t && !this._loaded.has(t) && w[t] && v(w[t]).then(() => this._loaded = /* @__PURE__ */ new Set([...this._loaded, t]));
   }
   _emit(e, t) {
     this.dispatchEvent(new CustomEvent("game-action", { detail: { action: e, move: t }, bubbles: !0, composed: !0 }));
@@ -458,7 +552,7 @@ const y = {
       case "cancelled":
         return t("cancelled");
       case "finished": {
-        const a = e.players.length === 1 ? t("solo_over") : e.winner ? e.winner === this.me ? t("you_won") : t("they_won", { name: this.nameOf(e.winner) }) : t("draw"), r = e.reason ? t(`reason_${e.reason}`) : "";
+        const a = e.players.length === 1 ? t("solo_over") : e.reason === "story" ? t("story_done") : e.winner ? e.winner === this.me ? t("you_won") : t("they_won", { name: this.nameOf(e.winner) }) : t("draw"), r = e.reason ? t(`reason_${e.reason}`) : "";
         return r && !r.startsWith("reason_") ? `${a} · ${r}` : a;
       }
       default:
@@ -481,7 +575,7 @@ const y = {
       const r = e.seat === 0 && e.turn.length && !e.turn.includes(this.me) ? o`<button
               class="btn"
               @click=${() => {
-        const i = e.turn.map((c) => this.nameOf(c)).join(", ");
+        const i = e.turn.map((h) => this.nameOf(h)).join(", ");
         window.confirm(t("confirm_skip", { names: i })) && this._emit("move", { skip: !0 });
       }}
             >
@@ -524,7 +618,7 @@ const y = {
     ></${t}>`;
   }
   _rulesSheet() {
-    const [e, ...t] = H(this.game.type, this.language);
+    const [e, ...t] = S(this.game.type, this.language);
     return o`<section class="rules" role="region" aria-label=${this._t("rules")}>
       <div class="rules-head">
         <b>${this._t("rules")}</b>
@@ -541,7 +635,7 @@ const y = {
     return o`
       <header>
         <button class="icon-btn" @click=${() => this._emit("close")} aria-label=${this._t("back")}>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d=${O}></path></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d=${E}></path></svg>
         </button>
         <h1>${this.gameTitle}</h1>
         <button
@@ -551,7 +645,7 @@ const y = {
           aria-expanded=${this._rules ? "true" : "false"}
           title=${this._t("rules")}
         >
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d=${V}></path></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d=${O}></path></svg>
         </button>
       </header>
       ${this._rules ? this._rulesSheet() : d}
@@ -572,7 +666,7 @@ u.properties = {
   nameOf: { attribute: !1 },
   _loaded: { state: !0 },
   _rules: { state: !0 }
-}, u.styles = x`
+}, u.styles = j`
     :host {
       display: flex;
       flex-direction: column;

@@ -31,6 +31,8 @@ GAMES: dict[str, dict[str, str]] = {
     "wordguess": {"en": "Word guess", "hu": "Szókitaláló"},
     "dice": {"en": "Dice poker", "hu": "Kockapóker"},
     "whoami": {"en": "Who am I?", "hu": "Ki vagyok én?"},
+    "sketch": {"en": "Draw and guess", "hu": "Rajzolós találgatás"},
+    "story": {"en": "Story chain", "hu": "Közös történet"},
 }
 
 # Games of the releases before the options remembered which games they

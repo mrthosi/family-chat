@@ -7,7 +7,7 @@ from typing import Any
 
 from homeassistant.core import HomeAssistant, ServiceCall
 import pytest
-from pytest_homeassistant_custom_component.common import MockConfigEntry, MockUser
+from pytest_homeassistant_custom_component.common import MockConfigEntry, MockUser, async_fire_time_changed
 
 from custom_components.family_chat.const import CONF_GAMES, CONF_GAMES_OFFERED, WALL_CONVERSATION_ID
 from custom_components.family_chat.games import GAMES
@@ -41,6 +41,8 @@ async def test_games_listed_in_bootstrap(hass: HomeAssistant, setup_chat, hass_w
         "wordguess",
         "dice",
         "whoami",
+        "sketch",
+        "story",
     ]
     quiz = next(game for game in result["games"] if game["id"] == "quiz")
     assert quiz["lobby"] is True
@@ -393,3 +395,77 @@ async def test_clear_for_everyone_removes_games(
         admin, {"type": "family_chat/game/create", "conversation_id": conversation_id, "game": "rps"}
     )
     assert response["success"], response
+
+
+async def test_draw_game_timer_and_quiet_strokes(
+    hass: HomeAssistant, setup_chat, hass_admin_user: MockUser, hass_read_only_user: MockUser, freezer
+) -> None:
+    """Strokes do not touch the chat card; the timer ends a drawing."""
+    data = get_data(hass)
+    service = data.games
+    admin, kid = hass_admin_user.id, hass_read_only_user.id
+    conversation_id = await _direct(hass, hass_admin_user, hass_read_only_user)
+    game = await service.async_create(admin, conversation_id, "sketch", {"lang": "en", "laps": 1, "time": 60})
+    game = await service.async_respond(kid, game["id"], "join")
+    assert game["status"] == "active"
+    assert game["id"] in service._timers
+    drawer = game["turn"][0]
+    guesser = kid if drawer == admin else admin
+    game = await service.async_move(drawer, game["id"], {"word": "Kite"})
+    assert set(game["turn"]) == {admin, kid}
+
+    message_id = game["message_id"]
+    card_before = (await hass.async_add_executor_job(data.manager.store.get_message, message_id))["extra"]
+    updates: list[Any] = []
+    original = data.manager.async_publish_update
+
+    async def _count(*args: Any) -> None:
+        updates.append(args)
+        await original(*args)
+
+    data.manager.async_publish_update = _count
+    stroke = {"c": 0, "w": 8, "p": [100, 100, 900, 900], "n": True}
+    game = await service.async_move(drawer, game["id"], {"stroke": stroke, "e": game["state"]["epoch"]})
+    assert updates == []
+    card_after = (await hass.async_add_executor_job(data.manager.store.get_message, message_id))["extra"]
+    assert card_after == card_before
+    seen = await service.async_get(guesser, game["id"])
+    assert seen["state"]["strokes"][0]["p"] == stroke["p"]
+    assert seen["state"]["word"] is None
+
+    # Time is up (the hints come first, then the end of the drawing).
+    for _ in range(3):
+        freezer.tick(30)
+        async_fire_time_changed(hass)
+        await hass.async_block_till_done()
+    game = await service.async_get(guesser, game["id"])
+    assert game["state"]["last"]["word"] == "Kite"
+    data.manager.async_publish_update = original
+
+
+async def test_story_game_ends_with_notice(
+    hass: HomeAssistant,
+    setup_chat,
+    hass_admin_user: MockUser,
+    hass_read_only_user: MockUser,
+    announce_calls: list[ServiceCall],
+) -> None:
+    service = get_data(hass).games
+    admin, kid = hass_admin_user.id, hass_read_only_user.id
+    conversation_id = await _direct(hass, hass_admin_user, hass_read_only_user)
+    game = await service.async_create(
+        admin, conversation_id, "story", {"lang": "en", "laps": 1}, {"opening": "Once upon a time."}
+    )
+    game = await service.async_respond(kid, game["id"], "join")
+    first = game["turn"][0]
+    second = kid if first == admin else admin
+    view = await service.async_get(first, game["id"])
+    assert view["state"]["previous"] == "Once upon a time."
+    game = await service.async_move(first, game["id"], {"text": "A dragon lived here."})
+    view = await service.async_get(second, game["id"])
+    assert view["state"]["previous"] == "A dragon lived here."
+    game = await service.async_move(second, game["id"], {"text": "It liked tea."})
+    assert game["status"] == "finished"
+    assert [line["text"] for line in game["state"]["lines"]] == ["A dragon lived here.", "It liked tea."]
+    await hass.async_block_till_done()
+    assert "the story is ready" in announce_calls[-1].data["message"]

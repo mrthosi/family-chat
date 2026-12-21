@@ -1,0 +1,18 @@
+{
+"en": ["apple", "banana", "pear", "cherry", "strawberry", "pineapple", "watermelon", "carrot", "mushroom", "pizza", "ice cream", "cake", "sandwich", "egg", "cheese", "bread", "hot dog", "popcorn", "lollipop", "cookie",
+"cat", "dog", "fish", "bird", "snake", "snail", "spider", "butterfly", "bee", "elephant", "giraffe", "lion", "rabbit", "mouse", "horse", "cow", "pig", "duck", "owl", "penguin", "frog", "turtle", "octopus", "crab", "whale", "shark", "hedgehog", "kangaroo", "monkey", "dinosaur",
+"house", "castle", "tent", "bridge", "tower", "church", "lighthouse", "igloo", "window", "door", "ladder", "fence", "chimney",
+"car", "bus", "bicycle", "train", "plane", "rocket", "boat", "submarine", "helicopter", "tractor", "scooter", "balloon",
+"sun", "moon", "star", "cloud", "rain", "rainbow", "snowman", "lightning", "tree", "flower", "cactus", "leaf", "mountain", "volcano", "island", "river", "wave", "fire",
+"chair", "table", "bed", "lamp", "clock", "key", "glasses", "umbrella", "scissors", "pencil", "book", "phone", "television", "computer", "camera", "guitar", "drum", "piano", "bell", "candle", "light bulb", "broom", "bucket", "toothbrush", "comb", "mirror", "cup", "fork", "spoon", "pan", "kettle",
+"hat", "shoe", "sock", "glove", "scarf", "crown", "ring", "t-shirt", "trousers", "dress",
+"ball", "kite", "robot", "teddy bear", "dice", "gift", "sword", "shield", "treasure", "magnet", "anchor", "flag", "map", "heart", "eye", "nose", "ear", "hand", "foot", "tooth", "skeleton", "ghost", "pirate", "king", "witch", "dragon", "mermaid", "alien", "angel", "clown"],
+"hu": ["alma", "banán", "körte", "cseresznye", "eper", "ananász", "görögdinnye", "répa", "gomba", "pizza", "fagylalt", "torta", "szendvics", "tojás", "sajt", "kenyér", "virsli", "pattogatott kukorica", "nyalóka", "kifli",
+"macska", "kutya", "hal", "madár", "kígyó", "csiga", "pók", "pillangó", "méhecske", "elefánt", "zsiráf", "oroszlán", "nyúl", "egér", "ló", "tehén", "malac", "kacsa", "bagoly", "pingvin", "béka", "teknős", "polip", "rák", "bálna", "cápa", "sün", "kenguru", "majom", "dinoszaurusz",
+"ház", "vár", "sátor", "híd", "torony", "templom", "világítótorony", "iglu", "ablak", "ajtó", "létra", "kerítés", "kémény",
+"autó", "busz", "bicikli", "vonat", "repülő", "rakéta", "hajó", "tengeralattjáró", "helikopter", "traktor", "roller", "léggömb",
+"nap", "hold", "csillag", "felhő", "eső", "szivárvány", "hóember", "villám", "fa", "virág", "kaktusz", "levél", "hegy", "vulkán", "sziget", "folyó", "hullám", "tűz",
+"szék", "asztal", "ágy", "lámpa", "óra", "kulcs", "szemüveg", "esernyő", "olló", "ceruza", "könyv", "telefon", "televízió", "számítógép", "fényképezőgép", "gitár", "dob", "zongora", "csengő", "gyertya", "villanykörte", "seprű", "vödör", "fogkefe", "fésű", "tükör", "bögre", "villa", "kanál", "serpenyő", "teáskanna",
+"kalap", "cipő", "zokni", "kesztyű", "sál", "korona", "gyűrű", "póló", "nadrág", "ruha",
+"labda", "sárkányrepülő", "robot", "maci", "dobókocka", "ajándék", "kard", "pajzs", "kincsesláda", "mágnes", "horgony", "zászló", "térkép", "szív", "szem", "orr", "fül", "kéz", "láb", "fog", "csontváz", "szellem", "kalóz", "király", "boszorkány", "sárkány", "sellő", "űrlény", "angyal", "bohóc"]
+}

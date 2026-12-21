@@ -18,7 +18,8 @@ import time
 from typing import TYPE_CHECKING, Any
 import uuid
 
-from homeassistant.core import callback
+from homeassistant.core import CALLBACK_TYPE, callback
+from homeassistant.helpers.event import async_call_later
 
 from ..const import BOT_USER_ID, KIND_BOT, KIND_SYSTEM
 from ..manager import ChatError, Forbidden, InvalidInput, NotFound
@@ -85,6 +86,7 @@ STRINGS: dict[str, dict[str, str]] = {
         "draw": "🎲 {game}: draw",
         "declined": "🎲 {game}: {name} declined",
         "started": "🎲 {game}: the game has started",
+        "reason_story": "📖 {game}: the story is ready, read it!",
     },
     "hu": {
         "your_turn": "🎲 {game}: te jössz",
@@ -93,6 +95,7 @@ STRINGS: dict[str, dict[str, str]] = {
         "draw": "🎲 {game}: döntetlen",
         "declined": "🎲 {game}: {name} nem kért belőle",
         "started": "🎲 {game}: indul a játék",
+        "reason_story": "📖 {game}: kész a történet, olvasd el!",
     },
 }
 
@@ -132,6 +135,8 @@ class GameService:
         self._bot_tasks: dict[str, asyncio.Task[None]] = {}
         self._locks: dict[str, asyncio.Lock] = {}
         self._last_turn_notice: dict[tuple[str, str], float] = {}
+        # game id -> the timer of a timed game (e.g. the end of a drawing)
+        self._timers: dict[str, CALLBACK_TYPE] = {}
         self._rng = random.SystemRandom()
 
     async def async_setup(self) -> None:
@@ -150,6 +155,22 @@ class GameService:
             game = await self._load(game_id)
             if game is not None:
                 self._kick_bot(game)
+        timed = [game for game, rules in self.rules.items() if type(rules).deadline is not GameRules.deadline]
+        if timed:
+            marks = ", ".join("?" * len(timed))
+            ids = await self._db(
+                lambda db: [
+                    row[0]
+                    for row in db.execute(
+                        f"SELECT id FROM games WHERE status = ? AND game_type IN ({marks})",
+                        (STATUS_ACTIVE, *timed),
+                    )
+                ]
+            )
+            for game_id in ids:
+                game = await self._load(game_id)
+                if game is not None:
+                    self._schedule(game)
 
     @callback
     def async_stop(self) -> None:
@@ -157,6 +178,9 @@ class GameService:
         for task in self._bot_tasks.values():
             task.cancel()
         self._bot_tasks.clear()
+        for cancel in self._timers.values():
+            cancel()
+        self._timers.clear()
 
     def bot_levels(self, game_type: str) -> tuple[str, ...] | None:
         """Return the levels the computer chat offers for a game (None: not there)."""
@@ -305,12 +329,18 @@ class GameService:
         )
         return result
 
-    async def _publish(self, game: dict[str, Any], conversation: Conversation) -> None:
-        """Update the chat card and send each member their own view."""
-        await self.hass.async_add_executor_job(
-            self.manager.store.set_extra, game["message_id"], {"game": self.summary(game)}
-        )
-        await self.manager.async_publish_update(conversation.id, game["message_id"])
+    async def _publish(self, game: dict[str, Any], conversation: Conversation, card: bool = True) -> None:
+        """Update the chat card and send each member their own view.
+
+        ``card=False``: the public summary did not change (e.g. a stroke of a
+        drawing), so only the players' views are sent.
+        """
+        self._schedule(game)
+        if card:
+            await self.hass.async_add_executor_job(
+                self.manager.store.set_extra, game["message_id"], {"game": self.summary(game)}
+            )
+            await self.manager.async_publish_update(conversation.id, game["message_id"])
         for user_id in conversation.active_member_ids():
             self.manager.send_to_user(
                 user_id,
@@ -602,6 +632,7 @@ class GameService:
             if seat is None:
                 raise Forbidden("you are not playing in this game")
             rules = self._rules(game["type"])
+            before = self.summary(game)
             try:
                 game["state"] = rules.apply(game["state"], seat, move, self._rng)
             except IllegalMove as err:
@@ -609,11 +640,70 @@ class GameService:
             game["draw_offer"] = None
             if rules.outcome(game["state"]) is not None:
                 game["status"] = STATUS_FINISHED
+            changed = self.summary(game) != before
             await self._save(game)
-            await self._publish(game, conversation)
-        await self._after_change(conversation, game, user_id)
+            await self._publish(game, conversation, card=changed)
+        if changed:
+            await self._after_change(conversation, game, user_id)
         self._kick_bot(game)
         return self.view_for(game, user_id)
+
+    # -- timed games -------------------------------------------------------
+
+    @callback
+    def _schedule(self, game: dict[str, Any]) -> None:
+        """Set (or clear) the timer of a timed game."""
+        if (cancel := self._timers.pop(game["id"], None)) is not None:
+            cancel()
+        rules = self.rules.get(game["type"])
+        if game["status"] != STATUS_ACTIVE or rules is None or game["state"] is None:
+            return
+        due = rules.deadline(game["state"])
+        if due is None:
+            return
+        game_id = game["id"]
+
+        @callback
+        def _fire(_now: Any) -> None:
+            self._timers.pop(game_id, None)
+            self.hass.async_create_task(self._on_deadline(game_id), f"family_chat game timer {game_id}")
+
+        self._timers[game_id] = async_call_later(self.hass, max(0.0, due - time.time()) + 0.05, _fire)
+
+    async def _on_deadline(self, game_id: str) -> None:
+        """Let a timed game move on by itself (time is up, or a hint is due)."""
+        async with self._lock(game_id):
+            game = await self._load(game_id)
+            if game is None or game["status"] != STATUS_ACTIVE:
+                return
+            rules = self.rules.get(game["type"])
+            conversation = await self.hass.async_add_executor_job(
+                self.manager.store.get_conversation, game["conversation_id"]
+            )
+            message = await self.hass.async_add_executor_job(
+                self.manager.store.get_message, game["message_id"]
+            )
+            if rules is None or conversation is None or message is None or message["deleted"]:
+                return
+            due = rules.deadline(game["state"])
+            if due is None:
+                return
+            if time.time() < due:
+                self._schedule(game)  # woken early
+                return
+            before = self.summary(game)
+            try:
+                game["state"] = rules.timeout(game["state"], self._rng)
+            except Exception:
+                _LOGGER.exception("The timer of %s failed", game["type"])
+                return
+            if rules.outcome(game["state"]) is not None:
+                game["status"] = STATUS_FINISHED
+            changed = self.summary(game) != before
+            await self._save(game)
+            await self._publish(game, conversation, card=changed)
+        if changed:
+            await self._after_change(conversation, game, "")
 
     async def async_resign(self, user_id: str, game_id: str) -> dict[str, Any]:
         """Give up; with two players the other one wins."""
@@ -691,10 +781,13 @@ class GameService:
     async def _after_change(self, conversation: Conversation, game: dict[str, Any], acting: str) -> None:
         if game["status"] == STATUS_FINISHED:
             summary = self.summary(game)
+            special = f"reason_{summary['reason']}"
             for user_id in game["players"]:
                 if user_id == acting:
                     continue
-                if summary["winner"] is None:
+                if special in STRINGS["en"]:
+                    await self._notify(conversation, game, user_id, special)
+                elif summary["winner"] is None:
                     await self._notify(conversation, game, user_id, "draw")
                 elif summary["winner"] == user_id:
                     await self._notify(conversation, game, user_id, "won")

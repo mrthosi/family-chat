@@ -21,7 +21,7 @@ def test_enabled_games() -> None:
     assert enabled_games(None, None) == list(GAMES)
     assert enabled_games([], None) == []
     # Saved by 0.6.x (no "offered" list): the new games are switched on.
-    assert enabled_games(["rps"], None) == ["rps", "quiz", "wordguess", "dice", "whoami"]
+    assert enabled_games(["rps"], None) == ["rps", "quiz", "wordguess", "dice", "whoami", "sketch", "story"]
     # Saved by this version: exactly what was ticked.
     assert enabled_games(["rps", "quiz"], list(GAMES)) == ["rps", "quiz"]
     assert set(FIRST_GAMES) < set(GAMES)
