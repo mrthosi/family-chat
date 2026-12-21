@@ -480,6 +480,15 @@ export class FamilyChatPanel extends LitElement {
     return own ?? this._boot?.share_location_default ?? true;
   }
 
+  private _keepsExif(): boolean {
+    return this._boot?.prefs.keep_exif ?? this._boot?.keep_exif_default ?? false;
+  }
+
+  private async _setKeepExif(keep: boolean): Promise<void> {
+    if (this._boot) this._boot = { ...this._boot, prefs: { ...this._boot.prefs, keep_exif: keep } };
+    await this._api.setKeepExif(keep).catch(() => this._showToast(this._t("error")));
+  }
+
   private async _setShareLocation(share: boolean): Promise<void> {
     if (this._boot) this._boot = { ...this._boot, prefs: { ...this._boot.prefs, share_location: share } };
     await this._api.setShareLocation(share).catch(() => this._showToast(this._t("error")));
@@ -1086,7 +1095,7 @@ export class FamilyChatPanel extends LitElement {
     if (!id) return;
     for (const file of files) {
       const key = ++this._pendingKey;
-      const prepared = await prepareFile(file);
+      const prepared = await prepareFile(file, { keepExif: this._keepsExif() });
       const item: PendingUpload = { key, prepared, state: "uploading" };
       this._pending = [...this._pending, item];
       this._api
@@ -3106,6 +3115,16 @@ export class FamilyChatPanel extends LitElement {
         ${this._t("share_location")}
       </label>
       <p class="hint">${this._t("share_location_hint")}</p>
+      <h3>${this._t("photos")}</h3>
+      <label class="option">
+        <input
+          type="checkbox"
+          .checked=${this._keepsExif()}
+          @change=${(ev: Event) => this._setKeepExif((ev.target as HTMLInputElement).checked)}
+        />
+        ${this._t("keep_exif")}
+      </label>
+      <p class="hint">${this._t("keep_exif_hint")}</p>
       <h3>${this._t("quick_messages")}</h3>
       <p class="hint">${this._t("quick_messages_hint")}</p>
       <textarea

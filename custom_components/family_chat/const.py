@@ -54,6 +54,7 @@ CONF_SYSTEM_NAME: Final = "system_name"
 CONF_CLEAR_ON_READ: Final = "clear_on_read"
 CONF_DISMISS_AFTER_REPLY: Final = "dismiss_after_reply"
 CONF_SHARE_LOCATION: Final = "share_location"
+CONF_KEEP_EXIF: Final = "keep_exif"
 CONF_URGENT_SENDERS: Final = "urgent_senders"
 # Enabled games (ids); an empty list turns games off completely.
 CONF_GAMES: Final = "games"
@@ -74,6 +75,8 @@ DEFAULT_SYSTEM_NAME: Final = "Home"
 DEFAULT_CLEAR_ON_READ: Final = False
 DEFAULT_DISMISS_AFTER_REPLY: Final = False
 DEFAULT_SHARE_LOCATION: Final = True
+# Photo metadata (EXIF: camera, time, GPS) is removed unless kept on purpose.
+DEFAULT_KEEP_EXIF: Final = False
 DEFAULT_LIST_NOTIFY: Final = False
 
 # How a message is announced to its recipients.

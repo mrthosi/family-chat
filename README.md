@@ -20,6 +20,10 @@ their phone.
   before sending, so everyone can see them; the converter (libheif via
   [heic-to](https://github.com/hoppergee/heic-to), LGPL-3.0) is loaded only
   when such a photo is picked and the browser cannot open it itself
+- Photo details (EXIF: camera, time taken, GPS position where the photo was
+  taken) are removed before sending. The integration option *Keep photo
+  metadata (EXIF) by default* changes the default, and everyone can choose for
+  themselves under Settings → Photos (remembered per person)
 - Edit, delete and forward messages; paste images from the clipboard
 - Location: the other person's zone (from their `person` entity) next to their
   name in the chat header; each message stores the sender's zone and GPS

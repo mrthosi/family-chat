@@ -97,8 +97,9 @@ export interface Bootstrap {
   participants: Participant[];
   online: string[];
   conversations: Conversation[];
-  prefs: { theme?: Theme; language?: string; quick_messages?: string[] | null; share_location?: boolean | null };
+  prefs: { theme?: Theme; language?: string; quick_messages?: string[] | null; share_location?: boolean | null; keep_exif?: boolean | null };
   share_location_default?: boolean;
+  keep_exif_default?: boolean;
   /** May break through the recipients' mute with urgent messages. */
   can_send_urgent?: boolean;
   /** Content shared from other apps that still needs a conversation. */

@@ -675,6 +675,22 @@ async def test_quick_messages_prefs(hass: HomeAssistant, setup_chat, hass_ws_cli
     assert reset["result"]["quick_messages"] is None
 
 
+async def test_keep_exif_pref(hass: HomeAssistant, setup_chat, hass_ws_client) -> None:
+    """Photo metadata is removed by default; each user can choose to keep it."""
+    client = await _ws(hass_ws_client, hass)
+    boot = (await _cmd(client, {"type": "family_chat/bootstrap"}))["result"]
+    assert boot["keep_exif_default"] is False
+    assert boot["prefs"].get("keep_exif") is None
+
+    saved = await _cmd(client, {"type": "family_chat/prefs/set", "keep_exif": True})
+    assert saved["success"] and saved["result"]["keep_exif"] is True
+    boot = (await _cmd(client, {"type": "family_chat/bootstrap"}))["result"]
+    assert boot["prefs"]["keep_exif"] is True
+
+    bad = await _cmd(client, {"type": "family_chat/prefs/set", "keep_exif": "yes"})
+    assert not bad["success"]
+
+
 async def test_location_stamped_and_shared(
     hass: HomeAssistant,
     setup_chat,

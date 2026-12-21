@@ -613,6 +613,8 @@ async def ws_mark_unread(hass, connection, msg, data: FamilyChatData) -> None:
         # the built-in defaults.
         # None follows the integration default.
         vol.Optional("share_location"): vol.Any(None, bool),
+        # Keep photo metadata (EXIF) when sending; None follows the integration default.
+        vol.Optional("keep_exif"): vol.Any(None, bool),
         vol.Optional("quick_messages"): vol.Any(
             None,
             vol.All(
@@ -626,6 +628,7 @@ async def ws_mark_unread(hass, connection, msg, data: FamilyChatData) -> None:
 @_chat_command
 async def ws_set_prefs(hass, connection, msg, data: FamilyChatData) -> None:
     """Store user preferences."""
-    changes = {k: v for k, v in msg.items() if k in ("theme", "quick_messages", "share_location")}
+    keys = ("theme", "quick_messages", "share_location", "keep_exif")
+    changes = {k: v for k, v in msg.items() if k in keys}
     prefs = await data.manager.async_update_prefs(connection.user.id, changes)
     connection.send_result(msg["id"], prefs)

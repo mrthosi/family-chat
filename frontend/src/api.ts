@@ -224,6 +224,11 @@ export class ChatApi {
     return this.call("prefs/set", { share_location: share });
   }
 
+  /** Keep photo metadata (EXIF) when sending; null follows the integration default. */
+  setKeepExif(keep: boolean | null): Promise<void> {
+    return this.call("prefs/set", { keep_exif: keep });
+  }
+
   /** Save the quick-send list; null restores the defaults. */
   setQuickMessages(messages: string[] | null): Promise<void> {
     return this.call("prefs/set", { quick_messages: messages });
