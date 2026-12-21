@@ -3038,7 +3038,7 @@ const Bt = "/family-chat", xi = ["❤️", "👍", "😂", "😮", "😢", "🙏
   updated(t) {
     if (t.has("route") || t.has("_boot")) {
       const e = this._currentId;
-      It(e) ? this._listChunk || K(() => import("./lists-CNxLGYXh.js")).then(() => this._listChunk = !0) : e && this._boot && !this._messages.has(e) && this._loadMessages(e), e && this._boot && this._markRead(e), this._reportViewing(), t.has("route") && (this._fitToViewport(), this._stickToBottom = !0, this._replyTo = null, this._editing && this._cancelEdit(), this._chatSearch && !this._jumping && (this._chatSearch = null));
+      It(e) ? this._listChunk || K(() => import("./lists-DNTJcFcj.js")).then(() => this._listChunk = !0) : e && this._boot && !this._messages.has(e) && this._loadMessages(e), e && this._boot && this._markRead(e), this._reportViewing(), t.has("route") && (this._fitToViewport(), this._stickToBottom = !0, this._replyTo = null, this._editing && this._cancelEdit(), this._chatSearch && !this._jumping && (this._chatSearch = null));
     }
     t.has("route") && (this._listFresh = null), (t.has("route") || t.has("_todo") || t.has("_boot")) && this._markListSeen(), this._stickToBottom && this._scrollToBottom();
   }
@@ -3923,7 +3923,7 @@ const Bt = "/family-chat", xi = ["❤️", "👍", "😂", "😮", "😢", "🙏
   async _openMap(t = null, e = null) {
     this._sheet = null, this._mapView = { focusUser: t, pin: e, data: this._mapView?.data ?? null };
     try {
-      const [i] = await Promise.all([this._api.map(), K(() => import("./map-YILulmgS.js"))]);
+      const [i] = await Promise.all([this._api.map(), K(() => import("./map-CuKLd7OD.js"))]);
       this._mapView && (this._mapView = { ...this._mapView, data: i });
     } catch {
       this._showToast(this._t("error"));
@@ -4127,7 +4127,7 @@ const Bt = "/family-chat", xi = ["❤️", "👍", "😂", "😮", "😢", "🙏
   }
   async _openGame(t, e) {
     try {
-      const [i] = await Promise.all([e ?? this._api.gameGet(t), K(() => import("./board-CK420IAV.js"))]);
+      const [i] = await Promise.all([e ?? this._api.gameGet(t), K(() => import("./board-Culcmay8.js"))]);
       this._game = i;
     } catch (i) {
       this._showToast(i?.message ?? this._t("error"));

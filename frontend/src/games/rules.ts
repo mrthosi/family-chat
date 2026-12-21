@@ -49,6 +49,7 @@ const en: Rules = {
   quiz: [
     "Answer the most questions right.",
     "Everyone gets the same multiple-choice question and answers at their own pace.",
+    "You may change your answer once, until everyone has answered.",
     "The next question comes when everyone has answered. The host can skip whoever is not answering.",
     "Every right answer is worth 1 point.",
   ],
@@ -136,6 +137,7 @@ const hu: Rules = {
   quiz: [
     "Válaszolj helyesen a legtöbb kérdésre.",
     "Mindenki ugyanazt a feleletválasztós kérdést kapja, és a saját tempójában válaszol.",
+    "A válaszodat egyszer módosíthatod, amíg mindenki nem válaszolt.",
     "A következő kérdés akkor jön, ha mindenki válaszolt. A kezdő átugorhatja, aki nem válaszol.",
     "Minden jó válasz 1 pont.",
   ],
