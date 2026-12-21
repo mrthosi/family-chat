@@ -132,6 +132,21 @@ def clean_filename(name: str | None) -> str:
     return name or "file"
 
 
+def url_filename(name: str) -> str:
+    """Return a file name that is safe as a URL path segment.
+
+    Signed paths are returned decoded, so characters with a meaning in a URL
+    are replaced; accents and spaces stay (the browser encodes them).
+    """
+    return re.sub(r"[#%?;&+=\\/]", "_", name) or "file"
+
+
+def ascii_filename(name: str) -> str:
+    """Return an ASCII version of a file name: accents dropped, others replaced."""
+    plain = unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode()
+    return re.sub(r'["\\]', "", plain).strip() or "file"
+
+
 def normalise_mime(content_type: str | None, filename: str) -> str:
     """Return a lower-case MIME type, guessed from the name if missing."""
     mime = (content_type or "").split(";")[0].strip().lower()

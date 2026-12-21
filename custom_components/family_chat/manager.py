@@ -160,6 +160,7 @@ class ChatManager:
         system_name: str = "Home",
         media: MediaStore | None = None,
         share_location: bool = True,
+        keep_exif: bool = False,
         urgent_senders: list[str] | None = None,
     ) -> None:
         """Initialise the manager."""
@@ -169,6 +170,8 @@ class ChatManager:
         self.excluded_users = set(excluded_users or [])
         self.system_name = system_name
         self.share_location_default = share_location
+        # Default for keeping photo metadata; each user can override it.
+        self.keep_exif_default = keep_exif
         # Per-user override of share_location_default (None = default).
         self._share_overrides: dict[str, bool] = {}
         # Users who may send urgent messages; empty = administrators.
@@ -432,6 +435,7 @@ class ChatManager:
             "conversations": await self.async_list_conversations(user_id),
             "prefs": await self._run(self.store.get_prefs, user_id),
             "share_location_default": self.share_location_default,
+            "keep_exif_default": self.keep_exif_default,
             "can_send_urgent": self.may_send_urgent(user_id),
             "shares": self.pending_shares(user_id),
         }

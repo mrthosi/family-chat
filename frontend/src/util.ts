@@ -1,6 +1,7 @@
 // Pure helpers: formatting, link detection and client-side media processing.
 
 import { loadChunk } from "./chunk";
+import { readExif, uprightExif, withExif } from "./exif";
 import type { HomeAssistant } from "./types";
 
 const URL_RE = /\bhttps?:\/\/[^\s<>"']+[^\s<>"'.,;:!?)\]]/gi;
@@ -185,8 +186,11 @@ async function decodeImage(file: File): Promise<ImageBitmap> {
   }
 }
 
-/** Downscale photos to keep uploads fast; make a poster frame for videos. */
-export async function prepareFile(file: File): Promise<PreparedFile> {
+/**
+ * Downscale photos to keep uploads fast; make a poster frame for videos.
+ * Photo metadata (EXIF: camera, time, GPS) is removed unless `keepExif`.
+ */
+export async function prepareFile(file: File, { keepExif = false } = {}): Promise<PreparedFile> {
   const heif = await isHeif(file);
   if ((file.type.startsWith("image/") && file.type !== "image/gif") || heif) {
     try {
@@ -194,9 +198,17 @@ export async function prepareFile(file: File): Promise<PreparedFile> {
       const full = drawScaled(bitmap, bitmap.width, bitmap.height, MAX_IMAGE_EDGE);
       const thumb = drawScaled(bitmap, bitmap.width, bitmap.height, THUMB_EDGE);
       bitmap.close();
-      const encoded = await canvasToJpeg(full, 0.85);
-      // Keep the original if re-encoding would not make it smaller.
-      const useOriginal = encoded.size >= file.size && file.type === "image/jpeg";
+      let encoded = await canvasToJpeg(full, 0.85);
+      // Keep the original if re-encoding would not make it smaller; it still
+      // has its metadata, so only when that is wanted.
+      const useOriginal = keepExif && encoded.size >= file.size && file.type === "image/jpeg";
+      if (keepExif && !useOriginal) {
+        const exif = await readExif(file, heif).catch(() => null);
+        if (exif) {
+          const bytes = withExif(new Uint8Array(await encoded.arrayBuffer()), uprightExif(exif));
+          encoded = new Blob([bytes as BlobPart], { type: "image/jpeg" });
+        }
+      }
       return {
         file: useOriginal ? file : encoded,
         filename: useOriginal ? file.name : renamed(file.name, ".jpg"),

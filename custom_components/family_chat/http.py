@@ -18,6 +18,7 @@ from .media import (
     INLINE_MIME_TYPES,
     MAX_THUMBNAIL_BYTES,
     THUMBNAIL_MIME_TYPES,
+    ascii_filename,
     clean_filename,
     is_valid_attachment_id,
     new_attachment_id,
@@ -185,7 +186,7 @@ class _TooLarge(Exception):
 
 def content_disposition(filename: str) -> str:
     """Return an ``attachment`` header that keeps non-ASCII file names."""
-    fallback = filename.encode("ascii", "replace").decode().replace('"', "").replace("\\", "")
+    fallback = ascii_filename(filename)
     return f"attachment; filename=\"{fallback}\"; filename*=UTF-8''{quote(filename, safe='')}"
 
 
@@ -221,8 +222,8 @@ class MediaView(HomeAssistantView):
     thumb = False
     download = False
 
-    async def get(self, request: web.Request, attachment_id: str) -> web.StreamResponse:
-        """Return the file."""
+    async def get(self, request: web.Request, attachment_id: str, filename: str = "") -> web.StreamResponse:
+        """Return the file (``filename`` only names the download in the URL)."""
         if not is_valid_attachment_id(attachment_id):
             raise web.HTTPNotFound
         data = _data(request)

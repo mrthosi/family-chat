@@ -27,6 +27,7 @@ from .const import (
     CONF_EXCLUDED_USERS,
     CONF_GAMES,
     CONF_GAMES_OFFERED,
+    CONF_KEEP_EXIF,
     CONF_LIST_NOTIFY,
     CONF_MAX_UPLOAD_MB,
     CONF_NOTIFY_SCRIPT,
@@ -40,6 +41,7 @@ from .const import (
     DB_FILENAME,
     DEFAULT_CLEAR_ON_READ,
     DEFAULT_DISMISS_AFTER_REPLY,
+    DEFAULT_KEEP_EXIF,
     DEFAULT_LIST_NOTIFY,
     DEFAULT_MAX_UPLOAD_MB,
     DEFAULT_NOTIFY_SCRIPT,
@@ -110,6 +112,7 @@ def _options(entry: ConfigEntry) -> dict[str, Any]:
         CONF_CLEAR_ON_READ: entry.options.get(CONF_CLEAR_ON_READ, DEFAULT_CLEAR_ON_READ),
         CONF_DISMISS_AFTER_REPLY: entry.options.get(CONF_DISMISS_AFTER_REPLY, DEFAULT_DISMISS_AFTER_REPLY),
         CONF_SHARE_LOCATION: entry.options.get(CONF_SHARE_LOCATION, DEFAULT_SHARE_LOCATION),
+        CONF_KEEP_EXIF: entry.options.get(CONF_KEEP_EXIF, DEFAULT_KEEP_EXIF),
         CONF_URGENT_SENDERS: entry.options.get(CONF_URGENT_SENDERS, []),
         CONF_GAMES: enabled_games(entry.options.get(CONF_GAMES), entry.options.get(CONF_GAMES_OFFERED)),
         CONF_TODO_LISTS: entry.options.get(CONF_TODO_LISTS, []),
@@ -152,6 +155,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         system_name=options[CONF_SYSTEM_NAME],
         media=media,
         share_location=options[CONF_SHARE_LOCATION],
+        keep_exif=options[CONF_KEEP_EXIF],
         urgent_senders=options[CONF_URGENT_SENDERS],
     )
     notifier = Notifier(
