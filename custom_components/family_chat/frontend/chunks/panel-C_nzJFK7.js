@@ -22,14 +22,14 @@ let Dt = class {
     return this.cssText;
   }
 };
-const Yt = (a) => new Dt(typeof a == "string" ? a : a + "", void 0, rt), Nt = (a, ...t) => {
+const Qt = (a) => new Dt(typeof a == "string" ? a : a + "", void 0, rt), Nt = (a, ...t) => {
   const e = a.length === 1 ? a[0] : t.reduce((i, s, n) => i + ((r) => {
     if (r._$cssResult$ === !0) return r.cssText;
     if (typeof r == "number") return r;
     throw Error("Value passed to 'css' function must be a 'css' function result: " + r + ". Use 'unsafeCSS' to pass non-literal values, but take care to ensure page security.");
   })(s) + a[n + 1], a[0]);
   return new Dt(e, a, rt);
-}, Qt = (a, t) => {
+}, Jt = (a, t) => {
   if (at) a.adoptedStyleSheets = t.map((e) => e instanceof CSSStyleSheet ? e : e.styleSheet);
   else for (const e of t) {
     const i = document.createElement("style"), s = O.litNonce;
@@ -38,17 +38,17 @@ const Yt = (a) => new Dt(typeof a == "string" ? a : a + "", void 0, rt), Nt = (a
 }, _t = at ? (a) => a : (a) => a instanceof CSSStyleSheet ? ((t) => {
   let e = "";
   for (const i of t.cssRules) e += i.cssText;
-  return Yt(e);
+  return Qt(e);
 })(a) : a;
 /**
  * @license
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const { is: Jt, defineProperty: Xt, getOwnPropertyDescriptor: te, getOwnPropertyNames: ee, getOwnPropertySymbols: ie, getPrototypeOf: se } = Object, I = globalThis, ut = I.trustedTypes, ne = ut ? ut.emptyScript : "", ae = I.reactiveElementPolyfillSupport, E = (a, t) => a, tt = { toAttribute(a, t) {
+const { is: Xt, defineProperty: te, getOwnPropertyDescriptor: ee, getOwnPropertyNames: ie, getOwnPropertySymbols: se, getPrototypeOf: ne } = Object, G = globalThis, ut = G.trustedTypes, ae = ut ? ut.emptyScript : "", re = G.reactiveElementPolyfillSupport, L = (a, t) => a, tt = { toAttribute(a, t) {
   switch (t) {
     case Boolean:
-      a = a ? ne : null;
+      a = a ? ae : null;
       break;
     case Object:
     case Array:
@@ -73,8 +73,8 @@ const { is: Jt, defineProperty: Xt, getOwnPropertyDescriptor: te, getOwnProperty
       }
   }
   return e;
-} }, Ot = (a, t) => !Jt(a, t), pt = { attribute: !0, type: String, converter: tt, reflect: !1, useDefault: !1, hasChanged: Ot };
-Symbol.metadata ??= Symbol("metadata"), I.litPropertyMetadata ??= /* @__PURE__ */ new WeakMap();
+} }, Ot = (a, t) => !Xt(a, t), pt = { attribute: !0, type: String, converter: tt, reflect: !1, useDefault: !1, hasChanged: Ot };
+Symbol.metadata ??= Symbol("metadata"), G.litPropertyMetadata ??= /* @__PURE__ */ new WeakMap();
 let A = class extends HTMLElement {
   static addInitializer(t) {
     this._$Ei(), (this.l ??= []).push(t);
@@ -85,11 +85,11 @@ let A = class extends HTMLElement {
   static createProperty(t, e = pt) {
     if (e.state && (e.attribute = !1), this._$Ei(), this.prototype.hasOwnProperty(t) && ((e = Object.create(e)).wrapped = !0), this.elementProperties.set(t, e), !e.noAccessor) {
       const i = Symbol(), s = this.getPropertyDescriptor(t, i, e);
-      s !== void 0 && Xt(this.prototype, t, s);
+      s !== void 0 && te(this.prototype, t, s);
     }
   }
   static getPropertyDescriptor(t, e, i) {
-    const { get: s, set: n } = te(this.prototype, t) ?? { get() {
+    const { get: s, set: n } = ee(this.prototype, t) ?? { get() {
       return this[e];
     }, set(r) {
       this[e] = r;
@@ -103,14 +103,14 @@ let A = class extends HTMLElement {
     return this.elementProperties.get(t) ?? pt;
   }
   static _$Ei() {
-    if (this.hasOwnProperty(E("elementProperties"))) return;
-    const t = se(this);
+    if (this.hasOwnProperty(L("elementProperties"))) return;
+    const t = ne(this);
     t.finalize(), t.l !== void 0 && (this.l = [...t.l]), this.elementProperties = new Map(t.elementProperties);
   }
   static finalize() {
-    if (this.hasOwnProperty(E("finalized"))) return;
-    if (this.finalized = !0, this._$Ei(), this.hasOwnProperty(E("properties"))) {
-      const e = this.properties, i = [...ee(e), ...ie(e)];
+    if (this.hasOwnProperty(L("finalized"))) return;
+    if (this.finalized = !0, this._$Ei(), this.hasOwnProperty(L("properties"))) {
+      const e = this.properties, i = [...ie(e), ...se(e)];
       for (const s of i) this.createProperty(s, e[s]);
     }
     const t = this[Symbol.metadata];
@@ -156,7 +156,7 @@ let A = class extends HTMLElement {
   }
   createRenderRoot() {
     const t = this.shadowRoot ?? this.attachShadow(this.constructor.shadowRootOptions);
-    return Qt(t, this.constructor.elementStyles), t;
+    return Jt(t, this.constructor.elementStyles), t;
   }
   connectedCallback() {
     this.renderRoot ??= this.createRenderRoot(), this.enableUpdating(!0), this._$EO?.forEach((t) => t.hostConnected?.());
@@ -256,15 +256,15 @@ let A = class extends HTMLElement {
   firstUpdated(t) {
   }
 };
-A.elementStyles = [], A.shadowRootOptions = { mode: "open" }, A[E("elementProperties")] = /* @__PURE__ */ new Map(), A[E("finalized")] = /* @__PURE__ */ new Map(), ae?.({ ReactiveElement: A }), (I.reactiveElementVersions ??= []).push("2.1.2");
+A.elementStyles = [], A.shadowRootOptions = { mode: "open" }, A[L("elementProperties")] = /* @__PURE__ */ new Map(), A[L("finalized")] = /* @__PURE__ */ new Map(), re?.({ ReactiveElement: A }), (G.reactiveElementVersions ??= []).push("2.1.2");
 /**
  * @license
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const ot = globalThis, mt = (a) => a, U = ot.trustedTypes, gt = U ? U.createPolicy("lit-html", { createHTML: (a) => a }) : void 0, Ut = "$lit$", y = `lit$${Math.random().toFixed(9).slice(2)}$`, qt = "?" + y, re = `<${qt}>`, k = document, j = () => k.createComment(""), H = (a) => a === null || typeof a != "object" && typeof a != "function", lt = Array.isArray, oe = (a) => lt(a) || typeof a?.[Symbol.iterator] == "function", F = `[ 	
-\f\r]`, z = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, ft = /-->/g, bt = />/g, $ = RegExp(`>|${F}(?:([^\\s"'>=/]+)(${F}*=${F}*(?:[^ 	
-\f\r"'\`<>=]|("|')|))|$)`, "g"), vt = /'/g, yt = /"/g, It = /^(?:script|style|textarea|title)$/i, Gt = (a) => (t, ...e) => ({ _$litType$: a, strings: t, values: e }), o = Gt(1), le = Gt(2), S = Symbol.for("lit-noChange"), c = Symbol.for("lit-nothing"), $t = /* @__PURE__ */ new WeakMap(), x = k.createTreeWalker(k, 129);
+const ot = globalThis, mt = (a) => a, q = ot.trustedTypes, gt = q ? q.createPolicy("lit-html", { createHTML: (a) => a }) : void 0, Ut = "$lit$", y = `lit$${Math.random().toFixed(9).slice(2)}$`, qt = "?" + y, oe = `<${qt}>`, k = document, R = () => k.createComment(""), j = (a) => a === null || typeof a != "object" && typeof a != "function", lt = Array.isArray, le = (a) => lt(a) || typeof a?.[Symbol.iterator] == "function", K = `[ 	
+\f\r]`, z = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, ft = /-->/g, bt = />/g, $ = RegExp(`>|${K}(?:([^\\s"'>=/]+)(${K}*=${K}*(?:[^ 	
+\f\r"'\`<>=]|("|')|))|$)`, "g"), vt = /'/g, yt = /"/g, It = /^(?:script|style|textarea|title)$/i, Gt = (a) => (t, ...e) => ({ _$litType$: a, strings: t, values: e }), o = Gt(1), ce = Gt(2), S = Symbol.for("lit-noChange"), d = Symbol.for("lit-nothing"), $t = /* @__PURE__ */ new WeakMap(), x = k.createTreeWalker(k, 129);
 function Bt(a, t) {
   if (!lt(a) || !a.hasOwnProperty("raw")) throw Error("invalid template strings array");
   return gt !== void 0 ? gt.createHTML(t) : t;
@@ -273,11 +273,11 @@ const de = (a, t) => {
   const e = a.length - 1, i = [];
   let s, n = t === 2 ? "<svg>" : t === 3 ? "<math>" : "", r = z;
   for (let l = 0; l < e; l++) {
-    const d = a[l];
+    const c = a[l];
     let p, h, _ = -1, u = 0;
-    for (; u < d.length && (r.lastIndex = u, h = r.exec(d), h !== null); ) u = r.lastIndex, r === z ? h[1] === "!--" ? r = ft : h[1] !== void 0 ? r = bt : h[2] !== void 0 ? (It.test(h[2]) && (s = RegExp("</" + h[2], "g")), r = $) : h[3] !== void 0 && (r = $) : r === $ ? h[0] === ">" ? (r = s ?? z, _ = -1) : h[1] === void 0 ? _ = -2 : (_ = r.lastIndex - h[2].length, p = h[1], r = h[3] === void 0 ? $ : h[3] === '"' ? yt : vt) : r === yt || r === vt ? r = $ : r === ft || r === bt ? r = z : (r = $, s = void 0);
+    for (; u < c.length && (r.lastIndex = u, h = r.exec(c), h !== null); ) u = r.lastIndex, r === z ? h[1] === "!--" ? r = ft : h[1] !== void 0 ? r = bt : h[2] !== void 0 ? (It.test(h[2]) && (s = RegExp("</" + h[2], "g")), r = $) : h[3] !== void 0 && (r = $) : r === $ ? h[0] === ">" ? (r = s ?? z, _ = -1) : h[1] === void 0 ? _ = -2 : (_ = r.lastIndex - h[2].length, p = h[1], r = h[3] === void 0 ? $ : h[3] === '"' ? yt : vt) : r === yt || r === vt ? r = $ : r === ft || r === bt ? r = z : (r = $, s = void 0);
     const m = r === $ && a[l + 1].startsWith("/>") ? " " : "";
-    n += r === z ? d + re : _ >= 0 ? (i.push(p), d.slice(0, _) + Ut + d.slice(_) + y + m) : d + y + (_ === -2 ? l : m);
+    n += r === z ? c + oe : _ >= 0 ? (i.push(p), c.slice(0, _) + Ut + c.slice(_) + y + m) : c + y + (_ === -2 ? l : m);
   }
   return [Bt(a, n + (a[e] || "<?>") + (t === 2 ? "</svg>" : t === 3 ? "</math>" : "")), i];
 };
@@ -286,29 +286,29 @@ class V {
     let s;
     this.parts = [];
     let n = 0, r = 0;
-    const l = t.length - 1, d = this.parts, [p, h] = de(t, e);
+    const l = t.length - 1, c = this.parts, [p, h] = de(t, e);
     if (this.el = V.createElement(p, i), x.currentNode = this.el.content, e === 2 || e === 3) {
       const _ = this.el.content.firstChild;
       _.replaceWith(..._.childNodes);
     }
-    for (; (s = x.nextNode()) !== null && d.length < l; ) {
+    for (; (s = x.nextNode()) !== null && c.length < l; ) {
       if (s.nodeType === 1) {
         if (s.hasAttributes()) for (const _ of s.getAttributeNames()) if (_.endsWith(Ut)) {
           const u = h[r++], m = s.getAttribute(_).split(y), f = /([.?@])?(.*)/.exec(u);
-          d.push({ type: 1, index: n, name: f[2], strings: m, ctor: f[1] === "." ? he : f[1] === "?" ? _e : f[1] === "@" ? ue : G }), s.removeAttribute(_);
-        } else _.startsWith(y) && (d.push({ type: 6, index: n }), s.removeAttribute(_));
+          c.push({ type: 1, index: n, name: f[2], strings: m, ctor: f[1] === "." ? _e : f[1] === "?" ? ue : f[1] === "@" ? pe : B }), s.removeAttribute(_);
+        } else _.startsWith(y) && (c.push({ type: 6, index: n }), s.removeAttribute(_));
         if (It.test(s.tagName)) {
           const _ = s.textContent.split(y), u = _.length - 1;
           if (u > 0) {
-            s.textContent = U ? U.emptyScript : "";
-            for (let m = 0; m < u; m++) s.append(_[m], j()), x.nextNode(), d.push({ type: 2, index: ++n });
-            s.append(_[u], j());
+            s.textContent = q ? q.emptyScript : "";
+            for (let m = 0; m < u; m++) s.append(_[m], R()), x.nextNode(), c.push({ type: 2, index: ++n });
+            s.append(_[u], R());
           }
         }
-      } else if (s.nodeType === 8) if (s.data === qt) d.push({ type: 2, index: n });
+      } else if (s.nodeType === 8) if (s.data === qt) c.push({ type: 2, index: n });
       else {
         let _ = -1;
-        for (; (_ = s.data.indexOf(y, _ + 1)) !== -1; ) d.push({ type: 7, index: n }), _ += y.length - 1;
+        for (; (_ = s.data.indexOf(y, _ + 1)) !== -1; ) c.push({ type: 7, index: n }), _ += y.length - 1;
       }
       n++;
     }
@@ -321,10 +321,10 @@ class V {
 function T(a, t, e = a, i) {
   if (t === S) return t;
   let s = i !== void 0 ? e._$Co?.[i] : e._$Cl;
-  const n = H(t) ? void 0 : t._$litDirective$;
+  const n = j(t) ? void 0 : t._$litDirective$;
   return s?.constructor !== n && (s?._$AO?.(!1), n === void 0 ? s = void 0 : (s = new n(a), s._$AT(a, e, i)), i !== void 0 ? (e._$Co ??= [])[i] = s : e._$Cl = s), s !== void 0 && (t = T(a, s._$AS(a, t.values), s, i)), t;
 }
-class ce {
+class he {
   constructor(t, e) {
     this._$AV = [], this._$AN = void 0, this._$AD = t, this._$AM = e;
   }
@@ -337,13 +337,13 @@ class ce {
   u(t) {
     const { el: { content: e }, parts: i } = this._$AD, s = (t?.creationScope ?? k).importNode(e, !0);
     x.currentNode = s;
-    let n = x.nextNode(), r = 0, l = 0, d = i[0];
-    for (; d !== void 0; ) {
-      if (r === d.index) {
+    let n = x.nextNode(), r = 0, l = 0, c = i[0];
+    for (; c !== void 0; ) {
+      if (r === c.index) {
         let p;
-        d.type === 2 ? p = new C(n, n.nextSibling, this, t) : d.type === 1 ? p = new d.ctor(n, d.name, d.strings, this, t) : d.type === 6 && (p = new pe(n, this, t)), this._$AV.push(p), d = i[++l];
+        c.type === 2 ? p = new C(n, n.nextSibling, this, t) : c.type === 1 ? p = new c.ctor(n, c.name, c.strings, this, t) : c.type === 6 && (p = new me(n, this, t)), this._$AV.push(p), c = i[++l];
       }
-      r !== d?.index && (n = x.nextNode(), r++);
+      r !== c?.index && (n = x.nextNode(), r++);
     }
     return x.currentNode = k, s;
   }
@@ -357,7 +357,7 @@ class C {
     return this._$AM?._$AU ?? this._$Cv;
   }
   constructor(t, e, i, s) {
-    this.type = 2, this._$AH = c, this._$AN = void 0, this._$AA = t, this._$AB = e, this._$AM = i, this.options = s, this._$Cv = s?.isConnected ?? !0;
+    this.type = 2, this._$AH = d, this._$AN = void 0, this._$AA = t, this._$AB = e, this._$AM = i, this.options = s, this._$Cv = s?.isConnected ?? !0;
   }
   get parentNode() {
     let t = this._$AA.parentNode;
@@ -371,7 +371,7 @@ class C {
     return this._$AB;
   }
   _$AI(t, e = this) {
-    t = T(this, t, e), H(t) ? t === c || t == null || t === "" ? (this._$AH !== c && this._$AR(), this._$AH = c) : t !== this._$AH && t !== S && this._(t) : t._$litType$ !== void 0 ? this.$(t) : t.nodeType !== void 0 ? this.T(t) : oe(t) ? this.k(t) : this._(t);
+    t = T(this, t, e), j(t) ? t === d || t == null || t === "" ? (this._$AH !== d && this._$AR(), this._$AH = d) : t !== this._$AH && t !== S && this._(t) : t._$litType$ !== void 0 ? this.$(t) : t.nodeType !== void 0 ? this.T(t) : le(t) ? this.k(t) : this._(t);
   }
   O(t) {
     return this._$AA.parentNode.insertBefore(t, this._$AB);
@@ -380,13 +380,13 @@ class C {
     this._$AH !== t && (this._$AR(), this._$AH = this.O(t));
   }
   _(t) {
-    this._$AH !== c && H(this._$AH) ? this._$AA.nextSibling.data = t : this.T(k.createTextNode(t)), this._$AH = t;
+    this._$AH !== d && j(this._$AH) ? this._$AA.nextSibling.data = t : this.T(k.createTextNode(t)), this._$AH = t;
   }
   $(t) {
     const { values: e, _$litType$: i } = t, s = typeof i == "number" ? this._$AC(t) : (i.el === void 0 && (i.el = V.createElement(Bt(i.h, i.h[0]), this.options)), i);
     if (this._$AH?._$AD === s) this._$AH.p(e);
     else {
-      const n = new ce(s, this), r = n.u(this.options);
+      const n = new he(s, this), r = n.u(this.options);
       n.p(e), this.T(r), this._$AH = n;
     }
   }
@@ -398,7 +398,7 @@ class C {
     lt(this._$AH) || (this._$AH = [], this._$AR());
     const e = this._$AH;
     let i, s = 0;
-    for (const n of t) s === e.length ? e.push(i = new C(this.O(j()), this.O(j()), this, this.options)) : i = e[s], i._$AI(n), s++;
+    for (const n of t) s === e.length ? e.push(i = new C(this.O(R()), this.O(R()), this, this.options)) : i = e[s], i._$AI(n), s++;
     s < e.length && (this._$AR(i && i._$AB.nextSibling, s), e.length = s);
   }
   _$AR(t = this._$AA.nextSibling, e) {
@@ -411,7 +411,7 @@ class C {
     this._$AM === void 0 && (this._$Cv = t, this._$AP?.(t));
   }
 }
-class G {
+class B {
   get tagName() {
     return this.element.tagName;
   }
@@ -419,53 +419,53 @@ class G {
     return this._$AM._$AU;
   }
   constructor(t, e, i, s, n) {
-    this.type = 1, this._$AH = c, this._$AN = void 0, this.element = t, this.name = e, this._$AM = s, this.options = n, i.length > 2 || i[0] !== "" || i[1] !== "" ? (this._$AH = Array(i.length - 1).fill(new String()), this.strings = i) : this._$AH = c;
+    this.type = 1, this._$AH = d, this._$AN = void 0, this.element = t, this.name = e, this._$AM = s, this.options = n, i.length > 2 || i[0] !== "" || i[1] !== "" ? (this._$AH = Array(i.length - 1).fill(new String()), this.strings = i) : this._$AH = d;
   }
   _$AI(t, e = this, i, s) {
     const n = this.strings;
     let r = !1;
-    if (n === void 0) t = T(this, t, e, 0), r = !H(t) || t !== this._$AH && t !== S, r && (this._$AH = t);
+    if (n === void 0) t = T(this, t, e, 0), r = !j(t) || t !== this._$AH && t !== S, r && (this._$AH = t);
     else {
       const l = t;
-      let d, p;
-      for (t = n[0], d = 0; d < n.length - 1; d++) p = T(this, l[i + d], e, d), p === S && (p = this._$AH[d]), r ||= !H(p) || p !== this._$AH[d], p === c ? t = c : t !== c && (t += (p ?? "") + n[d + 1]), this._$AH[d] = p;
+      let c, p;
+      for (t = n[0], c = 0; c < n.length - 1; c++) p = T(this, l[i + c], e, c), p === S && (p = this._$AH[c]), r ||= !j(p) || p !== this._$AH[c], p === d ? t = d : t !== d && (t += (p ?? "") + n[c + 1]), this._$AH[c] = p;
     }
     r && !s && this.j(t);
   }
   j(t) {
-    t === c ? this.element.removeAttribute(this.name) : this.element.setAttribute(this.name, t ?? "");
+    t === d ? this.element.removeAttribute(this.name) : this.element.setAttribute(this.name, t ?? "");
   }
 }
-class he extends G {
+class _e extends B {
   constructor() {
     super(...arguments), this.type = 3;
   }
   j(t) {
-    this.element[this.name] = t === c ? void 0 : t;
+    this.element[this.name] = t === d ? void 0 : t;
   }
 }
-class _e extends G {
+class ue extends B {
   constructor() {
     super(...arguments), this.type = 4;
   }
   j(t) {
-    this.element.toggleAttribute(this.name, !!t && t !== c);
+    this.element.toggleAttribute(this.name, !!t && t !== d);
   }
 }
-class ue extends G {
+class pe extends B {
   constructor(t, e, i, s, n) {
     super(t, e, i, s, n), this.type = 5;
   }
   _$AI(t, e = this) {
-    if ((t = T(this, t, e, 0) ?? c) === S) return;
-    const i = this._$AH, s = t === c && i !== c || t.capture !== i.capture || t.once !== i.once || t.passive !== i.passive, n = t !== c && (i === c || s);
+    if ((t = T(this, t, e, 0) ?? d) === S) return;
+    const i = this._$AH, s = t === d && i !== d || t.capture !== i.capture || t.once !== i.once || t.passive !== i.passive, n = t !== d && (i === d || s);
     s && this.element.removeEventListener(this.name, this, i), n && this.element.addEventListener(this.name, this, t), this._$AH = t;
   }
   handleEvent(t) {
     typeof this._$AH == "function" ? this._$AH.call(this.options?.host ?? this.element, t) : this._$AH.handleEvent(t);
   }
 }
-class pe {
+class me {
   constructor(t, e, i) {
     this.element = t, this.type = 6, this._$AN = void 0, this._$AM = e, this.options = i;
   }
@@ -476,14 +476,14 @@ class pe {
     T(this, t);
   }
 }
-const me = { I: C }, ge = ot.litHtmlPolyfillSupport;
-ge?.(V, C), (ot.litHtmlVersions ??= []).push("3.3.3");
-const fe = (a, t, e) => {
+const ge = { I: C }, fe = ot.litHtmlPolyfillSupport;
+fe?.(V, C), (ot.litHtmlVersions ??= []).push("3.3.3");
+const be = (a, t, e) => {
   const i = e?.renderBefore ?? t;
   let s = i._$litPart$;
   if (s === void 0) {
     const n = e?.renderBefore ?? null;
-    i._$litPart$ = s = new C(t.insertBefore(j(), n), n, void 0, e ?? {});
+    i._$litPart$ = s = new C(t.insertBefore(R(), n), n, void 0, e ?? {});
   }
   return s._$AI(a), s;
 };
@@ -492,8 +492,8 @@ const fe = (a, t, e) => {
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const dt = globalThis;
-let R = class extends A {
+const ct = globalThis;
+let H = class extends A {
   constructor() {
     super(...arguments), this.renderOptions = { host: this }, this._$Do = void 0;
   }
@@ -503,7 +503,7 @@ let R = class extends A {
   }
   update(t) {
     const e = this.render();
-    this.hasUpdated || (this.renderOptions.isConnected = this.isConnected), super.update(t), this._$Do = fe(e, this.renderRoot, this.renderOptions);
+    this.hasUpdated || (this.renderOptions.isConnected = this.isConnected), super.update(t), this._$Do = be(e, this.renderRoot, this.renderOptions);
   }
   connectedCallback() {
     super.connectedCallback(), this._$Do?.setConnected(!0);
@@ -515,22 +515,22 @@ let R = class extends A {
     return S;
   }
 };
-R._$litElement$ = !0, R.finalized = !0, dt.litElementHydrateSupport?.({ LitElement: R });
-const be = dt.litElementPolyfillSupport;
-be?.({ LitElement: R });
-(dt.litElementVersions ??= []).push("4.2.2");
+H._$litElement$ = !0, H.finalized = !0, ct.litElementHydrateSupport?.({ LitElement: H });
+const ve = ct.litElementPolyfillSupport;
+ve?.({ LitElement: H });
+(ct.litElementVersions ??= []).push("4.2.2");
 const wt = "family-chat-chunk-reload", xt = 6e4;
-function ve(a) {
+function ye(a) {
   const t = String(a?.message ?? a);
   return /dynamically imported module|Importing a module script failed|error loading dynamically imported|Failed to fetch module/i.test(
     t
   );
 }
-async function K(a) {
+async function U(a) {
   try {
     return await a();
   } catch (t) {
-    if (ve(t)) {
+    if (ye(t)) {
       let e = 0;
       try {
         e = Number(sessionStorage.getItem(wt) ?? 0), Date.now() - e > xt && sessionStorage.setItem(wt, String(Date.now()));
@@ -548,8 +548,8 @@ async function K(a) {
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const ye = { CHILD: 2 }, $e = (a) => (...t) => ({ _$litDirective$: a, values: t });
-let we = class {
+const $e = { CHILD: 2 }, we = (a) => (...t) => ({ _$litDirective$: a, values: t });
+let xe = class {
   constructor(t) {
   }
   get _$AU() {
@@ -570,27 +570,27 @@ let we = class {
  * Copyright 2020 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const { I: xe } = me, kt = (a) => a, St = () => document.createComment(""), L = (a, t, e) => {
+const { I: ke } = ge, kt = (a) => a, St = () => document.createComment(""), E = (a, t, e) => {
   const i = a._$AA.parentNode, s = t === void 0 ? a._$AB : t._$AA;
   if (e === void 0) {
     const n = i.insertBefore(St(), s), r = i.insertBefore(St(), s);
-    e = new xe(n, r, a, a.options);
+    e = new ke(n, r, a, a.options);
   } else {
     const n = e._$AB.nextSibling, r = e._$AM, l = r !== a;
     if (l) {
-      let d;
-      e._$AQ?.(a), e._$AM = a, e._$AP !== void 0 && (d = a._$AU) !== r._$AU && e._$AP(d);
+      let c;
+      e._$AQ?.(a), e._$AM = a, e._$AP !== void 0 && (c = a._$AU) !== r._$AU && e._$AP(c);
     }
     if (n !== s || l) {
-      let d = e._$AA;
-      for (; d !== n; ) {
-        const p = kt(d).nextSibling;
-        kt(i).insertBefore(d, s), d = p;
+      let c = e._$AA;
+      for (; c !== n; ) {
+        const p = kt(c).nextSibling;
+        kt(i).insertBefore(c, s), c = p;
       }
     }
   }
   return e;
-}, w = (a, t, e = a) => (a._$AI(t, e), a), ke = {}, Se = (a, t = ke) => a._$AH = t, Ae = (a) => a._$AH, W = (a) => {
+}, w = (a, t, e = a) => (a._$AI(t, e), a), Se = {}, Ae = (a, t = Se) => a._$AH = t, Me = (a) => a._$AH, W = (a) => {
   a._$AR(), a._$AA.remove();
 };
 /**
@@ -602,9 +602,9 @@ const At = (a, t, e) => {
   const i = /* @__PURE__ */ new Map();
   for (let s = t; s <= e; s++) i.set(a[s], s);
   return i;
-}, Me = $e(class extends we {
+}, Te = we(class extends xe {
   constructor(a) {
-    if (super(a), a.type !== ye.CHILD) throw Error("repeat() can only be used in text expressions");
+    if (super(a), a.type !== $e.CHILD) throw Error("repeat() can only be used in text expressions");
   }
   dt(a, t, e) {
     let i;
@@ -618,37 +618,37 @@ const At = (a, t, e) => {
     return this.dt(a, t, e).values;
   }
   update(a, [t, e, i]) {
-    const s = Ae(a), { values: n, keys: r } = this.dt(t, e, i);
+    const s = Me(a), { values: n, keys: r } = this.dt(t, e, i);
     if (!Array.isArray(s)) return this.ut = r, n;
-    const l = this.ut ??= [], d = [];
+    const l = this.ut ??= [], c = [];
     let p, h, _ = 0, u = s.length - 1, m = 0, f = n.length - 1;
     for (; _ <= u && m <= f; ) if (s[_] === null) _++;
     else if (s[u] === null) u--;
-    else if (l[_] === r[m]) d[m] = w(s[_], n[m]), _++, m++;
-    else if (l[u] === r[f]) d[f] = w(s[u], n[f]), u--, f--;
-    else if (l[_] === r[f]) d[f] = w(s[_], n[f]), L(a, d[f + 1], s[_]), _++, f--;
-    else if (l[u] === r[m]) d[m] = w(s[u], n[m]), L(a, s[_], s[u]), u--, m++;
+    else if (l[_] === r[m]) c[m] = w(s[_], n[m]), _++, m++;
+    else if (l[u] === r[f]) c[f] = w(s[u], n[f]), u--, f--;
+    else if (l[_] === r[f]) c[f] = w(s[_], n[f]), E(a, c[f + 1], s[_]), _++, f--;
+    else if (l[u] === r[m]) c[m] = w(s[u], n[m]), E(a, s[_], s[u]), u--, m++;
     else if (p === void 0 && (p = At(r, m, f), h = At(l, _, u)), p.has(l[_])) if (p.has(l[u])) {
-      const b = h.get(r[m]), B = b !== void 0 ? s[b] : null;
-      if (B === null) {
-        const ct = L(a, s[_]);
-        w(ct, n[m]), d[m] = ct;
-      } else d[m] = w(B, n[m]), L(a, s[_], B), s[b] = null;
+      const b = h.get(r[m]), F = b !== void 0 ? s[b] : null;
+      if (F === null) {
+        const dt = E(a, s[_]);
+        w(dt, n[m]), c[m] = dt;
+      } else c[m] = w(F, n[m]), E(a, s[_], F), s[b] = null;
       m++;
     } else W(s[u]), u--;
     else W(s[_]), _++;
     for (; m <= f; ) {
-      const b = L(a, d[f + 1]);
-      w(b, n[m]), d[m++] = b;
+      const b = E(a, c[f + 1]);
+      w(b, n[m]), c[m++] = b;
     }
     for (; _ <= u; ) {
       const b = s[_++];
       b !== null && W(b);
     }
-    return this.ut = r, Se(a, d), S;
+    return this.ut = r, Ae(a, c), S;
   }
 });
-class Te {
+class Ce {
   constructor(t) {
     this.hass = t;
   }
@@ -893,6 +893,7 @@ const Ft = {
   gallery: "Photos and files",
   reply: "Reply",
   copy: "Copy",
+  download: "Download",
   copied: "Copied",
   copy_chat_id: "Copy chat ID (for automations)",
   replying_to: "Replying to {name}",
@@ -1081,7 +1082,7 @@ Call me when you can`,
   list_new_items: "New items",
   list_suggest_restore: "Put back",
   list_suggest_exists: "On the list"
-}, Ce = {
+}, ze = {
   title: "Családi chat",
   family_wall: "Családi fal",
   home: "Otthon",
@@ -1116,6 +1117,7 @@ Call me when you can`,
   gallery: "Fotók és fájlok",
   reply: "Válasz",
   copy: "Másolás",
+  download: "Letöltés",
   copied: "Másolva",
   copy_chat_id: "Azonosító másolása (automatizáláshoz)",
   replying_to: "Válasz neki: {name}",
@@ -1304,7 +1306,7 @@ Hívj, ha tudsz`,
   list_new_items: "Új tételek",
   list_suggest_restore: "Visszatesz",
   list_suggest_exists: "Már a listán"
-}, Kt = { en: Ft, hu: Ce };
+}, Kt = { en: Ft, hu: ze };
 function Wt(a) {
   const t = (a ?? "en").toLowerCase().split("-")[0];
   return t in Kt ? t : "en";
@@ -1319,7 +1321,7 @@ function Mt(a) {
     return s;
   };
 }
-const ze = {
+const Ee = {
   dice: "M5,3H19A2,2 0 0,1 21,5V19A2,2 0 0,1 19,21H5A2,2 0 0,1 3,19V5A2,2 0 0,1 5,3M7.5,5.5A2,2 0 0,0 5.5,7.5A2,2 0 0,0 7.5,9.5A2,2 0 0,0 9.5,7.5A2,2 0 0,0 7.5,5.5M16.5,14.5A2,2 0 0,0 14.5,16.5A2,2 0 0,0 16.5,18.5A2,2 0 0,0 18.5,16.5A2,2 0 0,0 16.5,14.5M16.5,5.5A2,2 0 0,0 14.5,7.5A2,2 0 0,0 16.5,9.5A2,2 0 0,0 18.5,7.5A2,2 0 0,0 16.5,5.5M12,10A2,2 0 0,0 10,12A2,2 0 0,0 12,14A2,2 0 0,0 14,12A2,2 0 0,0 12,10M7.5,14.5A2,2 0 0,0 5.5,16.5A2,2 0 0,0 7.5,18.5A2,2 0 0,0 9.5,16.5A2,2 0 0,0 7.5,14.5Z",
   copy: "M19,21H8V7H19M19,5H8A2,2 0 0,0 6,7V21A2,2 0 0,0 8,23H19A2,2 0 0,0 21,21V7A2,2 0 0,0 19,5M16,1H4A2,2 0 0,0 2,3V17H4V3H16V1Z",
   back: "M20,11V13H8L13.5,18.5L12.08,19.92L4.16,12L12.08,4.08L13.5,5.5L8,11H20Z",
@@ -1329,6 +1331,7 @@ const ze = {
   plus: "M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z",
   compose: "M5,3C3.89,3 3,3.89 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V12H19V19H5V5H12V3H5M17.78,4C17.61,4 17.43,4.07 17.3,4.2L16.08,5.41L18.58,7.91L19.8,6.7C20.06,6.44 20.06,6 19.8,5.75L18.25,4.2C18.12,4.07 17.95,4 17.78,4M15.37,6.12L8,13.5V16H10.5L17.87,8.62L15.37,6.12Z",
   dots: "M12,16A2,2 0 0,1 14,18A2,2 0 0,1 12,20A2,2 0 0,1 10,18A2,2 0 0,1 12,16M12,10A2,2 0 0,1 14,12A2,2 0 0,1 12,14A2,2 0 0,1 10,12A2,2 0 0,1 12,10M12,4A2,2 0 0,1 14,6A2,2 0 0,1 12,8A2,2 0 0,1 10,6A2,2 0 0,1 12,4Z",
+  download: "M5,20H19V18H5M19,9H15V3H9V9H5L12,16L19,9Z",
   close: "M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z",
   search: "M9.5,3A6.5,6.5 0 0,1 16,9.5C16,11.11 15.41,12.59 14.44,13.73L14.71,14H15.5L20.5,19L19,20.5L14,15.5V14.71L13.73,14.44C12.59,15.41 11.11,16 9.5,16A6.5,6.5 0 0,1 3,9.5A6.5,6.5 0 0,1 9.5,3M9.5,5C7,5 5,7 5,9.5C5,12 7,14 9.5,14C12,14 14,12 14,9.5C14,7 12,5 9.5,5Z",
   chevronUp: "M7.41,15.41L12,10.83L16.59,15.41L18,14L12,8L6,14L7.41,15.41Z",
@@ -1343,7 +1346,7 @@ const ze = {
   bellOff: "M20.84,22.73L18.11,20H3V19L5,17V11C5,9.86 5.29,8.73 5.83,7.72L1.11,3L2.39,1.73L22.11,21.46L20.84,22.73M19,15.8V11C19,7.9 16.97,5.17 14,4.29C14,4.19 14,4.1 14,4A2,2 0 0,0 12,2A2,2 0 0,0 10,4C10,4.1 10,4.19 10,4.29C9.39,4.47 8.8,4.74 8.26,5.09L19,15.8M12,23A2,2 0 0,0 14,21H10A2,2 0 0,0 12,23Z"
 };
 function g(a) {
-  return le`<svg viewBox="0 0 24 24" aria-hidden="true"><path d=${ze[a]}></path></svg>`;
+  return ce`<svg viewBox="0 0 24 24" aria-hidden="true"><path d=${Ee[a]}></path></svg>`;
 }
 const Le = Nt`
   :host {
@@ -1429,7 +1432,7 @@ const Le = Nt`
     --fc-chat-pattern-size: 100% 100%;
     --fc-unread: #c053ff;
   }
-`, Ee = Nt`
+`, He = Nt`
   :host {
     /* The HA panel container has no fixed height, so size to the viewport
        ourselves; the message list scrolls inside and the composer stays put. */
@@ -2507,11 +2510,16 @@ const Le = Nt`
     max-width: 100%;
     max-height: 100%;
   }
-  .viewer .close {
+  .viewer-actions {
     position: absolute;
     top: max(10px, env(safe-area-inset-top));
     right: 10px;
+    display: flex;
+    gap: 6px;
+  }
+  .viewer-actions .icon-btn {
     color: #fff;
+    background: rgba(0, 0, 0, 0.45);
   }
   .toast {
     position: absolute;
@@ -2636,7 +2644,7 @@ function je(a) {
   }
   return e < a.length && t.push({ text: a.slice(e) }), t;
 }
-function He(a) {
+function Ve(a) {
   const t = a.trim();
   return !t || t.length > 24 ? !1 : /^(?:\p{Extended_Pictographic}(?:️|‍\p{Extended_Pictographic}|\p{Emoji_Modifier})*\s*){1,3}$/u.test(t);
 }
@@ -2661,13 +2669,13 @@ function Y(a, t, e = Date.now()) {
   const i = new Date(a * 1e3), s = (e - i.getTime()) / 864e5;
   return M(a, e / 1e3) ? et(a, t) : s < 6 ? new Intl.DateTimeFormat(t, { weekday: "short" }).format(i) : new Intl.DateTimeFormat(t, { month: "short", day: "numeric" }).format(i);
 }
-function Ve(a, t, e, i, s = Date.now()) {
+function Pe(a, t, e, i, s = Date.now()) {
   return M(a, s / 1e3) ? e : M(a, s / 1e3 - 86400) ? i : new Intl.DateTimeFormat(t, { weekday: "long", month: "long", day: "numeric" }).format(new Date(a * 1e3));
 }
-function Pe(a) {
+function De(a) {
   return a < 1024 ? `${a} B` : a < 1024 * 1024 ? `${(a / 1024).toFixed(0)} KB` : `${(a / 1024 / 1024).toFixed(1)} MB`;
 }
-function De(a) {
+function Ne(a) {
   if (!a) return "";
   const t = Math.round(a);
   return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`;
@@ -2688,7 +2696,7 @@ async function zt(a) {
   }
   return t.remove(), e;
 }
-const Ne = 2048, Zt = 480;
+const Oe = 2048, Zt = 480;
 function it(a, t) {
   return new Promise(
     (e, i) => a.toBlob((s) => s ? e(s) : i(new Error("encode")), "image/jpeg", t)
@@ -2698,36 +2706,60 @@ function st(a, t, e, i) {
   const s = Math.min(1, i / Math.max(t, e)), n = document.createElement("canvas");
   return n.width = Math.max(1, Math.round(t * s)), n.height = Math.max(1, Math.round(e * s)), n.getContext("2d").drawImage(a, 0, 0, n.width, n.height), n;
 }
-function Oe(a, t) {
+function Ue(a, t) {
   const e = a.lastIndexOf(".");
   return (e > 0 ? a.slice(0, e) : a || "photo") + t;
 }
-async function Ue(a) {
-  if (a.type.startsWith("image/") && a.type !== "image/gif")
+const qe = /* @__PURE__ */ new Set(["image/jpeg", "image/png", "image/webp", "image/gif"]);
+function Ie(a) {
+  return qe.has(a) || a.startsWith("video/");
+}
+const Ge = /* @__PURE__ */ new Set(["image/heic", "image/heif", "image/heic-sequence", "image/heif-sequence"]), Be = /* @__PURE__ */ new Set(["heic", "heix", "heim", "heis", "hevc", "hevx", "mif1", "msf1"]);
+async function Yt(a) {
+  return Ge.has(a.type.toLowerCase()) || /\.(heic|heif|hif)$/i.test(a.name ?? "") ? !0 : a.type && a.type !== "application/octet-stream" ? !1 : Fe(new Uint8Array(await a.slice(0, 12).arrayBuffer()));
+}
+function Fe(a) {
+  if (a.length < 12) return !1;
+  const t = String.fromCharCode(...a.slice(4, 12));
+  return t.startsWith("ftyp") && Be.has(t.slice(4));
+}
+async function Ke(a) {
+  const t = { imageOrientation: "from-image" };
+  try {
+    return await createImageBitmap(a, t);
+  } catch (e) {
+    if (!await Yt(a)) throw e;
+    const { heicTo: i } = await U(() => import("./heic-to-BM7GTSNe.js"));
+    return i({ blob: a, type: "bitmap", options: t });
+  }
+}
+async function We(a) {
+  const t = await Yt(a);
+  if (a.type.startsWith("image/") && a.type !== "image/gif" || t)
     try {
-      const t = await createImageBitmap(a, { imageOrientation: "from-image" }), e = st(t, t.width, t.height, Ne), i = st(t, t.width, t.height, Zt);
-      t.close();
-      const s = await it(e, 0.85), n = s.size >= a.size && a.type === "image/jpeg";
+      const e = await Ke(a), i = st(e, e.width, e.height, Oe), s = st(e, e.width, e.height, Zt);
+      e.close();
+      const n = await it(i, 0.85), r = n.size >= a.size && a.type === "image/jpeg";
       return {
-        file: n ? a : s,
-        filename: n ? a.name : Oe(a.name, ".jpg"),
-        width: e.width,
-        height: e.height,
-        thumbnail: await it(i, 0.75),
-        previewUrl: URL.createObjectURL(s)
+        file: r ? a : n,
+        filename: r ? a.name : Ue(a.name, ".jpg"),
+        width: i.width,
+        height: i.height,
+        thumbnail: await it(s, 0.75),
+        previewUrl: URL.createObjectURL(n)
       };
     } catch {
       return { file: a, filename: a.name };
     }
   if (a.type.startsWith("video/"))
     try {
-      return { file: a, filename: a.name, ...await qe(a) };
+      return { file: a, filename: a.name, ...await Ze(a) };
     } catch {
       return { file: a, filename: a.name };
     }
   return { file: a, filename: a.name };
 }
-function qe(a) {
+function Ze(a) {
   return new Promise((t, e) => {
     const i = URL.createObjectURL(a), s = document.createElement("video");
     s.muted = !0, s.playsInline = !0, s.preload = "metadata";
@@ -2741,13 +2773,13 @@ function qe(a) {
     }, s.onseeked = async () => {
       window.clearTimeout(r);
       try {
-        const l = st(s, s.videoWidth, s.videoHeight, Zt), d = await it(l, 0.75);
+        const l = st(s, s.videoWidth, s.videoHeight, Zt), c = await it(l, 0.75);
         t({
           width: s.videoWidth,
           height: s.videoHeight,
           duration: Number.isFinite(s.duration) ? s.duration : void 0,
-          thumbnail: d,
-          previewUrl: URL.createObjectURL(d)
+          thumbnail: c,
+          previewUrl: URL.createObjectURL(c)
         });
       } catch (l) {
         e(l);
@@ -2757,7 +2789,7 @@ function qe(a) {
     }, s.src = i;
   });
 }
-const Ie = {
+const Ye = {
   silent: "silent",
   csendes: "silent",
   halk: "silent",
@@ -2766,44 +2798,44 @@ const Ie = {
   surgos: "urgent",
   sürgős: "urgent"
 };
-function Lt(a) {
-  const t = /^\/(\p{L}+)(?:\s+|$)/u.exec(a.trimStart()), e = t ? Ie[t[1].toLowerCase()] : void 0;
+function Et(a) {
+  const t = /^\/(\p{L}+)(?:\s+|$)/u.exec(a.trimStart()), e = t ? Ye[t[1].toLowerCase()] : void 0;
   return !t || !e ? { delivery: "normal", text: a } : { delivery: e, text: a.trimStart().slice(t[0].length) };
 }
-function Ge(a) {
+function Qe(a) {
   const t = [];
   for (const [e, i] of a.split(/[\u0002\u0003]/).entries())
     i && t.push({ text: i, hit: e % 2 === 1 });
   return t;
 }
-function Be(a, t) {
+function Je(a, t) {
   return !a || !t ? a !== t : a.connection !== t.connection || a.connected !== t.connected || a.language !== t.language || a.locale?.language !== t.locale?.language || a.themes?.darkMode !== t.themes?.darkMode;
 }
-const Fe = /* @__PURE__ */ new Set(["lista", "list", "bevásárlás", "bevasarlas"]);
-function Ke(a) {
+const Xe = /* @__PURE__ */ new Set(["lista", "list", "bevásárlás", "bevasarlas"]);
+function ti(a) {
   const t = /^\/(\p{L}+)(?:\s+|$)/u.exec(a.trimStart());
-  return !t || !Fe.has(t[1].toLowerCase()) ? null : a.trimStart().slice(t[0].length).trim();
+  return !t || !Xe.has(t[1].toLowerCase()) ? null : a.trimStart().slice(t[0].length).trim();
 }
-function Et(a) {
+function Lt(a) {
   return !!a && a.startsWith("todo.");
 }
-function Rt(a) {
+function Ht(a) {
   return a.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase().split(/\s+/).filter(Boolean).join(" ");
 }
-function ai(a, t, e = 6) {
-  const i = Rt(t);
+function _i(a, t, e = 6) {
+  const i = Ht(t);
   if (i.length < 2) return [];
   const s = [], n = [];
   for (const r of a) {
-    const l = Rt(r.summary);
-    l.startsWith(i) || l.split(" ").some((d) => d.startsWith(i)) ? s.push(r) : l.includes(i) && n.push(r);
+    const l = Ht(r.summary);
+    l.startsWith(i) || l.split(" ").some((c) => c.startsWith(i)) ? s.push(r) : l.includes(i) && n.push(r);
   }
   return [...s, ...n].slice(0, e);
 }
 function Q(a) {
   return /shop|bevás|bevas|grocer|einkauf/i.test(`${a.entity_id} ${a.name}`) ? "🛒" : "📋";
 }
-const jt = "/family-chat", We = ["❤️", "👍", "😂", "😮", "😢", "🙏"], Ze = 3e3, Ye = 6e3, J = 450, P = 40, Ht = 250, D = 2, Vt = 100, Qe = 30, X = 2e3, Je = 3e4, v = "system", N = "bot", Xe = 900, Pt = {
+const Rt = "/family-chat", ei = ["❤️", "👍", "😂", "😮", "😢", "🙏"], ii = 3e3, si = 6e3, J = 450, P = 40, jt = 250, D = 2, Vt = 100, ni = 30, X = 2e3, ai = 3e4, v = "system", N = "bot", ri = 900, Pt = {
   tictactoe: "⭕",
   connect4: "🔴",
   reversi: "⚫",
@@ -2815,14 +2847,14 @@ const jt = "/family-chat", We = ["❤️", "👍", "😂", "😮", "😢", "🙏
   wordguess: "🔤",
   dice: "🎲",
   whoami: "🕵️"
-}, ti = {
+}, oi = {
   "wordguess.word": "game_setup_word",
   "wordguess.hint": "game_setup_word_hint",
   "whoami.secret": "game_setup_secret",
   "whoami.hint": "game_setup_secret_hint"
-}, q = class q extends R {
+}, I = class I extends H {
   constructor() {
-    super(...arguments), this.narrow = !1, this._boot = null, this._error = null, this._conversations = /* @__PURE__ */ new Map(), this._messages = /* @__PURE__ */ new Map(), this._hasOlder = /* @__PURE__ */ new Map(), this._typing = /* @__PURE__ */ new Map(), this._online = /* @__PURE__ */ new Set(), this._replyTo = null, this._editing = null, this._pending = [], this._draft = "", this._sheet = null, this._context = null, this._convMenu = null, this._sendMenu = !1, this._suppressSendClick = !1, this._suppressRowClick = !1, this._viewer = null, this._toast = null, this._listQuery = "", this._listResults = null, this._chatSearch = null, this._flashId = null, this._shares = [], this._mapView = null, this._game = null, this._todo = /* @__PURE__ */ new Map(), this._todoUnsubs = [], this._listSeen = /* @__PURE__ */ new Map(), this._listFresh = null, this._listChunk = !1, this._searchSeq = 0, this._jumping = !1, this._api = new Te(() => this.hass), this._lastTypingSent = 0, this._pendingKey = 0, this._stickToBottom = !0, this._language = "en", this._t = Mt("en"), this._fitToViewport = () => {
+    super(...arguments), this.narrow = !1, this._boot = null, this._error = null, this._conversations = /* @__PURE__ */ new Map(), this._messages = /* @__PURE__ */ new Map(), this._hasOlder = /* @__PURE__ */ new Map(), this._typing = /* @__PURE__ */ new Map(), this._online = /* @__PURE__ */ new Set(), this._replyTo = null, this._editing = null, this._pending = [], this._draft = "", this._sheet = null, this._context = null, this._convMenu = null, this._sendMenu = !1, this._suppressSendClick = !1, this._suppressRowClick = !1, this._viewer = null, this._toast = null, this._listQuery = "", this._listResults = null, this._chatSearch = null, this._flashId = null, this._shares = [], this._mapView = null, this._game = null, this._todo = /* @__PURE__ */ new Map(), this._todoUnsubs = [], this._listSeen = /* @__PURE__ */ new Map(), this._listFresh = null, this._listChunk = !1, this._searchSeq = 0, this._jumping = !1, this._api = new Ce(() => this.hass), this._lastTypingSent = 0, this._pendingKey = 0, this._stickToBottom = !0, this._language = "en", this._t = Mt("en"), this._fitToViewport = () => {
       const t = this.getBoundingClientRect().top + window.scrollY, e = window.innerHeight - Math.max(0, t);
       e > 200 && this.style.setProperty("--fc-host-height", `${Math.floor(e)}px`);
     }, this._started = !1, this._connectSeq = 0, this._retryDelay = X, this._onReconnect = () => {
@@ -2854,7 +2886,7 @@ const jt = "/family-chat", We = ["❤️", "👍", "😂", "😮", "😢", "🙏
   updated(t) {
     if (t.has("route") || t.has("_boot")) {
       const e = this._currentId;
-      Et(e) ? this._listChunk || K(() => import("./lists-C2EZxVrV.js")).then(() => this._listChunk = !0) : e && this._boot && !this._messages.has(e) && this._loadMessages(e), e && this._boot && this._markRead(e), this._reportViewing(), t.has("route") && (this._fitToViewport(), this._stickToBottom = !0, this._replyTo = null, this._editing && this._cancelEdit(), this._chatSearch && !this._jumping && (this._chatSearch = null));
+      Lt(e) ? this._listChunk || U(() => import("./lists-C2J_mhXQ.js")).then(() => this._listChunk = !0) : e && this._boot && !this._messages.has(e) && this._loadMessages(e), e && this._boot && this._markRead(e), this._reportViewing(), t.has("route") && (this._fitToViewport(), this._stickToBottom = !0, this._replyTo = null, this._editing && this._cancelEdit(), this._chatSearch && !this._jumping && (this._chatSearch = null));
     }
     t.has("route") && (this._listFresh = null), (t.has("route") || t.has("_todo") || t.has("_boot")) && this._markListSeen(), this._stickToBottom && this._scrollToBottom();
   }
@@ -2898,7 +2930,7 @@ const jt = "/family-chat", We = ["❤️", "👍", "😂", "😮", "😢", "🙏
       }
       this._boot || (this._error = this._t("error"));
       const n = this._retryDelay;
-      if (this._retryDelay = Math.min(this._retryDelay * 2, Je), this.hass?.connected === !1) return;
+      if (this._retryDelay = Math.min(this._retryDelay * 2, ai), this.hass?.connected === !1) return;
       this._retryTimer = window.setTimeout(() => {
         e === this._connectSeq && this.isConnected && this._connect(t);
       }, n);
@@ -2927,7 +2959,7 @@ const jt = "/family-chat", We = ["❤️", "👍", "😂", "😮", "😢", "🙏
   /** The shared list open in place of a conversation, if any. */
   get _currentList() {
     const t = this._currentId;
-    return Et(t) ? this._boot?.lists?.find((e) => e.entity_id === t) : void 0;
+    return Lt(t) ? this._boot?.lists?.find((e) => e.entity_id === t) : void 0;
   }
   get _current() {
     const t = this._currentId;
@@ -3052,7 +3084,7 @@ const jt = "/family-chat", We = ["❤️", "👍", "😂", "😮", "😢", "🙏
         break;
       case "typing": {
         const e = new Map(this._typing), i = new Map(e.get(t.conversation_id) ?? []);
-        i.set(t.user_id, Date.now() + Ye), e.set(t.conversation_id, i), this._typing = e;
+        i.set(t.user_id, Date.now() + si), e.set(t.conversation_id, i), this._typing = e;
         break;
       }
       case "presence": {
@@ -3095,26 +3127,26 @@ const jt = "/family-chat", We = ["❤️", "👍", "😂", "😮", "😢", "🙏
   _addMessage(t) {
     const e = t.conversation_id, i = this._messages.get(e);
     if (i) {
-      if (i.some((d) => d.id === t.id)) return;
-      this._messages = new Map(this._messages).set(e, [...i, t].sort((d, p) => d.id - p.id));
+      if (i.some((c) => c.id === t.id)) return;
+      this._messages = new Map(this._messages).set(e, [...i, t].sort((c, p) => c.id - p.id));
     }
     const s = this._typing.get(e);
     if (s?.has(t.sender_id)) {
-      const d = new Map(s);
-      d.delete(t.sender_id), this._typing = new Map(this._typing).set(e, d);
+      const c = new Map(s);
+      c.delete(t.sender_id), this._typing = new Map(this._typing).set(e, c);
     }
     if (!this._conversations.get(e)) {
       this._refreshConversation(e);
       return;
     }
     const r = this._currentId === e && document.visibilityState === "visible", l = t.sender_id === this._me;
-    this._updateConversation(e, (d) => ({
-      ...d,
+    this._updateConversation(e, (c) => ({
+      ...c,
       last_message: t,
       updated_at: t.created_at,
-      unread: l || r ? 0 : d.unread + 1,
+      unread: l || r ? 0 : c.unread + 1,
       hidden: !1,
-      marked_unread: l || r ? !1 : d.marked_unread
+      marked_unread: l || r ? !1 : c.marked_unread
     })), r && !l && this._markRead(e, t.id), l && (this._stickToBottom = !0);
   }
   _replaceMessage(t) {
@@ -3146,7 +3178,7 @@ const jt = "/family-chat", We = ["❤️", "👍", "😂", "😮", "😢", "🙏
   }
   // -- actions -----------------------------------------------------------
   _navigate(t) {
-    const e = t ? `${jt}/${t}` : jt;
+    const e = t ? `${Rt}/${t}` : Rt;
     window.location.pathname !== e && (window.history.pushState(null, "", e), window.dispatchEvent(new CustomEvent("location-changed", { detail: { replace: !1 } })));
   }
   _reportViewing() {
@@ -3222,7 +3254,7 @@ const jt = "/family-chat", We = ["❤️", "👍", "😂", "😮", "😢", "🙏
       await this._saveEdit();
       return;
     }
-    const i = this._boot?.lists?.length && !this._pending.length ? Ke(this._draft) : null;
+    const i = this._boot?.lists?.length && !this._pending.length ? ti(this._draft) : null;
     if (i !== null) {
       if (!i) {
         this._showToast(this._t("list_command_empty"));
@@ -3233,7 +3265,7 @@ const jt = "/family-chat", We = ["❤️", "👍", "😂", "😮", "😢", "🙏
       u && (u.style.height = ""), this._addToList(i);
       return;
     }
-    const s = Lt(this._draft), n = t !== "normal" ? t : s.delivery, r = s.text.trim();
+    const s = Et(this._draft), n = t !== "normal" ? t : s.delivery, r = s.text.trim();
     if (this._pending.some((u) => u.state === "uploading")) return;
     const l = this._pending.filter((u) => u.state === "done").map((u) => u.attachmentId);
     if (!r && !l.length) return;
@@ -3241,12 +3273,12 @@ const jt = "/family-chat", We = ["❤️", "👍", "😂", "😮", "😢", "🙏
       this._showToast(this._t("urgent_forbidden"));
       return;
     }
-    const d = this._replyTo?.id ?? null, p = this._draft, h = this._pending;
+    const c = this._replyTo?.id ?? null, p = this._draft, h = this._pending;
     this._draft = "", this._pending = [], this._replyTo = null, this._stickToBottom = !0;
     const _ = this.renderRoot.querySelector("textarea");
     _ && (_.style.height = "");
     try {
-      const u = await this._api.send(e, r, d, l, n);
+      const u = await this._api.send(e, r, c, l, n);
       this._addMessage(u);
       for (const m of h) m.prepared.previewUrl && URL.revokeObjectURL(m.prepared.previewUrl);
     } catch (u) {
@@ -3279,7 +3311,7 @@ const jt = "/family-chat", We = ["❤️", "👍", "😂", "😮", "😢", "🙏
         </button>
         ${this._boot?.can_send_urgent ? o`<button class="send-option urgent" @click=${() => this._send("urgent")}>
               ${this._t("send_urgent")}<small>${this._t("send_urgent_hint")}</small>
-            </button>` : c}
+            </button>` : d}
       </div>
     </div>`;
   }
@@ -3306,7 +3338,7 @@ const jt = "/family-chat", We = ["❤️", "👍", "😂", "😮", "😢", "🙏
       }
   }
   _canEdit(t) {
-    return t.sender_id === this._me && !t.deleted && !t.extra?.game && (!!t.text || t.attachments.length > 0) && Date.now() / 1e3 - t.created_at < Xe;
+    return t.sender_id === this._me && !t.deleted && !t.extra?.game && (!!t.text || t.attachments.length > 0) && Date.now() / 1e3 - t.created_at < ri;
   }
   async _deleteMessage(t) {
     if (this._context = null, !!window.confirm(this._t("confirm_delete_message")))
@@ -3353,7 +3385,7 @@ const jt = "/family-chat", We = ["❤️", "👍", "😂", "😮", "😢", "🙏
     const e = t.target;
     this._draft = e.value, e.style.height = "auto", e.style.height = `${Math.min(e.scrollHeight, 140)}px`;
     const i = this._currentId, s = Date.now();
-    i && this._draft && s - this._lastTypingSent > Ze && (this._lastTypingSent = s, this._api.typing(i).catch(() => {
+    i && this._draft && s - this._lastTypingSent > ii && (this._lastTypingSent = s, this._api.typing(i).catch(() => {
     }));
   }
   _onKeyDown(t) {
@@ -3367,7 +3399,7 @@ const jt = "/family-chat", We = ["❤️", "👍", "😂", "😮", "😢", "🙏
     const e = this._currentId;
     if (e)
       for (const i of t) {
-        const s = ++this._pendingKey, n = await Ue(i), r = { key: s, prepared: n, state: "uploading" };
+        const s = ++this._pendingKey, n = await We(i), r = { key: s, prepared: n, state: "uploading" };
         this._pending = [...this._pending, r], this._api.upload(e, n.file, n.filename, n).then((l) => this._setPending(s, { state: "done", attachmentId: l.id })).catch((l) => {
           this._setPending(s, { state: "error" }), this._showToast(l.message === "too_large" ? this._t("too_large") : this._t("upload_failed"));
         });
@@ -3440,10 +3472,10 @@ const jt = "/family-chat", We = ["❤️", "👍", "😂", "😮", "😢", "🙏
       return o`<div class="event-line" data-id=${t.id}>
         <span>${this._t("nudge_ack_line", { name: this._firstName(t.sender_id) })} · ${i}</span>
       </div>`;
-    const n = this._firstName(t.sender_id), r = this._firstName(s.to), l = t.sender_id === this._me ? this._t("nudge_you_sent", { name: r }) : s.to === this._me ? this._t("nudge_got", { name: n }) : this._t("nudge_other", { name: n, target: r }), d = s.to === this._me && t.sender_id !== v && !this._nudgeAnswered(t, e);
+    const n = this._firstName(t.sender_id), r = this._firstName(s.to), l = t.sender_id === this._me ? this._t("nudge_you_sent", { name: r }) : s.to === this._me ? this._t("nudge_got", { name: n }) : this._t("nudge_other", { name: n, target: r }), c = s.to === this._me && t.sender_id !== v && !this._nudgeAnswered(t, e);
     return o`<div class="event-line ${this._flashId === t.id ? "flash" : ""}" data-id=${t.id}>
       <span
-        >${l} · ${i}${d ? o` <button class="event-btn" @click=${() => this._nudgeAck(t)}>${this._t("nudge_ack")}</button>` : c}</span
+        >${l} · ${i}${c ? o` <button class="event-btn" @click=${() => this._nudgeAck(t)}>${this._t("nudge_ack")}</button>` : d}</span
       >
     </div>`;
   }
@@ -3507,7 +3539,7 @@ const jt = "/family-chat", We = ["❤️", "👍", "😂", "😮", "😢", "🙏
         <button @click=${() => this._toggleMuteFromMenu(t)}>
           ${this._t(this._isMuted(t) ? "unmute" : "mute")}
         </button>
-        ${t.kind !== "wall" ? o`<button @click=${() => this._hideConversation(t)}>${this._t("hide_chat")}</button>` : c}
+        ${t.kind !== "wall" ? o`<button @click=${() => this._hideConversation(t)}>${this._t("hide_chat")}</button>` : d}
       </div>
     </div>`;
   }
@@ -3562,18 +3594,18 @@ const jt = "/family-chat", We = ["❤️", "👍", "😂", "😮", "😢", "🙏
     const t = this._current, e = t ? void 0 : this._currentList, i = !this.narrow || !t && !e, s = !this.narrow || !!t || !!e;
     return o`
       <div class="app">
-        ${i ? this._renderList() : c}
+        ${i ? this._renderList() : d}
         ${s ? o`<div class="pane-chat">
               ${t ? this._renderChat(t) : e ? this._renderListView(e) : o`<div class="empty-pane">${this._t("title")}</div>`}
-            </div>` : c}
+            </div>` : d}
       </div>
-      ${this._sheet ? this._renderSheet(this._sheet) : c} ${this._context ? this._renderContext(this._context) : c}
-      ${this._convMenu ? this._renderConversationMenu(this._convMenu) : c}
-      ${this._sendMenu ? this._renderSendMenu() : c}
-      ${this._viewer ? this._renderViewer(this._viewer) : c}
-      ${this._mapView ? this._renderMap(this._mapView) : c}
-      ${this._game ? this._renderGame(this._game) : c}
-      ${this._toast ? o`<div class="toast">${this._toast}</div>` : c}
+      ${this._sheet ? this._renderSheet(this._sheet) : d} ${this._context ? this._renderContext(this._context) : d}
+      ${this._convMenu ? this._renderConversationMenu(this._convMenu) : d}
+      ${this._sendMenu ? this._renderSendMenu() : d}
+      ${this._viewer ? this._renderViewer(this._viewer) : d}
+      ${this._mapView ? this._renderMap(this._mapView) : d}
+      ${this._game ? this._renderGame(this._game) : d}
+      ${this._toast ? o`<div class="toast">${this._toast}</div>` : d}
     `;
   }
   // -- shared lists (optional) ----------------------------------------------
@@ -3642,7 +3674,7 @@ const jt = "/family-chat", We = ["❤️", "👍", "😂", "😮", "😢", "🙏
           </div>
           <div class="row">
             <span class="preview">${s}</span>
-            ${r ? o`<span class="badge" title=${this._t("list_new_items")}>${r}</span>` : i.length ? o`<span class="badge muted">${i.length}</span>` : c}
+            ${r ? o`<span class="badge" title=${this._t("list_new_items")}>${r}</span>` : i.length ? o`<span class="badge muted">${i.length}</span>` : d}
           </div>
         </div>
       </button>
@@ -3733,7 +3765,7 @@ const jt = "/family-chat", We = ["❤️", "👍", "😂", "😮", "😢", "🙏
   async _openMap(t = null, e = null) {
     this._sheet = null, this._mapView = { focusUser: t, pin: e, data: this._mapView?.data ?? null };
     try {
-      const [i] = await Promise.all([this._api.map(), K(() => import("./map-Duk7n-lC.js"))]);
+      const [i] = await Promise.all([this._api.map(), U(() => import("./map-D2u8GxNV.js"))]);
       this._mapView && (this._mapView = { ...this._mapView, data: i });
     } catch {
       this._showToast(this._t("error"));
@@ -3774,15 +3806,15 @@ const jt = "/family-chat", We = ["❤️", "👍", "😂", "😮", "😢", "🙏
     const i = e.kind === "bot";
     return o`
       <h2>${this._t("games")}</h2>
-      ${i ? o`<p class="hint">${this._t("bot_hint")}</p>` : c}
+      ${i ? o`<p class="hint">${this._t("bot_hint")}</p>` : d}
       ${this._gamesFor(e).filter((s) => !t.only || s.id === t.only).map((s, n, r) => {
-      const l = t.options[s.id] ?? {}, d = t.setup?.[s.id] ?? {}, p = s.lobby && (n === 0 || !r[n - 1].lobby);
-      return o`${p && e.kind !== "direct" && !i ? o`<h3>${this._t("game_group_hint")}</h3>` : c}
+      const l = t.options[s.id] ?? {}, c = t.setup?.[s.id] ?? {}, p = s.lobby && (n === 0 || !r[n - 1].lobby);
+      return o`${p && e.kind !== "direct" && !i ? o`<h3>${this._t("game_group_hint")}</h3>` : d}
           <div class="game-pick">
           <div class="game-pick-row">
             <span class="game-icon">${Pt[s.id] ?? "🎲"}</span>
             <b>${this._gameName(s.id)}</b>
-            <button class="btn primary" @click=${() => this._createGame(s, l, d)}>
+            <button class="btn primary" @click=${() => this._createGame(s, l, c)}>
               ${this._t(i ? "game_play" : s.lobby ? "game_start_group" : "game_invite")}
             </button>
           </div>
@@ -3791,8 +3823,8 @@ const jt = "/family-chat", We = ["❤️", "👍", "😂", "😮", "😢", "🙏
               <input
                 type="text"
                 maxlength=${h === "hint" ? 60 : 30}
-                .value=${d[h] ?? ""}
-                placeholder=${this._t(ti[`${s.id}.${h}`] ?? "games")}
+                .value=${c[h] ?? ""}
+                placeholder=${this._t(oi[`${s.id}.${h}`] ?? "games")}
                 @input=${(_) => {
           const u = this._sheet;
           if (u?.kind !== "games") return;
@@ -3829,12 +3861,12 @@ const jt = "/family-chat", We = ["❤️", "👍", "😂", "😮", "😢", "🙏
     const s = this._current;
     if (!s) return;
     const n = {};
-    for (const [d, p] of Object.entries(this._gameOptions(t, s)))
-      n[d] = e[d] ?? this._gameOptionDefault(d, p);
+    for (const [c, p] of Object.entries(this._gameOptions(t, s)))
+      n[c] = e[c] ?? this._gameOptionDefault(c, p);
     const r = {}, l = s.kind === "bot";
-    for (const [d, p] of Object.entries(l ? {} : t.setup ?? {})) {
-      const h = (i[d] ?? "").trim();
-      if (h) r[d] = h;
+    for (const [c, p] of Object.entries(l ? {} : t.setup ?? {})) {
+      const h = (i[c] ?? "").trim();
+      if (h) r[c] = h;
       else if (p) {
         this._showToast(this._t("game_setup_needed"));
         return;
@@ -3842,15 +3874,15 @@ const jt = "/family-chat", We = ["❤️", "👍", "😂", "😮", "😢", "🙏
     }
     this._sheet = null;
     try {
-      const d = await this._api.gameCreate(
+      const c = await this._api.gameCreate(
         s.id,
         t.id,
         n,
         Object.keys(r).length ? r : void 0
       );
-      l && await this._openGame(d.id, d);
-    } catch (d) {
-      this._showToast(d?.message ?? this._t("error"));
+      l && await this._openGame(c.id, c);
+    } catch (c) {
+      this._showToast(c?.message ?? this._t("error"));
     }
   }
   _gameStatus(t) {
@@ -3901,7 +3933,7 @@ const jt = "/family-chat", We = ["❤️", "👍", "😂", "😮", "😢", "🙏
     }}
             >
               ${this._t("cancel")}
-            </button>` : s ? o`<span class="game-open">${this._t("game_open")} ›</span>` : c}
+            </button>` : s ? o`<span class="game-open">${this._t("game_open")} ›</span>` : d}
     </div>`;
   }
   _renderLobbyButtons(t) {
@@ -3937,7 +3969,7 @@ const jt = "/family-chat", We = ["❤️", "👍", "😂", "😮", "😢", "🙏
   }
   async _openGame(t, e) {
     try {
-      const [i] = await Promise.all([e ?? this._api.gameGet(t), K(() => import("./board-BMVMNfCQ.js"))]);
+      const [i] = await Promise.all([e ?? this._api.gameGet(t), U(() => import("./board-CcG2202_.js"))]);
       this._game = i;
     } catch (i) {
       this._showToast(i?.message ?? this._t("error"));
@@ -4037,7 +4069,7 @@ const jt = "/family-chat", We = ["❤️", "👍", "😂", "😮", "😢", "🙏
       i.detail !== this._me && (this._mapView = null, this._openDirect(i.detail));
     }}
       ></family-chat-map>
-      ${t.data && !e.length && !t.pin ? o`<div class="map-empty">${this._t("map_nobody")}</div>` : c}
+      ${t.data && !e.length && !t.pin ? o`<div class="map-empty">${this._t("map_nobody")}</div>` : d}
     </div>`;
   }
   // -- search ------------------------------------------------------------
@@ -4056,7 +4088,7 @@ const jt = "/family-chat", We = ["❤️", "👍", "😂", "😮", "😢", "🙏
       } catch {
         this._showToast(this._t("error"));
       }
-    }, Ht);
+    }, jt);
   }
   _clearListSearch() {
     window.clearTimeout(this._searchTimer), this._searchSeq++, this._listQuery = "", this._listResults = null;
@@ -4083,7 +4115,7 @@ const jt = "/family-chat", We = ["❤️", "👍", "😂", "😮", "😢", "🙏
         } catch {
           this._showToast(this._t("error"));
         }
-      }, Ht);
+      }, jt);
     }
   }
   /** Step through in-chat results: +1 is older, -1 is newer. */
@@ -4097,7 +4129,7 @@ const jt = "/family-chat", We = ["❤️", "👍", "😂", "😮", "😢", "🙏
   async _loadUntil(t, e) {
     this._messages.has(t) || await this._loadMessages(t);
     let i = this._messages.get(t) ?? [];
-    for (let s = 0; s < Qe; s++) {
+    for (let s = 0; s < ni; s++) {
       if (!i.length || i[0].id <= e || !this._hasOlder.get(t)) return;
       const n = await this._api.messages(t, { before_id: i[0].id, limit: Vt });
       i = [...n, ...i], this._messages = new Map(this._messages).set(t, i), this._hasOlder = new Map(this._hasOlder).set(t, n.length === Vt);
@@ -4119,7 +4151,7 @@ const jt = "/family-chat", We = ["❤️", "👍", "😂", "😮", "😢", "🙏
     this._stickToBottom = !1, this._flashId = e, window.clearTimeout(this._flashTimer), this._flashTimer = window.setTimeout(() => this._flashId = null, 1800), await this.updateComplete, this.renderRoot.querySelector(`.msg[data-id="${e}"]`)?.scrollIntoView({ block: "center" });
   }
   _renderSnippet(t) {
-    return Ge(t).map((e) => e.hit ? o`<mark>${e.text}</mark>` : o`${e.text}`);
+    return Qe(t).map((e) => e.hit ? o`<mark>${e.text}</mark>` : o`${e.text}`);
   }
   _renderSearchResults(t) {
     if (!t.length) return o`<p class="placeholder">${this._t("search_no_results")}</p>`;
@@ -4132,7 +4164,7 @@ const jt = "/family-chat", We = ["❤️", "👍", "😂", "😮", "😢", "🙏
       const n = this._conversations.get(i);
       return o`<div class="search-group">
         <div class="search-group-title">
-          ${n ? this._conversationAvatar(n, 24) : c}
+          ${n ? this._conversationAvatar(n, 24) : d}
           <span>${n ? this._title(n) : "…"}</span>
         </div>
         ${s.map(
@@ -4152,7 +4184,7 @@ const jt = "/family-chat", We = ["❤️", "👍", "😂", "😮", "😢", "🙏
     return o`
       <div class="pane-list">
         <header>
-          ${this.narrow ? o`<button class="icon-btn" @click=${this._toggleMenu} aria-label="Menu">${g("menu")}</button>` : c}
+          ${this.narrow ? o`<button class="icon-btn" @click=${this._toggleMenu} aria-label="Menu">${g("menu")}</button>` : d}
           <h1>${this._t("title")}</h1>
           <button class="icon-btn" @click=${() => this._openMap()} aria-label=${this._t("family_map")} title=${this._t("family_map")}>
             ${g("map")}
@@ -4175,10 +4207,10 @@ const jt = "/family-chat", We = ["❤️", "👍", "😂", "😮", "😢", "🙏
           />
           ${this._listQuery ? o`<button class="icon-btn small" @click=${this._clearListSearch} aria-label=${this._t("close")}>
                 ${g("close")}
-              </button>` : c}
+              </button>` : d}
         </div>
         <div class="list">
-          ${this._listQuery.trim().length >= D ? this._listResults ? this._renderSearchResults(this._listResults) : c : this._renderConversations(t, e)}
+          ${this._listQuery.trim().length >= D ? this._listResults ? this._renderSearchResults(this._listResults) : d : this._renderConversations(t, e)}
         </div>
       </div>
     `;
@@ -4193,9 +4225,9 @@ const jt = "/family-chat", We = ["❤️", "👍", "😂", "😮", "😢", "🙏
     )}
             ${this._botGames().length ? o`<button class="person" @click=${() => this._openBotChat()} title=${this._t("bot_hint")}>
                   ${this._avatar(N, 52)}<span>${this._t("bot_name")}</span>
-                </button>` : c}
+                </button>` : d}
           </div>
-          ${t.length || this._boot?.lists?.length ? Me(
+          ${t.length || this._boot?.lists?.length ? Te(
       this._listEntries(t),
       (i) => "entity_id" in i ? i.entity_id : i.id,
       (i) => "entity_id" in i ? this._renderListRow(i) : this._renderConversationRow(i)
@@ -4223,7 +4255,7 @@ const jt = "/family-chat", We = ["❤️", "👍", "😂", "😮", "😢", "🙏
         <div class="body">
           <div class="row">
             <span class="name">${this._title(t)}</span>
-            ${r ? o`<span class="muted-icon" title=${this._t("muted")}>${g("bellOff")}</span>` : c}
+            ${r ? o`<span class="muted-icon" title=${this._t("muted")}>${g("bellOff")}</span>` : d}
             <span class="time">${e ? Y(e.created_at, this._language) : ""}</span>
           </div>
           <div class="row">
@@ -4231,7 +4263,7 @@ const jt = "/family-chat", We = ["❤️", "👍", "😂", "😮", "😢", "🙏
             ${t.unread ? o`<span
                   class="badge ${t.marked_unread && t.unread === 1 ? "dot" : ""} ${r ? "muted" : ""}"
                   >${t.marked_unread && t.unread === 1 ? "" : t.unread}</span
-                >` : c}
+                >` : d}
           </div>
         </div>
       </button>
@@ -4246,17 +4278,17 @@ const jt = "/family-chat", We = ["❤️", "👍", "😂", "😮", "😢", "🙏
       s = o`${r ? o`<span
             class="zone-link"
             role="link"
-            @click=${(d) => {
-        d.stopPropagation(), this._openMap(n ?? null);
+            @click=${(c) => {
+        c.stopPropagation(), this._openMap(n ?? null);
       }}
             >📍 ${r}</span
-          >` : c}${r && l ? " · " : ""}${l}`, !r && !l && (s = "");
+          >` : d}${r && l ? " · " : ""}${l}`, !r && !l && (s = "");
     } else (t.kind === "group" || t.kind === "wall") && (s = t.members.map((n) => this._firstName(n.user_id)).join(", "));
     return o`
       <header>
         ${this.narrow ? o`<button class="icon-btn" @click=${() => this._navigate(null)} aria-label=${this._t("back")}>
               ${g("back")}
-            </button>` : c}
+            </button>` : d}
         <button
           class="title"
           @click=${() => this._sheet = { kind: "info", addSelected: null, rename: null }}
@@ -4266,9 +4298,9 @@ const jt = "/family-chat", We = ["❤️", "👍", "😂", "😮", "😢", "🙏
           <div style="min-width:0">
             <div class="name">
               ${this._title(t)}
-              ${this._isMuted(t) ? o`<span class="muted-icon" title=${this._t("muted")}>${g("bellOff")}</span>` : c}
+              ${this._isMuted(t) ? o`<span class="muted-icon" title=${this._t("muted")}>${g("bellOff")}</span>` : d}
             </div>
-            ${s ? o`<div class="sub">${s}</div>` : c}
+            ${s ? o`<div class="sub">${s}</div>` : d}
           </div>
         </button>
         ${t.kind === "direct" && this._otherMember(t) ? o`<button
@@ -4278,7 +4310,7 @@ const jt = "/family-chat", We = ["❤️", "👍", "😂", "😮", "😢", "🙏
               title=${`${this._t("nudge")}: ${this._t("nudge_hint")}`}
             >
               👋
-            </button>` : c}
+            </button>` : d}
         ${this._gamesFor(t).length ? o`<button
               class="icon-btn"
               @click=${() => this._sheet = { kind: "games", options: {} }}
@@ -4286,15 +4318,15 @@ const jt = "/family-chat", We = ["❤️", "👍", "😂", "😮", "😢", "🙏
               title=${this._t("games")}
             >
               ${g("dice")}
-            </button>` : c}
+            </button>` : d}
         <button class="icon-btn" @click=${this._openChatSearch} aria-label=${this._t("search")} title=${this._t("search")}>
           ${g("search")}
         </button>
       </header>
-      ${this._chatSearch ? this._renderChatSearch(this._chatSearch) : c}
+      ${this._chatSearch ? this._renderChatSearch(this._chatSearch) : d}
       <div class="messages" @scroll=${this._onScroll} @selectstart=${(n) => n.preventDefault()}>
-        ${this._hasOlder.get(t.id) ? o`<button class="load-older" @click=${this._loadOlder}>${this._t("load_older")}</button>` : c}
-        ${e === void 0 ? c : e.length ? this._renderMessages(t, e) : o`<p class="placeholder">${this._t("no_messages")}</p>`}
+        ${this._hasOlder.get(t.id) ? o`<button class="load-older" @click=${this._loadOlder}>${this._t("load_older")}</button>` : d}
+        ${e === void 0 ? d : e.length ? this._renderMessages(t, e) : o`<p class="placeholder">${this._t("no_messages")}</p>`}
       </div>
       <div class="typing">
         ${i.length === 1 ? this._t("typing_one", { name: this._firstName(i[0]) }) : i.length > 1 ? this._t("typing_many", { names: i.map((n) => this._firstName(n)).join(", ") }) : ""}
@@ -4303,7 +4335,7 @@ const jt = "/family-chat", We = ["❤️", "👍", "😂", "😮", "😢", "🙏
               <span>${this._t("bot_hint")}</span>
               ${this._gamesFor(t).length ? o`<button class="btn primary" @click=${() => this._sheet = { kind: "games", options: {} }}>
                     🎲 ${this._t("game_new")}
-                  </button>` : c}
+                  </button>` : d}
             </div>` : this._renderComposer()}
     `;
   }
@@ -4344,16 +4376,16 @@ const jt = "/family-chat", We = ["❤️", "👍", "😂", "😮", "😢", "🙏
   _renderMessages(t, e) {
     const i = [], s = t.kind !== "direct" && t.kind !== "system", n = [...e].reverse().find((r) => r.sender_id === this._me && !this._isEvent(r));
     return e.forEach((r, l) => {
-      const d = e[l - 1], p = e[l + 1];
-      if ((!d || !M(d.created_at, r.created_at)) && i.push(
+      const c = e[l - 1], p = e[l + 1];
+      if ((!c || !M(c.created_at, r.created_at)) && i.push(
         o`<div class="day">
-            <span>${Ve(r.created_at, this._language, this._t("today"), this._t("yesterday"))}</span>
+            <span>${Pe(r.created_at, this._language, this._t("today"), this._t("yesterday"))}</span>
           </div>`
       ), this._isEvent(r)) {
         i.push(this._renderEvent(r, e));
         return;
       }
-      const h = !d || this._isEvent(d) || d.sender_id !== r.sender_id || r.created_at - d.created_at > 300 || !M(d.created_at, r.created_at), _ = !p || this._isEvent(p) || p.sender_id !== r.sender_id || p.created_at - r.created_at > 300 || !M(p.created_at, r.created_at);
+      const h = !c || this._isEvent(c) || c.sender_id !== r.sender_id || r.created_at - c.created_at > 300 || !M(c.created_at, r.created_at), _ = !p || this._isEvent(p) || p.sender_id !== r.sender_id || p.created_at - r.created_at > 300 || !M(p.created_at, r.created_at);
       if (i.push(this._renderMessage(t, r, e, { first: h, last: _, showNames: s })), r === n) {
         const u = this._receipt(t, r);
         u && i.push(o`<div class="receipt" style="text-align:right">${u}</div>`);
@@ -4365,7 +4397,7 @@ const jt = "/family-chat", We = ["❤️", "👍", "😂", "😮", "😢", "🙏
     return t.kind === "bot" ? "" : t.kind === "direct" ? i.length ? this._t("seen") : this._t("delivered") : i.length ? i.length === t.members.length - 1 ? this._t("seen") : this._t("seen_by", { names: i.map((s) => this._firstName(s.user_id)).join(", ") }) : this._t("delivered");
   }
   _renderMessage(t, e, i, s) {
-    const n = e.sender_id === this._me, r = !e.deleted && !e.attachments.length && !e.reply_to && He(e.text), l = e.reply_to ? i.find((h) => h.id === e.reply_to) : void 0, d = e.attachments.filter((h) => h.mime.startsWith("image/") || h.mime.startsWith("video/")), p = e.attachments.filter((h) => !d.includes(h));
+    const n = e.sender_id === this._me, r = !e.deleted && !e.attachments.length && !e.reply_to && Ve(e.text), l = e.reply_to ? i.find((h) => h.id === e.reply_to) : void 0, c = e.attachments.filter((h) => Ie(h.mime)), p = e.attachments.filter((h) => !c.includes(h));
     return o`
       <div
         class="msg ${n ? "out" : "in"} ${s.first ? "first" : ""} ${this._flashId === e.id ? "flash" : ""}"
@@ -4378,26 +4410,26 @@ const jt = "/family-chat", We = ["❤️", "👍", "😂", "😮", "😢", "🙏
       h.preventDefault(), e.deleted || (this._context = e);
     }}
       >
-        ${!n && t.kind !== "direct" ? o`<div class="avatar-slot">${s.last ? this._avatar(e.sender_id, 28) : c}</div>` : c}
+        ${!n && t.kind !== "direct" ? o`<div class="avatar-slot">${s.last ? this._avatar(e.sender_id, 28) : d}</div>` : d}
         <div class="stack">
-          ${s.first && s.showNames && !n ? o`<div class="sender">${this._name(e.sender_id)}</div>` : c}
-          ${d.length ? this._renderMedia(d) : c}
+          ${s.first && s.showNames && !n ? o`<div class="sender">${this._name(e.sender_id)}</div>` : d}
+          ${c.length ? this._renderMedia(c) : d}
           ${e.extra?.game && !e.deleted ? this._renderGameCard(e.extra.game) : e.deleted ? o`<div class="bubble deleted">${this._t("deleted_message")}</div>` : e.text || p.length || e.reply_to || e.extra?.forwarded ? o`<div class="bubble ${r ? "emoji" : ""} ${e.extra?.delivery === "urgent" ? "urgent" : ""}">
                   ${e.reply_to ? o`<div class="quote">
                         <b>${l ? this._name(l.sender_id) : ""}</b>${l ? this._preview(l) : "…"}
-                      </div>` : c}
-                  ${e.extra?.forwarded ? o`<div class="forwarded">↪ ${this._t("forwarded")}</div>` : c}
+                      </div>` : d}
+                  ${e.extra?.forwarded ? o`<div class="forwarded">↪ ${this._t("forwarded")}</div>` : d}
                   ${p.map((h) => this._renderFile(h))}
                   ${e.text ? o`<span class="text">${je(e.text).map(
       (h) => h.href ? o`<a href=${h.href} target="_blank" rel="noopener noreferrer">${h.text}</a>` : h.text
-    )}</span>` : c}
-                  ${r ? c : o`<span class="meta"
+    )}</span>` : d}
+                  ${r ? d : o`<span class="meta"
                         >${this._deliveryMark(e)}${e.edited_at ? `${this._t("edited")} · ` : ""}${et(
       e.created_at,
       this._language
     )}</span
                       >`}
-                </div>` : c}
+                </div>` : d}
           ${this._renderReactions(e)}
         </div>
       </div>
@@ -4405,7 +4437,7 @@ const jt = "/family-chat", We = ["❤️", "👍", "😂", "😮", "😢", "🙏
   }
   _deliveryMark(t) {
     const e = t.extra?.delivery;
-    if (e !== "silent" && e !== "urgent") return c;
+    if (e !== "silent" && e !== "urgent") return d;
     const i = this._t(e === "silent" ? "silent_message" : "urgent_message");
     return o`<span class="delivery" title=${i} aria-label=${i}>${e === "silent" ? "🔕" : "🚨"}</span> `;
   }
@@ -4414,23 +4446,23 @@ const jt = "/family-chat", We = ["❤️", "👍", "😂", "😮", "😢", "🙏
       ${t.map((e) => {
       const i = e.mime.startsWith("video/"), s = e.thumb_url ?? (i ? void 0 : e.url), n = e.width && e.height && t.length === 1 ? `aspect-ratio:${e.width}/${e.height}` : "";
       return o`<button class="media-item" style=${n} @click=${() => this._viewer = e}>
-          ${s ? o`<img src=${s} loading="lazy" alt="" />` : c}
+          ${s ? o`<img src=${s} loading="lazy" alt="" />` : d}
           ${i ? o`<span class="play">${g("play")}</span
-                ><span class="duration">${De(e.duration)}</span>` : c}
+                ><span class="duration">${Ne(e.duration)}</span>` : d}
         </button>`;
     })}
     </div>`;
   }
   _renderFile(t) {
-    return o`<a class="file-chip" href=${t.url ?? "#"} target="_blank" rel="noopener" download=${t.filename}>
+    return o`<a class="file-chip" href=${t.download_url ?? t.url ?? "#"} download=${t.filename}>
       ${g("file")}
-      <span>${t.filename}<small>${Pe(t.size)}</small></span>
+      <span>${t.filename}<small>${De(t.size)}</small></span>
     </a>`;
   }
   _renderReactions(t) {
     const e = /* @__PURE__ */ new Map();
     for (const s of Object.values(t.reactions)) e.set(s, (e.get(s) ?? 0) + 1);
-    if (!e.size) return c;
+    if (!e.size) return d;
     const i = t.reactions[this._me];
     return o`<div class="reactions">
       ${[...e].map(
@@ -4441,7 +4473,7 @@ const jt = "/family-chat", We = ["❤️", "👍", "😂", "😮", "😢", "🙏
     </div>`;
   }
   _renderComposer() {
-    const t = this._pending.some((s) => s.state === "uploading"), e = this._editing ? !!this._draft.trim() || this._editing.attachments.length > 0 : !t && (!!this._draft.trim() || this._pending.some((s) => s.state === "done")), i = this._editing ? "normal" : Lt(this._draft).delivery;
+    const t = this._pending.some((s) => s.state === "uploading"), e = this._editing ? !!this._draft.trim() || this._editing.attachments.length > 0 : !t && (!!this._draft.trim() || this._pending.some((s) => s.state === "done")), i = this._editing ? "normal" : Et(this._draft).delivery;
     return o`
       <div class="composer">
         ${this._editing ? o`<div class="reply-bar">
@@ -4449,7 +4481,7 @@ const jt = "/family-chat", We = ["❤️", "👍", "😂", "😮", "😢", "🙏
               <button class="icon-btn" @click=${() => this._cancelEdit()} aria-label=${this._t("cancel")}>
                 ${g("close")}
               </button>
-            </div>` : c}
+            </div>` : d}
         ${this._replyTo ? o`<div class="reply-bar">
               <div>
                 <b>${this._t("replying_to", { name: this._name(this._replyTo.sender_id) })}</b><br />${this._preview(this._replyTo)}
@@ -4457,19 +4489,19 @@ const jt = "/family-chat", We = ["❤️", "👍", "😂", "😮", "😢", "🙏
               <button class="icon-btn" @click=${() => this._replyTo = null} aria-label=${this._t("cancel")}>
                 ${g("close")}
               </button>
-            </div>` : c}
+            </div>` : d}
         ${this._pending.length ? o`<div class="pending">
               ${this._pending.map(
       (s) => o`<div class="item">
                   ${s.prepared.previewUrl ? o`<img src=${s.prepared.previewUrl} alt="" />` : s.prepared.filename}
-                  ${s.state === "uploading" ? o`<span style="position:relative">${this._t("uploading")}</span>` : c}
-                  ${s.state === "error" ? o`<span style="position:relative">⚠️</span>` : c}
+                  ${s.state === "uploading" ? o`<span style="position:relative">${this._t("uploading")}</span>` : d}
+                  ${s.state === "error" ? o`<span style="position:relative">⚠️</span>` : d}
                   <button class="remove" @click=${() => this._removePending(s.key)}>×</button>
                 </div>`
     )}
-            </div>` : c}
+            </div>` : d}
         <div class="row">
-          ${this._editing ? c : o`<label class="icon-btn" aria-label=${this._t("camera")} title=${this._t("camera")}>
+          ${this._editing ? d : o`<label class="icon-btn" aria-label=${this._t("camera")} title=${this._t("camera")}>
             ${g("camera")}
             <input type="file" accept="image/*,video/*" capture="environment" hidden @change=${this._onFiles} />
           </label>
@@ -4517,17 +4549,17 @@ const jt = "/family-chat", We = ["❤️", "👍", "😂", "😮", "😢", "🙏
     const e = t.reactions[this._me], i = this._current?.kind !== "system" && this._current?.kind !== "bot";
     return o`<div class="context" @click=${() => this._context = null}>
       <div class="emojis" @click=${(s) => s.stopPropagation()}>
-        ${We.map(
+        ${ei.map(
       (s) => o`<button class=${s === e ? "mine" : ""} @click=${() => this._react(t, s)}>${s}</button>`
     )}
       </div>
       <div class="menu" @click=${(s) => s.stopPropagation()}>
-        ${i ? o`<button @click=${() => this._startReply(t)}>${this._t("reply")}</button>` : c}
-        ${t.text && !t.extra?.game ? o`<button @click=${() => this._copy(t)}>${this._t("copy")}</button>` : c}
-        ${this._canEdit(t) ? o`<button @click=${() => this._startEdit(t)}>${this._t("edit")}</button>` : c}
+        ${i ? o`<button @click=${() => this._startReply(t)}>${this._t("reply")}</button>` : d}
+        ${t.text && !t.extra?.game ? o`<button @click=${() => this._copy(t)}>${this._t("copy")}</button>` : d}
+        ${this._canEdit(t) ? o`<button @click=${() => this._startEdit(t)}>${this._t("edit")}</button>` : d}
         ${this._current && (this._current.kind === "group" || this._current.kind === "wall") && t.sender_id !== this._me && this._current.members.some((s) => s.user_id === t.sender_id) ? o`<button @click=${() => this._nudge(this._current, t.sender_id)}>
               ${this._t("nudge_person", { name: this._firstName(t.sender_id) })}
-            </button>` : c}
+            </button>` : d}
         <button
           @click=${() => {
       this._context = null, this._sheet = { kind: "details", message: t };
@@ -4541,15 +4573,15 @@ const jt = "/family-chat", We = ["❤️", "👍", "😂", "😮", "😢", "🙏
     }}
             >
               ${Q(this._addableLists()[0])} ${this._t("list_add_to")}
-            </button>` : c}
-        ${t.extra?.game ? c : o`<button
+            </button>` : d}
+        ${t.extra?.game ? d : o`<button
               @click=${() => {
       this._context = null, this._sheet = { kind: "forward", message: t };
     }}
             >
               ${this._t("forward")}
             </button>`}
-        ${t.sender_id === this._me ? o`<button class="danger" @click=${() => this._deleteMessage(t)}>${this._t("delete_message")}</button>` : c}
+        ${t.sender_id === this._me ? o`<button class="danger" @click=${() => this._deleteMessage(t)}>${this._t("delete_message")}</button>` : d}
       </div>
     </div>`;
   }
@@ -4557,7 +4589,18 @@ const jt = "/family-chat", We = ["❤️", "👍", "😂", "😮", "😢", "🙏
     const e = t.mime.startsWith("video/");
     return o`<div class="viewer" @click=${() => this._viewer = null}>
       ${e ? o`<video src=${t.url ?? ""} controls autoplay playsinline @click=${(i) => i.stopPropagation()}></video>` : o`<img src=${t.url ?? ""} alt="" />`}
-      <button class="icon-btn close" aria-label=${this._t("cancel")}>${g("close")}</button>
+      <div class="viewer-actions">
+        <a
+          class="icon-btn"
+          href=${t.download_url ?? t.url ?? "#"}
+          download=${t.filename}
+          title=${this._t("download")}
+          aria-label=${this._t("download")}
+          @click=${(i) => i.stopPropagation()}
+          >${g("download")}</a
+        >
+        <button class="icon-btn" aria-label=${this._t("cancel")}>${g("close")}</button>
+      </div>
     </div>`;
   }
   _renderSheet(t) {
@@ -4675,12 +4718,12 @@ const jt = "/family-chat", We = ["❤️", "👍", "😂", "😮", "😢", "🙏
               >
                 ${this._t("save")}
               </button>
-            </div>` : c}
+            </div>` : d}
       ${e.kind !== "system" ? o`<h3>${this._t("members")}</h3>
             ${e.members.map(
       (l) => o`<div class="option">
                 ${this._avatar(l.user_id, 36)} ${this._name(l.user_id)}
-                ${this._zoneLabel(l.user_id) ? o`<span class="zone">📍 ${this._zoneLabel(l.user_id)}</span>` : c}
+                ${this._zoneLabel(l.user_id) ? o`<span class="zone">📍 ${this._zoneLabel(l.user_id)}</span>` : d}
                 ${l.user_id !== this._me ? o`<button
                       class="icon-btn small nudge-btn"
                       @click=${() => this._nudge(e, l.user_id)}
@@ -4688,9 +4731,9 @@ const jt = "/family-chat", We = ["❤️", "👍", "😂", "😮", "😢", "🙏
                       title=${this._t("nudge_person", { name: this._firstName(l.user_id) })}
                     >
                       👋
-                    </button>` : c}
+                    </button>` : d}
               </div>`
-    )}` : c}
+    )}` : d}
       ${s && t.addSelected !== null ? o`<h3>${this._t("add_members")}</h3>
             ${this._personPicker(r, t.addSelected, (l) => this._sheet = { ...t, addSelected: l })}
             <div class="actions">
@@ -4704,7 +4747,7 @@ const jt = "/family-chat", We = ["❤️", "👍", "😂", "😮", "😢", "🙏
               >
                 ${this._t("save")}
               </button>
-            </div>` : c}
+            </div>` : d}
       <h3>${this._t("settings")}</h3>
       <button
         class="option"
@@ -4728,14 +4771,14 @@ const jt = "/family-chat", We = ["❤️", "👍", "😂", "😮", "😢", "🙏
       </button>
       ${this._boot?.is_admin && e.kind !== "system" ? o`<button class="option danger" @click=${() => this._clearHistory(e, !0)}>
             ${g("broom")} ${this._t("clear_for_everyone")}
-          </button>` : c}
+          </button>` : d}
       ${s ? o`
             <button class="option" @click=${() => this._sheet = { ...t, rename: e.name ?? "" }}>
               ${g("compose")} ${this._t("group_name")}
             </button>
             ${r.length ? o`<button class="option" @click=${() => this._sheet = { ...t, addSelected: /* @__PURE__ */ new Set() }}>
                   ${g("plus")} ${this._t("add_members")}
-                </button>` : c}
+                </button>` : d}
             <button
               class="option danger"
               @click=${async () => {
@@ -4751,8 +4794,8 @@ const jt = "/family-chat", We = ["❤️", "👍", "😂", "😮", "😢", "🙏
     }}
                 >
                   ${this._t("delete_group")}
-                </button>` : c}
-          ` : c}
+                </button>` : d}
+          ` : d}
     `;
   }
   _renderShareSheet(t) {
@@ -4800,7 +4843,7 @@ const jt = "/family-chat", We = ["❤️", "👍", "😂", "😮", "😢", "🙏
                       ${e.lat.toFixed(5)}, ${e.lon.toFixed(5)}
                       ${e.accuracy !== void 0 ? this._t("accuracy", { m: String(e.accuracy) }) : ""}
                       <br /><small>${this._t("position_age", { time: i(e.updated) })}</small>
-                    </dd>` : c}` : o`<dt>${this._t("location")}</dt>
+                    </dd>` : d}` : o`<dt>${this._t("location")}</dt>
               <dd>${this._t("no_location")}</dd>`}
       </dl>
       ${s ? o`<div class="actions">
@@ -4814,7 +4857,7 @@ const jt = "/family-chat", We = ["❤️", "👍", "😂", "😮", "😢", "🙏
             >
               ${this._t("open_map")}
             </button>
-          </div>` : c}
+          </div>` : d}
     `;
   }
   _renderQuickSheet() {
@@ -4883,13 +4926,13 @@ const jt = "/family-chat", We = ["❤️", "👍", "😂", "😮", "😢", "🙏
     `;
   }
 };
-q.styles = [Le, Ee], q.properties = {
+I.styles = [Le, He], I.properties = {
   // Home Assistant hands over a new hass object on every state change in
   // the house. The panel only reads the connection, language and theme from
   // it, so other changes must not re-render the whole chat: on a busy
   // install (and in the flood after a restart) that kept the main thread
   // busy enough to stall the page.
-  hass: { attribute: !1, hasChanged: Be },
+  hass: { attribute: !1, hasChanged: Je },
   narrow: { type: Boolean, reflect: !0 },
   route: { attribute: !1 },
   panel: { attribute: !1 },
@@ -4922,19 +4965,19 @@ q.styles = [Le, Ee], q.properties = {
   _listFresh: { state: !0 },
   _listChunk: { state: !0 }
 };
-let nt = q;
+let nt = I;
 customElements.get("family-chat-panel") || customElements.define("family-chat-panel", nt);
 export {
-  c as A,
+  d as A,
   nt as F,
   Nt as a,
   o as b,
-  Me as c,
-  K as d,
-  R as i,
+  Te as c,
+  U as d,
+  H as i,
   Q as l,
-  ai as m,
-  Rt as n,
-  Yt as r,
-  le as w
+  _i as m,
+  Ht as n,
+  Qt as r,
+  ce as w
 };

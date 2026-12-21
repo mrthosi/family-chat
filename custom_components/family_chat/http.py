@@ -6,12 +6,13 @@ from http import HTTPStatus
 import logging
 from pathlib import Path
 from typing import Any
+from urllib.parse import quote
 
 from aiohttp import BodyPartReader, web
 from homeassistant.components.http import HomeAssistantView
 from homeassistant.core import HomeAssistant
 
-from .const import URL_MEDIA, URL_MEDIA_THUMB, URL_PUSH_IMAGE, URL_UPLOAD
+from .const import URL_MEDIA, URL_MEDIA_DOWNLOAD, URL_MEDIA_THUMB, URL_PUSH_IMAGE, URL_UPLOAD
 from .manager import ChatError
 from .media import (
     INLINE_MIME_TYPES,
@@ -40,6 +41,7 @@ def async_register_views(hass: HomeAssistant) -> None:
     hass.http.register_view(UploadView())
     hass.http.register_view(MediaView())
     hass.http.register_view(MediaThumbView())
+    hass.http.register_view(MediaDownloadView())
     hass.http.register_view(PushImageView())
 
 
@@ -181,7 +183,15 @@ class _TooLarge(Exception):
     """Upload exceeded the size limit."""
 
 
-async def _serve(data: FamilyChatData, attachment: dict[str, Any], thumb: bool) -> web.StreamResponse:
+def content_disposition(filename: str) -> str:
+    """Return an ``attachment`` header that keeps non-ASCII file names."""
+    fallback = filename.encode("ascii", "replace").decode().replace('"', "").replace("\\", "")
+    return f"attachment; filename=\"{fallback}\"; filename*=UTF-8''{quote(filename, safe='')}"
+
+
+async def _serve(
+    data: FamilyChatData, attachment: dict[str, Any], thumb: bool, download: bool = False
+) -> web.StreamResponse:
     hass = data.manager.hass
     path = data.media.path_for(attachment["id"], thumb=thumb)
     if not await hass.async_add_executor_job(path.is_file):
@@ -189,12 +199,11 @@ async def _serve(data: FamilyChatData, attachment: dict[str, Any], thumb: bool) 
     mime = "image/jpeg" if thumb else attachment["mime"]
     headers = dict(SECURITY_HEADERS)
     headers["Cache-Control"] = "private, max-age=31536000, immutable"
-    if thumb or mime in INLINE_MIME_TYPES:
+    if (thumb or mime in INLINE_MIME_TYPES) and not download:
         headers["Content-Type"] = mime
     else:
-        headers["Content-Type"] = "application/octet-stream"
-        safe = attachment["filename"].encode("ascii", "replace").decode().replace('"', "")
-        headers["Content-Disposition"] = f'attachment; filename="{safe}"'
+        headers["Content-Type"] = mime if mime in INLINE_MIME_TYPES else "application/octet-stream"
+        headers["Content-Disposition"] = content_disposition(attachment["filename"])
     # FileResponse supports range requests, which iOS needs for video.
     return web.FileResponse(path, headers=headers)
 
@@ -210,6 +219,7 @@ class MediaView(HomeAssistantView):
     name = "api:family_chat:media"
     requires_auth = True
     thumb = False
+    download = False
 
     async def get(self, request: web.Request, attachment_id: str) -> web.StreamResponse:
         """Return the file."""
@@ -222,7 +232,7 @@ class MediaView(HomeAssistantView):
             raise web.HTTPNotFound from err
         if self.thumb and not attachment["has_thumb"]:
             raise web.HTTPNotFound
-        return await _serve(data, attachment, self.thumb)
+        return await _serve(data, attachment, self.thumb, self.download)
 
 
 class MediaThumbView(MediaView):
@@ -231,6 +241,14 @@ class MediaThumbView(MediaView):
     url = URL_MEDIA_THUMB
     name = "api:family_chat:media_thumb"
     thumb = True
+
+
+class MediaDownloadView(MediaView):
+    """Serve an attachment as a download (saved, not shown in the browser)."""
+
+    url = URL_MEDIA_DOWNLOAD
+    name = "api:family_chat:media_download"
+    download = True
 
 
 class PushImageView(HomeAssistantView):

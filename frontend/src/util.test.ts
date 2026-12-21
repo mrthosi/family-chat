@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { hassChanged, initials, isEmojiOnly, isListId, linkify, matchItems, normalizeItem, parseDelivery, parseListCommand, splitSnippet } from "./util";
+import { hassChanged, initials, isEmojiOnly, isHeif, isHeifHeader, isListId, isVisualMedia, linkify, matchItems, normalizeItem, parseDelivery, parseListCommand, splitSnippet } from "./util";
 import { resolveLanguage, translator } from "./i18n";
 
 describe("linkify", () => {
@@ -106,5 +106,29 @@ describe("list item matching", () => {
     expect(matchItems(items, "tej").map((i) => i.summary)).toEqual(["Zsíros tejföl", "Tej", "Kecsketej"]);
     expect(matchItems(items, "KENYER").map((i) => i.summary)).toEqual(["Kenyér"]);
     expect(matchItems(items, "t")).toEqual([]);
+  });
+});
+
+describe("HEIC detection", () => {
+  const header = (brand: string) => new Uint8Array([0, 0, 0, 24, ...[..."ftyp" + brand].map((c) => c.charCodeAt(0))]);
+
+  it("recognises HEIF brands in the file header", () => {
+    expect(isHeifHeader(header("heic"))).toBe(true);
+    expect(isHeifHeader(header("mif1"))).toBe(true);
+    expect(isHeifHeader(header("isom"))).toBe(false);
+    expect(isHeifHeader(new Uint8Array([0xff, 0xd8, 0xff]))).toBe(false);
+  });
+
+  it("uses the type, the name or the header", async () => {
+    expect(await isHeif(new File([new Uint8Array(4)], "a.jpg", { type: "image/heic" }))).toBe(true);
+    expect(await isHeif(new File([new Uint8Array(4)], "IMG_1.HEIC"))).toBe(true);
+    expect(await isHeif(new File([header("heix")], "photo"))).toBe(true);
+    expect(await isHeif(new File([header("heic")], "x.jpg", { type: "image/jpeg" }))).toBe(false);
+  });
+
+  it("lists only browser-viewable media as pictures", () => {
+    expect(isVisualMedia("image/jpeg")).toBe(true);
+    expect(isVisualMedia("video/mp4")).toBe(true);
+    expect(isVisualMedia("image/heic")).toBe(false);
   });
 });

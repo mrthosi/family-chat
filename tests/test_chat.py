@@ -322,6 +322,11 @@ async def test_upload_and_media_access(
     assert media.headers["X-Content-Type-Options"] == "nosniff"
     thumb = await no_auth.get(attachment["thumb_url"])
     assert await thumb.read() == b"thumb"
+    assert "Content-Disposition" not in media.headers
+    download = await no_auth.get(attachment["download_url"])
+    assert download.status == 200
+    assert await download.read() == b"\xff\xd8photo"
+    assert download.headers["Content-Disposition"].startswith('attachment; filename="evil.jpg"')
 
     # Unsigned access is refused.
     assert (await no_auth.get(f"/api/family_chat/media/{uploaded['id']}")).status == 401
@@ -1014,3 +1019,12 @@ async def test_sidebar_option(hass: HomeAssistant, setup_chat) -> None:
     hass.config_entries.async_update_entry(setup_chat, options={"show_in_sidebar": True})
     await hass.async_block_till_done()
     assert hass.data[frontend.DATA_PANELS]["family-chat"].sidebar_title == "Family Chat"
+
+
+def test_content_disposition_keeps_unicode_names() -> None:
+    """Non-ASCII names get an ASCII fallback and a UTF-8 filename*."""
+    from custom_components.family_chat.http import content_disposition
+
+    header = content_disposition("Kép árvíztűrő.jpg")
+    assert header.startswith('attachment; filename="K?p ?rv?zt?r?.jpg"; ')
+    assert header.endswith("filename*=UTF-8''K%C3%A9p%20%C3%A1rv%C3%ADzt%C5%B1r%C5%91.jpg")

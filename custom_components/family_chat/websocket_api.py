@@ -25,6 +25,7 @@ from .const import (
     MAX_SEARCH_RESULTS,
     MEDIA_URL_TTL_SECONDS,
     URL_MEDIA,
+    URL_MEDIA_DOWNLOAD,
     URL_MEDIA_THUMB,
 )
 from .manager import ChatError
@@ -73,6 +74,12 @@ def sign_attachments(
         item["url"] = async_sign_path(
             hass,
             URL_MEDIA.format(attachment_id=attachment["id"]),
+            expiry,
+            refresh_token_id=connection.refresh_token_id,
+        )
+        item["download_url"] = async_sign_path(
+            hass,
+            URL_MEDIA_DOWNLOAD.format(attachment_id=attachment["id"]),
             expiry,
             refresh_token_id=connection.refresh_token_id,
         )

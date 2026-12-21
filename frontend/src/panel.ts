@@ -39,6 +39,7 @@ import {
   initials,
   isEmojiOnly,
   isListId,
+  isVisualMedia,
   linkify,
   listIcon,
   parseDelivery,
@@ -2477,7 +2478,7 @@ export class FamilyChatPanel extends LitElement {
     const out = message.sender_id === this._me;
     const emojiOnly = !message.deleted && !message.attachments.length && !message.reply_to && isEmojiOnly(message.text);
     const quoted = message.reply_to ? all.find((m) => m.id === message.reply_to) : undefined;
-    const media = message.attachments.filter((a) => a.mime.startsWith("image/") || a.mime.startsWith("video/"));
+    const media = message.attachments.filter((a) => isVisualMedia(a.mime));
     const files = message.attachments.filter((a) => !media.includes(a));
     return html`
       <div
@@ -2559,7 +2560,7 @@ export class FamilyChatPanel extends LitElement {
   }
 
   private _renderFile(file: Attachment): TemplateResult {
-    return html`<a class="file-chip" href=${file.url ?? "#"} target="_blank" rel="noopener" download=${file.filename}>
+    return html`<a class="file-chip" href=${file.download_url ?? file.url ?? "#"} download=${file.filename}>
       ${icon("file")}
       <span>${file.filename}<small>${formatSize(file.size)}</small></span>
     </a>`;
@@ -2733,7 +2734,18 @@ export class FamilyChatPanel extends LitElement {
       ${isVideo
         ? html`<video src=${attachment.url ?? ""} controls autoplay playsinline @click=${(ev: Event) => ev.stopPropagation()}></video>`
         : html`<img src=${attachment.url ?? ""} alt="" />`}
-      <button class="icon-btn close" aria-label=${this._t("cancel")}>${icon("close")}</button>
+      <div class="viewer-actions">
+        <a
+          class="icon-btn"
+          href=${attachment.download_url ?? attachment.url ?? "#"}
+          download=${attachment.filename}
+          title=${this._t("download")}
+          aria-label=${this._t("download")}
+          @click=${(ev: Event) => ev.stopPropagation()}
+          >${icon("download")}</a
+        >
+        <button class="icon-btn" aria-label=${this._t("cancel")}>${icon("close")}</button>
+      </div>
     </div>`;
   }
 

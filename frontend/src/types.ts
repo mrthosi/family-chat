@@ -47,6 +47,7 @@ export interface Attachment {
   has_thumb: boolean;
   url?: string;
   thumb_url?: string;
+  download_url?: string;
 }
 
 export interface Message {

@@ -10,6 +10,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "heic-to": "^1.6.7",
     "leaflet": "^1.9.4",
     "lit": "^3.3.0"
   },
