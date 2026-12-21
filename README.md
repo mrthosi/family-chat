@@ -15,7 +15,7 @@ their phone.
 - Direct chats, groups and a family wall that includes everyone
 - Replies, emoji reactions, read receipts, typing indicator, online status
 - Photos, videos and files; take a photo or video straight from the composer.
-  Tap a photo or video to open it full screen, where ⬇ saves it to the device.
+  Tap a photo or video to open it full screen, where ⬇ saves it to the device under its original file name.
   HEIC/HEIF photos (e.g. from iPhones or Samsung phones) are converted to JPEG
   before sending, so everyone can see them; the converter (libheif via
   [heic-to](https://github.com/hoppergee/heic-to), LGPL-3.0) is loaded only

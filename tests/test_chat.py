@@ -327,6 +327,9 @@ async def test_upload_and_media_access(
     assert download.status == 200
     assert await download.read() == b"\xff\xd8photo"
     assert download.headers["Content-Disposition"].startswith('attachment; filename="evil.jpg"')
+    assert attachment["download_url"].startswith(
+        f"/api/family_chat/media/{uploaded['id']}/download/evil.jpg?"
+    )
 
     # Unsigned access is refused.
     assert (await no_auth.get(f"/api/family_chat/media/{uploaded['id']}")).status == 401
@@ -338,6 +341,27 @@ async def test_upload_and_media_access(
     assert push.status == 200 and await push.read() == b"thumb"
     tampered = push_url[:-1] + ("0" if push_url[-1] != "0" else "1")
     assert (await no_auth.get(tampered)).status == 404
+
+    # The download URL ends with the original name, also with accents and "#".
+    form = aiohttp.FormData()
+    form.add_field("conversation_id", conversation_id)
+    form.add_field("file", b"\xff\xd8two", filename="Nyaralás #1.jpg", content_type="image/jpeg")
+    second = await (await client.post("/api/family_chat/upload", data=form)).json()
+    sent = await _cmd(
+        admin_ws,
+        {
+            "type": "family_chat/messages/send",
+            "conversation_id": conversation_id,
+            "attachment_ids": [second["id"]],
+        },
+    )
+    url = sent["result"]["attachments"][0]["download_url"]
+    assert "/download/Nyaralás _1.jpg?" in url
+    download = await no_auth.get(url)
+    assert download.status == 200, await download.text()
+    assert download.headers["Content-Disposition"] == (
+        "attachment; filename=\"Nyaralas #1.jpg\"; filename*=UTF-8''Nyaral%C3%A1s%20%231.jpg"
+    )
 
 
 async def test_upload_rejects_non_member(hass: HomeAssistant, setup_chat, hass_client) -> None:
@@ -1026,5 +1050,5 @@ def test_content_disposition_keeps_unicode_names() -> None:
     from custom_components.family_chat.http import content_disposition
 
     header = content_disposition("Kép árvíztűrő.jpg")
-    assert header.startswith('attachment; filename="K?p ?rv?zt?r?.jpg"; ')
+    assert header.startswith('attachment; filename="Kep arvizturo.jpg"; ')
     assert header.endswith("filename*=UTF-8''K%C3%A9p%20%C3%A1rv%C3%ADzt%C5%B1r%C5%91.jpg")

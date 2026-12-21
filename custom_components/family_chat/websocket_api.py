@@ -29,6 +29,7 @@ from .const import (
     URL_MEDIA_THUMB,
 )
 from .manager import ChatError
+from .media import url_filename
 from .models import FamilyChatData, get_data
 
 THEMES = ("classic", "green", "midnight")
@@ -79,7 +80,9 @@ def sign_attachments(
         )
         item["download_url"] = async_sign_path(
             hass,
-            URL_MEDIA_DOWNLOAD.format(attachment_id=attachment["id"]),
+            URL_MEDIA_DOWNLOAD.format(
+                attachment_id=attachment["id"], filename=url_filename(attachment["filename"])
+            ),
             expiry,
             refresh_token_id=connection.refresh_token_id,
         )

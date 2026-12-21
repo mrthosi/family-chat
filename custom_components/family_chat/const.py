@@ -24,7 +24,9 @@ LAUNCHER_FILENAME: Final = "family-chat-launcher.js"
 URL_UPLOAD: Final = "/api/family_chat/upload"
 URL_MEDIA: Final = "/api/family_chat/media/{attachment_id}"
 URL_MEDIA_THUMB: Final = "/api/family_chat/media/{attachment_id}/thumb"
-URL_MEDIA_DOWNLOAD: Final = "/api/family_chat/media/{attachment_id}/download"
+# The file name is the last path segment so every downloader (also the Android
+# app, which may ignore Content-Disposition) saves it under its own name.
+URL_MEDIA_DOWNLOAD: Final = "/api/family_chat/media/{attachment_id}/download/{filename}"
 URL_PUSH_IMAGE: Final = "/api/family_chat/push/{attachment_id}/{expires}/{signature}"
 
 # Conversation kinds
