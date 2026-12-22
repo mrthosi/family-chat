@@ -67,6 +67,9 @@ CONF_TODO_LISTS: Final = "todo_lists"
 CONF_LIST_NOTIFY: Final = "list_notify"
 CONF_SHOW_IN_SIDEBAR: Final = "show_in_sidebar"
 DEFAULT_SHOW_IN_SIDEBAR: Final = True
+# Post a greeting with fireworks on the family wall when a new year begins.
+CONF_GREETINGS: Final = "greetings"
+DEFAULT_GREETINGS: Final = True
 
 DEFAULT_NOTIFY_SCRIPT: Final = "script.announce"
 DEFAULT_RETENTION_DAYS: Final = 365
@@ -99,6 +102,9 @@ NUDGE_VIBRATION: Final = "0, 500, 200, 500, 200, 500"
 # Shared lists: longest item text, most items added at once.
 MAX_LIST_ITEM_LENGTH: Final = 255
 MAX_LIST_ITEMS_PER_ADD: Final = 50
+
+# People who open the chat this long after a greeting still get its animation.
+GREETING_TTL_SECONDS: Final = 7 * 24 * 3600
 
 # Limits
 MAX_TEXT_LENGTH: Final = 8000

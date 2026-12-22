@@ -45,7 +45,7 @@ const Ae = (n) => new re(typeof n == "string" ? n : n + "", void 0, St), oe = (n
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const { is: ze, defineProperty: Te, getOwnPropertyDescriptor: Ce, getOwnPropertyNames: Ee, getOwnPropertySymbols: Le, getPrototypeOf: He } = Object, rt = globalThis, Rt = rt.trustedTypes, je = Rt ? Rt.emptyScript : "", Re = rt.reactiveElementPolyfillSupport, O = (n, t) => n, ft = { toAttribute(n, t) {
+const { is: Te, defineProperty: ze, getOwnPropertyDescriptor: Ce, getOwnPropertyNames: Ee, getOwnPropertySymbols: Le, getPrototypeOf: He } = Object, rt = globalThis, Rt = rt.trustedTypes, je = Rt ? Rt.emptyScript : "", Re = rt.reactiveElementPolyfillSupport, O = (n, t) => n, ft = { toAttribute(n, t) {
   switch (t) {
     case Boolean:
       n = n ? je : null;
@@ -73,7 +73,7 @@ const { is: ze, defineProperty: Te, getOwnPropertyDescriptor: Ce, getOwnProperty
       }
   }
   return e;
-} }, ce = (n, t) => !ze(n, t), Vt = { attribute: !0, type: String, converter: ft, reflect: !1, useDefault: !1, hasChanged: ce };
+} }, ce = (n, t) => !Te(n, t), Vt = { attribute: !0, type: String, converter: ft, reflect: !1, useDefault: !1, hasChanged: ce };
 Symbol.metadata ??= Symbol("metadata"), rt.litPropertyMetadata ??= /* @__PURE__ */ new WeakMap();
 let L = class extends HTMLElement {
   static addInitializer(t) {
@@ -85,7 +85,7 @@ let L = class extends HTMLElement {
   static createProperty(t, e = Vt) {
     if (e.state && (e.attribute = !1), this._$Ei(), this.prototype.hasOwnProperty(t) && ((e = Object.create(e)).wrapped = !0), this.elementProperties.set(t, e), !e.noAccessor) {
       const i = Symbol(), s = this.getPropertyDescriptor(t, i, e);
-      s !== void 0 && Te(this.prototype, t, s);
+      s !== void 0 && ze(this.prototype, t, s);
     }
   }
   static getPropertyDescriptor(t, e, i) {
@@ -262,22 +262,22 @@ L.elementStyles = [], L.shadowRootOptions = { mode: "open" }, L[O("elementProper
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const At = globalThis, Pt = (n) => n, et = At.trustedTypes, Dt = et ? et.createPolicy("lit-html", { createHTML: (n) => n }) : void 0, he = "$lit$", k = `lit$${Math.random().toFixed(9).slice(2)}$`, le = "?" + k, Ve = `<${le}>`, T = document, G = () => T.createComment(""), B = (n) => n === null || typeof n != "object" && typeof n != "function", Mt = Array.isArray, Pe = (n) => Mt(n) || typeof n?.[Symbol.iterator] == "function", ht = `[ 	
-\f\r]`, P = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, Nt = /-->/g, Ot = />/g, S = RegExp(`>|${ht}(?:([^\\s"'>=/]+)(${ht}*=${ht}*(?:[^ 	
-\f\r"'\`<>=]|("|')|))|$)`, "g"), Ut = /'/g, qt = /"/g, de = /^(?:script|style|textarea|title)$/i, _e = (n) => (t, ...e) => ({ _$litType$: n, strings: t, values: e }), o = _e(1), De = _e(2), C = Symbol.for("lit-noChange"), l = Symbol.for("lit-nothing"), It = /* @__PURE__ */ new WeakMap(), z = T.createTreeWalker(T, 129);
+const At = globalThis, Pt = (n) => n, et = At.trustedTypes, Dt = et ? et.createPolicy("lit-html", { createHTML: (n) => n }) : void 0, he = "$lit$", k = `lit$${Math.random().toFixed(9).slice(2)}$`, le = "?" + k, Ve = `<${le}>`, z = document, G = () => z.createComment(""), B = (n) => n === null || typeof n != "object" && typeof n != "function", Mt = Array.isArray, Pe = (n) => Mt(n) || typeof n?.[Symbol.iterator] == "function", ht = `[ 	
+\f\r]`, D = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, Nt = /-->/g, Ot = />/g, S = RegExp(`>|${ht}(?:([^\\s"'>=/]+)(${ht}*=${ht}*(?:[^ 	
+\f\r"'\`<>=]|("|')|))|$)`, "g"), Ut = /'/g, qt = /"/g, de = /^(?:script|style|textarea|title)$/i, _e = (n) => (t, ...e) => ({ _$litType$: n, strings: t, values: e }), o = _e(1), De = _e(2), C = Symbol.for("lit-noChange"), l = Symbol.for("lit-nothing"), It = /* @__PURE__ */ new WeakMap(), T = z.createTreeWalker(z, 129);
 function ue(n, t) {
   if (!Mt(n) || !n.hasOwnProperty("raw")) throw Error("invalid template strings array");
   return Dt !== void 0 ? Dt.createHTML(t) : t;
 }
 const Ne = (n, t) => {
   const e = n.length - 1, i = [];
-  let s, a = t === 2 ? "<svg>" : t === 3 ? "<math>" : "", r = P;
+  let s, a = t === 2 ? "<svg>" : t === 3 ? "<math>" : "", r = D;
   for (let h = 0; h < e; h++) {
     const c = n[h];
     let _, d, u = -1, p = 0;
-    for (; p < c.length && (r.lastIndex = p, d = r.exec(c), d !== null); ) p = r.lastIndex, r === P ? d[1] === "!--" ? r = Nt : d[1] !== void 0 ? r = Ot : d[2] !== void 0 ? (de.test(d[2]) && (s = RegExp("</" + d[2], "g")), r = S) : d[3] !== void 0 && (r = S) : r === S ? d[0] === ">" ? (r = s ?? P, u = -1) : d[1] === void 0 ? u = -2 : (u = r.lastIndex - d[2].length, _ = d[1], r = d[3] === void 0 ? S : d[3] === '"' ? qt : Ut) : r === qt || r === Ut ? r = S : r === Nt || r === Ot ? r = P : (r = S, s = void 0);
+    for (; p < c.length && (r.lastIndex = p, d = r.exec(c), d !== null); ) p = r.lastIndex, r === D ? d[1] === "!--" ? r = Nt : d[1] !== void 0 ? r = Ot : d[2] !== void 0 ? (de.test(d[2]) && (s = RegExp("</" + d[2], "g")), r = S) : d[3] !== void 0 && (r = S) : r === S ? d[0] === ">" ? (r = s ?? D, u = -1) : d[1] === void 0 ? u = -2 : (u = r.lastIndex - d[2].length, _ = d[1], r = d[3] === void 0 ? S : d[3] === '"' ? qt : Ut) : r === qt || r === Ut ? r = S : r === Nt || r === Ot ? r = D : (r = S, s = void 0);
     const m = r === S && n[h + 1].startsWith("/>") ? " " : "";
-    a += r === P ? c + Ve : u >= 0 ? (i.push(_), c.slice(0, u) + he + c.slice(u) + k + m) : c + k + (u === -2 ? h : m);
+    a += r === D ? c + Ve : u >= 0 ? (i.push(_), c.slice(0, u) + he + c.slice(u) + k + m) : c + k + (u === -2 ? h : m);
   }
   return [ue(n, a + (n[e] || "<?>") + (t === 2 ? "</svg>" : t === 3 ? "</math>" : "")), i];
 };
@@ -287,11 +287,11 @@ class F {
     this.parts = [];
     let a = 0, r = 0;
     const h = t.length - 1, c = this.parts, [_, d] = Ne(t, e);
-    if (this.el = F.createElement(_, i), z.currentNode = this.el.content, e === 2 || e === 3) {
+    if (this.el = F.createElement(_, i), T.currentNode = this.el.content, e === 2 || e === 3) {
       const u = this.el.content.firstChild;
       u.replaceWith(...u.childNodes);
     }
-    for (; (s = z.nextNode()) !== null && c.length < h; ) {
+    for (; (s = T.nextNode()) !== null && c.length < h; ) {
       if (s.nodeType === 1) {
         if (s.hasAttributes()) for (const u of s.getAttributeNames()) if (u.endsWith(he)) {
           const p = d[r++], m = s.getAttribute(u).split(k), v = /([.?@])?(.*)/.exec(p);
@@ -301,7 +301,7 @@ class F {
           const u = s.textContent.split(k), p = u.length - 1;
           if (p > 0) {
             s.textContent = et ? et.emptyScript : "";
-            for (let m = 0; m < p; m++) s.append(u[m], G()), z.nextNode(), c.push({ type: 2, index: ++a });
+            for (let m = 0; m < p; m++) s.append(u[m], G()), T.nextNode(), c.push({ type: 2, index: ++a });
             s.append(u[p], G());
           }
         }
@@ -314,15 +314,15 @@ class F {
     }
   }
   static createElement(t, e) {
-    const i = T.createElement("template");
+    const i = z.createElement("template");
     return i.innerHTML = t, i;
   }
 }
-function j(n, t, e = n, i) {
+function R(n, t, e = n, i) {
   if (t === C) return t;
   let s = i !== void 0 ? e._$Co?.[i] : e._$Cl;
   const a = B(t) ? void 0 : t._$litDirective$;
-  return s?.constructor !== a && (s?._$AO?.(!1), a === void 0 ? s = void 0 : (s = new a(n), s._$AT(n, e, i)), i !== void 0 ? (e._$Co ??= [])[i] = s : e._$Cl = s), s !== void 0 && (t = j(n, s._$AS(n, t.values), s, i)), t;
+  return s?.constructor !== a && (s?._$AO?.(!1), a === void 0 ? s = void 0 : (s = new a(n), s._$AT(n, e, i)), i !== void 0 ? (e._$Co ??= [])[i] = s : e._$Cl = s), s !== void 0 && (t = R(n, s._$AS(n, t.values), s, i)), t;
 }
 class Oe {
   constructor(t, e) {
@@ -335,24 +335,24 @@ class Oe {
     return this._$AM._$AU;
   }
   u(t) {
-    const { el: { content: e }, parts: i } = this._$AD, s = (t?.creationScope ?? T).importNode(e, !0);
-    z.currentNode = s;
-    let a = z.nextNode(), r = 0, h = 0, c = i[0];
+    const { el: { content: e }, parts: i } = this._$AD, s = (t?.creationScope ?? z).importNode(e, !0);
+    T.currentNode = s;
+    let a = T.nextNode(), r = 0, h = 0, c = i[0];
     for (; c !== void 0; ) {
       if (r === c.index) {
         let _;
-        c.type === 2 ? _ = new R(a, a.nextSibling, this, t) : c.type === 1 ? _ = new c.ctor(a, c.name, c.strings, this, t) : c.type === 6 && (_ = new Ge(a, this, t)), this._$AV.push(_), c = i[++h];
+        c.type === 2 ? _ = new V(a, a.nextSibling, this, t) : c.type === 1 ? _ = new c.ctor(a, c.name, c.strings, this, t) : c.type === 6 && (_ = new Ge(a, this, t)), this._$AV.push(_), c = i[++h];
       }
-      r !== c?.index && (a = z.nextNode(), r++);
+      r !== c?.index && (a = T.nextNode(), r++);
     }
-    return z.currentNode = T, s;
+    return T.currentNode = z, s;
   }
   p(t) {
     let e = 0;
     for (const i of this._$AV) i !== void 0 && (i.strings !== void 0 ? (i._$AI(t, i, e), e += i.strings.length - 2) : i._$AI(t[e])), e++;
   }
 }
-class R {
+class V {
   get _$AU() {
     return this._$AM?._$AU ?? this._$Cv;
   }
@@ -371,7 +371,7 @@ class R {
     return this._$AB;
   }
   _$AI(t, e = this) {
-    t = j(this, t, e), B(t) ? t === l || t == null || t === "" ? (this._$AH !== l && this._$AR(), this._$AH = l) : t !== this._$AH && t !== C && this._(t) : t._$litType$ !== void 0 ? this.$(t) : t.nodeType !== void 0 ? this.T(t) : Pe(t) ? this.k(t) : this._(t);
+    t = R(this, t, e), B(t) ? t === l || t == null || t === "" ? (this._$AH !== l && this._$AR(), this._$AH = l) : t !== this._$AH && t !== C && this._(t) : t._$litType$ !== void 0 ? this.$(t) : t.nodeType !== void 0 ? this.T(t) : Pe(t) ? this.k(t) : this._(t);
   }
   O(t) {
     return this._$AA.parentNode.insertBefore(t, this._$AB);
@@ -380,7 +380,7 @@ class R {
     this._$AH !== t && (this._$AR(), this._$AH = this.O(t));
   }
   _(t) {
-    this._$AH !== l && B(this._$AH) ? this._$AA.nextSibling.data = t : this.T(T.createTextNode(t)), this._$AH = t;
+    this._$AH !== l && B(this._$AH) ? this._$AA.nextSibling.data = t : this.T(z.createTextNode(t)), this._$AH = t;
   }
   $(t) {
     const { values: e, _$litType$: i } = t, s = typeof i == "number" ? this._$AC(t) : (i.el === void 0 && (i.el = F.createElement(ue(i.h, i.h[0]), this.options)), i);
@@ -398,7 +398,7 @@ class R {
     Mt(this._$AH) || (this._$AH = [], this._$AR());
     const e = this._$AH;
     let i, s = 0;
-    for (const a of t) s === e.length ? e.push(i = new R(this.O(G()), this.O(G()), this, this.options)) : i = e[s], i._$AI(a), s++;
+    for (const a of t) s === e.length ? e.push(i = new V(this.O(G()), this.O(G()), this, this.options)) : i = e[s], i._$AI(a), s++;
     s < e.length && (this._$AR(i && i._$AB.nextSibling, s), e.length = s);
   }
   _$AR(t = this._$AA.nextSibling, e) {
@@ -424,11 +424,11 @@ class ot {
   _$AI(t, e = this, i, s) {
     const a = this.strings;
     let r = !1;
-    if (a === void 0) t = j(this, t, e, 0), r = !B(t) || t !== this._$AH && t !== C, r && (this._$AH = t);
+    if (a === void 0) t = R(this, t, e, 0), r = !B(t) || t !== this._$AH && t !== C, r && (this._$AH = t);
     else {
       const h = t;
       let c, _;
-      for (t = a[0], c = 0; c < a.length - 1; c++) _ = j(this, h[i + c], e, c), _ === C && (_ = this._$AH[c]), r ||= !B(_) || _ !== this._$AH[c], _ === l ? t = l : t !== l && (t += (_ ?? "") + a[c + 1]), this._$AH[c] = _;
+      for (t = a[0], c = 0; c < a.length - 1; c++) _ = R(this, h[i + c], e, c), _ === C && (_ = this._$AH[c]), r ||= !B(_) || _ !== this._$AH[c], _ === l ? t = l : t !== l && (t += (_ ?? "") + a[c + 1]), this._$AH[c] = _;
     }
     r && !s && this.j(t);
   }
@@ -457,7 +457,7 @@ class Ie extends ot {
     super(t, e, i, s, a), this.type = 5;
   }
   _$AI(t, e = this) {
-    if ((t = j(this, t, e, 0) ?? l) === C) return;
+    if ((t = R(this, t, e, 0) ?? l) === C) return;
     const i = this._$AH, s = t === l && i !== l || t.capture !== i.capture || t.once !== i.once || t.passive !== i.passive, a = t !== l && (i === l || s);
     s && this.element.removeEventListener(this.name, this, i), a && this.element.addEventListener(this.name, this, t), this._$AH = t;
   }
@@ -473,17 +473,17 @@ class Ge {
     return this._$AM._$AU;
   }
   _$AI(t) {
-    j(this, t);
+    R(this, t);
   }
 }
-const Be = { I: R }, Fe = At.litHtmlPolyfillSupport;
-Fe?.(F, R), (At.litHtmlVersions ??= []).push("3.3.3");
+const Be = { I: V }, Fe = At.litHtmlPolyfillSupport;
+Fe?.(F, V), (At.litHtmlVersions ??= []).push("3.3.3");
 const Ke = (n, t, e) => {
   const i = e?.renderBefore ?? t;
   let s = i._$litPart$;
   if (s === void 0) {
     const a = e?.renderBefore ?? null;
-    i._$litPart$ = s = new R(t.insertBefore(G(), a), a, void 0, e ?? {});
+    i._$litPart$ = s = new V(t.insertBefore(G(), a), a, void 0, e ?? {});
   }
   return s._$AI(n), s;
 };
@@ -492,7 +492,7 @@ const Ke = (n, t, e) => {
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const zt = globalThis;
+const Tt = globalThis;
 let U = class extends L {
   constructor() {
     super(...arguments), this.renderOptions = { host: this }, this._$Do = void 0;
@@ -515,10 +515,10 @@ let U = class extends L {
     return C;
   }
 };
-U._$litElement$ = !0, U.finalized = !0, zt.litElementHydrateSupport?.({ LitElement: U });
-const We = zt.litElementPolyfillSupport;
+U._$litElement$ = !0, U.finalized = !0, Tt.litElementHydrateSupport?.({ LitElement: U });
+const We = Tt.litElementPolyfillSupport;
 We?.({ LitElement: U });
-(zt.litElementVersions ??= []).push("4.2.2");
+(Tt.litElementVersions ??= []).push("4.2.2");
 const Gt = "family-chat-chunk-reload", Bt = 6e4;
 function Ze(n) {
   const t = String(n?.message ?? n);
@@ -526,7 +526,7 @@ function Ze(n) {
     t
   );
 }
-async function N(n) {
+async function H(n) {
   try {
     return await n();
   } catch (t) {
@@ -570,7 +570,7 @@ let Xe = class {
  * Copyright 2020 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const { I: Je } = Be, Ft = (n) => n, Kt = () => document.createComment(""), D = (n, t, e) => {
+const { I: Je } = Be, Ft = (n) => n, Kt = () => document.createComment(""), N = (n, t, e) => {
   const i = n._$AA.parentNode, s = t === void 0 ? n._$AB : t._$AA;
   if (e === void 0) {
     const a = i.insertBefore(Kt(), s), r = i.insertBefore(Kt(), s);
@@ -626,19 +626,19 @@ const Wt = (n, t, e) => {
     else if (s[p] === null) p--;
     else if (h[u] === r[m]) c[m] = A(s[u], a[m]), u++, m++;
     else if (h[p] === r[v]) c[v] = A(s[p], a[v]), p--, v--;
-    else if (h[u] === r[v]) c[v] = A(s[u], a[v]), D(n, c[v + 1], s[u]), u++, v--;
-    else if (h[p] === r[m]) c[m] = A(s[p], a[m]), D(n, s[u], s[p]), p--, m++;
+    else if (h[u] === r[v]) c[v] = A(s[u], a[v]), N(n, c[v + 1], s[u]), u++, v--;
+    else if (h[p] === r[m]) c[m] = A(s[p], a[m]), N(n, s[u], s[p]), p--, m++;
     else if (_ === void 0 && (_ = Wt(r, m, v), d = Wt(h, u, p)), _.has(h[u])) if (_.has(h[p])) {
       const f = d.get(r[m]), y = f !== void 0 ? s[f] : null;
       if (y === null) {
-        const b = D(n, s[u]);
+        const b = N(n, s[u]);
         A(b, a[m]), c[m] = b;
-      } else c[m] = A(y, a[m]), D(n, s[u], y), s[f] = null;
+      } else c[m] = A(y, a[m]), N(n, s[u], y), s[f] = null;
       m++;
     } else lt(s[p]), p--;
     else lt(s[u]), u++;
     for (; m <= v; ) {
-      const f = D(n, c[v + 1]);
+      const f = N(n, c[v + 1]);
       A(f, a[m]), c[m++] = f;
     }
     for (; u <= p; ) {
@@ -823,6 +823,10 @@ class ni {
   setKeepExif(t) {
     return this.call("prefs/set", { keep_exif: t });
   }
+  /** Remember that the fireworks of a greeting were shown. */
+  setGreetingSeen(t) {
+    return this.call("prefs/set", { greeting_seen: t });
+  }
   /** Save the quick-send list; null restores the defaults. */
   setQuickMessages(t) {
     return this.call("prefs/set", { quick_messages: t });
@@ -993,6 +997,7 @@ const pe = {
   nudge_ack: "👍 Here I am",
   nudge_ack_line: "👍 {name}: here I am",
   nudge_preview: "👋 Nudge",
+  greeting_replay: "Tap for the fireworks",
   not_participant: "Your user is not linked to a person, so you can't use Family Chat.",
   error: "Something went wrong",
   back: "Back",
@@ -1284,6 +1289,7 @@ Call me when you can`,
   nudge_ack: "👍 Itt vagyok",
   nudge_ack_line: "👍 {name}: itt vagyok",
   nudge_preview: "👋 Megbökés",
+  greeting_replay: "Koppints a tűzijátékért",
   not_participant: "A felhasználód nincs személyhez kötve, ezért nem használhatod a Családi chatet.",
   error: "Hiba történt",
   back: "Vissza",
@@ -2728,6 +2734,37 @@ const oi = oe`
     z-index: 30;
   }
 
+  /* greeting card; its colors are a night sky in every theme */
+  .greeting-card {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    max-width: 320px;
+    padding: 14px 16px;
+    border: 0;
+    border-radius: var(--fc-radius);
+    background:
+      radial-gradient(circle at 85% 20%, rgba(255, 196, 87, 0.45), transparent 38%),
+      radial-gradient(circle at 12% 90%, rgba(255, 92, 138, 0.4), transparent 42%),
+      linear-gradient(160deg, #0b1036, #2a1457);
+    color: #fff;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+  .greeting-card b {
+    font-size: 19px;
+  }
+  .greeting-year {
+    color: #ffd98a;
+    font-weight: 700;
+  }
+  .greeting-card small {
+    margin-top: 4px;
+    color: rgba(255, 255, 255, 0.75);
+    font-size: 12px;
+  }
+
   /* games (the boards themselves live in games/) */
   .game-card {
     display: flex;
@@ -3024,8 +3061,8 @@ function pi(n) {
       if (b.type !== "infe") continue;
       const w = n[b.start];
       if (w < 2) continue;
-      const V = w === 2 ? 2 : 4, K = E(t, b.start + 4, V);
-      if (we(n, b.start + 4 + V + 2) === "Exif") {
+      const P = w === 2 ? 2 : 4, K = E(t, b.start + 4, P);
+      if (we(n, b.start + 4 + P + 2) === "Exif") {
         r = K;
         break;
       }
@@ -3040,23 +3077,23 @@ function pi(n) {
     for (let b = 0; b < y; b++) {
       const w = E(t, d, f);
       d += f;
-      let V = 0;
-      (_ === 1 || _ === 2) && (V = t.getUint16(d) & 15, d += 2), d += 2;
+      let P = 0;
+      (_ === 1 || _ === 2) && (P = t.getUint16(d) & 15, d += 2), d += 2;
       const K = E(t, d, m);
       d += m;
       const ke = t.getUint16(d);
       d += 2;
-      const Tt = [];
+      const zt = [];
       for (let Et = 0; Et < ke; Et++) {
         d += v;
         const Lt = E(t, d, u);
         d += u;
         const Se = E(t, d, p);
-        d += p, Tt.push(n.subarray(K + Lt, K + Lt + Se));
+        d += p, zt.push(n.subarray(K + Lt, K + Lt + Se));
       }
       if (w !== r) continue;
-      if (V !== 0) return null;
-      const ct = nt(Tt), Ct = ct.subarray(4 + new DataView(ct.buffer, ct.byteOffset).getUint32(0));
+      if (P !== 0) return null;
+      const ct = nt(zt), Ct = ct.subarray(4 + new DataView(ct.buffer, ct.byteOffset).getUint32(0));
       return Ct.length < 8 ? null : nt([new Uint8Array(ye), Ct]);
     }
   } catch {
@@ -3116,7 +3153,7 @@ function _t(n) {
   for (const e of n) t = t * 31 + e.charCodeAt(0) >>> 0;
   return Qt[t % Qt.length];
 }
-function H(n, t) {
+function j(n, t) {
   const e = new Date(n * 1e3), i = new Date(t * 1e3);
   return e.getFullYear() === i.getFullYear() && e.getMonth() === i.getMonth() && e.getDate() === i.getDate();
 }
@@ -3125,10 +3162,10 @@ function yt(n, t) {
 }
 function ut(n, t, e = Date.now()) {
   const i = new Date(n * 1e3), s = (e - i.getTime()) / 864e5;
-  return H(n, e / 1e3) ? yt(n, t) : s < 6 ? new Intl.DateTimeFormat(t, { weekday: "short" }).format(i) : new Intl.DateTimeFormat(t, { month: "short", day: "numeric" }).format(i);
+  return j(n, e / 1e3) ? yt(n, t) : s < 6 ? new Intl.DateTimeFormat(t, { weekday: "short" }).format(i) : new Intl.DateTimeFormat(t, { month: "short", day: "numeric" }).format(i);
 }
 function wi(n, t, e, i, s = Date.now()) {
-  return H(n, s / 1e3) ? e : H(n, s / 1e3 - 86400) ? i : new Intl.DateTimeFormat(t, { weekday: "long", month: "long", day: "numeric" }).format(new Date(n * 1e3));
+  return j(n, s / 1e3) ? e : j(n, s / 1e3 - 86400) ? i : new Intl.DateTimeFormat(t, { weekday: "long", month: "long", day: "numeric" }).format(new Date(n * 1e3));
 }
 function $i(n) {
   return n < 1024 ? `${n} B` : n < 1024 * 1024 ? `${(n / 1024).toFixed(0)} KB` : `${(n / 1024 / 1024).toFixed(1)} MB`;
@@ -3172,14 +3209,14 @@ const Ai = /* @__PURE__ */ new Set(["image/jpeg", "image/png", "image/webp", "im
 function Mi(n) {
   return Ai.has(n) || n.startsWith("video/");
 }
-const zi = /* @__PURE__ */ new Set(["image/heic", "image/heif", "image/heic-sequence", "image/heif-sequence"]), Ti = /* @__PURE__ */ new Set(["heic", "heix", "heim", "heis", "hevc", "hevx", "mif1", "msf1"]);
+const Ti = /* @__PURE__ */ new Set(["image/heic", "image/heif", "image/heic-sequence", "image/heif-sequence"]), zi = /* @__PURE__ */ new Set(["heic", "heix", "heim", "heis", "hevc", "hevx", "mif1", "msf1"]);
 async function xe(n) {
-  return zi.has(n.type.toLowerCase()) || /\.(heic|heif|hif)$/i.test(n.name ?? "") ? !0 : n.type && n.type !== "application/octet-stream" ? !1 : Ci(new Uint8Array(await n.slice(0, 12).arrayBuffer()));
+  return Ti.has(n.type.toLowerCase()) || /\.(heic|heif|hif)$/i.test(n.name ?? "") ? !0 : n.type && n.type !== "application/octet-stream" ? !1 : Ci(new Uint8Array(await n.slice(0, 12).arrayBuffer()));
 }
 function Ci(n) {
   if (n.length < 12) return !1;
   const t = String.fromCharCode(...n.slice(4, 12));
-  return t.startsWith("ftyp") && Ti.has(t.slice(4));
+  return t.startsWith("ftyp") && zi.has(t.slice(4));
 }
 async function Ei(n) {
   const t = { imageOrientation: "from-image" };
@@ -3187,7 +3224,7 @@ async function Ei(n) {
     return await createImageBitmap(n, t);
   } catch (e) {
     if (!await xe(n)) throw e;
-    const { heicTo: i } = await N(() => import("./heic-to-BM7GTSNe.js"));
+    const { heicTo: i } = await H(() => import("./heic-to-BM7GTSNe.js"));
     return i({ blob: n, type: "bitmap", options: t });
   }
 }
@@ -3336,7 +3373,7 @@ const Bi = {
   "story.opening": "game_setup_opening"
 }, at = class at extends U {
   constructor() {
-    super(...arguments), this.narrow = !1, this._boot = null, this._error = null, this._conversations = /* @__PURE__ */ new Map(), this._messages = /* @__PURE__ */ new Map(), this._hasOlder = /* @__PURE__ */ new Map(), this._typing = /* @__PURE__ */ new Map(), this._online = /* @__PURE__ */ new Set(), this._replyTo = null, this._editing = null, this._pending = [], this._draft = "", this._sheet = null, this._context = null, this._convMenu = null, this._sendMenu = !1, this._suppressSendClick = !1, this._suppressRowClick = !1, this._viewer = null, this._toast = null, this._listQuery = "", this._listResults = null, this._chatSearch = null, this._flashId = null, this._shares = [], this._mapView = null, this._game = null, this._todo = /* @__PURE__ */ new Map(), this._todoUnsubs = [], this._listSeen = /* @__PURE__ */ new Map(), this._listFresh = null, this._listChunk = !1, this._themeEdit = null, this._themeBusy = !1, this._searchSeq = 0, this._jumping = !1, this._api = new ni(() => this.hass), this._lastTypingSent = 0, this._pendingKey = 0, this._stickToBottom = !0, this._language = "en", this._t = Zt("en"), this._fitToViewport = () => {
+    super(...arguments), this.narrow = !1, this._boot = null, this._error = null, this._conversations = /* @__PURE__ */ new Map(), this._messages = /* @__PURE__ */ new Map(), this._hasOlder = /* @__PURE__ */ new Map(), this._typing = /* @__PURE__ */ new Map(), this._online = /* @__PURE__ */ new Set(), this._replyTo = null, this._editing = null, this._pending = [], this._draft = "", this._sheet = null, this._context = null, this._convMenu = null, this._sendMenu = !1, this._suppressSendClick = !1, this._suppressRowClick = !1, this._viewer = null, this._toast = null, this._listQuery = "", this._listResults = null, this._chatSearch = null, this._flashId = null, this._shares = [], this._mapView = null, this._game = null, this._todo = /* @__PURE__ */ new Map(), this._todoUnsubs = [], this._listSeen = /* @__PURE__ */ new Map(), this._listFresh = null, this._listChunk = !1, this._themeEdit = null, this._themeBusy = !1, this._fireworks = null, this._greetingWaiting = null, this._greetingPlayed = 0, this._searchSeq = 0, this._jumping = !1, this._api = new ni(() => this.hass), this._lastTypingSent = 0, this._pendingKey = 0, this._stickToBottom = !0, this._language = "en", this._t = Zt("en"), this._fitToViewport = () => {
       const t = this.getBoundingClientRect().top + window.scrollY, e = window.innerHeight - Math.max(0, t);
       e > 200 && this.style.setProperty("--fc-host-height", `${Math.floor(e)}px`);
     }, this._started = !1, this._connectSeq = 0, this._retryDelay = gt, this._onReconnect = () => {
@@ -3344,7 +3381,7 @@ const Bi = {
     }, this._onDisconnect = () => {
       this._connectSeq++, window.clearTimeout(this._retryTimer), this._unsubscribe = void 0, this._todoUnsubs = [];
     }, this._onVisibility = () => {
-      this._reportViewing(), this._markListSeen(), document.visibilityState === "visible" && this._currentId && this._markRead(this._currentId);
+      this._reportViewing(), this._markListSeen(), this._greetingWaiting && this._offerGreeting(this._greetingWaiting), document.visibilityState === "visible" && this._currentId && this._markRead(this._currentId);
     }, this._themeVarNames = [], this._mapTilesToken = () => this._api.mapTilesToken();
   }
   // -- lifecycle ---------------------------------------------------------
@@ -3366,7 +3403,7 @@ const Bi = {
   updated(t) {
     if (t.has("route") || t.has("_boot")) {
       const e = this._currentId;
-      te(e) ? this._listChunk || N(() => import("./lists-B22gzMLt.js")).then(() => this._listChunk = !0) : e && this._boot && !this._messages.has(e) && this._loadMessages(e), e && this._boot && this._markRead(e), this._reportViewing(), t.has("route") && (this._fitToViewport(), this._stickToBottom = !0, this._replyTo = null, this._editing && this._cancelEdit(), this._chatSearch && !this._jumping && (this._chatSearch = null));
+      te(e) ? this._listChunk || H(() => import("./lists-3ZyMp8La.js")).then(() => this._listChunk = !0) : e && this._boot && !this._messages.has(e) && this._loadMessages(e), e && this._boot && this._markRead(e), this._reportViewing(), t.has("route") && (this._fitToViewport(), this._stickToBottom = !0, this._replyTo = null, this._editing && this._cancelEdit(), this._chatSearch && !this._jumping && (this._chatSearch = null));
     }
     t.has("route") && (this._listFresh = null), (t.has("route") || t.has("_todo") || t.has("_boot")) && this._markListSeen(), this._stickToBottom && this._scrollToBottom();
   }
@@ -3418,7 +3455,7 @@ const Bi = {
   }
   async _bootstrap() {
     const t = await this._api.bootstrap();
-    this._conversations = new Map(t.conversations.map((e) => [e.id, e])), this._online = new Set(t.online), this._boot = t, this._applyTheme(), this._error = null, this._shares = t.shares ?? [], this._listSeen = new Map(Object.entries(t.list_seen ?? {}).map(([e, i]) => [e, new Set(i)])), this._offerShare();
+    this._conversations = new Map(t.conversations.map((e) => [e.id, e])), this._online = new Set(t.online), this._boot = t, this._applyTheme(), this._error = null, this._shares = t.shares ?? [], this._listSeen = new Map(Object.entries(t.list_seen ?? {}).map(([e, i]) => [e, new Set(i)])), this._offerShare(), t.greeting && this._offerGreeting(t.greeting);
   }
   /** Fetch what arrived in the open chat while we were offline. */
   async _catchUp() {
@@ -3547,7 +3584,7 @@ const Bi = {
   _onEvent(t) {
     switch (t.type) {
       case "message":
-        this._addMessage(t.message), this._maybeFeelNudge(t.message);
+        this._addMessage(t.message), this._maybeFeelNudge(t.message), t.message.extra?.greeting && this._offerGreeting(t.message);
         break;
       case "message_updated":
         this._maybeOpenAcceptedGame(t.message), this._replaceMessage(t.message);
@@ -3952,6 +3989,36 @@ const Bi = {
       this.removeAttribute("nudged"), this.offsetWidth, this.setAttribute("nudged", ""), window.clearTimeout(this._nudgeTimer), this._nudgeTimer = window.setTimeout(() => this.removeAttribute("nudged"), 1600);
     }
   }
+  /** Play a new greeting's fireworks once, as soon as the page is visible. */
+  _offerGreeting(t) {
+    const e = t.extra?.greeting;
+    if (!(!e || t.id <= this._greetingPlayed)) {
+      if (document.visibilityState !== "visible") {
+        this._greetingWaiting = t;
+        return;
+      }
+      this._greetingWaiting = null, this._greetingPlayed = t.id, this._playGreeting(e).then(() => this._api.setGreetingSeen(t.id)).catch(() => {
+      });
+    }
+  }
+  async _playGreeting(t) {
+    await H(() => import("./fireworks-DjsB8Sbw.js")), this._fireworks = t;
+  }
+  _greetingText(t) {
+    return t.texts[this._language] ?? t.texts.en;
+  }
+  _renderGreetingCard(t) {
+    const e = this._greetingText(t);
+    return o`<button
+      class="greeting-card"
+      @click=${() => this._playGreeting(t).catch(() => this._showToast(this._t("error")))}
+    >
+      <span class="greeting-year">🎆 ${t.year}</span>
+      <b>${e.title}</b>
+      <span>${e.body}</span>
+      <small>${this._t("greeting_replay")}</small>
+    </button>`;
+  }
   _nudgeAnswered(t, e) {
     return e.some((i) => i.extra?.nudge_ack?.of === t.id);
   }
@@ -4061,7 +4128,7 @@ const Bi = {
   /** Open the theme editor: on one of my themes, or on a new one that starts from the current look. */
   async _editTheme(t) {
     try {
-      await N(() => import("./theme-editor-DfaqFAQ0.js"));
+      await H(() => import("./theme-editor-Bwvaldm3.js"));
     } catch {
       this._showToast(this._t("error"));
       return;
@@ -4124,6 +4191,7 @@ const Bi = {
     if (!t) return "";
     if (t.deleted) return this._t("deleted_message");
     if (t.extra?.game) return `🎲 ${this._gameName(t.extra.game.type)}`;
+    if (t.extra?.greeting) return `🎆 ${this._greetingText(t.extra.greeting).title}`;
     if (t.extra?.nudge) return this._t("nudge_preview");
     if (t.extra?.nudge_ack) return this._t("nudge_ack");
     let e = t.text;
@@ -4160,6 +4228,11 @@ const Bi = {
             @theme-action=${(a) => this._onThemeAction(a.detail)}
           ></family-chat-theme-editor>` : l}
       ${this._game ? this._renderGame(this._game) : l}
+      ${this._fireworks ? o`<family-chat-fireworks
+            .year=${this._fireworks.year}
+            .text=${this._greetingText(this._fireworks)}
+            @fireworks-done=${() => this._fireworks = null}
+          ></family-chat-fireworks>` : l}
       ${this._toast ? o`<div class="toast">${this._toast}</div>` : l}
     `;
   }
@@ -4320,7 +4393,7 @@ const Bi = {
   async _openMap(t = null, e = null) {
     this._sheet = null, this._mapView = { focusUser: t, pin: e, data: this._mapView?.data ?? null };
     try {
-      const [i] = await Promise.all([this._api.map(), N(() => import("./map--1k3pY5M.js"))]);
+      const [i] = await Promise.all([this._api.map(), H(() => import("./map-C3PghVnq.js"))]);
       this._mapView && (this._mapView = { ...this._mapView, data: i });
     } catch {
       this._showToast(this._t("error"));
@@ -4548,7 +4621,7 @@ const Bi = {
   }
   async _openGame(t, e) {
     try {
-      const [i] = await Promise.all([e ?? this._api.gameGet(t), N(() => import("./board-qXeJWlOL.js"))]);
+      const [i] = await Promise.all([e ?? this._api.gameGet(t), H(() => import("./board-BeSSHHWO.js"))]);
       this._game = i;
     } catch (i) {
       this._showToast(i?.message ?? this._t("error"));
@@ -4956,7 +5029,7 @@ const Bi = {
     const i = [], s = t.kind !== "direct" && t.kind !== "system", a = [...e].reverse().find((r) => r.sender_id === this._me && !this._isEvent(r));
     return e.forEach((r, h) => {
       const c = e[h - 1], _ = e[h + 1];
-      if ((!c || !H(c.created_at, r.created_at)) && i.push(
+      if ((!c || !j(c.created_at, r.created_at)) && i.push(
         o`<div class="day">
             <span>${wi(r.created_at, this._language, this._t("today"), this._t("yesterday"))}</span>
           </div>`
@@ -4964,7 +5037,7 @@ const Bi = {
         i.push(this._renderEvent(r, e));
         return;
       }
-      const d = !c || this._isEvent(c) || c.sender_id !== r.sender_id || r.created_at - c.created_at > 300 || !H(c.created_at, r.created_at), u = !_ || this._isEvent(_) || _.sender_id !== r.sender_id || _.created_at - r.created_at > 300 || !H(_.created_at, r.created_at);
+      const d = !c || this._isEvent(c) || c.sender_id !== r.sender_id || r.created_at - c.created_at > 300 || !j(c.created_at, r.created_at), u = !_ || this._isEvent(_) || _.sender_id !== r.sender_id || _.created_at - r.created_at > 300 || !j(_.created_at, r.created_at);
       if (i.push(this._renderMessage(t, r, e, { first: d, last: u, showNames: s })), r === a) {
         const p = this._receipt(t, r);
         p && i.push(o`<div class="receipt" style="text-align:right">${p}</div>`);
@@ -4993,7 +5066,7 @@ const Bi = {
         <div class="stack">
           ${s.first && s.showNames && !a ? o`<div class="sender">${this._name(e.sender_id)}</div>` : l}
           ${c.length ? this._renderMedia(c) : l}
-          ${e.extra?.game && !e.deleted ? this._renderGameCard(e.extra.game) : e.deleted ? o`<div class="bubble deleted">${this._t("deleted_message")}</div>` : e.text || _.length || e.reply_to || e.extra?.forwarded ? o`<div class="bubble ${r ? "emoji" : ""} ${e.extra?.delivery === "urgent" ? "urgent" : ""}">
+          ${e.extra?.game && !e.deleted ? this._renderGameCard(e.extra.game) : e.extra?.greeting && !e.deleted ? this._renderGreetingCard(e.extra.greeting) : e.deleted ? o`<div class="bubble deleted">${this._t("deleted_message")}</div>` : e.text || _.length || e.reply_to || e.extra?.forwarded ? o`<div class="bubble ${r ? "emoji" : ""} ${e.extra?.delivery === "urgent" ? "urgent" : ""}">
                   ${e.reply_to ? o`<div class="quote">
                         <b>${h ? this._name(h.sender_id) : ""}</b>${h ? this._preview(h) : "…"}
                       </div>` : l}
@@ -5153,7 +5226,7 @@ const Bi = {
             >
               ${pt(this._addableLists()[0])} ${this._t("list_add_to")}
             </button>` : l}
-        ${t.extra?.game ? l : o`<button
+        ${t.extra?.game || t.extra?.greeting ? l : o`<button
               @click=${() => {
       this._context = null, this._sheet = { kind: "forward", message: t };
     }}
@@ -5569,7 +5642,8 @@ at.styles = [oi, ci], at.properties = {
   _listFresh: { state: !0 },
   _listChunk: { state: !0 },
   _themeEdit: { state: !0 },
-  _themeBusy: { state: !0 }
+  _themeBusy: { state: !0 },
+  _fireworks: { state: !0 }
 };
 let xt = at;
 customElements.get("family-chat-panel") || customElements.define("family-chat-panel", xt);
@@ -5582,7 +5656,7 @@ export {
   si as c,
   ts as d,
   Yi as e,
-  N as f,
+  H as f,
   Ji as h,
   U as i,
   pt as l,

@@ -1,5 +1,5 @@
-import { b as e, A as l, a as o } from "./panel-xbhqCK7Y.js";
-import { B as d, b as p } from "./common-CH7ihBzg.js";
+import { b as e, A as l, a as o } from "./panel-B-pZs8Cc.js";
+import { B as d, b as p } from "./common-OqRLDGxU.js";
 const n = class n extends d {
   constructor() {
     super(...arguments), this._text = "", this._target = null, this._guessing = !1;

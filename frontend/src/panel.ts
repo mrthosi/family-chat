@@ -19,6 +19,7 @@ import type {
   GameResponse,
   GameSummary,
   GameView,
+  Greeting,
   HomeAssistant,
   ListAddResult,
   ListInfo,
@@ -204,6 +205,7 @@ export class FamilyChatPanel extends LitElement {
     _listChunk: { state: true },
     _themeEdit: { state: true },
     _themeBusy: { state: true },
+    _fireworks: { state: true },
   };
 
   hass!: HomeAssistant;
@@ -250,6 +252,12 @@ export class FamilyChatPanel extends LitElement {
   /** The theme open in the theme editor. */
   private _themeEdit: ThemeDraft | null = null;
   private _themeBusy = false;
+  /** The greeting whose fireworks are playing. */
+  private _fireworks: Greeting | null = null;
+  /** A greeting that arrived while the page was hidden; plays when it is seen. */
+  private _greetingWaiting: Message | null = null;
+  /** Message id of the last greeting played on its own, so it plays only once. */
+  private _greetingPlayed = 0;
   private _searchTimer?: number;
   private _flashTimer?: number;
   private _searchSeq = 0;
@@ -434,6 +442,7 @@ export class FamilyChatPanel extends LitElement {
     this._shares = boot.shares ?? [];
     this._listSeen = new Map(Object.entries(boot.list_seen ?? {}).map(([id, uids]) => [id, new Set(uids)]));
     this._offerShare();
+    if (boot.greeting) this._offerGreeting(boot.greeting);
   }
 
   /** Fetch what arrived in the open chat while we were offline. */
@@ -467,6 +476,7 @@ export class FamilyChatPanel extends LitElement {
   private _onVisibility = (): void => {
     this._reportViewing();
     this._markListSeen();
+    if (this._greetingWaiting) this._offerGreeting(this._greetingWaiting);
     if (document.visibilityState === "visible" && this._currentId) void this._markRead(this._currentId);
   };
 
@@ -652,6 +662,7 @@ export class FamilyChatPanel extends LitElement {
       case "message":
         this._addMessage(event.message);
         this._maybeFeelNudge(event.message);
+        if (event.message.extra?.greeting) this._offerGreeting(event.message);
         break;
       case "message_updated":
         this._maybeOpenAcceptedGame(event.message);
@@ -1220,6 +1231,43 @@ export class FamilyChatPanel extends LitElement {
     this._nudgeTimer = window.setTimeout(() => this.removeAttribute("nudged"), 1600);
   }
 
+  /** Play a new greeting's fireworks once, as soon as the page is visible. */
+  private _offerGreeting(message: Message): void {
+    const greeting = message.extra?.greeting;
+    if (!greeting || message.id <= this._greetingPlayed) return;
+    if (document.visibilityState !== "visible") {
+      this._greetingWaiting = message;
+      return;
+    }
+    this._greetingWaiting = null;
+    this._greetingPlayed = message.id;
+    void this._playGreeting(greeting)
+      .then(() => this._api.setGreetingSeen(message.id))
+      .catch(() => undefined);
+  }
+
+  private async _playGreeting(greeting: Greeting): Promise<void> {
+    await loadChunk(() => import("./fireworks"));
+    this._fireworks = greeting;
+  }
+
+  private _greetingText(greeting: Greeting): { title: string; body: string } {
+    return greeting.texts[this._language] ?? greeting.texts.en;
+  }
+
+  private _renderGreetingCard(greeting: Greeting): TemplateResult {
+    const text = this._greetingText(greeting);
+    return html`<button
+      class="greeting-card"
+      @click=${() => this._playGreeting(greeting).catch(() => this._showToast(this._t("error")))}
+    >
+      <span class="greeting-year">🎆 ${greeting.year}</span>
+      <b>${text.title}</b>
+      <span>${text.body}</span>
+      <small>${this._t("greeting_replay")}</small>
+    </button>`;
+  }
+
   private _nudgeAnswered(message: Message, all: Message[]): boolean {
     return all.some((m) => m.extra?.nudge_ack?.of === message.id);
   }
@@ -1478,6 +1526,7 @@ export class FamilyChatPanel extends LitElement {
     if (!message) return "";
     if (message.deleted) return this._t("deleted_message");
     if (message.extra?.game) return `🎲 ${this._gameName(message.extra.game.type)}`;
+    if (message.extra?.greeting) return `🎆 ${this._greetingText(message.extra.greeting).title}`;
     if (message.extra?.nudge) return this._t("nudge_preview");
     if (message.extra?.nudge_ack) return this._t("nudge_ack");
     let text = message.text;
@@ -1533,6 +1582,13 @@ export class FamilyChatPanel extends LitElement {
           ></family-chat-theme-editor>`
         : nothing}
       ${this._game ? this._renderGame(this._game) : nothing}
+      ${this._fireworks
+        ? html`<family-chat-fireworks
+            .year=${this._fireworks.year}
+            .text=${this._greetingText(this._fireworks)}
+            @fireworks-done=${() => (this._fireworks = null)}
+          ></family-chat-fireworks>`
+        : nothing}
       ${this._toast ? html`<div class="toast">${this._toast}</div>` : nothing}
     `;
   }
@@ -2679,6 +2735,8 @@ export class FamilyChatPanel extends LitElement {
           ${media.length ? this._renderMedia(media) : nothing}
           ${message.extra?.game && !message.deleted
             ? this._renderGameCard(message.extra.game)
+            : message.extra?.greeting && !message.deleted
+            ? this._renderGreetingCard(message.extra.greeting)
             : message.deleted
             ? html`<div class="bubble deleted">${this._t("deleted_message")}</div>`
             : message.text || files.length || message.reply_to || message.extra?.forwarded
@@ -2889,7 +2947,7 @@ export class FamilyChatPanel extends LitElement {
               ${listIcon(this._addableLists()[0])} ${this._t("list_add_to")}
             </button>`
           : nothing}
-        ${message.extra?.game
+        ${message.extra?.game || message.extra?.greeting
           ? nothing
           : html`<button
               @click=${() => {

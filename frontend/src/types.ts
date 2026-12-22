@@ -64,6 +64,8 @@ export interface Message {
     location?: MessageLocation;
     delivery?: "silent" | "urgent";
     game?: GameSummary;
+    /** A holiday greeting card (no text of its own). */
+    greeting?: Greeting;
     /** A nudge (vibration, no text) for one member. */
     nudge?: { to: string };
     /** "Here I am": the answer to nudge message `of`, sent by `to`'s target. */
@@ -71,6 +73,13 @@ export interface Message {
   } | null;
   reactions: Record<string, string>;
   attachments: Attachment[];
+}
+
+/** A greeting posted at midnight, with its text in every language. */
+export interface Greeting {
+  id: string;
+  year: number;
+  texts: Record<string, { title: string; body: string }>;
 }
 
 export type ConversationKind = "direct" | "group" | "wall" | "system" | "bot";
@@ -100,6 +109,8 @@ export interface Bootstrap {
   prefs: { theme?: Theme; language?: string; quick_messages?: string[] | null; share_location?: boolean | null; keep_exif?: boolean | null };
   /** My own themes and those the others shared. */
   themes?: CustomTheme[];
+  /** A recent greeting whose fireworks I have not seen yet. */
+  greeting?: Message | null;
   share_location_default?: boolean;
   keep_exif_default?: boolean;
   /** May break through the recipients' mute with urgent messages. */

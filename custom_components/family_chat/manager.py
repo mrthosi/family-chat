@@ -26,11 +26,13 @@ from .const import (
     DEFAULT_PAGE_SIZE,
     DELIVERIES,
     DELIVERY_NORMAL,
+    DELIVERY_SILENT,
     DELIVERY_URGENT,
     EDIT_WINDOW_SECONDS,
     EVENT_MESSAGE_RECEIVED,
     EVENT_REACTION,
     EVENT_READ,
+    GREETING_TTL_SECONDS,
     KIND_BOT,
     KIND_DIRECT,
     KIND_GROUP,
@@ -855,6 +857,35 @@ class ChatManager:
                 _LOGGER.exception("Message listener failed")
         return message
 
+    # -- greetings ---------------------------------------------------------
+
+    async def async_post_greeting(self, greeting: dict[str, Any], since: float) -> dict[str, Any] | None:
+        """Post a greeting card on the family wall, unless it is there since ``since``.
+
+        The text is empty like that of nudges, so automations that read wall
+        posts aloud stay quiet at midnight; the phones get a silent notification.
+        """
+        previous = await self._run(self.store.latest_greeting, WALL_CONVERSATION_ID, since)
+        if previous is not None and previous["extra"]["greeting"]["id"] == greeting["id"]:
+            return None
+        wall = await self._run(self.store.get_conversation, WALL_CONVERSATION_ID)
+        if wall is None:
+            return None
+        extra = {"greeting": greeting, "delivery": DELIVERY_SILENT}
+        return await self._post(wall, SYSTEM_SENDER_ID, "", None, [], extra=extra, allow_empty=True)
+
+    async def async_unseen_greeting(self, user_id: str) -> dict[str, Any] | None:
+        """Return the recent greeting whose animation the user has not seen yet."""
+        wall = await self._conversation_for(user_id, WALL_CONVERSATION_ID)
+        member = wall.member(user_id)
+        assert member is not None
+        since = max(member.visible_from, time.time() - GREETING_TTL_SECONDS)
+        message = await self._run(self.store.latest_greeting, WALL_CONVERSATION_ID, since)
+        if message is None:
+            return None
+        prefs = await self._run(self.store.get_prefs, user_id)
+        return message if message["id"] > int(prefs.get("greeting_seen") or 0) else None
+
     # -- nudges --------------------------------------------------------------
 
     async def async_nudge(self, user_id: str, conversation_id: str, target_id: str) -> dict[str, Any]:
@@ -1004,7 +1035,7 @@ class ChatManager:
             or message["created_at"] < member.visible_from
         ):
             raise NotFound("message")
-        if any(key in (message.get("extra") or {}) for key in ("game", "nudge", "nudge_ack")):
+        if any(key in (message.get("extra") or {}) for key in ("game", "nudge", "nudge_ack", "greeting")):
             raise Forbidden("this message cannot be forwarded")
         copies: list[str] = []
         for attachment in message["attachments"]:

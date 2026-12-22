@@ -226,7 +226,7 @@ Fired for every new message in any chat, including messages from Home.
 | `attachments` | Number of photos, videos and files |
 | `recipients` | User ids of the other members |
 
-Nudges and game cards fire it too, with an empty `text`: filter on the text if
+Nudges, game cards and the New Year greeting fire it too, with an empty `text`: filter on the text if
 you only want written messages. Leave out Home's own messages
 (`sender_id != 'system'`) so that an automation that answers does not trigger
 itself.

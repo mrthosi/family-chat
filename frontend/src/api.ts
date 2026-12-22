@@ -245,6 +245,11 @@ export class ChatApi {
     return this.call("prefs/set", { keep_exif: keep });
   }
 
+  /** Remember that the fireworks of a greeting were shown. */
+  setGreetingSeen(messageId: number): Promise<void> {
+    return this.call("prefs/set", { greeting_seen: messageId });
+  }
+
   /** Save the quick-send list; null restores the defaults. */
   setQuickMessages(messages: string[] | null): Promise<void> {
     return this.call("prefs/set", { quick_messages: messages });

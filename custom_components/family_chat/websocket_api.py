@@ -15,6 +15,7 @@ import voluptuous as vol
 
 from .const import (
     BUILTIN_THEMES,
+    CONF_GREETINGS,
     CUSTOM_THEME_PREFIX,
     DEFAULT_PAGE_SIZE,
     DELIVERIES,
@@ -172,6 +173,10 @@ async def ws_bootstrap(hass, connection, msg, data: FamilyChatData) -> None:
     result["games"] = data.games.catalog() if data.games is not None else []
     result["lists"] = data.lists.lists() if data.lists is not None else []
     result["list_seen"] = data.lists.seen_for(connection.user.id) if data.lists is not None else {}
+    # A greeting whose fireworks this user has not seen yet.
+    result["greeting"] = (
+        await data.manager.async_unseen_greeting(connection.user.id) if data.options[CONF_GREETINGS] else None
+    )
     connection.send_result(msg["id"], result)
 
 
@@ -639,6 +644,8 @@ async def ws_mark_unread(hass, connection, msg, data: FamilyChatData) -> None:
         vol.Optional("share_location"): vol.Any(None, bool),
         # Keep photo metadata (EXIF) when sending; None follows the integration default.
         vol.Optional("keep_exif"): vol.Any(None, bool),
+        # Message id of the last greeting whose animation was shown.
+        vol.Optional("greeting_seen"): vol.All(int, vol.Range(min=0)),
         vol.Optional("quick_messages"): vol.Any(
             None,
             vol.All(
@@ -652,7 +659,7 @@ async def ws_mark_unread(hass, connection, msg, data: FamilyChatData) -> None:
 @_chat_command
 async def ws_set_prefs(hass, connection, msg, data: FamilyChatData) -> None:
     """Store user preferences."""
-    keys = ("theme", "quick_messages", "share_location", "keep_exif")
+    keys = ("theme", "quick_messages", "share_location", "keep_exif", "greeting_seen")
     changes = {k: v for k, v in msg.items() if k in keys}
     prefs = await data.manager.async_update_prefs(connection.user.id, changes)
     connection.send_result(msg["id"], prefs)
