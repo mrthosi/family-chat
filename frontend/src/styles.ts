@@ -1230,6 +1230,21 @@ export const layoutStyles = css`
     color: var(--fc-accent);
     font-weight: 600;
   }
+  .game-players {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    flex-basis: 100%;
+  }
+  .game-player {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 9px 2px 2px;
+    border-radius: 14px;
+    background: var(--fc-bg);
+    font-size: 13px;
+  }
   .game-buttons {
     display: flex;
     justify-content: flex-end;

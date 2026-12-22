@@ -45,7 +45,7 @@ const pe = (n) => new Qt(typeof n == "string" ? n : n + "", void 0, gt), Xt = (n
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const { is: ge, defineProperty: fe, getOwnPropertyDescriptor: be, getOwnPropertyNames: ve, getOwnPropertySymbols: ye, getPrototypeOf: $e } = Object, J = globalThis, At = J.trustedTypes, we = At ? At.emptyScript : "", xe = J.reactiveElementPolyfillSupport, D = (n, t) => n, dt = { toAttribute(n, t) {
+const { is: ge, defineProperty: fe, getOwnPropertyDescriptor: be, getOwnPropertyNames: ve, getOwnPropertySymbols: ye, getPrototypeOf: $e } = Object, J = globalThis, At = J.trustedTypes, we = At ? At.emptyScript : "", xe = J.reactiveElementPolyfillSupport, P = (n, t) => n, dt = { toAttribute(n, t) {
   switch (t) {
     case Boolean:
       n = n ? we : null;
@@ -103,13 +103,13 @@ let C = class extends HTMLElement {
     return this.elementProperties.get(t) ?? Mt;
   }
   static _$Ei() {
-    if (this.hasOwnProperty(D("elementProperties"))) return;
+    if (this.hasOwnProperty(P("elementProperties"))) return;
     const t = $e(this);
     t.finalize(), t.l !== void 0 && (this.l = [...t.l]), this.elementProperties = new Map(t.elementProperties);
   }
   static finalize() {
-    if (this.hasOwnProperty(D("finalized"))) return;
-    if (this.finalized = !0, this._$Ei(), this.hasOwnProperty(D("properties"))) {
+    if (this.hasOwnProperty(P("finalized"))) return;
+    if (this.finalized = !0, this._$Ei(), this.hasOwnProperty(P("properties"))) {
       const e = this.properties, i = [...ve(e), ...ye(e)];
       for (const s of i) this.createProperty(s, e[s]);
     }
@@ -256,7 +256,7 @@ let C = class extends HTMLElement {
   firstUpdated(t) {
   }
 };
-C.elementStyles = [], C.shadowRootOptions = { mode: "open" }, C[D("elementProperties")] = /* @__PURE__ */ new Map(), C[D("finalized")] = /* @__PURE__ */ new Map(), xe?.({ ReactiveElement: C }), (J.reactiveElementVersions ??= []).push("2.1.2");
+C.elementStyles = [], C.shadowRootOptions = { mode: "open" }, C[P("elementProperties")] = /* @__PURE__ */ new Map(), C[P("finalized")] = /* @__PURE__ */ new Map(), xe?.({ ReactiveElement: C }), (J.reactiveElementVersions ??= []).push("2.1.2");
 /**
  * @license
  * Copyright 2017 Google LLC
@@ -493,7 +493,7 @@ const Ve = (n, t, e) => {
  * SPDX-License-Identifier: BSD-3-Clause
  */
 const vt = globalThis;
-let P = class extends C {
+let D = class extends C {
   constructor() {
     super(...arguments), this.renderOptions = { host: this }, this._$Do = void 0;
   }
@@ -515,12 +515,12 @@ let P = class extends C {
     return z;
   }
 };
-P._$litElement$ = !0, P.finalized = !0, vt.litElementHydrateSupport?.({ LitElement: P });
+D._$litElement$ = !0, D.finalized = !0, vt.litElementHydrateSupport?.({ LitElement: D });
 const je = vt.litElementPolyfillSupport;
-je?.({ LitElement: P });
+je?.({ LitElement: D });
 (vt.litElementVersions ??= []).push("4.2.2");
 const Vt = "family-chat-chunk-reload", jt = 6e4;
-function De(n) {
+function Pe(n) {
   const t = String(n?.message ?? n);
   return /dynamically imported module|Importing a module script failed|error loading dynamically imported|Failed to fetch module/i.test(
     t
@@ -530,7 +530,7 @@ async function W(n) {
   try {
     return await n();
   } catch (t) {
-    if (De(t)) {
+    if (Pe(t)) {
       let e = 0;
       try {
         e = Number(sessionStorage.getItem(Vt) ?? 0), Date.now() - e > jt && sessionStorage.setItem(Vt, String(Date.now()));
@@ -548,7 +548,7 @@ async function W(n) {
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const Pe = { CHILD: 2 }, Ue = (n) => (...t) => ({ _$litDirective$: n, values: t });
+const De = { CHILD: 2 }, Ue = (n) => (...t) => ({ _$litDirective$: n, values: t });
 let Ne = class {
   constructor(t) {
   }
@@ -570,10 +570,10 @@ let Ne = class {
  * Copyright 2020 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const { I: Oe } = Re, Dt = (n) => n, Pt = () => document.createComment(""), j = (n, t, e) => {
+const { I: Oe } = Re, Pt = (n) => n, Dt = () => document.createComment(""), j = (n, t, e) => {
   const i = n._$AA.parentNode, s = t === void 0 ? n._$AB : t._$AA;
   if (e === void 0) {
-    const a = i.insertBefore(Pt(), s), r = i.insertBefore(Pt(), s);
+    const a = i.insertBefore(Dt(), s), r = i.insertBefore(Dt(), s);
     e = new Oe(a, r, n, n.options);
   } else {
     const a = e._$AB.nextSibling, r = e._$AM, c = r !== n;
@@ -584,8 +584,8 @@ const { I: Oe } = Re, Dt = (n) => n, Pt = () => document.createComment(""), j = 
     if (a !== s || c) {
       let l = e._$AA;
       for (; l !== a; ) {
-        const _ = Dt(l).nextSibling;
-        Dt(i).insertBefore(l, s), l = _;
+        const _ = Pt(l).nextSibling;
+        Pt(i).insertBefore(l, s), l = _;
       }
     }
   }
@@ -604,7 +604,7 @@ const Ut = (n, t, e) => {
   return i;
 }, Be = Ue(class extends Ne {
   constructor(n) {
-    if (super(n), n.type !== Pe.CHILD) throw Error("repeat() can only be used in text expressions");
+    if (super(n), n.type !== De.CHILD) throw Error("repeat() can only be used in text expressions");
   }
   dt(n, t, e) {
     let i;
@@ -2650,6 +2650,21 @@ const Ze = Xt`
     color: var(--fc-accent);
     font-weight: 600;
   }
+  .game-players {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    flex-basis: 100%;
+  }
+  .game-player {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 9px 2px 2px;
+    border-radius: 14px;
+    background: var(--fc-bg);
+    font-size: 13px;
+  }
   .game-buttons {
     display: flex;
     justify-content: flex-end;
@@ -3077,7 +3092,7 @@ const Ei = {
   "whoami.secret": "game_setup_secret",
   "whoami.hint": "game_setup_secret_hint",
   "story.opening": "game_setup_opening"
-}, X = class X extends P {
+}, X = class X extends D {
   constructor() {
     super(...arguments), this.narrow = !1, this._boot = null, this._error = null, this._conversations = /* @__PURE__ */ new Map(), this._messages = /* @__PURE__ */ new Map(), this._hasOlder = /* @__PURE__ */ new Map(), this._typing = /* @__PURE__ */ new Map(), this._online = /* @__PURE__ */ new Set(), this._replyTo = null, this._editing = null, this._pending = [], this._draft = "", this._sheet = null, this._context = null, this._convMenu = null, this._sendMenu = !1, this._suppressSendClick = !1, this._suppressRowClick = !1, this._viewer = null, this._toast = null, this._listQuery = "", this._listResults = null, this._chatSearch = null, this._flashId = null, this._shares = [], this._mapView = null, this._game = null, this._todo = /* @__PURE__ */ new Map(), this._todoUnsubs = [], this._listSeen = /* @__PURE__ */ new Map(), this._listFresh = null, this._listChunk = !1, this._searchSeq = 0, this._jumping = !1, this._api = new Fe(() => this.hass), this._lastTypingSent = 0, this._pendingKey = 0, this._stickToBottom = !0, this._language = "en", this._t = Nt("en"), this._fitToViewport = () => {
       const t = this.getBoundingClientRect().top + window.scrollY, e = window.innerHeight - Math.max(0, t);
@@ -3111,7 +3126,7 @@ const Ei = {
   updated(t) {
     if (t.has("route") || t.has("_boot")) {
       const e = this._currentId;
-      Bt(e) ? this._listChunk || W(() => import("./lists-DxsuPkJd.js")).then(() => this._listChunk = !0) : e && this._boot && !this._messages.has(e) && this._loadMessages(e), e && this._boot && this._markRead(e), this._reportViewing(), t.has("route") && (this._fitToViewport(), this._stickToBottom = !0, this._replyTo = null, this._editing && this._cancelEdit(), this._chatSearch && !this._jumping && (this._chatSearch = null));
+      Bt(e) ? this._listChunk || W(() => import("./lists-ok6jDDeh.js")).then(() => this._listChunk = !0) : e && this._boot && !this._messages.has(e) && this._loadMessages(e), e && this._boot && this._markRead(e), this._reportViewing(), t.has("route") && (this._fitToViewport(), this._stickToBottom = !0, this._replyTo = null, this._editing && this._cancelEdit(), this._chatSearch && !this._jumping && (this._chatSearch = null));
     }
     t.has("route") && (this._listFresh = null), (t.has("route") || t.has("_todo") || t.has("_boot")) && this._markListSeen(), this._stickToBottom && this._scrollToBottom();
   }
@@ -3996,7 +4011,7 @@ const Ei = {
   async _openMap(t = null, e = null) {
     this._sheet = null, this._mapView = { focusUser: t, pin: e, data: this._mapView?.data ?? null };
     try {
-      const [i] = await Promise.all([this._api.map(), W(() => import("./map-DhTjNbbi.js"))]);
+      const [i] = await Promise.all([this._api.map(), W(() => import("./map-CQ9N2Jgt.js"))]);
       this._mapView && (this._mapView = { ...this._mapView, data: i });
     } catch {
       this._showToast(this._t("error"));
@@ -4168,7 +4183,7 @@ const Ei = {
         <b>${this._gameName(t.type)}</b>
         <span>${this._gameStatus(t)}</span>
       </div>
-      ${t.lobby && t.status === "invited" ? this._renderLobbyButtons(t) : e ? o`<div class="game-buttons" @click=${(a) => a.stopPropagation()}>
+      ${t.lobby && t.status === "invited" ? o`${this._renderLobbyPlayers(t)}${this._renderLobbyButtons(t)}` : e ? o`<div class="game-buttons" @click=${(a) => a.stopPropagation()}>
             <button class="btn" @click=${() => this._respondGame(t.id, "decline")}>${this._t("game_decline")}</button>
             <button class="btn primary" @click=${() => this._respondGame(t.id, "accept")}>
               ${this._t("game_accept")}
@@ -4181,6 +4196,14 @@ const Ei = {
             >
               ${this._t("cancel")}
             </button>` : s ? o`<span class="game-open">${this._t("game_open")} ›</span>` : d}
+    </div>`;
+  }
+  /** Who has joined so far, the starter first. */
+  _renderLobbyPlayers(t) {
+    return o`<div class="game-players">
+      ${t.players.map(
+      (e) => o`<span class="game-player">${this._avatar(e, 22)}${this._firstName(e)}</span>`
+    )}
     </div>`;
   }
   _renderLobbyButtons(t) {
@@ -4216,7 +4239,7 @@ const Ei = {
   }
   async _openGame(t, e) {
     try {
-      const [i] = await Promise.all([e ?? this._api.gameGet(t), W(() => import("./board-C8z0YqjT.js"))]);
+      const [i] = await Promise.all([e ?? this._api.gameGet(t), W(() => import("./board-DsUGQA-6.js"))]);
       this._game = i;
     } catch (i) {
       this._showToast(i?.message ?? this._t("error"));
@@ -5231,7 +5254,7 @@ export {
   o as b,
   Be as c,
   W as d,
-  P as i,
+  D as i,
   ot as l,
   ji as m,
   Ft as n,
