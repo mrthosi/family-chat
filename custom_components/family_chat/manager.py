@@ -22,6 +22,7 @@ from homeassistant.helpers.event import TrackStates, async_track_state_change_fi
 from .const import (
     BOT_NAME,
     BOT_USER_ID,
+    CUSTOM_THEME_PREFIX,
     DEFAULT_PAGE_SIZE,
     DELIVERIES,
     DELIVERY_NORMAL,
@@ -43,6 +44,7 @@ from .const import (
     MAX_SEARCH_LENGTH,
     MAX_SEARCH_RESULTS,
     MAX_TEXT_LENGTH,
+    MAX_THEMES_PER_USER,
     NUDGE_COOLDOWN_SECONDS,
     SHARE_TTL_SECONDS,
     SIGNAL_UNREAD_CHANGED,
@@ -434,6 +436,7 @@ class ChatManager:
             "online": self.online_users(),
             "conversations": await self.async_list_conversations(user_id),
             "prefs": await self._run(self.store.get_prefs, user_id),
+            "themes": await self.async_themes_for(user_id),
             "share_location_default": self.share_location_default,
             "keep_exif_default": self.keep_exif_default,
             "can_send_urgent": self.may_send_urgent(user_id),
@@ -1153,6 +1156,11 @@ class ChatManager:
     async def async_update_prefs(self, user_id: str, changes: dict[str, Any]) -> dict[str, Any]:
         """Store user preferences (theme, language, quick messages, sharing)."""
         self._require_participant(user_id)
+        theme = changes.get("theme") or ""
+        if theme.startswith(CUSTOM_THEME_PREFIX):
+            theme_id = theme.removeprefix(CUSTOM_THEME_PREFIX)
+            if all(t["id"] != theme_id for t in await self.async_themes_for(user_id)):
+                raise NotFound("theme")
         prefs = await self._run(self.store.update_prefs, user_id, changes)
         if "share_location" in changes:
             if changes["share_location"] is None:
@@ -1169,6 +1177,51 @@ class ChatManager:
                 return sub.language
         prefs = await self._run(self.store.get_prefs, user_id)
         return prefs.get("language")
+
+    # -- themes ------------------------------------------------------------
+
+    async def async_themes_for(self, user_id: str) -> list[dict[str, Any]]:
+        """Return the user's own themes and those shared by the others."""
+        themes = await self._run(self.store.list_themes)
+        return [t for t in themes if t["shared"] or t["owner_id"] == user_id]
+
+    async def _publish_themes(self) -> None:
+        """Send everyone the themes they may use now."""
+        themes = await self._run(self.store.list_themes)
+        for user_id in self.online_users():
+            visible = [t for t in themes if t["shared"] or t["owner_id"] == user_id]
+            self._send_to_user(user_id, {"type": "themes", "themes": visible})
+
+    async def _own_theme(self, user_id: str, theme_id: str) -> dict[str, Any]:
+        """Return a theme the user made; others' themes can only be used."""
+        self._require_participant(user_id)
+        theme = await self._run(self.store.get_theme, theme_id)
+        if theme is None or theme["owner_id"] != user_id:
+            raise NotFound("theme")
+        return theme
+
+    async def async_save_theme(
+        self, user_id: str, theme_id: str | None, name: str, shared: bool, style: dict[str, Any]
+    ) -> dict[str, Any]:
+        """Create a theme (no id) or change one of the user's own."""
+        self._require_participant(user_id)
+        if theme_id is None:
+            themes = await self._run(self.store.list_themes)
+            if sum(t["owner_id"] == user_id for t in themes) >= MAX_THEMES_PER_USER:
+                raise ChatError("too_many_themes", "too many themes")
+            theme_id = uuid.uuid4().hex
+        else:
+            await self._own_theme(user_id, theme_id)
+        theme = {"id": theme_id, "owner_id": user_id, "name": name, "shared": shared, "style": style}
+        await self._run(self.store.save_theme, theme)
+        await self._publish_themes()
+        return theme
+
+    async def async_delete_theme(self, user_id: str, theme_id: str) -> None:
+        """Delete one of the user's own themes; its users fall back to Classic."""
+        await self._own_theme(user_id, theme_id)
+        await self._run(self.store.delete_theme, theme_id)
+        await self._publish_themes()
 
     # -- sharing from other apps -------------------------------------------
 

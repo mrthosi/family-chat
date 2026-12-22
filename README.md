@@ -87,8 +87,10 @@ their phone.
   notification script (default `script.announce`), so do-not-disturb, quiet
   hours and routing stay in one place
 - No notification while you are looking at the conversation
-- Three themes (Classic, Green, Midnight), each following Home Assistant's
-  light/dark mode
+- Three themes (Classic, Green, Midnight), following Home Assistant's
+  light/dark mode, and your own: pick the colors, bubble shape and background
+  in *Settings* with a live preview, and share the theme with the family if
+  you like. Text colors adjust themselves so everything stays readable
 - English and Hungarian UI, following the user's Home Assistant language
 - `sensor.family_chat_<person>_unread_messages` (count) and
   `binary_sensor.family_chat_<person>_has_unread_messages` (on/off) for every

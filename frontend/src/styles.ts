@@ -1,6 +1,6 @@
 import { css } from "lit";
 
-// Three themes, each with a light and a dark variant. Dark follows the
+// The built-in themes, each with a light and a dark variant. Dark follows the
 // Home Assistant theme setting; "midnight" is always dark.
 export const themeStyles = css`
   :host {
@@ -14,6 +14,7 @@ export const themeStyles = css`
     --fc-muted: #8a8a8e;
     --fc-divider: rgba(60, 60, 67, 0.15);
     --fc-accent: #0a84ff;
+    --fc-accent-fg: #fff;
     --fc-out-bg: #0a84ff;
     --fc-out-fg: #fff;
     --fc-in-bg: #e9e9eb;
@@ -23,6 +24,9 @@ export const themeStyles = css`
     --fc-chat-pattern-size: 18px 18px;
     --fc-composer-bg: var(--fc-header-bg);
     --fc-unread: #0a84ff;
+    --fc-unread-fg: #fff;
+    /* Small text straight on the chat background. */
+    --fc-chat-muted: var(--fc-muted);
     --fc-danger: #ff3b30;
   }
   :host([dark]) {
@@ -174,7 +178,7 @@ export const layoutStyles = css`
     display: flex;
     align-items: center;
     justify-content: center;
-    color: var(--fc-muted);
+    color: var(--fc-chat-muted);
     background: var(--fc-chat-bg);
   }
 
@@ -429,7 +433,7 @@ export const layoutStyles = css`
     padding: 0 6px;
     border-radius: 10px;
     background: var(--fc-unread);
-    color: #fff;
+    color: var(--fc-unread-fg);
     font-size: 12px;
     font-weight: 700;
     display: inline-flex;
@@ -622,7 +626,7 @@ export const layoutStyles = css`
   }
   .sender {
     font-size: 12px;
-    color: var(--fc-muted);
+    color: var(--fc-chat-muted);
     margin: 0 12px 2px;
   }
   .bubble {
@@ -802,12 +806,12 @@ export const layoutStyles = css`
   }
   .receipt {
     font-size: 11px;
-    color: var(--fc-muted);
+    color: var(--fc-chat-muted);
     margin: 2px 6px 0;
   }
   .typing {
     font-size: 13px;
-    color: var(--fc-muted);
+    color: var(--fc-chat-muted);
     padding: 4px 16px;
     min-height: 22px;
     background: var(--fc-chat-bg);
@@ -816,11 +820,11 @@ export const layoutStyles = css`
     display: block;
     margin: 8px auto;
     font-size: 13px;
-    color: var(--fc-accent);
+    color: var(--fc-chat-link, var(--fc-accent));
   }
   .placeholder {
     text-align: center;
-    color: var(--fc-muted);
+    color: var(--fc-chat-muted);
     margin-top: 40px;
   }
 
@@ -855,7 +859,7 @@ export const layoutStyles = css`
   }
   .composer .send {
     background: var(--fc-accent);
-    color: #fff;
+    color: var(--fc-accent-fg);
   }
   .composer .send:disabled {
     opacity: 0.4;
@@ -864,7 +868,7 @@ export const layoutStyles = css`
     color: var(--fc-accent);
   }
   .composer .send.icon-btn {
-    color: #fff;
+    color: var(--fc-accent-fg);
   }
   .reply-bar {
     display: flex;
@@ -1066,17 +1070,25 @@ export const layoutStyles = css`
   }
   .btn.primary {
     background: var(--fc-accent);
-    color: #fff;
+    color: var(--fc-accent-fg);
   }
   .btn.primary:disabled {
     opacity: 0.4;
   }
+  .theme-editor {
+    position: absolute;
+    inset: 0;
+    z-index: 15;
+  }
   .theme-row {
-    display: flex;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 10px;
   }
   .theme-swatch {
-    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
     border-radius: 12px;
     border: 2px solid var(--fc-divider);
     padding: 10px;
@@ -1085,6 +1097,28 @@ export const layoutStyles = css`
   }
   .theme-swatch.selected {
     border-color: var(--fc-accent);
+  }
+  .sheet .theme-hint {
+    margin-top: 8px;
+  }
+  .btn.theme-edit {
+    border: 1px solid var(--fc-divider);
+  }
+  .theme-swatch.new {
+    border-style: dashed;
+    color: var(--fc-accent);
+  }
+  .theme-swatch.new b {
+    display: block;
+    font-size: 24px;
+    line-height: 34px;
+  }
+  .theme-swatch small {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    opacity: 0.8;
   }
   .theme-swatch .demo {
     display: flex;
@@ -1307,7 +1341,7 @@ export const layoutStyles = css`
   .chip.on {
     background: var(--fc-accent);
     border-color: var(--fc-accent);
-    color: #fff;
+    color: var(--fc-accent-fg);
   }
   .game-view {
     position: absolute;

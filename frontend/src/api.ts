@@ -2,6 +2,7 @@ import type { Delivery } from "./util";
 import type {
   Bootstrap,
   Conversation,
+  CustomTheme,
   GameResponse,
   GameView,
   HomeAssistant,
@@ -11,6 +12,7 @@ import type {
   Message,
   SearchResult,
   Theme,
+  ThemeStyle,
   TodoItem,
 } from "./types";
 
@@ -217,6 +219,20 @@ export class ChatApi {
 
   setTheme(theme: Theme): Promise<void> {
     return this.call("prefs/set", { theme });
+  }
+
+  /** Create a theme (no id) or change one of my own. */
+  saveTheme(theme: { id?: string; name: string; shared: boolean; style: ThemeStyle }): Promise<CustomTheme> {
+    return this.call("themes/save", {
+      ...(theme.id ? { theme_id: theme.id } : {}),
+      name: theme.name,
+      shared: theme.shared,
+      style: theme.style,
+    });
+  }
+
+  deleteTheme(themeId: string): Promise<void> {
+    return this.call("themes/delete", { theme_id: themeId });
   }
 
   /** Share my location or not; null follows the integration default. */

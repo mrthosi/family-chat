@@ -14,6 +14,8 @@ from homeassistant.helpers import config_validation as cv
 import voluptuous as vol
 
 from .const import (
+    BUILTIN_THEMES,
+    CUSTOM_THEME_PREFIX,
     DEFAULT_PAGE_SIZE,
     DELIVERIES,
     DELIVERY_NORMAL,
@@ -23,7 +25,10 @@ from .const import (
     MAX_QUICK_MESSAGES,
     MAX_SEARCH_LENGTH,
     MAX_SEARCH_RESULTS,
+    MAX_THEME_NAME_LENGTH,
+    MAX_THEME_RADIUS,
     MEDIA_URL_TTL_SECONDS,
+    THEME_PATTERNS,
     URL_MEDIA,
     URL_MEDIA_DOWNLOAD,
     URL_MEDIA_THUMB,
@@ -32,7 +37,22 @@ from .manager import ChatError
 from .media import url_filename
 from .models import FamilyChatData, get_data
 
-THEMES = ("classic", "green", "midnight")
+_COLOR = vol.Match(r"^#[0-9a-f]{6}\Z")
+
+# The look of a user-made theme; the client derives every other color from it.
+THEME_STYLE_SCHEMA = vol.Schema(
+    {
+        vol.Required("accent"): _COLOR,
+        vol.Required("header"): _COLOR,
+        vol.Required("out"): _COLOR,
+        # Second color of my bubbles, for a gradient; None: one color.
+        vol.Required("out2"): vol.Any(None, _COLOR),
+        vol.Required("in"): _COLOR,
+        vol.Required("background"): _COLOR,
+        vol.Required("pattern"): vol.In(THEME_PATTERNS),
+        vol.Required("radius"): vol.All(int, vol.Range(min=0, max=MAX_THEME_RADIUS)),
+    }
+)
 
 # id(connection) -> manager subscriber ids opened by that connection
 _SUBSCRIPTIONS: dict[int, set[int]] = {}
@@ -136,6 +156,8 @@ def async_register_commands(hass: HomeAssistant) -> None:
         ws_clear_history,
         ws_mark_unread,
         ws_set_prefs,
+        ws_save_theme,
+        ws_delete_theme,
     ):
         websocket_api.async_register_command(hass, command)
 
@@ -608,7 +630,9 @@ async def ws_mark_unread(hass, connection, msg, data: FamilyChatData) -> None:
 @websocket_api.websocket_command(
     {
         vol.Required("type"): "family_chat/prefs/set",
-        vol.Optional("theme"): vol.In(THEMES),
+        vol.Optional("theme"): vol.Any(
+            vol.In(BUILTIN_THEMES), vol.Match(rf"^{CUSTOM_THEME_PREFIX}[0-9a-f]{{32}}\Z")
+        ),
         # Canned messages for the composer's quick-send list; None resets to
         # the built-in defaults.
         # None follows the integration default.
@@ -632,3 +656,37 @@ async def ws_set_prefs(hass, connection, msg, data: FamilyChatData) -> None:
     changes = {k: v for k, v in msg.items() if k in keys}
     prefs = await data.manager.async_update_prefs(connection.user.id, changes)
     connection.send_result(msg["id"], prefs)
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "family_chat/themes/save",
+        # Missing: create a new theme.
+        vol.Optional("theme_id"): str,
+        vol.Required("name"): vol.All(cv.string, vol.Strip, vol.Length(min=1, max=MAX_THEME_NAME_LENGTH)),
+        vol.Required("shared"): bool,
+        vol.Required("style"): THEME_STYLE_SCHEMA,
+    }
+)
+@websocket_api.async_response
+@_chat_command
+async def ws_save_theme(hass, connection, msg, data: FamilyChatData) -> None:
+    """Create or change one of the caller's themes."""
+    theme = await data.manager.async_save_theme(
+        connection.user.id, msg.get("theme_id"), msg["name"], msg["shared"], msg["style"]
+    )
+    connection.send_result(msg["id"], theme)
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "family_chat/themes/delete",
+        vol.Required("theme_id"): str,
+    }
+)
+@websocket_api.async_response
+@_chat_command
+async def ws_delete_theme(hass, connection, msg, data: FamilyChatData) -> None:
+    """Delete one of the caller's themes."""
+    await data.manager.async_delete_theme(connection.user.id, msg["theme_id"])
+    connection.send_result(msg["id"])

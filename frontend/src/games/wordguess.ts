@@ -184,7 +184,7 @@ class WordGuessBoard extends BoardElement {
       }
       .key.hit {
         background: var(--fc-accent);
-        color: #fff;
+        color: var(--fc-accent-fg);
       }
       .key.miss {
         opacity: 0.35;

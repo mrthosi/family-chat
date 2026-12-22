@@ -110,7 +110,7 @@ export const boardStyles = css`
   }
   .btn.primary {
     background: var(--fc-accent);
-    color: #fff;
+    color: var(--fc-accent-fg);
   }
   .scoreboard {
     list-style: none;

@@ -114,6 +114,15 @@ MAX_QUICK_MESSAGES: Final = 30
 MAX_QUICK_MESSAGE_LENGTH: Final = 200
 EDIT_WINDOW_SECONDS: Final = 15 * 60
 
+# Themes: the built-in ones, and those people make themselves. A user's theme
+# preference holds a built-in name or "custom:<theme id>".
+BUILTIN_THEMES: Final = ("classic", "green", "midnight")
+CUSTOM_THEME_PREFIX: Final = "custom:"
+THEME_PATTERNS: Final = ("none", "dots", "glow")
+MAX_THEME_RADIUS: Final = 24
+MAX_THEMES_PER_USER: Final = 20
+MAX_THEME_NAME_LENGTH: Final = 40
+
 # Notification behaviour
 NOTIFICATION_ACTION_REPLY: Final = "FAMILY_CHAT_REPLY_"
 NOTIFICATION_ACTION_READ: Final = "FAMILY_CHAT_READ_"

@@ -563,7 +563,7 @@ export class FamilyChatList extends LitElement {
       justify-content: center;
       font-size: 14px;
       font-weight: 700;
-      color: #fff;
+      color: var(--fc-accent-fg);
     }
     .item.done .box {
       background: var(--fc-accent);
@@ -749,7 +749,7 @@ export class FamilyChatList extends LitElement {
       align-items: center;
       justify-content: center;
       background: var(--fc-accent);
-      color: #fff;
+      color: var(--fc-accent-fg);
       flex: none;
     }
     .composer .send:disabled {

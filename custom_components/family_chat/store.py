@@ -124,6 +124,17 @@ MIGRATIONS: list[str] = [
     """
     ALTER TABLE members ADD COLUMN cleared_at REAL;
     """,
+    # Version 5: themes made by users; shared ones are offered to everyone.
+    """
+    CREATE TABLE themes (
+        id TEXT PRIMARY KEY,
+        owner_id TEXT NOT NULL,
+        name TEXT NOT NULL,
+        shared INTEGER NOT NULL DEFAULT 0,
+        style TEXT NOT NULL,
+        created_at REAL NOT NULL
+    );
+    """,
 ]
 
 # Messages a member may see start at the later of joining and clearing.
@@ -901,3 +912,52 @@ class ChatStore:
                 (user_id, json.dumps(prefs)),
             )
         return prefs
+
+    # -- themes ------------------------------------------------------------
+
+    @staticmethod
+    def _theme_dict(row: sqlite3.Row) -> dict[str, Any]:
+        return {
+            "id": row["id"],
+            "owner_id": row["owner_id"],
+            "name": row["name"],
+            "shared": bool(row["shared"]),
+            "style": json.loads(row["style"]),
+        }
+
+    def list_themes(self) -> list[dict[str, Any]]:
+        """Return every user's themes, oldest first."""
+        with self._lock:
+            rows = self._db.execute("SELECT * FROM themes ORDER BY created_at, id").fetchall()
+        return [self._theme_dict(r) for r in rows]
+
+    def get_theme(self, theme_id: str) -> dict[str, Any] | None:
+        """Return a theme, if it exists."""
+        with self._lock:
+            row = self._db.execute("SELECT * FROM themes WHERE id = ?", (theme_id,)).fetchone()
+        return self._theme_dict(row) if row else None
+
+    def save_theme(self, theme: dict[str, Any], now: float | None = None) -> None:
+        """Create a theme or replace its name, style and sharing."""
+        with self._lock, self._db:
+            self._db.execute(
+                """
+                INSERT INTO themes (id, owner_id, name, shared, style, created_at)
+                VALUES (?, ?, ?, ?, ?, ?)
+                ON CONFLICT (id) DO UPDATE
+                SET name = excluded.name, shared = excluded.shared, style = excluded.style
+                """,
+                (
+                    theme["id"],
+                    theme["owner_id"],
+                    theme["name"],
+                    int(theme["shared"]),
+                    json.dumps(theme["style"]),
+                    now or time.time(),
+                ),
+            )
+
+    def delete_theme(self, theme_id: str) -> None:
+        """Delete a theme."""
+        with self._lock, self._db:
+            self._db.execute("DELETE FROM themes WHERE id = ?", (theme_id,))

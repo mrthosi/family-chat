@@ -1,15 +1,15 @@
-import { b as e, a as v } from "./panel-B_voQShF.js";
-import { B as h, b as f } from "./common-3RS8w5ks.js";
+import { b as e, a as v } from "./panel-CMh8vGOH.js";
+import { B as h, b as f } from "./common-DVg3UQHk.js";
 const l = class l extends h {
   constructor() {
     super(...arguments), this._guess = "";
   }
   _word(t) {
-    const a = [[]];
+    const i = [[]];
     for (const r of t)
-      r === " " ? a.push([]) : a[a.length - 1].push(r);
+      r === " " ? i.push([]) : i[i.length - 1].push(r);
     return e`<div class="word">
-      ${a.map(
+      ${i.map(
       (r) => e`<span class="w">${r.map(
         (o) => e`<span class="tile ${o === "-" ? "sep" : ""}">${o ?? ""}</span>`
       )}</span>`
@@ -21,7 +21,7 @@ const l = class l extends h {
     t && (this._guess = "", this.move({ word: t }));
   }
   render() {
-    const t = this.state, a = t.history, r = t.scores, o = t.guessed, n = t.pattern, m = t.order, d = t.lives - t.wrong, u = new Set(n?.filter((s) => !!s)), i = t.last;
+    const t = this.state, i = t.history, r = t.scores, o = t.guessed, n = t.pattern, m = t.order, d = t.lives - t.wrong, u = new Set(n?.filter((s) => !!s)), a = t.last;
     return e`<div class="panel">
       ${n && this.active ? e`<div class="muted small center">
               ${t.total > 1 ? this.t("word_of", { n: t.round + 1, total: t.total }) : ""}
@@ -32,9 +32,9 @@ const l = class l extends h {
             <div class="center lives" aria-label=${this.t("lives_left", { n: d })}>
               ${"❤️".repeat(Math.max(d, 0))}${"🖤".repeat(Math.min(t.wrong, t.lives))}
             </div>
-            ${i ? e`<div class="center small ${i.hit ? "hit" : "miss"}">
-                  ${i.letter ? this.t("last_letter", { name: this.seatName(i.seat), letter: i.letter }) : this.t("last_word", { name: this.seatName(i.seat), word: i.word })}
-                  ${i.hit ? "✓" : "✗"}
+            ${a ? e`<div class="center small ${a.hit ? "hit" : "miss"}">
+                  ${a.letter ? this.t("last_letter", { name: this.seatName(a.seat), letter: a.letter }) : this.t("last_word", { name: this.seatName(a.seat), word: a.word })}
+                  ${a.hit ? "✓" : "✗"}
                 </div>` : ""}
             <div class="keys">
               ${[...t.alphabet].map((s) => {
@@ -64,8 +64,8 @@ const l = class l extends h {
                   />
                   <button class="btn primary" type="submit">${this.t("guess")}</button>
                 </form>` : ""}` : ""}
-      ${a.length ? e`<div class="done">
-            ${a.map(
+      ${i.length ? e`<div class="done">
+            ${i.map(
       (s) => e`<div class="card row">
                 <b>${s.word}</b>
                 <span class="muted">
@@ -149,7 +149,7 @@ l.properties = { ...h.properties, _guess: { state: !0 } }, l.styles = [
       }
       .key.hit {
         background: var(--fc-accent);
-        color: #fff;
+        color: var(--fc-accent-fg);
       }
       .key.miss {
         opacity: 0.35;
