@@ -1898,7 +1898,7 @@ export class FamilyChatPanel extends LitElement {
         <span>${this._gameStatus(game)}</span>
       </div>
       ${game.lobby && game.status === "invited"
-        ? this._renderLobbyButtons(game)
+        ? html`${this._renderLobbyPlayers(game)}${this._renderLobbyButtons(game)}`
         : invitedMe
         ? html`<div class="game-buttons" @click=${(ev: Event) => ev.stopPropagation()}>
             <button class="btn" @click=${() => this._respondGame(game.id, "decline")}>${this._t("game_decline")}</button>
@@ -1919,6 +1919,15 @@ export class FamilyChatPanel extends LitElement {
           : openable
             ? html`<span class="game-open">${this._t("game_open")} ›</span>`
             : nothing}
+    </div>`;
+  }
+
+  /** Who has joined so far, the starter first. */
+  private _renderLobbyPlayers(game: GameSummary): TemplateResult {
+    return html`<div class="game-players">
+      ${game.players.map(
+        (userId) => html`<span class="game-player">${this._avatar(userId, 22)}${this._firstName(userId)}</span>`,
+      )}
     </div>`;
   }
 
