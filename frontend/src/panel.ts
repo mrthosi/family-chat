@@ -3063,8 +3063,9 @@ export class FamilyChatPanel extends LitElement {
       ${conversation.kind !== "system"
         ? html`<h3>${this._t("members")}</h3>
             ${conversation.members.map(
-              (m) => html`<div class="option">
-                ${this._avatar(m.user_id, 36)} ${this._name(m.user_id)}
+              (m) => html`<div class="option member">
+                ${this._avatar(m.user_id, 36)}
+                <span class="member-name">${this._name(m.user_id)}</span>
                 ${this._zoneLabel(m.user_id) ? html`<span class="zone">📍 ${this._zoneLabel(m.user_id)}</span>` : nothing}
                 ${m.user_id !== this._me
                   ? html`<button
@@ -3075,7 +3076,7 @@ export class FamilyChatPanel extends LitElement {
                     >
                       👋
                     </button>`
-                  : nothing}
+                  : html`<span class="nudge-gap"></span>`}
               </div>`,
             )}`
         : nothing}

@@ -2064,9 +2064,6 @@ const oi = oe`
     font-size: 20px;
     line-height: 1;
   }
-  .option .nudge-btn {
-    margin-left: auto;
-  }
   @keyframes fc-nudge {
     0%,
     100% {
@@ -2521,10 +2518,23 @@ const oi = oe`
     color: var(--fc-text);
     resize: vertical;
   }
-  .option .zone {
-    margin-left: auto;
+  .member-name {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  /* Fixed columns, so the pins line up in every row, also in my own without a nudge button. */
+  .member .zone {
+    flex: 0 0 35%;
     font-size: 13px;
     color: var(--fc-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .member .nudge-btn,
+  .member .nudge-gap {
+    flex: 0 0 32px;
   }
   dl.details {
     display: grid;
@@ -3356,7 +3366,7 @@ const Bi = {
   updated(t) {
     if (t.has("route") || t.has("_boot")) {
       const e = this._currentId;
-      te(e) ? this._listChunk || N(() => import("./lists-8Eq5Uu6x.js")).then(() => this._listChunk = !0) : e && this._boot && !this._messages.has(e) && this._loadMessages(e), e && this._boot && this._markRead(e), this._reportViewing(), t.has("route") && (this._fitToViewport(), this._stickToBottom = !0, this._replyTo = null, this._editing && this._cancelEdit(), this._chatSearch && !this._jumping && (this._chatSearch = null));
+      te(e) ? this._listChunk || N(() => import("./lists-CmsxxRwp.js")).then(() => this._listChunk = !0) : e && this._boot && !this._messages.has(e) && this._loadMessages(e), e && this._boot && this._markRead(e), this._reportViewing(), t.has("route") && (this._fitToViewport(), this._stickToBottom = !0, this._replyTo = null, this._editing && this._cancelEdit(), this._chatSearch && !this._jumping && (this._chatSearch = null));
     }
     t.has("route") && (this._listFresh = null), (t.has("route") || t.has("_todo") || t.has("_boot")) && this._markListSeen(), this._stickToBottom && this._scrollToBottom();
   }
@@ -4051,7 +4061,7 @@ const Bi = {
   /** Open the theme editor: on one of my themes, or on a new one that starts from the current look. */
   async _editTheme(t) {
     try {
-      await N(() => import("./theme-editor-xuxq05Td.js"));
+      await N(() => import("./theme-editor-Dhmq0LnO.js"));
     } catch {
       this._showToast(this._t("error"));
       return;
@@ -4310,7 +4320,7 @@ const Bi = {
   async _openMap(t = null, e = null) {
     this._sheet = null, this._mapView = { focusUser: t, pin: e, data: this._mapView?.data ?? null };
     try {
-      const [i] = await Promise.all([this._api.map(), N(() => import("./map-Cn7LdF7f.js"))]);
+      const [i] = await Promise.all([this._api.map(), N(() => import("./map-ChA4HWo9.js"))]);
       this._mapView && (this._mapView = { ...this._mapView, data: i });
     } catch {
       this._showToast(this._t("error"));
@@ -4538,7 +4548,7 @@ const Bi = {
   }
   async _openGame(t, e) {
     try {
-      const [i] = await Promise.all([e ?? this._api.gameGet(t), N(() => import("./board-DaJrT0zy.js"))]);
+      const [i] = await Promise.all([e ?? this._api.gameGet(t), N(() => import("./board-BTYgD6fq.js"))]);
       this._game = i;
     } catch (i) {
       this._showToast(i?.message ?? this._t("error"));
@@ -5290,8 +5300,9 @@ const Bi = {
             </div>` : l}
       ${e.kind !== "system" ? o`<h3>${this._t("members")}</h3>
             ${e.members.map(
-      (h) => o`<div class="option">
-                ${this._avatar(h.user_id, 36)} ${this._name(h.user_id)}
+      (h) => o`<div class="option member">
+                ${this._avatar(h.user_id, 36)}
+                <span class="member-name">${this._name(h.user_id)}</span>
                 ${this._zoneLabel(h.user_id) ? o`<span class="zone">📍 ${this._zoneLabel(h.user_id)}</span>` : l}
                 ${h.user_id !== this._me ? o`<button
                       class="icon-btn small nudge-btn"
@@ -5300,7 +5311,7 @@ const Bi = {
                       title=${this._t("nudge_person", { name: this._firstName(h.user_id) })}
                     >
                       👋
-                    </button>` : l}
+                    </button>` : o`<span class="nudge-gap"></span>`}
               </div>`
     )}` : l}
       ${s && t.addSelected !== null ? o`<h3>${this._t("add_members")}</h3>
