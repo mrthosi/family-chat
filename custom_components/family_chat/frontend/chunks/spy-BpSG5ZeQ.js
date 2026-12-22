@@ -1,6 +1,6 @@
-import { b as e, A as l, a as o } from "./panel-CMh8vGOH.js";
-import { B as d, b as p } from "./common-DVg3UQHk.js";
-const n = class n extends d {
+import { b as e, A as n, a as p } from "./panel-Dxr-6TPL.js";
+import { B as o, b as d } from "./common-Bo5YwzAi.js";
+const l = class l extends o {
   constructor() {
     super(...arguments), this._text = "", this._target = null, this._guessing = !1;
   }
@@ -9,25 +9,25 @@ const n = class n extends d {
   }
   _active() {
     const t = this.state.left;
-    return this.players.map((s, a) => a).filter((s) => !t.includes(s));
+    return this.players.map((a, i) => i).filter((a) => !t.includes(a));
   }
-  _compose(t, s, a = !0) {
+  _compose(t, a, i = !0) {
     const r = () => {
-      a && this._text.trim() && s(this._text.trim());
+      i && this._text.trim() && a(this._text.trim());
     };
-    return e`<form class="compose" @submit=${(i) => i.preventDefault()}>
+    return e`<form class="compose" @submit=${(s) => s.preventDefault()}>
       <textarea
         rows="2"
         maxlength="200"
         .value=${this._text}
         placeholder=${t}
-        @input=${(i) => this._text = i.target.value}
-        @keydown=${(i) => {
-      i.key === "Enter" && !i.shiftKey && (i.preventDefault(), r());
+        @input=${(s) => this._text = s.target.value}
+        @keydown=${(s) => {
+      s.key === "Enter" && !s.shiftKey && (s.preventDefault(), r());
     }}
       ></textarea>
       <div class="buttons">
-        <button class="btn primary" type="button" ?disabled=${!a || !this._text.trim()} @click=${r}>
+        <button class="btn primary" type="button" ?disabled=${!i || !this._text.trim()} @click=${r}>
           ${this.t("spy_send")}
         </button>
       </div>
@@ -44,15 +44,15 @@ const n = class n extends d {
     </div>`;
   }
   _places(t) {
-    const s = this.state.places, a = this.state.place;
+    const a = this.state.places, i = this.state.place;
     return e`<details class="places" ?open=${t}>
       <summary class="muted small">${t ? this.t("spy_guess_pick") : this.t("spy_places")}</summary>
       <div class="place-grid">
-        ${s.map(
-      (r, i) => e`<button
-              class="place ${a === i || this.state.guess === i ? "picked" : ""}"
+        ${a.map(
+      (r, s) => e`<button
+              class="place ${i === s || this.state.guess === s ? "picked" : ""}"
               ?disabled=${!t}
-              @click=${() => this._send({ guess: i })}
+              @click=${() => this._send({ guess: s })}
             >
               ${r}
             </button>`
@@ -64,50 +64,50 @@ const n = class n extends d {
     const t = this.state.log;
     return t.length ? e`<div class="log">
       ${t.map(
-      (s) => e`<div class="qa">
+      (a) => e`<div class="qa">
             <div>
-              <b>${this.seatName(s.from)} → ${this.seatName(s.to)}:</b>
-              ${s.question}
+              <b>${this.seatName(a.from)} → ${this.seatName(a.to)}:</b>
+              ${a.question}
             </div>
-            <div class="answer">↳ ${s.answer}</div>
+            <div class="answer">↳ ${a.answer}</div>
           </div>`
     )}
     </div>` : e``;
   }
   _vote() {
-    const t = this.state.votes, s = this.seat === null ? void 0 : t[String(this.seat)];
-    if (this.seat === null || s !== void 0) {
-      const a = this._active().filter((r) => t[String(r)] === void 0).map((r) => this.seatName(r)).join(", ");
-      return e`<div class="card center muted">${this.t("spy_voted", { names: a })}</div>`;
+    const t = this.state.votes, a = this.seat === null ? void 0 : t[String(this.seat)];
+    if (this.seat === null || a !== void 0) {
+      const i = this._active().filter((r) => t[String(r)] === void 0).map((r) => this.seatName(r)).join(", ");
+      return e`<div class="card center muted">${this.t("spy_voted", { names: i })}</div>`;
     }
     return e`<div class="card">
       <b>${this.t("spy_vote")}</b>
       <div class="people">
-        ${this._active().filter((a) => a !== this.seat).map(
-      (a) => e`<button class="btn" @click=${() => this._send({ vote: a })}>${this.seatName(a)}</button>`
+        ${this._active().filter((i) => i !== this.seat).map(
+      (i) => e`<button class="btn" @click=${() => this._send({ vote: i })}>${this.seatName(i)}</button>`
     )}
       </div>
     </div>`;
   }
   _play() {
-    const t = this.state.phase, s = this.state.pending, a = this.seat !== null && this.state.place === null;
+    const t = this.state.phase, a = this.state.pending, i = this.seat !== null && this.state.place === null;
     if (t === "vote") return this._vote();
     if (t === "guess") {
-      const i = this.state.spy;
-      return e`<div class="card center">${this.t("spy_caught", { name: this.seatName(i) })}</div>
-        ${this.myTurn ? this._places(!0) : l}`;
+      const s = this.state.spy;
+      return e`<div class="card center">${this.t("spy_caught", { name: this.seatName(s) })}</div>
+        ${this.myTurn ? this._places(!0) : n}`;
     }
-    if (t === "answer" && s)
+    if (t === "answer" && a)
       return this.myTurn ? e`<div class="card">
-            <div class="muted small">${this.t("spy_answer_to", { name: this.seatName(s.from) })}</div>
-            <div class="question">${s.text}</div>
+            <div class="muted small">${this.t("spy_answer_to", { name: this.seatName(a.from) })}</div>
+            <div class="question">${a.text}</div>
           </div>
-          ${this._compose(this.t("spy_answer_placeholder"), (i) => this._send({ answer: i }))}` : e`<div class="card">
+          ${this._compose(this.t("spy_answer_placeholder"), (s) => this._send({ answer: s }))}` : e`<div class="card">
         <div>
-          <b>${this.seatName(s.from)} → ${this.seatName(s.to)}:</b>
-          ${s.text}
+          <b>${this.seatName(a.from)} → ${this.seatName(a.to)}:</b>
+          ${a.text}
         </div>
-        <div class="muted small">${this.t("spy_answering", { name: this.seatName(s.to) })}</div>
+        <div class="muted small">${this.t("spy_answering", { name: this.seatName(a.to) })}</div>
       </div>`;
     const r = this.state.asker;
     return this.myTurn ? this._guessing ? e`${this._places(!0)}
@@ -116,35 +116,52 @@ const n = class n extends d {
         </div>` : e`<div class="card">
         <b>${this.t("spy_ask_to")}</b>
         <div class="people">
-          ${this._active().filter((i) => i !== this.seat).map(
-      (i) => e`<button
-                  class="btn ${this._target === i ? "primary" : ""}"
-                  @click=${() => this._target = i}
+          ${this._active().filter((s) => s !== this.seat).map(
+      (s) => e`<button
+                  class="btn ${this._target === s ? "primary" : ""}"
+                  @click=${() => this._target = s}
                 >
-                  ${this.seatName(i)}
+                  ${this.seatName(s)}
                 </button>`
     )}
         </div>
       </div>
       ${this._compose(
       this.t("spy_ask_placeholder"),
-      (i) => this._send({ to: this._target, ask: i }),
+      (s) => this._send({ to: this._target, ask: s }),
       this._target !== null
     )}
-      ${a ? e`<div class="buttons center">
+      ${i ? e`<div class="buttons center">
             <button class="btn" @click=${() => this._guessing = !0}>🎯 ${this.t("spy_guess_now")}</button>
-          </div>` : l}` : e`<div class="card center muted">${this.t("spy_asking", { name: this.seatName(r) })}</div>`;
+          </div>` : n}` : e`<div class="card center muted">${this.t("spy_asking", { name: this.seatName(r) })}</div>`;
+  }
+  /** Who voted for whom; shown once the game is over. */
+  _votes() {
+    const t = this.state.votes;
+    if (!Object.keys(t).length) return e``;
+    const a = this.state.spy, i = this.players.map((r, s) => s).filter((r) => t[String(r)] !== void 0 || !this.state.left.includes(r));
+    return e`<div class="card votes">
+      <b>${this.t("spy_votes")}</b>
+      ${i.map((r) => {
+      const s = t[String(r)];
+      return e`<div class="vote">
+          <span>${this.seatName(r)}</span>
+          <span class="muted">→</span>
+          ${s === void 0 ? e`<span class="muted">${this.t("spy_no_vote")}</span>` : e`<span>${this.seatName(s)}${s === a ? " 🕵️" : ""}</span>`}
+        </div>`;
+    })}
+    </div>`;
   }
   _over() {
-    const t = this.state.places, s = this.state.guess;
+    const t = this.state.places, a = this.state.guess;
     return e`<div class="card center">
         <div>
           <b>${this.t("spy_was", { name: this.seatName(this.state.spy) })}</b>
         </div>
         <div>${this.t("spy_place_was", { place: t[this.state.place] })}</div>
-        ${s !== null ? e`<div class="muted">${this.t("spy_guessed_place", { place: t[s] })}</div>` : l}
+        ${a !== null ? e`<div class="muted">${this.t("spy_guessed_place", { place: t[a] })}</div>` : n}
       </div>
-      ${this._log()}`;
+      ${this._votes()} ${this._log()}`;
   }
   render() {
     if (!this.active) return e`<div class="panel">${this._over()}</div>`;
@@ -152,18 +169,18 @@ const n = class n extends d {
     return e`<div class="panel">
       ${this._role()}
       <div class="center muted small">${this.t("spy_asked", { n: this.state.asked, total: this.state.limit })}</div>
-      ${this._play()} ${this._log()} ${t !== "guess" && !this._guessing ? this._places(!1) : l}
+      ${this._play()} ${this._log()} ${t !== "guess" && !this._guessing ? this._places(!1) : n}
     </div>`;
   }
 };
-n.properties = {
-  ...d.properties,
+l.properties = {
+  ...o.properties,
   _text: { state: !0 },
   _target: { state: !0 },
   _guessing: { state: !0 }
-}, n.styles = [
-  p,
-  o`
+}, l.styles = [
+  d,
+  p`
       .small {
         font-size: 13px;
       }
@@ -227,6 +244,19 @@ n.properties = {
       .qa .answer {
         color: var(--fc-muted);
       }
+      .votes {
+        margin-top: 8px;
+      }
+      .vote {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+        gap: 10px;
+        margin-top: 6px;
+        overflow-wrap: anywhere;
+      }
+      .vote span:first-child {
+        text-align: right;
+      }
       .places {
         margin-top: 12px;
       }
@@ -254,5 +284,5 @@ n.properties = {
       }
     `
 ];
-let c = n;
+let c = l;
 customElements.define("family-chat-board-spy", c);

@@ -1,5 +1,5 @@
-import { A as i, b as e, a as d } from "./panel-CMh8vGOH.js";
-import { B as l, b as p } from "./common-DVg3UQHk.js";
+import { A as i, b as e, a as d } from "./panel-Dxr-6TPL.js";
+import { B as l, b as p } from "./common-Bo5YwzAi.js";
 const m = ["yes", "no", "maybe", "correct"], u = ["correct", "wrong"], r = class r extends l {
   constructor() {
     super(...arguments), this._text = "";
