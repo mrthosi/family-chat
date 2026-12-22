@@ -286,7 +286,8 @@ Team games, which also work with an odd number of players:
   place, except the spy. Players take turns to ask someone a question about it;
   after the set number of questions everyone votes for the spy. A caught spy
   can still win by naming the place, and the spy may guess the place at any
-  time on their turn. 36 places in English and Hungarian.
+  time on their turn. At the end everyone sees who voted for whom. 36 places in
+  English and Hungarian.
 - **Say it, draw it, act it!** (3 or more players): from four players two
   teams take turns (with three, everyone plays for themselves). In a turn the
   explainer gets as many words found by their team as they can before the time
