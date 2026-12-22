@@ -1,5 +1,5 @@
-import { A as n, b as i, a as y } from "./panel-B_voQShF.js";
-import { B as u, b } from "./common-3RS8w5ks.js";
+import { A as n, b as i, a as y } from "./panel-CMh8vGOH.js";
+import { B as u, b } from "./common-DVg3UQHk.js";
 function _(v, t) {
   const s = (e) => e.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase();
   return s(v).includes(s(t));
@@ -28,7 +28,7 @@ const a = class a extends u {
   }
   /** The whole story; while voting the lines are buttons. */
   _story(t) {
-    const s = this.state, e = s.lines, o = s.votes ?? {}, f = this.seat === null ? void 0 : o[String(this.seat)], g = t && this.myTurn, c = /* @__PURE__ */ new Map();
+    const s = this.state, e = s.lines, o = s.votes ?? {}, g = this.seat === null ? void 0 : o[String(this.seat)], f = t && this.myTurn, c = /* @__PURE__ */ new Map();
     if (s.result) for (const r of Object.values(o)) c.set(r, (c.get(r) ?? 0) + 1);
     return i`<div class="card story">
       <h3>${this.t("story_title")} ${this._genre()}</h3>
@@ -36,8 +36,8 @@ const a = class a extends u {
       ${e.map((r, d) => {
       const m = r.seat === this.seat, x = r.word ? i`<span class="word ${_(r.text ?? "", r.word) ? "used" : ""}">🔑 ${r.word}</span>` : n, p = c.get(d), h = i`<span class="author">${this.seatName(r.seat)}</span>${x}${p ? i`<span class="count">⭐ ${this.t("story_votes", { n: p })}</span>` : n}`;
       return t ? i`<button
-              class="line vote ${f === d ? "picked" : ""}"
-              ?disabled=${!g || m}
+              class="line vote ${g === d ? "picked" : ""}"
+              ?disabled=${!f || m}
               @click=${() => this.move({ vote: d })}
             >
               ${r.text} ${h}
@@ -128,7 +128,7 @@ a.properties = { ...u.properties, _text: { state: !0 }, _copied: { state: !0 } }
         padding: 1px 8px;
         border-radius: 10px;
         background: var(--fc-accent);
-        color: #fff;
+        color: var(--fc-accent-fg);
         vertical-align: middle;
       }
       .previous {

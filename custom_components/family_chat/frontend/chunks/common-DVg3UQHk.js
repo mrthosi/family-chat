@@ -1,4 +1,4 @@
-import { i as c, b as o, a as p } from "./panel-B_voQShF.js";
+import { i as c, b as o, a as p } from "./panel-CMh8vGOH.js";
 const r = class r extends c {
   constructor() {
     super(...arguments), this.state = null, this.seat = null, this.myTurn = !1, this.active = !1, this.players = [], this.nameOf = (t) => t;
@@ -93,7 +93,7 @@ const f = p`
   }
   .btn.primary {
     background: var(--fc-accent);
-    color: #fff;
+    color: var(--fc-accent-fg);
   }
   .scoreboard {
     list-style: none;

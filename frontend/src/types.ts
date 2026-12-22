@@ -98,6 +98,8 @@ export interface Bootstrap {
   online: string[];
   conversations: Conversation[];
   prefs: { theme?: Theme; language?: string; quick_messages?: string[] | null; share_location?: boolean | null; keep_exif?: boolean | null };
+  /** My own themes and those the others shared. */
+  themes?: CustomTheme[];
   share_location_default?: boolean;
   keep_exif_default?: boolean;
   /** May break through the recipients' mute with urgent messages. */
@@ -185,7 +187,32 @@ export interface GameView extends GameSummary {
   state: any;
 }
 
-export type Theme = "classic" | "green" | "midnight";
+export type BuiltinTheme = "classic" | "green" | "midnight";
+/** A built-in theme, or "custom:<id>" for one that somebody made. */
+export type Theme = BuiltinTheme | `custom:${string}`;
+
+/** What the author of a theme picks; the rest is derived (see themes.ts). */
+export interface ThemeStyle {
+  accent: string;
+  header: string;
+  out: string;
+  /** Second color of my bubbles (gradient); null: one color. */
+  out2: string | null;
+  in: string;
+  background: string;
+  pattern: "none" | "dots" | "glow";
+  /** Corner radius of the bubbles, in pixels. */
+  radius: number;
+}
+
+/** A theme made by a user: mine, or shared by someone else. */
+export interface CustomTheme {
+  id: string;
+  owner_id: string;
+  name: string;
+  shared: boolean;
+  style: ThemeStyle;
+}
 
 export type LiveEvent =
   | { type: "message"; conversation_id: string; message: Message }
@@ -195,6 +222,7 @@ export type LiveEvent =
   | { type: "typing"; conversation_id: string; user_id: string }
   | { type: "presence"; user_id: string; online: boolean }
   | { type: "participants"; participants: Participant[] }
+  | { type: "themes"; themes: CustomTheme[] }
   | { type: "conversation_changed"; conversation_id: string }
   | { type: "conversation_removed"; conversation_id: string }
   | { type: "history_cleared"; conversation_id: string }

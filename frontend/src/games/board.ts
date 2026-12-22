@@ -351,7 +351,7 @@ export class FamilyChatGame extends LitElement {
     }
     .btn.primary {
       background: var(--fc-accent);
-      color: #fff;
+      color: var(--fc-accent-fg);
     }
     .btn.danger {
       color: var(--fc-danger);

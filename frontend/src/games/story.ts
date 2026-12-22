@@ -184,7 +184,7 @@ class StoryBoard extends BoardElement {
         padding: 1px 8px;
         border-radius: 10px;
         background: var(--fc-accent);
-        color: #fff;
+        color: var(--fc-accent-fg);
         vertical-align: middle;
       }
       .previous {

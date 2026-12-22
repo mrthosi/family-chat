@@ -1,5 +1,5 @@
-import { b as i, a as u } from "./panel-B_voQShF.js";
-import { B as m, b as $ } from "./common-3RS8w5ks.js";
+import { b as i, a as u } from "./panel-CMh8vGOH.js";
+import { B as m, b as $ } from "./common-DVg3UQHk.js";
 const b = ["A", "B", "C", "D"], d = class d extends m {
   /** Who got a finished question right. */
   _winners(s) {

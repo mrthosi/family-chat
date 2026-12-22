@@ -7,10 +7,14 @@ import { icon } from "./icons";
 import type { ListAction } from "./lists";
 import type { MapPerson, MapPin } from "./map";
 import { layoutStyles, themeStyles } from "./styles";
+import type { ThemeAction, ThemeDraft } from "./theme-editor";
+import { CUSTOM_THEME_PREFIX, builtinStyle, isDarkStyle, textOn, themeVars } from "./themes";
 import type {
   Attachment,
   Bootstrap,
+  BuiltinTheme,
   Conversation,
+  CustomTheme,
   GameInfo,
   GameResponse,
   GameSummary,
@@ -198,6 +202,8 @@ export class FamilyChatPanel extends LitElement {
     _listSeen: { state: true },
     _listFresh: { state: true },
     _listChunk: { state: true },
+    _themeEdit: { state: true },
+    _themeBusy: { state: true },
   };
 
   hass!: HomeAssistant;
@@ -241,6 +247,9 @@ export class FamilyChatPanel extends LitElement {
   private _listFresh: { entityId: string; uids: Set<string> } | null = null;
   /** The list view's code is loaded (on first open). */
   private _listChunk = false;
+  /** The theme open in the theme editor. */
+  private _themeEdit: ThemeDraft | null = null;
+  private _themeBusy = false;
   private _searchTimer?: number;
   private _flashTimer?: number;
   private _searchSeq = 0;
@@ -306,8 +315,7 @@ export class FamilyChatPanel extends LitElement {
         this._language = language;
         this._t = translator(language);
       }
-      const dark = !!this.hass.themes?.darkMode;
-      this.toggleAttribute("dark", dark);
+      this._applyTheme();
       if (!this._started) {
         if (this.isConnected) void this._start();
       } else if (this.hass.connection !== this._conn) {
@@ -420,8 +428,8 @@ export class FamilyChatPanel extends LitElement {
     const boot = await this._api.bootstrap();
     this._conversations = new Map(boot.conversations.map((c) => [c.id, c]));
     this._online = new Set(boot.online);
-    this.setAttribute("theme", boot.prefs.theme ?? "classic");
     this._boot = boot;
+    this._applyTheme();
     this._error = null;
     this._shares = boot.shares ?? [];
     this._listSeen = new Map(Object.entries(boot.list_seen ?? {}).map(([id, uids]) => [id, new Set(uids)]));
@@ -684,6 +692,10 @@ export class FamilyChatPanel extends LitElement {
       }
       case "participants":
         if (this._boot) this._boot = { ...this._boot, participants: event.participants };
+        break;
+      case "themes":
+        if (this._boot) this._boot = { ...this._boot, themes: event.themes };
+        this._applyTheme();
         break;
       case "conversation_changed":
         void this._refreshConversation(event.conversation_id);
@@ -1341,9 +1353,85 @@ export class FamilyChatPanel extends LitElement {
   }
 
   private async _setTheme(theme: Theme): Promise<void> {
-    this.setAttribute("theme", theme);
     if (this._boot) this._boot = { ...this._boot, prefs: { ...this._boot.prefs, theme } };
+    this._applyTheme();
     await this._api.setTheme(theme).catch(() => undefined);
+  }
+
+  /** The user-made theme in use; undefined for a built-in or a deleted one. */
+  private _customTheme(): CustomTheme | undefined {
+    const theme = this._boot?.prefs.theme;
+    return this._boot?.themes?.find((c) => theme === `${CUSTOM_THEME_PREFIX}${c.id}`);
+  }
+
+  /** The built-in theme in use; Classic when a user-made one is gone. */
+  private _builtinTheme(): BuiltinTheme {
+    const theme = this._boot?.prefs.theme;
+    return theme === "green" || theme === "midnight" ? theme : "classic";
+  }
+
+  /**
+   * Show the chosen theme. The built-in ones are CSS and follow Home
+   * Assistant's dark mode; a user-made one sets the same variables on the
+   * element and is dark or light by itself.
+   */
+  private _applyTheme(): void {
+    const custom = this._customTheme();
+    for (const name of this._themeVarNames) this.style.removeProperty(name);
+    const vars = custom ? themeVars(custom.style) : {};
+    for (const [name, value] of Object.entries(vars)) this.style.setProperty(name, value);
+    this._themeVarNames = Object.keys(vars);
+    this.setAttribute("theme", custom ? "custom" : this._builtinTheme());
+    this.toggleAttribute("dark", custom ? isDarkStyle(custom.style) : !!this.hass?.themes?.darkMode);
+  }
+
+  private _themeVarNames: string[] = [];
+
+  /** Open the theme editor: on one of my themes, or on a new one that starts from the current look. */
+  private async _editTheme(theme?: CustomTheme): Promise<void> {
+    try {
+      await loadChunk(() => import("./theme-editor"));
+    } catch {
+      this._showToast(this._t("error"));
+      return;
+    }
+    const style = this._customTheme()?.style ?? builtinStyle(this._builtinTheme(), !!this.hass.themes?.darkMode);
+    this._sheet = null;
+    this._themeEdit = theme ?? { name: "", shared: false, style };
+  }
+
+  private async _onThemeAction(action: ThemeAction): Promise<void> {
+    if (action.action !== "back") {
+      this._themeBusy = true;
+      try {
+        if (action.action === "delete") {
+          await this._api.deleteTheme(action.id);
+          this._replaceTheme(action.id);
+        } else {
+          const saved = await this._api.saveTheme(action.draft);
+          this._replaceTheme(saved.id, saved);
+          await this._setTheme(`custom:${saved.id}`);
+        }
+      } catch (err) {
+        const tooMany = (err as { code?: string })?.code === "too_many_themes";
+        this._showToast(this._t(tooMany ? "theme_too_many" : "error"));
+        return;
+      } finally {
+        this._themeBusy = false;
+      }
+    }
+    this._themeEdit = null;
+    this._sheet = { kind: "settings" };
+  }
+
+  /** Put a saved theme in the list without waiting for the live event, or drop a deleted one. */
+  private _replaceTheme(id: string, theme?: CustomTheme): void {
+    if (!this._boot) return;
+    const themes = this._boot.themes ?? [];
+    const known = themes.some((c) => c.id === id);
+    const kept = theme ? themes.map((c) => (c.id === id ? theme : c)) : themes.filter((c) => c.id !== id);
+    this._boot = { ...this._boot, themes: theme && !known ? [...kept, theme] : kept };
+    this._applyTheme();
   }
 
   private _toggleMenu(): void {
@@ -1435,6 +1523,15 @@ export class FamilyChatPanel extends LitElement {
       ${this._sendMenu ? this._renderSendMenu() : nothing}
       ${this._viewer ? this._renderViewer(this._viewer) : nothing}
       ${this._mapView ? this._renderMap(this._mapView) : nothing}
+      ${this._themeEdit
+        ? html`<family-chat-theme-editor
+            class="theme-editor"
+            .draft=${this._themeEdit}
+            .t=${this._t}
+            .busy=${this._themeBusy}
+            @theme-action=${(ev: CustomEvent<ThemeAction>) => this._onThemeAction(ev.detail)}
+          ></family-chat-theme-editor>`
+        : nothing}
       ${this._game ? this._renderGame(this._game) : nothing}
       ${this._toast ? html`<div class="toast">${this._toast}</div>` : nothing}
     `;
@@ -3156,7 +3253,8 @@ export class FamilyChatPanel extends LitElement {
   }
 
   private _renderSettingsSheet(sheet: Extract<Sheet, { kind: "settings" }>): TemplateResult {
-    const current = (this.getAttribute("theme") as Theme) ?? "classic";
+    const custom = this._customTheme();
+    const current: Theme = custom ? `custom:${custom.id}` : this._builtinTheme();
     const themes: { id: Theme; label: string; colors: [string, string, string] }[] = [
       { id: "classic", label: this._t("theme_classic"), colors: ["#ffffff", "#e9e9eb", "#0a84ff"] },
       { id: "green", label: this._t("theme_green"), colors: ["#efeae2", "#ffffff", "#d9fdd3"] },
@@ -3176,7 +3274,25 @@ export class FamilyChatPanel extends LitElement {
             ${theme.label}
           </button>`,
         )}
+        ${(this._boot?.themes ?? []).map(
+          (theme) => html`<button
+            class="theme-swatch ${custom?.id === theme.id ? "selected" : ""}"
+            style="background:${theme.style.background};color:${textOn(theme.style.background)}"
+            @click=${() => this._setTheme(`custom:${theme.id}`)}
+          >
+            <div class="demo"><i style="background:${theme.style.in}"></i><i style="background:${theme.style.out}"></i></div>
+            ${theme.name}
+            ${theme.owner_id === this._me
+              ? nothing
+              : html`<small>${this._t("theme_by", { name: this._name(theme.owner_id) })}</small>`}
+          </button>`,
+        )}
+        <button class="theme-swatch new" @click=${() => this._editTheme()}><b>+</b>${this._t("theme_new")}</button>
       </div>
+      <p class="hint theme-hint">${this._t("theme_new_hint")}</p>
+      ${custom?.owner_id === this._me
+        ? html`<button class="btn theme-edit" @click=${() => this._editTheme(custom)}>${this._t("theme_edit")}</button>`
+        : nothing}
       <h3>${this._t("location")}</h3>
       <label class="option">
         <input
