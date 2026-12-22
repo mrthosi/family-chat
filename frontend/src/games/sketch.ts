@@ -57,7 +57,8 @@ function paint(ctx: CanvasRenderingContext2D, pieces: Piece[], scale: number): v
   }
 }
 
-class DrawBoard extends BoardElement {
+/** The board of draw and guess; Say it, draw it, act it! reuses its canvas and tools. */
+export class DrawBoard extends BoardElement {
   static properties = {
     ...BoardElement.properties,
     _guess: { state: true },
@@ -66,18 +67,20 @@ class DrawBoard extends BoardElement {
     _width: { state: true },
     _tick: { state: true },
   };
-  private _guess = "";
-  private _own = "";
-  private _color = 0;
-  private _width = 1;
-  private _tick = 0;
-  private _pending: Pending[] = [];
-  private _current: Current | null = null;
-  private _flushTimer: number | undefined;
-  private _clockTimer: number | undefined;
-  private _deadline = 0;
-  private _deadlineOf = 0;
-  private _resize?: ResizeObserver;
+  /** Whether the drawer may end the drawing early. */
+  protected canEnd = true;
+  protected _guess = "";
+  protected _own = "";
+  protected _color = 0;
+  protected _width = 1;
+  protected _tick = 0;
+  protected _pending: Pending[] = [];
+  protected _current: Current | null = null;
+  protected _flushTimer: number | undefined;
+  protected _clockTimer: number | undefined;
+  protected _deadline = 0;
+  protected _deadlineOf = 0;
+  protected _resize?: ResizeObserver;
 
   connectedCallback(): void {
     super.connectedCallback();
@@ -92,7 +95,7 @@ class DrawBoard extends BoardElement {
     this._resize = undefined;
   }
 
-  private get _drawer(): boolean {
+  protected get _drawer(): boolean {
     return this.active && this.state.phase === "draw" && this.seat === this.state.drawer;
   }
 
@@ -122,7 +125,7 @@ class DrawBoard extends BoardElement {
   }
 
   /** The pieces shown now: the drawing, or the previous one between turns. */
-  private _shown(): Piece[] {
+  protected _shown(): Piece[] {
     const s = this.state;
     if (s.phase === "draw" && !s.result) {
       return [...(s.strokes ?? []), ...this._pending.map((item) => item.piece)];
@@ -130,7 +133,7 @@ class DrawBoard extends BoardElement {
     return s.last?.strokes ?? [];
   }
 
-  private _redraw(): void {
+  protected _redraw(): void {
     const canvas = this.renderRoot.querySelector("canvas");
     if (!canvas) return;
     const ratio = window.devicePixelRatio || 1;
@@ -152,13 +155,13 @@ class DrawBoard extends BoardElement {
 
   // -- drawing -------------------------------------------------------------
 
-  private _point(ev: PointerEvent, rect: DOMRect): [number, number] {
+  protected _point(ev: PointerEvent, rect: DOMRect): [number, number] {
     const x = Math.round(((ev.clientX - rect.left) / rect.width) * SIZE);
     const y = Math.round(((ev.clientY - rect.top) / rect.height) * SIZE);
     return [Math.min(SIZE, Math.max(0, x)), Math.min(SIZE, Math.max(0, y))];
   }
 
-  private _down(ev: PointerEvent): void {
+  protected _down(ev: PointerEvent): void {
     if (!this._drawer || (ev.pointerType === "mouse" && ev.button !== 0)) return;
     ev.preventDefault();
     (ev.currentTarget as HTMLCanvasElement).setPointerCapture(ev.pointerId);
@@ -169,7 +172,7 @@ class DrawBoard extends BoardElement {
     this._flushTimer = window.setTimeout(() => this._tickFlush(), FLUSH_MS);
   }
 
-  private _moveTo(ev: PointerEvent): void {
+  protected _moveTo(ev: PointerEvent): void {
     const current = this._current;
     if (!current) return;
     const rect = (ev.currentTarget as HTMLCanvasElement).getBoundingClientRect();
@@ -184,7 +187,7 @@ class DrawBoard extends BoardElement {
     this._redraw();
   }
 
-  private _up(): void {
+  protected _up(): void {
     if (!this._current) return;
     window.clearTimeout(this._flushTimer);
     this._flush();
@@ -192,14 +195,14 @@ class DrawBoard extends BoardElement {
     this._redraw();
   }
 
-  private _tickFlush(): void {
+  protected _tickFlush(): void {
     if (!this._current) return;
     this._flush();
     this._flushTimer = window.setTimeout(() => this._tickFlush(), FLUSH_MS);
   }
 
   /** Send what is new of the current stroke as one piece. */
-  private _flush(): void {
+  protected _flush(): void {
     const current = this._current;
     if (!current || current.p.length <= current.sent) return;
     // A later piece starts at the end of the one before, so the line has no gap.
@@ -213,7 +216,7 @@ class DrawBoard extends BoardElement {
 
   // -- render --------------------------------------------------------------
 
-  private _timer(): TemplateResult | typeof nothing {
+  protected _timer(): TemplateResult | typeof nothing {
     const s = this.state;
     if (!this.active || !s.deadline) return nothing;
     void this._tick;
@@ -222,7 +225,7 @@ class DrawBoard extends BoardElement {
     return html`<span class="timer ${left <= 10 ? "low" : ""}">⏱ ${text}</span>`;
   }
 
-  private _pattern(): TemplateResult | typeof nothing {
+  protected _pattern(): TemplateResult | typeof nothing {
     const s = this.state;
     if (s.phase !== "draw") return nothing;
     if (s.word && this.seat === s.drawer) {
@@ -237,7 +240,7 @@ class DrawBoard extends BoardElement {
     </div>`;
   }
 
-  private _pick(): TemplateResult {
+  protected _pick(): TemplateResult {
     const s = this.state;
     if (this.seat !== s.drawer) {
       return html`<div class="note">${this.t("draw_picking", { name: this.seatName(s.drawer) })}</div>`;
@@ -266,7 +269,7 @@ class DrawBoard extends BoardElement {
     </div>`;
   }
 
-  private _tools(): TemplateResult {
+  protected _tools(): TemplateResult {
     const busy = this._pending.length > 0 || this._current !== null;
     return html`<div class="tools">
       <div class="colors">
@@ -298,26 +301,28 @@ class DrawBoard extends BoardElement {
         <button class="btn" ?disabled=${busy || !this.state.strokes?.length} @click=${() => this.move({ clear: true })}>
           ${this.t("draw_clear")}
         </button>
-        <button
-          class="btn"
-          @click=${() => {
-            if (window.confirm(this.t("confirm_draw_end"))) this.move({ end: true });
-          }}
-        >
-          ${this.t("draw_end")}
-        </button>
+        ${this.canEnd
+          ? html`<button
+              class="btn"
+              @click=${() => {
+                if (window.confirm(this.t("confirm_draw_end"))) this.move({ end: true });
+              }}
+            >
+              ${this.t("draw_end")}
+            </button>`
+          : nothing}
       </div>
     </div>`;
   }
 
-  private _sendGuess(): void {
+  protected _sendGuess(): void {
     const text = this._guess.trim();
     if (!text) return;
     this._guess = "";
     this.move({ guess: text });
   }
 
-  private _guessBox(): TemplateResult | typeof nothing {
+  protected _guessBox(): TemplateResult | typeof nothing {
     const s = this.state;
     if (!this.active || s.phase !== "draw" || this.seat === null || this.seat === s.drawer || s.word) return nothing;
     if (s.left.includes(this.seat)) return nothing;
@@ -336,7 +341,7 @@ class DrawBoard extends BoardElement {
     </form>`;
   }
 
-  private _guesses(): TemplateResult | typeof nothing {
+  protected _guesses(): TemplateResult | typeof nothing {
     const guesses: Guess[] = this.state.guesses ?? [];
     if (this.state.phase !== "draw" || !guesses.length) return nothing;
     return html`<ol class="guesses">
@@ -354,7 +359,7 @@ class DrawBoard extends BoardElement {
     </ol>`;
   }
 
-  private _last(): TemplateResult | typeof nothing {
+  protected _last(): TemplateResult | typeof nothing {
     const last = this.state.last;
     if (!last || this.state.phase === "draw") return nothing;
     const found: number[] = last.solved ?? [];
@@ -575,4 +580,4 @@ class DrawBoard extends BoardElement {
   ];
 }
 
-customElements.define("family-chat-board-sketch", DrawBoard);
+if (!customElements.get("family-chat-board-sketch")) customElements.define("family-chat-board-sketch", DrawBoard);

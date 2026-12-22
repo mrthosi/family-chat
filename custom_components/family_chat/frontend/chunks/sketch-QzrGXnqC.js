@@ -1,5 +1,5 @@
-import { A as a, b as n, a as v } from "./panel-CKxHz-Sb.js";
-import { B as _, b } from "./common-DvCsrR5p.js";
+import { A as a, b as n, a as v } from "./panel-DeqcriAZ.js";
+import { B as _, b } from "./common-BO-DCKWv.js";
 const h = 1e3, p = ["#1c1c1e", "#e5484d", "#f76b15", "#ffc53d", "#30a46c", "#0a84ff", "#8e4ec6", "#8d5a3b", "#f472b6", "#ffffff"], d = p.length - 1, m = [6, 14, 32], g = 200, $ = 380;
 function x(r, t, s) {
   r.lineCap = "round", r.lineJoin = "round";
@@ -14,7 +14,7 @@ function x(r, t, s) {
 }
 const u = class u extends _ {
   constructor() {
-    super(...arguments), this._guess = "", this._own = "", this._color = 0, this._width = 1, this._tick = 0, this._pending = [], this._current = null, this._deadline = 0, this._deadlineOf = 0;
+    super(...arguments), this.canEnd = !0, this._guess = "", this._own = "", this._color = 0, this._width = 1, this._tick = 0, this._pending = [], this._current = null, this._deadline = 0, this._deadlineOf = 0;
   }
   connectedCallback() {
     super.connectedCallback(), this._clockTimer = window.setInterval(() => this._tick += 1, 1e3);
@@ -169,14 +169,14 @@ const u = class u extends _ {
         <button class="btn" ?disabled=${t || !this.state.strokes?.length} @click=${() => this.move({ clear: !0 })}>
           ${this.t("draw_clear")}
         </button>
-        <button
-          class="btn"
-          @click=${() => {
+        ${this.canEnd ? n`<button
+              class="btn"
+              @click=${() => {
       window.confirm(this.t("confirm_draw_end")) && this.move({ end: !0 });
     }}
-        >
-          ${this.t("draw_end")}
-        </button>
+            >
+              ${this.t("draw_end")}
+            </button>` : a}
       </div>
     </div>`;
   }
@@ -432,4 +432,7 @@ u.properties = {
     `
 ];
 let f = u;
-customElements.define("family-chat-board-sketch", f);
+customElements.get("family-chat-board-sketch") || customElements.define("family-chat-board-sketch", f);
+export {
+  f as DrawBoard
+};

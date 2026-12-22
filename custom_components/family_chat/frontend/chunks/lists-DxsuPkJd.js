@@ -1,4 +1,4 @@
-import { i as u, n as p, m as f, A as a, b as n, l as m, c as h, a as g } from "./panel-CKxHz-Sb.js";
+import { i as u, n as p, m as f, A as a, b as n, l as m, c as h, a as g } from "./panel-DeqcriAZ.js";
 const _ = "M20,11V13H8L13.5,18.5L12.08,19.92L4.16,12L12.08,4.08L13.5,5.5L8,11H20Z", x = "M2,21L23,12L2,3V10L17,12L2,14V21Z", b = 450, w = 0.35, v = 6e3, d = class d extends u {
   constructor() {
     super(...arguments), this.fresh = null, this._flash = null, this.narrow = !1, this._draft = "", this._showDone = !1, this._menu = null, this._renaming = null, this._swipe = null, this._undo = null, this._suppressClick = !1;
