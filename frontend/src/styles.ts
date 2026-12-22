@@ -570,9 +570,6 @@ export const layoutStyles = css`
     font-size: 20px;
     line-height: 1;
   }
-  .option .nudge-btn {
-    margin-left: auto;
-  }
   @keyframes fc-nudge {
     0%,
     100% {
@@ -1027,10 +1024,23 @@ export const layoutStyles = css`
     color: var(--fc-text);
     resize: vertical;
   }
-  .option .zone {
-    margin-left: auto;
+  .member-name {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  /* Fixed columns, so the pins line up in every row, also in my own without a nudge button. */
+  .member .zone {
+    flex: 0 0 35%;
     font-size: 13px;
     color: var(--fc-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .member .nudge-btn,
+  .member .nudge-gap {
+    flex: 0 0 32px;
   }
   dl.details {
     display: grid;
