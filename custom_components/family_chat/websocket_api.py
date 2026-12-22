@@ -11,6 +11,7 @@ from homeassistant.components import websocket_api
 from homeassistant.components.http.auth import async_sign_path
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import config_validation as cv
+from homeassistant.util import dt as dt_util
 import voluptuous as vol
 
 from .const import (
@@ -34,6 +35,7 @@ from .const import (
     URL_MEDIA_DOWNLOAD,
     URL_MEDIA_THUMB,
 )
+from .greetings import next_greeting
 from .manager import ChatError
 from .media import url_filename
 from .models import FamilyChatData, get_data
@@ -141,6 +143,7 @@ def async_register_commands(hass: HomeAssistant) -> None:
         ws_send_message,
         ws_nudge,
         ws_nudge_ack,
+        ws_preview_greeting,
         ws_react,
         ws_edit_message,
         ws_delete_message,
@@ -402,6 +405,15 @@ async def ws_nudge_ack(hass, connection, msg, data: FamilyChatData) -> None:
         connection.user.id, msg["conversation_id"], msg["message_id"]
     )
     connection.send_result(msg["id"], message)
+
+
+@websocket_api.websocket_command({vol.Required("type"): "family_chat/greetings/preview"})
+@websocket_api.async_response
+@_chat_command
+async def ws_preview_greeting(hass, connection, msg, data: FamilyChatData) -> None:
+    """Return the next greeting for the caller's screen only; nothing is posted."""
+    data.manager.ensure_participant(connection.user.id)
+    connection.send_result(msg["id"], next_greeting(dt_util.now()))
 
 
 @websocket_api.websocket_command(

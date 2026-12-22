@@ -3,7 +3,7 @@
  * Copyright 2019 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const J = globalThis, kt = J.ShadowRoot && (J.ShadyCSS === void 0 || J.ShadyCSS.nativeShadow) && "adoptedStyleSheets" in Document.prototype && "replace" in CSSStyleSheet.prototype, St = Symbol(), Ht = /* @__PURE__ */ new WeakMap();
+const J = globalThis, kt = J.ShadowRoot && (J.ShadyCSS === void 0 || J.ShadyCSS.nativeShadow) && "adoptedStyleSheets" in Document.prototype && "replace" in CSSStyleSheet.prototype, St = Symbol(), jt = /* @__PURE__ */ new WeakMap();
 let re = class {
   constructor(t, e, i) {
     if (this._$cssResult$ = !0, i !== St) throw Error("CSSResult is not constructable. Use `unsafeCSS` or `css` instead.");
@@ -14,7 +14,7 @@ let re = class {
     const e = this.t;
     if (kt && t === void 0) {
       const i = e !== void 0 && e.length === 1;
-      i && (t = Ht.get(e)), t === void 0 && ((this.o = t = new CSSStyleSheet()).replaceSync(this.cssText), i && Ht.set(e, t));
+      i && (t = jt.get(e)), t === void 0 && ((this.o = t = new CSSStyleSheet()).replaceSync(this.cssText), i && jt.set(e, t));
     }
     return t;
   }
@@ -35,7 +35,7 @@ const Ae = (n) => new re(typeof n == "string" ? n : n + "", void 0, St), oe = (n
     const i = document.createElement("style"), s = J.litNonce;
     s !== void 0 && i.setAttribute("nonce", s), i.textContent = e.cssText, n.appendChild(i);
   }
-}, jt = kt ? (n) => n : (n) => n instanceof CSSStyleSheet ? ((t) => {
+}, Ht = kt ? (n) => n : (n) => n instanceof CSSStyleSheet ? ((t) => {
   let e = "";
   for (const i of t.cssRules) e += i.cssText;
   return Ae(e);
@@ -45,10 +45,10 @@ const Ae = (n) => new re(typeof n == "string" ? n : n + "", void 0, St), oe = (n
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const { is: Te, defineProperty: ze, getOwnPropertyDescriptor: Ce, getOwnPropertyNames: Ee, getOwnPropertySymbols: Le, getPrototypeOf: He } = Object, rt = globalThis, Rt = rt.trustedTypes, je = Rt ? Rt.emptyScript : "", Re = rt.reactiveElementPolyfillSupport, O = (n, t) => n, ft = { toAttribute(n, t) {
+const { is: ze, defineProperty: Te, getOwnPropertyDescriptor: Ce, getOwnPropertyNames: Ee, getOwnPropertySymbols: Le, getPrototypeOf: je } = Object, rt = globalThis, Rt = rt.trustedTypes, He = Rt ? Rt.emptyScript : "", Re = rt.reactiveElementPolyfillSupport, O = (n, t) => n, ft = { toAttribute(n, t) {
   switch (t) {
     case Boolean:
-      n = n ? je : null;
+      n = n ? He : null;
       break;
     case Object:
     case Array:
@@ -73,7 +73,7 @@ const { is: Te, defineProperty: ze, getOwnPropertyDescriptor: Ce, getOwnProperty
       }
   }
   return e;
-} }, ce = (n, t) => !Te(n, t), Vt = { attribute: !0, type: String, converter: ft, reflect: !1, useDefault: !1, hasChanged: ce };
+} }, ce = (n, t) => !ze(n, t), Vt = { attribute: !0, type: String, converter: ft, reflect: !1, useDefault: !1, hasChanged: ce };
 Symbol.metadata ??= Symbol("metadata"), rt.litPropertyMetadata ??= /* @__PURE__ */ new WeakMap();
 let L = class extends HTMLElement {
   static addInitializer(t) {
@@ -85,7 +85,7 @@ let L = class extends HTMLElement {
   static createProperty(t, e = Vt) {
     if (e.state && (e.attribute = !1), this._$Ei(), this.prototype.hasOwnProperty(t) && ((e = Object.create(e)).wrapped = !0), this.elementProperties.set(t, e), !e.noAccessor) {
       const i = Symbol(), s = this.getPropertyDescriptor(t, i, e);
-      s !== void 0 && ze(this.prototype, t, s);
+      s !== void 0 && Te(this.prototype, t, s);
     }
   }
   static getPropertyDescriptor(t, e, i) {
@@ -104,7 +104,7 @@ let L = class extends HTMLElement {
   }
   static _$Ei() {
     if (this.hasOwnProperty(O("elementProperties"))) return;
-    const t = He(this);
+    const t = je(this);
     t.finalize(), t.l !== void 0 && (this.l = [...t.l]), this.elementProperties = new Map(t.elementProperties);
   }
   static finalize() {
@@ -129,8 +129,8 @@ let L = class extends HTMLElement {
     const e = [];
     if (Array.isArray(t)) {
       const i = new Set(t.flat(1 / 0).reverse());
-      for (const s of i) e.unshift(jt(s));
-    } else t !== void 0 && e.push(jt(t));
+      for (const s of i) e.unshift(Ht(s));
+    } else t !== void 0 && e.push(Ht(t));
     return e;
   }
   static _$Eu(t, e) {
@@ -262,9 +262,9 @@ L.elementStyles = [], L.shadowRootOptions = { mode: "open" }, L[O("elementProper
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const At = globalThis, Pt = (n) => n, et = At.trustedTypes, Dt = et ? et.createPolicy("lit-html", { createHTML: (n) => n }) : void 0, he = "$lit$", k = `lit$${Math.random().toFixed(9).slice(2)}$`, le = "?" + k, Ve = `<${le}>`, z = document, G = () => z.createComment(""), B = (n) => n === null || typeof n != "object" && typeof n != "function", Mt = Array.isArray, Pe = (n) => Mt(n) || typeof n?.[Symbol.iterator] == "function", ht = `[ 	
+const At = globalThis, Pt = (n) => n, et = At.trustedTypes, Dt = et ? et.createPolicy("lit-html", { createHTML: (n) => n }) : void 0, he = "$lit$", k = `lit$${Math.random().toFixed(9).slice(2)}$`, le = "?" + k, Ve = `<${le}>`, T = document, G = () => T.createComment(""), B = (n) => n === null || typeof n != "object" && typeof n != "function", Mt = Array.isArray, Pe = (n) => Mt(n) || typeof n?.[Symbol.iterator] == "function", ht = `[ 	
 \f\r]`, D = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, Nt = /-->/g, Ot = />/g, S = RegExp(`>|${ht}(?:([^\\s"'>=/]+)(${ht}*=${ht}*(?:[^ 	
-\f\r"'\`<>=]|("|')|))|$)`, "g"), Ut = /'/g, qt = /"/g, de = /^(?:script|style|textarea|title)$/i, _e = (n) => (t, ...e) => ({ _$litType$: n, strings: t, values: e }), o = _e(1), De = _e(2), C = Symbol.for("lit-noChange"), l = Symbol.for("lit-nothing"), It = /* @__PURE__ */ new WeakMap(), T = z.createTreeWalker(z, 129);
+\f\r"'\`<>=]|("|')|))|$)`, "g"), Ut = /'/g, qt = /"/g, de = /^(?:script|style|textarea|title)$/i, _e = (n) => (t, ...e) => ({ _$litType$: n, strings: t, values: e }), o = _e(1), De = _e(2), C = Symbol.for("lit-noChange"), l = Symbol.for("lit-nothing"), It = /* @__PURE__ */ new WeakMap(), z = T.createTreeWalker(T, 129);
 function ue(n, t) {
   if (!Mt(n) || !n.hasOwnProperty("raw")) throw Error("invalid template strings array");
   return Dt !== void 0 ? Dt.createHTML(t) : t;
@@ -287,11 +287,11 @@ class F {
     this.parts = [];
     let a = 0, r = 0;
     const h = t.length - 1, c = this.parts, [_, d] = Ne(t, e);
-    if (this.el = F.createElement(_, i), T.currentNode = this.el.content, e === 2 || e === 3) {
+    if (this.el = F.createElement(_, i), z.currentNode = this.el.content, e === 2 || e === 3) {
       const u = this.el.content.firstChild;
       u.replaceWith(...u.childNodes);
     }
-    for (; (s = T.nextNode()) !== null && c.length < h; ) {
+    for (; (s = z.nextNode()) !== null && c.length < h; ) {
       if (s.nodeType === 1) {
         if (s.hasAttributes()) for (const u of s.getAttributeNames()) if (u.endsWith(he)) {
           const p = d[r++], m = s.getAttribute(u).split(k), v = /([.?@])?(.*)/.exec(p);
@@ -301,7 +301,7 @@ class F {
           const u = s.textContent.split(k), p = u.length - 1;
           if (p > 0) {
             s.textContent = et ? et.emptyScript : "";
-            for (let m = 0; m < p; m++) s.append(u[m], G()), T.nextNode(), c.push({ type: 2, index: ++a });
+            for (let m = 0; m < p; m++) s.append(u[m], G()), z.nextNode(), c.push({ type: 2, index: ++a });
             s.append(u[p], G());
           }
         }
@@ -314,7 +314,7 @@ class F {
     }
   }
   static createElement(t, e) {
-    const i = z.createElement("template");
+    const i = T.createElement("template");
     return i.innerHTML = t, i;
   }
 }
@@ -335,17 +335,17 @@ class Oe {
     return this._$AM._$AU;
   }
   u(t) {
-    const { el: { content: e }, parts: i } = this._$AD, s = (t?.creationScope ?? z).importNode(e, !0);
-    T.currentNode = s;
-    let a = T.nextNode(), r = 0, h = 0, c = i[0];
+    const { el: { content: e }, parts: i } = this._$AD, s = (t?.creationScope ?? T).importNode(e, !0);
+    z.currentNode = s;
+    let a = z.nextNode(), r = 0, h = 0, c = i[0];
     for (; c !== void 0; ) {
       if (r === c.index) {
         let _;
         c.type === 2 ? _ = new V(a, a.nextSibling, this, t) : c.type === 1 ? _ = new c.ctor(a, c.name, c.strings, this, t) : c.type === 6 && (_ = new Ge(a, this, t)), this._$AV.push(_), c = i[++h];
       }
-      r !== c?.index && (a = T.nextNode(), r++);
+      r !== c?.index && (a = z.nextNode(), r++);
     }
-    return T.currentNode = z, s;
+    return z.currentNode = T, s;
   }
   p(t) {
     let e = 0;
@@ -380,7 +380,7 @@ class V {
     this._$AH !== t && (this._$AR(), this._$AH = this.O(t));
   }
   _(t) {
-    this._$AH !== l && B(this._$AH) ? this._$AA.nextSibling.data = t : this.T(z.createTextNode(t)), this._$AH = t;
+    this._$AH !== l && B(this._$AH) ? this._$AA.nextSibling.data = t : this.T(T.createTextNode(t)), this._$AH = t;
   }
   $(t) {
     const { values: e, _$litType$: i } = t, s = typeof i == "number" ? this._$AC(t) : (i.el === void 0 && (i.el = F.createElement(ue(i.h, i.h[0]), this.options)), i);
@@ -492,7 +492,7 @@ const Ke = (n, t, e) => {
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const Tt = globalThis;
+const zt = globalThis;
 let U = class extends L {
   constructor() {
     super(...arguments), this.renderOptions = { host: this }, this._$Do = void 0;
@@ -515,10 +515,10 @@ let U = class extends L {
     return C;
   }
 };
-U._$litElement$ = !0, U.finalized = !0, Tt.litElementHydrateSupport?.({ LitElement: U });
-const We = Tt.litElementPolyfillSupport;
+U._$litElement$ = !0, U.finalized = !0, zt.litElementHydrateSupport?.({ LitElement: U });
+const We = zt.litElementPolyfillSupport;
 We?.({ LitElement: U });
-(Tt.litElementVersions ??= []).push("4.2.2");
+(zt.litElementVersions ??= []).push("4.2.2");
 const Gt = "family-chat-chunk-reload", Bt = 6e4;
 function Ze(n) {
   const t = String(n?.message ?? n);
@@ -526,7 +526,7 @@ function Ze(n) {
     t
   );
 }
-async function H(n) {
+async function j(n) {
   try {
     return await n();
   } catch (t) {
@@ -822,6 +822,10 @@ class ni {
   /** Keep photo metadata (EXIF) when sending; null follows the integration default. */
   setKeepExif(t) {
     return this.call("prefs/set", { keep_exif: t });
+  }
+  /** The next greeting, to play its fireworks on this screen only. */
+  previewGreeting() {
+    return this.call("greetings/preview");
   }
   /** Remember that the fireworks of a greeting were shown. */
   setGreetingSeen(t) {
@@ -2890,7 +2894,7 @@ const oi = oe`
     z-index: 15;
     background: var(--fc-bg);
   }
-`, hi = "custom:", Yi = 24, Qi = 40, q = "#ffffff", I = "#111111";
+`, hi = "custom:", Xi = 24, Ji = 40, q = "#ffffff", I = "#111111";
 function it(n) {
   const t = parseInt(n.slice(1), 16);
   return [t >> 16, t >> 8 & 255, t & 255];
@@ -2968,7 +2972,7 @@ function ve(n) {
     "--fc-unread-fg": M(a)
   };
 }
-function Xi(n) {
+function ts(n) {
   return Object.entries(ve(n)).map(([t, e]) => `${t}:${e}`).join(";");
 }
 function li(n, t) {
@@ -3001,13 +3005,13 @@ function li(n, t) {
     radius: 18
   };
 }
-function Ji(n) {
+function es(n) {
   const [t, e, i] = it(n).map((d) => d / 255), s = Math.max(t, e, i), a = Math.min(t, e, i), r = s - a, h = (s + a) / 2;
   if (!r) return [0, 0, Math.round(h * 100)];
   const c = r / (1 - Math.abs(2 * h - 1)), _ = s === t ? ((e - i) / r + 6) % 6 : s === e ? (i - t) / r + 2 : (t - e) / r + 4;
   return [Math.round(_ * 60) % 360, Math.round(c * 100), Math.round(h * 100)];
 }
-function ts([n, t, e]) {
+function is([n, t, e]) {
   const i = e / 100, s = t / 100 * Math.min(i, 1 - i), a = (r) => {
     const h = (r + n / 30) % 12;
     return 255 * (i - s * Math.max(-1, Math.min(h - 3, 9 - h, 1)));
@@ -3083,17 +3087,17 @@ function pi(n) {
       d += m;
       const ke = t.getUint16(d);
       d += 2;
-      const zt = [];
+      const Tt = [];
       for (let Et = 0; Et < ke; Et++) {
         d += v;
         const Lt = E(t, d, u);
         d += u;
         const Se = E(t, d, p);
-        d += p, zt.push(n.subarray(K + Lt, K + Lt + Se));
+        d += p, Tt.push(n.subarray(K + Lt, K + Lt + Se));
       }
       if (w !== r) continue;
       if (P !== 0) return null;
-      const ct = nt(zt), Ct = ct.subarray(4 + new DataView(ct.buffer, ct.byteOffset).getUint32(0));
+      const ct = nt(Tt), Ct = ct.subarray(4 + new DataView(ct.buffer, ct.byteOffset).getUint32(0));
       return Ct.length < 8 ? null : nt([new Uint8Array(ye), Ct]);
     }
   } catch {
@@ -3153,7 +3157,7 @@ function _t(n) {
   for (const e of n) t = t * 31 + e.charCodeAt(0) >>> 0;
   return Qt[t % Qt.length];
 }
-function j(n, t) {
+function H(n, t) {
   const e = new Date(n * 1e3), i = new Date(t * 1e3);
   return e.getFullYear() === i.getFullYear() && e.getMonth() === i.getMonth() && e.getDate() === i.getDate();
 }
@@ -3162,10 +3166,10 @@ function yt(n, t) {
 }
 function ut(n, t, e = Date.now()) {
   const i = new Date(n * 1e3), s = (e - i.getTime()) / 864e5;
-  return j(n, e / 1e3) ? yt(n, t) : s < 6 ? new Intl.DateTimeFormat(t, { weekday: "short" }).format(i) : new Intl.DateTimeFormat(t, { month: "short", day: "numeric" }).format(i);
+  return H(n, e / 1e3) ? yt(n, t) : s < 6 ? new Intl.DateTimeFormat(t, { weekday: "short" }).format(i) : new Intl.DateTimeFormat(t, { month: "short", day: "numeric" }).format(i);
 }
 function wi(n, t, e, i, s = Date.now()) {
-  return j(n, s / 1e3) ? e : j(n, s / 1e3 - 86400) ? i : new Intl.DateTimeFormat(t, { weekday: "long", month: "long", day: "numeric" }).format(new Date(n * 1e3));
+  return H(n, s / 1e3) ? e : H(n, s / 1e3 - 86400) ? i : new Intl.DateTimeFormat(t, { weekday: "long", month: "long", day: "numeric" }).format(new Date(n * 1e3));
 }
 function $i(n) {
   return n < 1024 ? `${n} B` : n < 1024 * 1024 ? `${(n / 1024).toFixed(0)} KB` : `${(n / 1024 / 1024).toFixed(1)} MB`;
@@ -3209,14 +3213,14 @@ const Ai = /* @__PURE__ */ new Set(["image/jpeg", "image/png", "image/webp", "im
 function Mi(n) {
   return Ai.has(n) || n.startsWith("video/");
 }
-const Ti = /* @__PURE__ */ new Set(["image/heic", "image/heif", "image/heic-sequence", "image/heif-sequence"]), zi = /* @__PURE__ */ new Set(["heic", "heix", "heim", "heis", "hevc", "hevx", "mif1", "msf1"]);
+const zi = /* @__PURE__ */ new Set(["image/heic", "image/heif", "image/heic-sequence", "image/heif-sequence"]), Ti = /* @__PURE__ */ new Set(["heic", "heix", "heim", "heis", "hevc", "hevx", "mif1", "msf1"]);
 async function xe(n) {
-  return Ti.has(n.type.toLowerCase()) || /\.(heic|heif|hif)$/i.test(n.name ?? "") ? !0 : n.type && n.type !== "application/octet-stream" ? !1 : Ci(new Uint8Array(await n.slice(0, 12).arrayBuffer()));
+  return zi.has(n.type.toLowerCase()) || /\.(heic|heif|hif)$/i.test(n.name ?? "") ? !0 : n.type && n.type !== "application/octet-stream" ? !1 : Ci(new Uint8Array(await n.slice(0, 12).arrayBuffer()));
 }
 function Ci(n) {
   if (n.length < 12) return !1;
   const t = String.fromCharCode(...n.slice(4, 12));
-  return t.startsWith("ftyp") && zi.has(t.slice(4));
+  return t.startsWith("ftyp") && Ti.has(t.slice(4));
 }
 async function Ei(n) {
   const t = { imageOrientation: "from-image" };
@@ -3224,7 +3228,7 @@ async function Ei(n) {
     return await createImageBitmap(n, t);
   } catch (e) {
     if (!await xe(n)) throw e;
-    const { heicTo: i } = await H(() => import("./heic-to-BM7GTSNe.js"));
+    const { heicTo: i } = await j(() => import("./heic-to-BM7GTSNe.js"));
     return i({ blob: n, type: "bitmap", options: t });
   }
 }
@@ -3256,13 +3260,13 @@ async function Li(n, { keepExif: t = !1 } = {}) {
     }
   if (n.type.startsWith("video/"))
     try {
-      return { file: n, filename: n.name, ...await Hi(n) };
+      return { file: n, filename: n.name, ...await ji(n) };
     } catch {
       return { file: n, filename: n.name };
     }
   return { file: n, filename: n.name };
 }
-function Hi(n) {
+function ji(n) {
   return new Promise((t, e) => {
     const i = URL.createObjectURL(n), s = document.createElement("video");
     s.muted = !0, s.playsInline = !0, s.preload = "metadata";
@@ -3292,7 +3296,7 @@ function Hi(n) {
     }, s.src = i;
   });
 }
-const ji = {
+const Hi = {
   silent: "silent",
   csendes: "silent",
   halk: "silent",
@@ -3302,7 +3306,7 @@ const ji = {
   sürgős: "urgent"
 };
 function Jt(n) {
-  const t = /^\/(\p{L}+)(?:\s+|$)/u.exec(n.trimStart()), e = t ? ji[t[1].toLowerCase()] : void 0;
+  const t = /^\/(\p{L}+)(?:\s+|$)/u.exec(n.trimStart()), e = t ? Hi[t[1].toLowerCase()] : void 0;
   return !t || !e ? { delivery: "normal", text: n } : { delivery: e, text: n.trimStart().slice(t[0].length) };
 }
 function Ri(n) {
@@ -3319,13 +3323,17 @@ function Di(n) {
   const t = /^\/(\p{L}+)(?:\s+|$)/u.exec(n.trimStart());
   return !t || !Pi.has(t[1].toLowerCase()) ? null : n.trimStart().slice(t[0].length).trim();
 }
+const Ni = /^\/(tűzijáték|tuzijatek|fireworks)$/i;
+function Oi(n) {
+  return Ni.test(n.trim().normalize("NFC"));
+}
 function te(n) {
   return !!n && n.startsWith("todo.");
 }
 function ee(n) {
   return n.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase().split(/\s+/).filter(Boolean).join(" ");
 }
-function es(n, t, e = 6) {
+function ss(n, t, e = 6) {
   const i = ee(t);
   if (i.length < 2) return [];
   const s = [], a = [];
@@ -3338,7 +3346,7 @@ function es(n, t, e = 6) {
 function pt(n) {
   return /shop|bevás|bevas|grocer|einkauf/i.test(`${n.entity_id} ${n.name}`) ? "🛒" : "📋";
 }
-const ie = "/family-chat", Ni = ["❤️", "👍", "😂", "😮", "😢", "🙏"], Oi = 3e3, Ui = 6e3, mt = 450, Z = 40, se = 250, Y = 2, ne = 100, qi = 30, gt = 2e3, Ii = 3e4, $ = "system", Q = "bot", Gi = 900, ae = {
+const ie = "/family-chat", Ui = ["❤️", "👍", "😂", "😮", "😢", "🙏"], qi = 3e3, Ii = 6e3, mt = 450, Z = 40, se = 250, Y = 2, ne = 100, Gi = 30, gt = 2e3, Bi = 3e4, $ = "system", Q = "bot", Fi = 900, ae = {
   tictactoe: "⭕",
   connect4: "🔴",
   reversi: "⚫",
@@ -3365,7 +3373,7 @@ const ie = "/family-chat", Ni = ["❤️", "👍", "😂", "😮", "😢", "🙏
 function X(n) {
   return tt.find(([, t]) => t.includes(n))?.[0] ?? "other";
 }
-const Bi = {
+const Ki = {
   "wordguess.word": "game_setup_word",
   "wordguess.hint": "game_setup_word_hint",
   "whoami.secret": "game_setup_secret",
@@ -3403,7 +3411,7 @@ const Bi = {
   updated(t) {
     if (t.has("route") || t.has("_boot")) {
       const e = this._currentId;
-      te(e) ? this._listChunk || H(() => import("./lists-D7yy09P8.js")).then(() => this._listChunk = !0) : e && this._boot && !this._messages.has(e) && this._loadMessages(e), e && this._boot && this._markRead(e), this._reportViewing(), t.has("route") && (this._fitToViewport(), this._stickToBottom = !0, this._replyTo = null, this._editing && this._cancelEdit(), this._chatSearch && !this._jumping && (this._chatSearch = null));
+      te(e) ? this._listChunk || j(() => import("./lists-_pKVL48S.js")).then(() => this._listChunk = !0) : e && this._boot && !this._messages.has(e) && this._loadMessages(e), e && this._boot && this._markRead(e), this._reportViewing(), t.has("route") && (this._fitToViewport(), this._stickToBottom = !0, this._replyTo = null, this._editing && this._cancelEdit(), this._chatSearch && !this._jumping && (this._chatSearch = null));
     }
     t.has("route") && (this._listFresh = null), (t.has("route") || t.has("_todo") || t.has("_boot")) && this._markListSeen(), this._stickToBottom && this._scrollToBottom();
   }
@@ -3447,7 +3455,7 @@ const Bi = {
       }
       this._boot || (this._error = this._t("error"));
       const a = this._retryDelay;
-      if (this._retryDelay = Math.min(this._retryDelay * 2, Ii), this.hass?.connected === !1) return;
+      if (this._retryDelay = Math.min(this._retryDelay * 2, Bi), this.hass?.connected === !1) return;
       this._retryTimer = window.setTimeout(() => {
         e === this._connectSeq && this.isConnected && this._connect(t);
       }, a);
@@ -3607,7 +3615,7 @@ const Bi = {
         break;
       case "typing": {
         const e = new Map(this._typing), i = new Map(e.get(t.conversation_id) ?? []);
-        i.set(t.user_id, Date.now() + Ui), e.set(t.conversation_id, i), this._typing = e;
+        i.set(t.user_id, Date.now() + Ii), e.set(t.conversation_id, i), this._typing = e;
         break;
       }
       case "presence": {
@@ -3780,6 +3788,10 @@ const Bi = {
       await this._saveEdit();
       return;
     }
+    if (!this._pending.length && Oi(this._draft)) {
+      this._draft = "", await this._api.previewGreeting().then((p) => this._playGreeting(p)).catch(() => this._showToast(this._t("error")));
+      return;
+    }
     const i = this._boot?.lists?.length && !this._pending.length ? Di(this._draft) : null;
     if (i !== null) {
       if (!i) {
@@ -3864,7 +3876,7 @@ const Bi = {
       }
   }
   _canEdit(t) {
-    return t.sender_id === this._me && !t.deleted && !t.extra?.game && (!!t.text || t.attachments.length > 0) && Date.now() / 1e3 - t.created_at < Gi;
+    return t.sender_id === this._me && !t.deleted && !t.extra?.game && (!!t.text || t.attachments.length > 0) && Date.now() / 1e3 - t.created_at < Fi;
   }
   async _deleteMessage(t) {
     if (this._context = null, !!window.confirm(this._t("confirm_delete_message")))
@@ -3911,7 +3923,7 @@ const Bi = {
     const e = t.target;
     this._draft = e.value, e.style.height = "auto", e.style.height = `${Math.min(e.scrollHeight, 140)}px`;
     const i = this._currentId, s = Date.now();
-    i && this._draft && s - this._lastTypingSent > Oi && (this._lastTypingSent = s, this._api.typing(i).catch(() => {
+    i && this._draft && s - this._lastTypingSent > qi && (this._lastTypingSent = s, this._api.typing(i).catch(() => {
     }));
   }
   _onKeyDown(t) {
@@ -4002,7 +4014,7 @@ const Bi = {
     }
   }
   async _playGreeting(t) {
-    await H(() => import("./fireworks-DsbUwHuj.js")), this._fireworks = t;
+    await j(() => import("./fireworks-CByl9SeI.js")), this._fireworks = t;
   }
   _greetingText(t) {
     return t.texts[this._language] ?? t.texts.en;
@@ -4128,7 +4140,7 @@ const Bi = {
   /** Open the theme editor: on one of my themes, or on a new one that starts from the current look. */
   async _editTheme(t) {
     try {
-      await H(() => import("./theme-editor-Bg0NbWNA.js"));
+      await j(() => import("./theme-editor-tQH6_y7q.js"));
     } catch {
       this._showToast(this._t("error"));
       return;
@@ -4393,7 +4405,7 @@ const Bi = {
   async _openMap(t = null, e = null) {
     this._sheet = null, this._mapView = { focusUser: t, pin: e, data: this._mapView?.data ?? null };
     try {
-      const [i] = await Promise.all([this._api.map(), H(() => import("./map-DMh9MvG7.js"))]);
+      const [i] = await Promise.all([this._api.map(), j(() => import("./map-BPF2PFXI.js"))]);
       this._mapView && (this._mapView = { ...this._mapView, data: i });
     } catch {
       this._showToast(this._t("error"));
@@ -4468,7 +4480,7 @@ const Bi = {
                 type="text"
                 maxlength=${f === "hint" ? 60 : f === "opening" ? 300 : 30}
                 .value=${p[f] ?? ""}
-                placeholder=${this._t(Bi[`${c.id}.${f}`] ?? "games")}
+                placeholder=${this._t(Ki[`${c.id}.${f}`] ?? "games")}
                 @input=${(y) => {
           const b = this._sheet;
           if (b?.kind !== "games") return;
@@ -4621,7 +4633,7 @@ const Bi = {
   }
   async _openGame(t, e) {
     try {
-      const [i] = await Promise.all([e ?? this._api.gameGet(t), H(() => import("./board-bD5h7ZU6.js"))]);
+      const [i] = await Promise.all([e ?? this._api.gameGet(t), j(() => import("./board-s9D0gsqa.js"))]);
       this._game = i;
     } catch (i) {
       this._showToast(i?.message ?? this._t("error"));
@@ -4781,7 +4793,7 @@ const Bi = {
   async _loadUntil(t, e) {
     this._messages.has(t) || await this._loadMessages(t);
     let i = this._messages.get(t) ?? [];
-    for (let s = 0; s < qi; s++) {
+    for (let s = 0; s < Gi; s++) {
       if (!i.length || i[0].id <= e || !this._hasOlder.get(t)) return;
       const a = await this._api.messages(t, { before_id: i[0].id, limit: ne });
       i = [...a, ...i], this._messages = new Map(this._messages).set(t, i), this._hasOlder = new Map(this._hasOlder).set(t, a.length === ne);
@@ -5029,7 +5041,7 @@ const Bi = {
     const i = [], s = t.kind !== "direct" && t.kind !== "system", a = [...e].reverse().find((r) => r.sender_id === this._me && !this._isEvent(r));
     return e.forEach((r, h) => {
       const c = e[h - 1], _ = e[h + 1];
-      if ((!c || !j(c.created_at, r.created_at)) && i.push(
+      if ((!c || !H(c.created_at, r.created_at)) && i.push(
         o`<div class="day">
             <span>${wi(r.created_at, this._language, this._t("today"), this._t("yesterday"))}</span>
           </div>`
@@ -5037,7 +5049,7 @@ const Bi = {
         i.push(this._renderEvent(r, e));
         return;
       }
-      const d = !c || this._isEvent(c) || c.sender_id !== r.sender_id || r.created_at - c.created_at > 300 || !j(c.created_at, r.created_at), u = !_ || this._isEvent(_) || _.sender_id !== r.sender_id || _.created_at - r.created_at > 300 || !j(_.created_at, r.created_at);
+      const d = !c || this._isEvent(c) || c.sender_id !== r.sender_id || r.created_at - c.created_at > 300 || !H(c.created_at, r.created_at), u = !_ || this._isEvent(_) || _.sender_id !== r.sender_id || _.created_at - r.created_at > 300 || !H(_.created_at, r.created_at);
       if (i.push(this._renderMessage(t, r, e, { first: d, last: u, showNames: s })), r === a) {
         const p = this._receipt(t, r);
         p && i.push(o`<div class="receipt" style="text-align:right">${p}</div>`);
@@ -5201,7 +5213,7 @@ const Bi = {
     const e = t.reactions[this._me], i = this._current?.kind !== "system" && this._current?.kind !== "bot";
     return o`<div class="context" @click=${() => this._context = null}>
       <div class="emojis" @click=${(s) => s.stopPropagation()}>
-        ${Ni.map(
+        ${Ui.map(
       (s) => o`<button class=${s === e ? "mine" : ""} @click=${() => this._react(t, s)}>${s}</button>`
     )}
       </div>
@@ -5650,19 +5662,19 @@ customElements.get("family-chat-panel") || customElements.define("family-chat-pa
 export {
   l as A,
   xt as F,
-  Qi as M,
+  Ji as M,
   oe as a,
   o as b,
   si as c,
-  ts as d,
-  Yi as e,
-  H as f,
-  Ji as h,
+  is as d,
+  Xi as e,
+  j as f,
+  es as h,
   U as i,
   pt as l,
-  es as m,
+  ss as m,
   ee as n,
   Ae as r,
-  Xi as t,
+  ts as t,
   De as w
 };

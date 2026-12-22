@@ -43,6 +43,7 @@ import {
   hassChanged,
   initials,
   isEmojiOnly,
+  isFireworksCommand,
   isListId,
   isVisualMedia,
   linkify,
@@ -921,6 +922,14 @@ export class FamilyChatPanel extends LitElement {
     if (!id) return;
     if (this._editing) {
       await this._saveEdit();
+      return;
+    }
+    if (!this._pending.length && isFireworksCommand(this._draft)) {
+      this._draft = "";
+      await this._api
+        .previewGreeting()
+        .then((greeting) => this._playGreeting(greeting))
+        .catch(() => this._showToast(this._t("error")));
       return;
     }
     const listText = this._boot?.lists?.length && !this._pending.length ? parseListCommand(this._draft) : null;

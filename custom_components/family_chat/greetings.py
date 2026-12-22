@@ -57,6 +57,22 @@ GREETINGS: tuple[Greeting, ...] = (
 )
 
 
+def greeting_data(greeting: Greeting, year: int) -> dict[str, Any]:
+    """Return what the client needs to show a greeting."""
+    return {"id": greeting.id, "year": year, "texts": greeting.texts}
+
+
+def next_greeting(now: datetime) -> dict[str, Any]:
+    """Return the greeting that comes next (today's included), for a preview."""
+
+    def _date(greeting: Greeting) -> tuple[int, int, int]:
+        passed = (greeting.month, greeting.day) < (now.month, now.day)
+        return now.year + passed, greeting.month, greeting.day
+
+    greeting = min(GREETINGS, key=_date)
+    return greeting_data(greeting, _date(greeting)[0])
+
+
 class GreetingService:
     """Posts the greeting of the day right after midnight."""
 
@@ -97,5 +113,5 @@ class GreetingService:
                 continue
             # Marked before the first await: midnight and startup may coincide.
             self._handled.add(key)
-            data: dict[str, Any] = {"id": greeting.id, "year": now.year, "texts": greeting.texts}
+            data = greeting_data(greeting, now.year)
             await self.manager.async_post_greeting(data, dt_util.start_of_local_day(now).timestamp())

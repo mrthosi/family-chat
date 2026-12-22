@@ -85,7 +85,9 @@ their phone.
   wall and full-screen fireworks play, right away in every open chat and
   otherwise the first time someone opens it within a week. Tap to close it, tap
   the card to play it again. There is no sound, and phones get a silent
-  notification. Turn it off with the integration option *New Year greeting*
+  notification. Turn it off with the integration option *New Year greeting*.
+  To see it beforehand, send `/fireworks` (`/tűzijáték`) in any chat: it plays
+  only on your screen and nothing is posted
 - Long-press a chat in the list to mark it read or unread, mute it, or hide it
   from your own list (messages are kept; it comes back with the next message)
 - Phone notifications with a **Reply** button, delivered through your own

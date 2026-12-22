@@ -154,6 +154,29 @@ async def test_animation_is_offered_until_seen(
     assert await manager.async_unseen_greeting(hass_read_only_user.id) is None
 
 
+async def test_preview_posts_nothing(
+    hass: HomeAssistant,
+    freezer: FrozenDateTimeFactory,
+    setup_chat,
+    hass_ws_client,
+    hass_admin_user: MockUser,
+    announce_calls: list[ServiceCall],
+) -> None:
+    """The hidden command shows the coming greeting to the caller only."""
+    client = await hass_ws_client(hass)
+    for when, year in (
+        (_local(2026, 12, 31, 23, 55), 2027),
+        (_local(2027, 1, 1, 9), 2027),
+        (_local(2027, 1, 2, 9), 2028),
+    ):
+        freezer.move_to(when)
+        await client.send_json_auto_id({"type": "family_chat/greetings/preview"})
+        result = (await client.receive_json())["result"]
+        assert (result["id"], result["year"]) == ("new_year", year)
+    assert await _greetings(hass, hass_admin_user.id) == []
+    assert announce_calls == []
+
+
 async def test_card_cannot_be_forwarded(
     hass: HomeAssistant,
     freezer: FrozenDateTimeFactory,
