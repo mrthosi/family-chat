@@ -72,7 +72,7 @@ their phone.
   draw offers; every game can be resigned. "Your turn" arrives as a silent
   notification, at most every 10 minutes per game. Group games in any chat,
   the family wall included: quiz, word guess, dice poker, Who am I?, draw and guess, story chain, and the
-  team games team quiz and Who is the spy?, with
+  team games team quiz, Who is the spy? and Say it, draw it, act it!, with
   English and Hungarian questions and words. Play against the computer
   (🤖 Computer, easy, medium or hard) or alone in your own computer chat. See
   [Games](#games) for how they work and for turning games off
@@ -280,6 +280,16 @@ Team games, which also work with an odd number of players:
   after the set number of questions everyone votes for the spy. A caught spy
   can still win by naming the place, and the spy may guess the place at any
   time on their turn. 36 places in English and Hungarian.
+- **Say it, draw it, act it!** (3 or more players): from four players two
+  teams take turns (with three, everyone plays for themselves). In a turn the
+  explainer gets as many words found by their team as they can before the time
+  is up (45 to 120 seconds; with uneven teams the smaller team gets more time,
+  in proportion). *Say it*: written clues in the game, where the word itself
+  and the four forbidden words of the card, in any form, are refused and cost a
+  point. *Draw it*: on the canvas of draw and guess. *Act it*: for one room:
+  only the explainer's screen shows the word, the team guesses aloud and the
+  explainer taps *Got it!*. Pick one way, or *Mixed*, where the three take
+  turns. 126 cards in English and Hungarian.
 
 The game picker sorts the games into categories (board games, quick and
 lucky, quiz and words, creative, team games), with a chip for each category

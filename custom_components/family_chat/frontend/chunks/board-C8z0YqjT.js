@@ -1,4 +1,4 @@
-import { b as o, i as z, d as v, A as d, a as j } from "./panel-CKxHz-Sb.js";
+import { b as o, i as z, d as v, A as d, a as j } from "./panel-DeqcriAZ.js";
 /**
  * @license
  * Copyright 2020 Google LLC
@@ -6,21 +6,21 @@ import { b as o, i as z, d as v, A as d, a as j } from "./panel-CKxHz-Sb.js";
  */
 const b = Symbol.for(""), x = (r) => {
   if (r?.r === b) return r?._$litStatic$;
-}, A = (r) => ({ _$litStatic$: r, r: b }), y = /* @__PURE__ */ new Map(), $ = (r) => (e, ...t) => {
-  const s = t.length;
-  let a, i;
+}, A = (r) => ({ _$litStatic$: r, r: b }), y = /* @__PURE__ */ new Map(), T = (r) => (e, ...t) => {
+  const a = t.length;
+  let s, i;
   const n = [], h = [];
-  let u, l = 0, p = !1;
-  for (; l < s; ) {
-    for (u = e[l]; l < s && (i = t[l], (a = x(i)) !== void 0); ) u += a + e[++l], p = !0;
-    l !== s && h.push(i), n.push(u), l++;
+  let m, l = 0, p = !1;
+  for (; l < a; ) {
+    for (m = e[l]; l < a && (i = t[l], (s = x(i)) !== void 0); ) m += s + e[++l], p = !0;
+    l !== a && h.push(i), n.push(m), l++;
   }
-  if (l === s && n.push(e[s]), p) {
+  if (l === a && n.push(e[a]), p) {
     const g = n.join("$$lit$$");
     (e = y.get(g)) === void 0 && (n.raw = n, y.set(g, e = n)), t = h;
   }
   return r(e, ...t);
-}, T = $(o), k = {
+}, $ = T(o), k = {
   tictactoe: [
     "Get your marks in a row: three on the 3×3 board, five on the 15×15 board.",
     "Players take turns to put one mark in an empty cell.",
@@ -120,6 +120,14 @@ const b = Symbol.for(""), x = (r) => {
     "After the set number of questions (or when the host calls it) everyone votes for who they think the spy is.",
     "If the spy gets the most votes, they get one guess at the place: right, the spy wins; wrong, everyone else wins. If someone else gets the most votes, or it is a tie, the spy wins.",
     "On their turn the spy may guess the place at any time instead of asking: right, the spy wins; wrong, everyone else wins."
+  ],
+  charades: [
+    "Two teams (from four players; with three everyone plays for themselves) take turns. In a turn one player explains as many words to their team as they can before the time is up; the explainer changes every turn.",
+    "Say it: write clues. The word itself and the forbidden words on the card, in any form, are refused by the computer and cost a point.",
+    "Draw it: draw the word on the canvas, without letters. In both, your team types guesses; a right guess is a point and the next word comes.",
+    "Act it: for playing in one room. Only the explainer's screen shows the word; act it out without a sound, the team guesses aloud, and the explainer taps Got it!",
+    "A word may be passed (no point). The other team sees the word too, to keep watch. Mixed: the three ways take turns.",
+    "With uneven teams the smaller team gets more time, in proportion (three against two: 1.5 times). Most points wins."
   ]
 }, S = {
   tictactoe: [
@@ -221,6 +229,14 @@ const b = Symbol.for(""), x = (r) => {
     "A beállított számú kérdés után (vagy ha a házigazda úgy dönt) mindenki szavaz, szerinte ki a kém.",
     "Ha a kém kapja a legtöbb szavazatot, még egyszer tippelhet a helyszínre: ha eltalálja, ő nyer, ha nem, a többiek. Ha más kapja a legtöbbet, vagy holtverseny van, a kém nyer.",
     "A kém a saját körében kérdezés helyett bármikor tippelhet a helyszínre: ha eltalálja, nyert, ha nem, a többiek nyertek."
+  ],
+  charades: [
+    "Két csapat (négy főtől; háromnál mindenki magának játszik) felváltva jön. Egy körben a magyarázó annyi szót próbál kitaláltatni a csapatával, amennyit az idő enged; a magyarázó körről körre változik.",
+    "Magyarázás: írásban magyarázol. A szót magát és a kártya tiltott szavait, bármilyen alakban, a gép nem engedi, és egy pontba kerülnek.",
+    "Rajzolás: a vásznon rajzolod a szót, betűk nélkül. Mindkettőnél a csapatod beírja a tippjeit; a jó tipp egy pont, és jön a következő szó.",
+    "Mutogatás: egy szobában játszva. Csak a magyarázó képernyője mutatja a szót; hang nélkül mutogatod, a csapat hangosan tippel, és a magyarázó bök a Kitalálták! gombra.",
+    "Egy szót passzolni is lehet (pont nélkül). A másik csapat is látja a szót, hogy ellenőrizhesse. Vegyes: a három forma körről körre váltja egymást.",
+    "Ha a csapatok nem egyformák, a kisebb csapat arányosan több időt kap (három a kettő ellen: 1,5-szer annyit). A több pont nyer."
   ]
 };
 function H(r, e) {
@@ -432,8 +448,28 @@ const _ = {
   team_majority: "The answer is locked when more than half of the team picks it.",
   team_chat_placeholder: "Message to your team",
   team_score: "{a} – {b}",
-  team_both: "Both teams: {answer}"
-}, q = {
+  team_both: "Both teams: {answer}",
+  charades_say: "Say it",
+  charades_draw: "Draw it",
+  charades_act: "Act it",
+  charades_turn: "Turn {n} of {total}",
+  charades_next: "Next: {name}, {n} seconds",
+  charades_start: "Start",
+  charades_hint_say: "Write clues for your team. The word and the forbidden words (in any form) cost a point.",
+  charades_hint_draw: "Draw the words for your team. No letters!",
+  charades_hint_act: "Everyone in one room: act the words out, your team guesses aloud. Tap when they got it.",
+  charades_watch: "The other team is explaining:",
+  charades_forbidden: "Forbidden:",
+  charades_guess_it: "Guess the word!",
+  charades_guess_aloud: "Guess aloud!",
+  charades_clue: "Your clue",
+  charades_send: "Send",
+  charades_got: "Got it!",
+  charades_pass: "Pass",
+  charades_taboo: "{word}: forbidden word, −1 point",
+  charades_passed: "{word}: passed",
+  charades_last: "{name} got {n} words found"
+}, M = {
   back: "Vissza",
   your_turn: "Te jössz",
   their_turn: "{name} jön",
@@ -639,75 +675,96 @@ const _ = {
   team_majority: "A válasz akkor dől el, ha a csapat több mint fele azt választja.",
   team_chat_placeholder: "Üzenet a csapatnak",
   team_score: "{a} – {b}",
-  team_both: "Mindkét csapat: {answer}"
+  team_both: "Mindkét csapat: {answer}",
+  charades_say: "Magyarázás",
+  charades_draw: "Rajzolás",
+  charades_act: "Mutogatás",
+  charades_turn: "{n}. kör / {total}",
+  charades_next: "Következik: {name}, {n} másodperc",
+  charades_start: "Indulhat",
+  charades_hint_say: "Írj magyarázatot a csapatodnak. A szó és a tiltott szavak (bármilyen alakban) egy pontba kerülnek.",
+  charades_hint_draw: "Rajzold le a szavakat a csapatodnak. Betűt nem írhatsz!",
+  charades_hint_act: "Egy szobában vagytok: mutogasd el a szavakat, a csapatod hangosan tippel. Bökj, ha kitalálták.",
+  charades_watch: "A másik csapat ezt magyarázza:",
+  charades_forbidden: "Tiltott:",
+  charades_guess_it: "Találd ki a szót!",
+  charades_guess_aloud: "Tippeljetek hangosan!",
+  charades_clue: "A magyarázatod",
+  charades_send: "Küldés",
+  charades_got: "Kitalálták!",
+  charades_pass: "Passz",
+  charades_taboo: "{word}: tiltott szó, −1 pont",
+  charades_passed: "{word}: passz",
+  charades_last: "{name} körében {n} szót találtak ki"
 };
-function f(r) {
-  const e = r.toLowerCase().startsWith("hu") ? q : _;
-  return (t, s) => {
-    let a = e[t] ?? _[t] ?? t;
-    if (s)
-      for (const [i, n] of Object.entries(s)) a = a.replaceAll(`{${i}}`, String(n));
-    return a;
+function w(r) {
+  const e = r.toLowerCase().startsWith("hu") ? M : _;
+  return (t, a) => {
+    let s = e[t] ?? _[t] ?? t;
+    if (a)
+      for (const [i, n] of Object.entries(a)) s = s.replaceAll(`{${i}}`, String(n));
+    return s;
   };
 }
-const w = {
-  tictactoe: () => import("./tictactoe-D6ZKwtDS.js"),
-  connect4: () => import("./connect4-DPthTZMh.js"),
-  reversi: () => import("./reversi-BIXh-3AJ.js"),
-  battleship: () => import("./battleship-DdKRSEPI.js"),
-  dots: () => import("./dots-B1reJae2.js"),
-  chess: () => import("./chess-CEt3wkRu.js"),
-  rps: () => import("./rps-2QXHelPt.js"),
-  quiz: () => import("./quiz-BYs1q7zr.js"),
-  wordguess: () => import("./wordguess-89mUvWcQ.js"),
-  dice: () => import("./dice-u9YBvWnu.js"),
-  whoami: () => import("./whoami-Cxfc04FA.js"),
-  sketch: () => import("./sketch-B0qPhvwU.js"),
-  story: () => import("./story-B6VfmeVi.js"),
-  teamquiz: () => import("./teamquiz-xyOIOeob.js"),
-  spy: () => import("./spy-DS8FdZYs.js")
-}, V = "M20,11V13H8L13.5,18.5L12.08,19.92L4.16,12L12.08,4.08L13.5,5.5L8,11H20Z", E = "M15.07,11.25L14.17,12.17C13.45,12.89 13,13.5 13,15H11V14.5C11,13.39 11.45,12.39 12.17,11.67L13.41,10.41C13.78,10.05 14,9.55 14,9C14,7.89 13.1,7 12,7A2,2 0 0,0 10,9H8A4,4 0 0,1 12,5A4,4 0 0,1 16,9C16,9.88 15.64,10.67 15.07,11.25M13,19H11V17H13M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12C22,6.47 17.5,2 12,2Z", c = class c extends z {
+const f = {
+  tictactoe: () => import("./tictactoe-BX8xgPU6.js"),
+  connect4: () => import("./connect4-BU7OQkMa.js"),
+  reversi: () => import("./reversi-vqvXXN51.js"),
+  battleship: () => import("./battleship-CQJRs6Ym.js"),
+  dots: () => import("./dots-CAxHRT6i.js"),
+  chess: () => import("./chess-CjqrxjWj.js"),
+  rps: () => import("./rps-CnOUOOWt.js"),
+  quiz: () => import("./quiz-nzL7eO7K.js"),
+  wordguess: () => import("./wordguess-CLoN-FaF.js"),
+  dice: () => import("./dice-DqDZYI0X.js"),
+  whoami: () => import("./whoami-k03RzNem.js"),
+  sketch: () => import("./sketch-QzrGXnqC.js"),
+  story: () => import("./story-E0k15KLg.js"),
+  teamquiz: () => import("./teamquiz-CHGBI-WD.js"),
+  spy: () => import("./spy-DZtV2gGC.js"),
+  charades: () => import("./charades-DBM-2v6M.js")
+}, E = "M20,11V13H8L13.5,18.5L12.08,19.92L4.16,12L12.08,4.08L13.5,5.5L8,11H20Z", K = "M15.07,11.25L14.17,12.17C13.45,12.89 13,13.5 13,15H11V14.5C11,13.39 11.45,12.39 12.17,11.67L13.41,10.41C13.78,10.05 14,9.55 14,9C14,7.89 13.1,7 12,7A2,2 0 0,0 10,9H8A4,4 0 0,1 12,5A4,4 0 0,1 16,9C16,9.88 15.64,10.67 15.07,11.25M13,19H11V17H13M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12C22,6.47 17.5,2 12,2Z", c = class c extends z {
   constructor() {
-    super(...arguments), this.me = "", this.language = "en", this.gameTitle = "", this.drawOffers = !1, this.nameOf = (e) => e, this._loaded = /* @__PURE__ */ new Set(), this._rules = !1, this._t = f("en");
+    super(...arguments), this.me = "", this.language = "en", this.gameTitle = "", this.drawOffers = !1, this.nameOf = (e) => e, this._loaded = /* @__PURE__ */ new Set(), this._rules = !1, this._t = w("en");
   }
   willUpdate(e) {
-    e.has("language") && (this._t = f(this.language));
+    e.has("language") && (this._t = w(this.language));
     const t = this.game?.type;
-    t && !this._loaded.has(t) && w[t] && v(w[t]).then(() => this._loaded = /* @__PURE__ */ new Set([...this._loaded, t]));
+    t && !this._loaded.has(t) && f[t] && v(f[t]).then(() => this._loaded = /* @__PURE__ */ new Set([...this._loaded, t]));
   }
   _emit(e, t) {
     this.dispatchEvent(new CustomEvent("game-action", { detail: { action: e, move: t }, bubbles: !0, composed: !0 }));
   }
   _status() {
-    const e = this.game, t = this._t, s = e.players.find((a) => a !== this.me) ?? e.invited_by;
+    const e = this.game, t = this._t, a = e.players.find((s) => s !== this.me) ?? e.invited_by;
     switch (e.status) {
       case "invited":
-        return e.invited_by === this.me ? t("waiting", { name: this.nameOf(s) }) : t("invited", { name: this.nameOf(e.invited_by) });
+        return e.invited_by === this.me ? t("waiting", { name: this.nameOf(a) }) : t("invited", { name: this.nameOf(e.invited_by) });
       case "declined":
         return t("declined");
       case "cancelled":
         return t("cancelled");
       case "finished": {
-        const a = e.players.length === 1 ? t("solo_over") : e.reason === "story" ? t("story_done") : e.winners && e.winners.length > 1 ? e.winners.includes(this.me) ? t("you_won") : t("they_won", { name: e.winners.map((n) => this.nameOf(n)).join(", ") }) : e.winner ? e.winner === this.me ? t("you_won") : t("they_won", { name: this.nameOf(e.winner) }) : t("draw"), i = e.reason ? t(`reason_${e.reason}`) : "";
-        return i && !i.startsWith("reason_") ? `${a} · ${i}` : a;
+        const s = e.players.length === 1 ? t("solo_over") : e.reason === "story" ? t("story_done") : e.winners && e.winners.length > 1 ? e.winners.includes(this.me) ? t("you_won") : t("they_won", { name: e.winners.map((n) => this.nameOf(n)).join(", ") }) : e.winner ? e.winner === this.me ? t("you_won") : t("they_won", { name: this.nameOf(e.winner) }) : t("draw"), i = e.reason ? t(`reason_${e.reason}`) : "";
+        return i && !i.startsWith("reason_") ? `${s} · ${i}` : s;
       }
       default:
-        return e.turn.includes(this.me) ? t("your_turn") : e.turn.length > 1 ? t("waiting_for", { names: e.turn.map((a) => this.nameOf(a)).join(", ") }) : t("their_turn", { name: this.nameOf(e.turn[0] ?? s) });
+        return e.turn.includes(this.me) ? t("your_turn") : e.turn.length > 1 ? t("waiting_for", { names: e.turn.map((s) => this.nameOf(s)).join(", ") }) : t("their_turn", { name: this.nameOf(e.turn[0] ?? a) });
     }
   }
   _actions() {
-    const e = this.game, t = this._t, s = e.seat !== null;
+    const e = this.game, t = this._t, a = e.seat !== null;
     if (e.status === "invited")
       return e.invited_by === this.me ? o`<button class="btn" @click=${() => this._emit("cancel")}>${t("cancel")}</button>` : d;
     if (e.status === "finished")
-      return s ? o`<button class="btn primary" @click=${() => this._emit("rematch")}>${t("rematch")}</button>` : d;
-    if (e.status !== "active" || !s) return d;
-    let a = d;
-    if (this.drawOffers && (e.draw_offer && e.draw_offer !== this.me ? a = o`<div class="offer">
+      return a ? o`<button class="btn primary" @click=${() => this._emit("rematch")}>${t("rematch")}</button>` : d;
+    if (e.status !== "active" || !a) return d;
+    let s = d;
+    if (this.drawOffers && (e.draw_offer && e.draw_offer !== this.me ? s = o`<div class="offer">
           <span>${t("draw_offered_by", { name: this.nameOf(e.draw_offer) })}</span>
           <button class="btn" @click=${() => this._emit("draw_decline")}>${t("decline_draw")}</button>
           <button class="btn primary" @click=${() => this._emit("draw_accept")}>${t("accept_draw")}</button>
-        </div>` : e.draw_offer === this.me ? a = o`<span class="muted">${t("draw_offered")}</span>` : a = o`<button class="btn" @click=${() => this._emit("draw_offer")}>${t("offer_draw")}</button>`), e.lobby) {
+        </div>` : e.draw_offer === this.me ? s = o`<span class="muted">${t("draw_offered")}</span>` : s = o`<button class="btn" @click=${() => this._emit("draw_offer")}>${t("offer_draw")}</button>`), e.lobby) {
       const i = e.seat === 0 && e.turn.length && !e.turn.includes(this.me) ? o`<button
               class="btn"
               @click=${() => {
@@ -727,7 +784,7 @@ const w = {
           ${t("quit")}
         </button>`;
     }
-    return o`${a}
+    return o`${s}
       <button
         class="btn danger"
         @click=${() => {
@@ -742,7 +799,7 @@ const w = {
     if (!e.state) return o``;
     if (!this._loaded.has(e.type)) return o`<div class="loading">…</div>`;
     const t = A(`family-chat-board-${e.type}`);
-    return T`<${t}
+    return $`<${t}
       .state=${e.state}
       .seat=${e.seat}
       .myTurn=${e.status === "active" && e.turn.includes(this.me)}
@@ -750,7 +807,7 @@ const w = {
       .players=${e.players}
       .t=${this._t}
       .nameOf=${this.nameOf}
-      @board-move=${(s) => this._emit("move", s.detail)}
+      @board-move=${(a) => this._emit("move", a.detail)}
     ></${t}>`;
   }
   _rulesSheet() {
@@ -762,7 +819,7 @@ const w = {
       </div>
       <p class="goal">${e}</p>
       <ul>
-        ${t.map((s) => o`<li>${s}</li>`)}
+        ${t.map((a) => o`<li>${a}</li>`)}
       </ul>
     </section>`;
   }
@@ -771,7 +828,7 @@ const w = {
     return o`
       <header>
         <button class="icon-btn" @click=${() => this._emit("close")} aria-label=${this._t("back")}>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d=${V}></path></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d=${E}></path></svg>
         </button>
         <h1>${this.gameTitle}</h1>
         <button
@@ -781,7 +838,7 @@ const w = {
           aria-expanded=${this._rules ? "true" : "false"}
           title=${this._t("rules")}
         >
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d=${E}></path></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d=${K}></path></svg>
         </button>
       </header>
       ${this._rules ? this._rulesSheet() : d}
@@ -943,8 +1000,8 @@ c.properties = {
       color: var(--fc-muted);
     }
   `;
-let m = c;
-customElements.get("family-chat-game") || customElements.define("family-chat-game", m);
+let u = c;
+customElements.get("family-chat-game") || customElements.define("family-chat-game", u);
 export {
-  m as FamilyChatGame
+  u as FamilyChatGame
 };

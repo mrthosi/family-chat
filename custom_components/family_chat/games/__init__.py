@@ -35,6 +35,7 @@ GAMES: dict[str, dict[str, str]] = {
     "story": {"en": "Story chain", "hu": "Közös történet"},
     "teamquiz": {"en": "Team quiz", "hu": "Csapatkvíz"},
     "spy": {"en": "Who is the spy?", "hu": "Ki a kém?"},
+    "charades": {"en": "Say it, draw it, act it!", "hu": "Mondd, rajzold, mutasd!"},
 }
 
 # Games of the releases before the options remembered which games they

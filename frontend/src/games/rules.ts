@@ -104,6 +104,14 @@ const en: Rules = {
     "If the spy gets the most votes, they get one guess at the place: right, the spy wins; wrong, everyone else wins. If someone else gets the most votes, or it is a tie, the spy wins.",
     "On their turn the spy may guess the place at any time instead of asking: right, the spy wins; wrong, everyone else wins.",
   ],
+  charades: [
+    "Two teams (from four players; with three everyone plays for themselves) take turns. In a turn one player explains as many words to their team as they can before the time is up; the explainer changes every turn.",
+    "Say it: write clues. The word itself and the forbidden words on the card, in any form, are refused by the computer and cost a point.",
+    "Draw it: draw the word on the canvas, without letters. In both, your team types guesses; a right guess is a point and the next word comes.",
+    "Act it: for playing in one room. Only the explainer's screen shows the word; act it out without a sound, the team guesses aloud, and the explainer taps Got it!",
+    "A word may be passed (no point). The other team sees the word too, to keep watch. Mixed: the three ways take turns.",
+    "With uneven teams the smaller team gets more time, in proportion (three against two: 1.5 times). Most points wins.",
+  ],
 };
 
 const hu: Rules = {
@@ -206,6 +214,14 @@ const hu: Rules = {
     "A beállított számú kérdés után (vagy ha a házigazda úgy dönt) mindenki szavaz, szerinte ki a kém.",
     "Ha a kém kapja a legtöbb szavazatot, még egyszer tippelhet a helyszínre: ha eltalálja, ő nyer, ha nem, a többiek. Ha más kapja a legtöbbet, vagy holtverseny van, a kém nyer.",
     "A kém a saját körében kérdezés helyett bármikor tippelhet a helyszínre: ha eltalálja, nyert, ha nem, a többiek nyertek.",
+  ],
+  charades: [
+    "Két csapat (négy főtől; háromnál mindenki magának játszik) felváltva jön. Egy körben a magyarázó annyi szót próbál kitaláltatni a csapatával, amennyit az idő enged; a magyarázó körről körre változik.",
+    "Magyarázás: írásban magyarázol. A szót magát és a kártya tiltott szavait, bármilyen alakban, a gép nem engedi, és egy pontba kerülnek.",
+    "Rajzolás: a vásznon rajzolod a szót, betűk nélkül. Mindkettőnél a csapatod beírja a tippjeit; a jó tipp egy pont, és jön a következő szó.",
+    "Mutogatás: egy szobában játszva. Csak a magyarázó képernyője mutatja a szót; hang nélkül mutogatod, a csapat hangosan tippel, és a magyarázó bök a Kitalálták! gombra.",
+    "Egy szót passzolni is lehet (pont nélkül). A másik csapat is látja a szót, hogy ellenőrizhesse. Vegyes: a három forma körről körre váltja egymást.",
+    "Ha a csapatok nem egyformák, a kisebb csapat arányosan több időt kap (három a kettő ellen: 1,5-szer annyit). A több pont nyer.",
   ],
 };
 
