@@ -727,6 +727,16 @@ class ChatStore:
             ).fetchone()
         return row is not None
 
+    def latest_greeting(self, conversation_id: str, since: float) -> dict[str, Any] | None:
+        """Return the newest greeting card created at or after ``since``."""
+        with self._lock:
+            row = self._db.execute(
+                "SELECT * FROM messages WHERE conversation_id = ? AND created_at >= ? AND deleted_at IS NULL"
+                " AND json_extract(extra, '$.greeting.id') IS NOT NULL ORDER BY id DESC LIMIT 1",
+                (conversation_id, since),
+            ).fetchone()
+            return self._hydrate([row])[0] if row is not None else None
+
     def unread_counts(self, user_id: str) -> dict[str, int]:
         """Return unread message counts per conversation for a user.
 

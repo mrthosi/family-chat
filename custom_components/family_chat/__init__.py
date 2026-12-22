@@ -27,6 +27,7 @@ from .const import (
     CONF_EXCLUDED_USERS,
     CONF_GAMES,
     CONF_GAMES_OFFERED,
+    CONF_GREETINGS,
     CONF_KEEP_EXIF,
     CONF_LIST_NOTIFY,
     CONF_MAX_UPLOAD_MB,
@@ -41,6 +42,7 @@ from .const import (
     DB_FILENAME,
     DEFAULT_CLEAR_ON_READ,
     DEFAULT_DISMISS_AFTER_REPLY,
+    DEFAULT_GREETINGS,
     DEFAULT_KEEP_EXIF,
     DEFAULT_LIST_NOTIFY,
     DEFAULT_MAX_UPLOAD_MB,
@@ -66,6 +68,7 @@ from .const import (
     WALL_CONVERSATION_ID,
 )
 from .games import enabled_games
+from .greetings import GreetingService
 from .http import async_register_views
 from .manager import ChatError, ChatManager
 from .media import LinkSigner, MediaStore, clean_filename, sniff_image
@@ -117,6 +120,7 @@ def _options(entry: ConfigEntry) -> dict[str, Any]:
         CONF_GAMES: enabled_games(entry.options.get(CONF_GAMES), entry.options.get(CONF_GAMES_OFFERED)),
         CONF_TODO_LISTS: entry.options.get(CONF_TODO_LISTS, []),
         CONF_LIST_NOTIFY: entry.options.get(CONF_LIST_NOTIFY, DEFAULT_LIST_NOTIFY),
+        CONF_GREETINGS: entry.options.get(CONF_GREETINGS, DEFAULT_GREETINGS),
         CONF_SHOW_IN_SIDEBAR: entry.options.get(CONF_SHOW_IN_SIDEBAR, DEFAULT_SHOW_IN_SIDEBAR),
     }
 
@@ -181,6 +185,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         await _async_setup_games(hass, hass.data[DOMAIN], options[CONF_GAMES])
     if options[CONF_TODO_LISTS]:
         await _async_setup_lists(hass, hass.data[DOMAIN], options)
+    if options[CONF_GREETINGS]:
+        greetings = GreetingService(hass, manager)
+        greetings.async_start()
+        entry.async_on_unload(greetings.async_stop)
 
     if not hass.data.get(_GLOBALS_REGISTERED):
         hass.data[_GLOBALS_REGISTERED] = True

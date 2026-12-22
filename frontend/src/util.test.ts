@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { hassChanged, initials, isEmojiOnly, isHeif, isHeifHeader, isListId, isVisualMedia, linkify, matchItems, normalizeItem, parseDelivery, parseListCommand, splitSnippet } from "./util";
+import { hassChanged, initials, isEmojiOnly, isFireworksCommand, isHeif, isHeifHeader, isListId, isVisualMedia, linkify, matchItems, normalizeItem, parseDelivery, parseListCommand, splitSnippet } from "./util";
 import { resolveLanguage, translator } from "./i18n";
 
 describe("linkify", () => {
@@ -93,6 +93,17 @@ describe("parseListCommand", () => {
     expect(isListId("todo.shopping_list")).toBe(true);
     expect(isListId("wall")).toBe(false);
     expect(isListId(null)).toBe(false);
+  });
+});
+
+describe("isFireworksCommand", () => {
+  it("accepts only the bare command, with or without accents", () => {
+    for (const text of ["/tűzijáték", " /Tuzijatek ", "/fireworks", "/TŰZIJÁTÉK"]) {
+      expect(isFireworksCommand(text)).toBe(true);
+    }
+    for (const text of ["tűzijáték", "/tűzijáték este", "/lista tűzijáték"]) {
+      expect(isFireworksCommand(text)).toBe(false);
+    }
   });
 });
 

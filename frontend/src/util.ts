@@ -328,6 +328,13 @@ export function parseListCommand(text: string): string | null {
   return text.trimStart().slice(match[0].length).trim();
 }
 
+const FIREWORKS_COMMAND = /^\/(tűzijáték|tuzijatek|fireworks)$/i;
+
+/** Whether the text is the hidden command that plays the fireworks just for me. */
+export function isFireworksCommand(text: string): boolean {
+  return FIREWORKS_COMMAND.test(text.trim().normalize("NFC"));
+}
+
 /** Whether a route id names a to-do list entity instead of a conversation. */
 export function isListId(id: string | null | undefined): boolean {
   return !!id && id.startsWith("todo.");

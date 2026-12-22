@@ -1,5 +1,5 @@
-import { b as e, A as o, a as y } from "./panel-B7uEjMXo.js";
-import { B as $, b as k } from "./common-C--pt_1k.js";
+import { b as e, A as o, a as y } from "./panel-dHagnBM5.js";
+import { B as $, b as k } from "./common-CRu8adIG.js";
 const N = ["A", "B", "C", "D"], q = ["team_a", "team_b"], u = class u extends $ {
   constructor() {
     super(...arguments), this._text = "";

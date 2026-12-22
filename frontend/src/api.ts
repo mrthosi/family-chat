@@ -5,6 +5,7 @@ import type {
   CustomTheme,
   GameResponse,
   GameView,
+  Greeting,
   HomeAssistant,
   ListAddResult,
   LiveEvent,
@@ -243,6 +244,16 @@ export class ChatApi {
   /** Keep photo metadata (EXIF) when sending; null follows the integration default. */
   setKeepExif(keep: boolean | null): Promise<void> {
     return this.call("prefs/set", { keep_exif: keep });
+  }
+
+  /** The next greeting, to play its fireworks on this screen only. */
+  previewGreeting(): Promise<Greeting> {
+    return this.call("greetings/preview");
+  }
+
+  /** Remember that the fireworks of a greeting were shown. */
+  setGreetingSeen(messageId: number): Promise<void> {
+    return this.call("prefs/set", { greeting_seen: messageId });
   }
 
   /** Save the quick-send list; null restores the defaults. */

@@ -11,10 +11,12 @@ from homeassistant.components import websocket_api
 from homeassistant.components.http.auth import async_sign_path
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import config_validation as cv
+from homeassistant.util import dt as dt_util
 import voluptuous as vol
 
 from .const import (
     BUILTIN_THEMES,
+    CONF_GREETINGS,
     CUSTOM_THEME_PREFIX,
     DEFAULT_PAGE_SIZE,
     DELIVERIES,
@@ -33,6 +35,7 @@ from .const import (
     URL_MEDIA_DOWNLOAD,
     URL_MEDIA_THUMB,
 )
+from .greetings import next_greeting
 from .manager import ChatError
 from .media import url_filename
 from .models import FamilyChatData, get_data
@@ -140,6 +143,7 @@ def async_register_commands(hass: HomeAssistant) -> None:
         ws_send_message,
         ws_nudge,
         ws_nudge_ack,
+        ws_preview_greeting,
         ws_react,
         ws_edit_message,
         ws_delete_message,
@@ -172,6 +176,10 @@ async def ws_bootstrap(hass, connection, msg, data: FamilyChatData) -> None:
     result["games"] = data.games.catalog() if data.games is not None else []
     result["lists"] = data.lists.lists() if data.lists is not None else []
     result["list_seen"] = data.lists.seen_for(connection.user.id) if data.lists is not None else {}
+    # A greeting whose fireworks this user has not seen yet.
+    result["greeting"] = (
+        await data.manager.async_unseen_greeting(connection.user.id) if data.options[CONF_GREETINGS] else None
+    )
     connection.send_result(msg["id"], result)
 
 
@@ -397,6 +405,15 @@ async def ws_nudge_ack(hass, connection, msg, data: FamilyChatData) -> None:
         connection.user.id, msg["conversation_id"], msg["message_id"]
     )
     connection.send_result(msg["id"], message)
+
+
+@websocket_api.websocket_command({vol.Required("type"): "family_chat/greetings/preview"})
+@websocket_api.async_response
+@_chat_command
+async def ws_preview_greeting(hass, connection, msg, data: FamilyChatData) -> None:
+    """Return the next greeting for the caller's screen only; nothing is posted."""
+    data.manager.ensure_participant(connection.user.id)
+    connection.send_result(msg["id"], next_greeting(dt_util.now()))
 
 
 @websocket_api.websocket_command(
@@ -639,6 +656,8 @@ async def ws_mark_unread(hass, connection, msg, data: FamilyChatData) -> None:
         vol.Optional("share_location"): vol.Any(None, bool),
         # Keep photo metadata (EXIF) when sending; None follows the integration default.
         vol.Optional("keep_exif"): vol.Any(None, bool),
+        # Message id of the last greeting whose animation was shown.
+        vol.Optional("greeting_seen"): vol.All(int, vol.Range(min=0)),
         vol.Optional("quick_messages"): vol.Any(
             None,
             vol.All(
@@ -652,7 +671,7 @@ async def ws_mark_unread(hass, connection, msg, data: FamilyChatData) -> None:
 @_chat_command
 async def ws_set_prefs(hass, connection, msg, data: FamilyChatData) -> None:
     """Store user preferences."""
-    keys = ("theme", "quick_messages", "share_location", "keep_exif")
+    keys = ("theme", "quick_messages", "share_location", "keep_exif", "greeting_seen")
     changes = {k: v for k, v in msg.items() if k in keys}
     prefs = await data.manager.async_update_prefs(connection.user.id, changes)
     connection.send_result(msg["id"], prefs)

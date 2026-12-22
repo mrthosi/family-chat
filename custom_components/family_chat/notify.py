@@ -105,6 +105,16 @@ def nudge_ack_of(message: dict[str, Any]) -> dict[str, Any] | None:
     return (message.get("extra") or {}).get("nudge_ack")
 
 
+def greeting_text(message: dict[str, Any], language: str | None) -> str | None:
+    """Return the text of a greeting card in a language, or None for other messages."""
+    greeting = (message.get("extra") or {}).get("greeting")
+    if not greeting:
+        return None
+    texts = greeting["texts"]
+    text = texts.get((language or "en").split("-")[0].lower()) or texts["en"]
+    return f"{text['title']} 🎆 {text['body']}"
+
+
 def shared_text(data: dict[str, Any]) -> str:
     """Build a message from a companion app share event (subject, text, url)."""
     text = str(data.get("text") or "").strip()
@@ -238,6 +248,8 @@ class Notifier:
             return self._nudge_payload(conversation, message, recipient_id, strings)
         if nudge_ack_of(message):
             text = strings["nudge_ack"]
+        elif greeting := greeting_text(message, language):
+            text = greeting
         elif game := (message.get("extra") or {}).get("game"):
             key = "game_join" if game.get("lobby") else "game_invite"
             text = strings[key].format(game=game_name(game["type"], language))

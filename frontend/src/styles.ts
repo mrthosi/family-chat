@@ -1234,6 +1234,37 @@ export const layoutStyles = css`
     z-index: 30;
   }
 
+  /* greeting card; its colors are a night sky in every theme */
+  .greeting-card {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    max-width: 320px;
+    padding: 14px 16px;
+    border: 0;
+    border-radius: var(--fc-radius);
+    background:
+      radial-gradient(circle at 85% 20%, rgba(255, 196, 87, 0.45), transparent 38%),
+      radial-gradient(circle at 12% 90%, rgba(255, 92, 138, 0.4), transparent 42%),
+      linear-gradient(160deg, #0b1036, #2a1457);
+    color: #fff;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+  .greeting-card b {
+    font-size: 19px;
+  }
+  .greeting-year {
+    color: #ffd98a;
+    font-weight: 700;
+  }
+  .greeting-card small {
+    margin-top: 4px;
+    color: rgba(255, 255, 255, 0.75);
+    font-size: 12px;
+  }
+
   /* games (the boards themselves live in games/) */
   .game-card {
     display: flex;

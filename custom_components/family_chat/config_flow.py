@@ -15,6 +15,7 @@ from .const import (
     CONF_EXCLUDED_USERS,
     CONF_GAMES,
     CONF_GAMES_OFFERED,
+    CONF_GREETINGS,
     CONF_KEEP_EXIF,
     CONF_LIST_NOTIFY,
     CONF_MAX_UPLOAD_MB,
@@ -27,6 +28,7 @@ from .const import (
     CONF_URGENT_SENDERS,
     DEFAULT_CLEAR_ON_READ,
     DEFAULT_DISMISS_AFTER_REPLY,
+    DEFAULT_GREETINGS,
     DEFAULT_KEEP_EXIF,
     DEFAULT_LIST_NOTIFY,
     DEFAULT_MAX_UPLOAD_MB,
@@ -124,6 +126,9 @@ class FamilyChatOptionsFlow(OptionsFlow):
                 ): selector.EntitySelector(selector.EntitySelectorConfig(domain="todo", multiple=True)),
                 vol.Optional(
                     CONF_LIST_NOTIFY, default=options.get(CONF_LIST_NOTIFY, DEFAULT_LIST_NOTIFY)
+                ): selector.BooleanSelector(),
+                vol.Optional(
+                    CONF_GREETINGS, default=options.get(CONF_GREETINGS, DEFAULT_GREETINGS)
                 ): selector.BooleanSelector(),
                 vol.Optional(
                     CONF_SHOW_IN_SIDEBAR,
