@@ -1,5 +1,5 @@
-import { b as e, A as a, a as u } from "./panel-xbhqCK7Y.js";
-import { DrawBoard as c } from "./sketch-BBjkVnXO.js";
+import { b as e, A as a, a as u } from "./panel-B7uEjMXo.js";
+import { DrawBoard as c } from "./sketch-k9ondsNS.js";
 const h = { say: "💬", draw: "🎨", act: "🎭" }, p = ["team_a", "team_b"], l = class l extends c {
   constructor() {
     super(...arguments), this.canEnd = !1, this._clue = "";

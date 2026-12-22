@@ -65,10 +65,14 @@ def test_spy_vote() -> None:
     for seat in range(4):
         target = spy if seat != spy else (spy + 1) % 4
         state = SPY.apply(state, seat, {"vote": target}, RNG)
+    # Nobody sees the others' votes until the game is over.
+    assert [seat for seat, vote in SPY.view(state, 0)["votes"].items() if vote >= 0] == ["0"]
     # Caught: the spy has one last guess.
     assert state["phase"] == "guess" and SPY.to_move(state) == [spy]
     state = SPY.apply(state, spy, {"guess": (state["place"] + 1) % len(state["places"])}, RNG)
     assert state["result"]["reason"] == "spy_caught"
+    expected = {str(seat): spy if seat != spy else (spy + 1) % 4 for seat in range(4)}
+    assert SPY.view(state, 0)["votes"] == expected
     assert sorted(state["result"]["winners"]) == [seat for seat in range(4) if seat != spy]
 
 

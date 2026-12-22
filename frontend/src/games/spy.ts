@@ -205,6 +205,30 @@ class SpyBoard extends BoardElement {
         : nothing}`;
   }
 
+  /** Who voted for whom; shown once the game is over. */
+  private _votes(): TemplateResult {
+    const votes: Record<string, number> = this.state.votes;
+    // No vote was held: the spy named a place first, or the game was abandoned.
+    if (!Object.keys(votes).length) return html``;
+    const spy: number = this.state.spy;
+    const seats = this.players
+      .map((_, seat) => seat)
+      .filter((seat) => votes[String(seat)] !== undefined || !this.state.left.includes(seat));
+    return html`<div class="card votes">
+      <b>${this.t("spy_votes")}</b>
+      ${seats.map((seat) => {
+        const target = votes[String(seat)];
+        return html`<div class="vote">
+          <span>${this.seatName(seat)}</span>
+          <span class="muted">→</span>
+          ${target === undefined
+            ? html`<span class="muted">${this.t("spy_no_vote")}</span>`
+            : html`<span>${this.seatName(target)}${target === spy ? " 🕵️" : ""}</span>`}
+        </div>`;
+      })}
+    </div>`;
+  }
+
   private _over(): TemplateResult {
     const places: string[] = this.state.places;
     const guess: number | null = this.state.guess;
@@ -217,7 +241,7 @@ class SpyBoard extends BoardElement {
           ? html`<div class="muted">${this.t("spy_guessed_place", { place: places[guess] })}</div>`
           : nothing}
       </div>
-      ${this._log()}`;
+      ${this._votes()} ${this._log()}`;
   }
 
   protected render(): TemplateResult {
@@ -295,6 +319,19 @@ class SpyBoard extends BoardElement {
       }
       .qa .answer {
         color: var(--fc-muted);
+      }
+      .votes {
+        margin-top: 8px;
+      }
+      .vote {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+        gap: 10px;
+        margin-top: 6px;
+        overflow-wrap: anywhere;
+      }
+      .vote span:first-child {
+        text-align: right;
       }
       .places {
         margin-top: 12px;

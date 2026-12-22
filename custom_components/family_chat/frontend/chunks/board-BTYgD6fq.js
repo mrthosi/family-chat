@@ -1,4 +1,4 @@
-import { b as o, i as z, f as v, A as d, a as j } from "./panel-xbhqCK7Y.js";
+import { b as o, i as z, f as v, A as d, a as j } from "./panel-B7uEjMXo.js";
 /**
  * @license
  * Copyright 2020 Google LLC
@@ -436,6 +436,8 @@ const _ = {
   spy_was: "The spy was: {name}",
   spy_place_was: "The place was: {place}",
   spy_guessed_place: "The spy guessed: {place}",
+  spy_votes: "Who suspected whom",
+  spy_no_vote: "did not vote",
   spy_places: "Possible places",
   team_a: "Blue team",
   team_b: "Red team",
@@ -663,6 +665,8 @@ const _ = {
   spy_was: "A kém: {name}",
   spy_place_was: "A helyszín: {place}",
   spy_guessed_place: "A kém tippje: {place}",
+  spy_votes: "Ki kit gondolt kémnek",
+  spy_no_vote: "nem szavazott",
   spy_places: "Lehetséges helyszínek",
   team_a: "Kék csapat",
   team_b: "Piros csapat",
@@ -707,23 +711,23 @@ function w(r) {
   };
 }
 const f = {
-  tictactoe: () => import("./tictactoe-b7dZAf45.js"),
-  connect4: () => import("./connect4-CbY6utqa.js"),
-  reversi: () => import("./reversi-CisDD4LJ.js"),
-  battleship: () => import("./battleship-BjluiNu5.js"),
-  dots: () => import("./dots-w_tJvtPo.js"),
-  chess: () => import("./chess-BAaU3RsV.js"),
-  rps: () => import("./rps-BhSt6HXt.js"),
-  quiz: () => import("./quiz-BFEit3l1.js"),
-  wordguess: () => import("./wordguess-C4-Mq1yy.js"),
-  dice: () => import("./dice-BBNo3Uak.js"),
-  whoami: () => import("./whoami-Ccn2qsGV.js"),
-  sketch: () => import("./sketch-BBjkVnXO.js"),
-  story: () => import("./story-B0t2bQYG.js"),
-  teamquiz: () => import("./teamquiz-CAvWUFXB.js"),
-  spy: () => import("./spy-CBSKkb_o.js"),
-  charades: () => import("./charades-C4GCyQRM.js")
-}, E = "M20,11V13H8L13.5,18.5L12.08,19.92L4.16,12L12.08,4.08L13.5,5.5L8,11H20Z", K = "M15.07,11.25L14.17,12.17C13.45,12.89 13,13.5 13,15H11V14.5C11,13.39 11.45,12.39 12.17,11.67L13.41,10.41C13.78,10.05 14,9.55 14,9C14,7.89 13.1,7 12,7A2,2 0 0,0 10,9H8A4,4 0 0,1 12,5A4,4 0 0,1 16,9C16,9.88 15.64,10.67 15.07,11.25M13,19H11V17H13M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12C22,6.47 17.5,2 12,2Z", c = class c extends z {
+  tictactoe: () => import("./tictactoe-Duoo0WxF.js"),
+  connect4: () => import("./connect4-C-Y2Lx4B.js"),
+  reversi: () => import("./reversi-BLQT0aUU.js"),
+  battleship: () => import("./battleship-DxfXmJJa.js"),
+  dots: () => import("./dots-B_riykbD.js"),
+  chess: () => import("./chess-Dis9rVNq.js"),
+  rps: () => import("./rps-BAedAYFx.js"),
+  quiz: () => import("./quiz-BXv4KuBh.js"),
+  wordguess: () => import("./wordguess-zDGa5Yp0.js"),
+  dice: () => import("./dice-ColKWWOl.js"),
+  whoami: () => import("./whoami-q2FnXOBS.js"),
+  sketch: () => import("./sketch-k9ondsNS.js"),
+  story: () => import("./story-BVkT2iV3.js"),
+  teamquiz: () => import("./teamquiz-CWgXwBTY.js"),
+  spy: () => import("./spy-8brhtNkl.js"),
+  charades: () => import("./charades-BzesJUEP.js")
+}, K = "M20,11V13H8L13.5,18.5L12.08,19.92L4.16,12L12.08,4.08L13.5,5.5L8,11H20Z", E = "M15.07,11.25L14.17,12.17C13.45,12.89 13,13.5 13,15H11V14.5C11,13.39 11.45,12.39 12.17,11.67L13.41,10.41C13.78,10.05 14,9.55 14,9C14,7.89 13.1,7 12,7A2,2 0 0,0 10,9H8A4,4 0 0,1 12,5A4,4 0 0,1 16,9C16,9.88 15.64,10.67 15.07,11.25M13,19H11V17H13M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12C22,6.47 17.5,2 12,2Z", c = class c extends z {
   constructor() {
     super(...arguments), this.me = "", this.language = "en", this.gameTitle = "", this.drawOffers = !1, this.nameOf = (e) => e, this._loaded = /* @__PURE__ */ new Set(), this._rules = !1, this._t = w("en");
   }
@@ -828,7 +832,7 @@ const f = {
     return o`
       <header>
         <button class="icon-btn" @click=${() => this._emit("close")} aria-label=${this._t("back")}>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d=${E}></path></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d=${K}></path></svg>
         </button>
         <h1>${this.gameTitle}</h1>
         <button
@@ -838,7 +842,7 @@ const f = {
           aria-expanded=${this._rules ? "true" : "false"}
           title=${this._t("rules")}
         >
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d=${K}></path></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d=${E}></path></svg>
         </button>
       </header>
       ${this._rules ? this._rulesSheet() : d}
