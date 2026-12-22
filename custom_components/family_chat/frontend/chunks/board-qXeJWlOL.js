@@ -1,4 +1,4 @@
-import { b as o, i as z, f as v, A as d, a as j } from "./panel-CMh8vGOH.js";
+import { b as o, i as z, f as v, A as d, a as j } from "./panel-xbhqCK7Y.js";
 /**
  * @license
  * Copyright 2020 Google LLC
@@ -707,22 +707,22 @@ function w(r) {
   };
 }
 const f = {
-  tictactoe: () => import("./tictactoe-DZV2bO5u.js"),
-  connect4: () => import("./connect4-BiiKOsFD.js"),
-  reversi: () => import("./reversi-BfXoEDKd.js"),
-  battleship: () => import("./battleship-BMO4Cfs8.js"),
-  dots: () => import("./dots-DW1COsY2.js"),
-  chess: () => import("./chess-D6jNYacr.js"),
-  rps: () => import("./rps-CZ0id-km.js"),
-  quiz: () => import("./quiz-C5A5KxbU.js"),
-  wordguess: () => import("./wordguess-ySkeQcIV.js"),
-  dice: () => import("./dice-D8aHsVP0.js"),
-  whoami: () => import("./whoami-D_6-XniB.js"),
-  sketch: () => import("./sketch-BxY3Wpx-.js"),
-  story: () => import("./story-BW-yWuK4.js"),
-  teamquiz: () => import("./teamquiz-Bvt8sJi4.js"),
-  spy: () => import("./spy-Bal2cKKD.js"),
-  charades: () => import("./charades-rvc5G-et.js")
+  tictactoe: () => import("./tictactoe-b7dZAf45.js"),
+  connect4: () => import("./connect4-CbY6utqa.js"),
+  reversi: () => import("./reversi-CisDD4LJ.js"),
+  battleship: () => import("./battleship-BjluiNu5.js"),
+  dots: () => import("./dots-w_tJvtPo.js"),
+  chess: () => import("./chess-BAaU3RsV.js"),
+  rps: () => import("./rps-BhSt6HXt.js"),
+  quiz: () => import("./quiz-BFEit3l1.js"),
+  wordguess: () => import("./wordguess-C4-Mq1yy.js"),
+  dice: () => import("./dice-BBNo3Uak.js"),
+  whoami: () => import("./whoami-Ccn2qsGV.js"),
+  sketch: () => import("./sketch-BBjkVnXO.js"),
+  story: () => import("./story-B0t2bQYG.js"),
+  teamquiz: () => import("./teamquiz-CAvWUFXB.js"),
+  spy: () => import("./spy-CBSKkb_o.js"),
+  charades: () => import("./charades-C4GCyQRM.js")
 }, E = "M20,11V13H8L13.5,18.5L12.08,19.92L4.16,12L12.08,4.08L13.5,5.5L8,11H20Z", K = "M15.07,11.25L14.17,12.17C13.45,12.89 13,13.5 13,15H11V14.5C11,13.39 11.45,12.39 12.17,11.67L13.41,10.41C13.78,10.05 14,9.55 14,9C14,7.89 13.1,7 12,7A2,2 0 0,0 10,9H8A4,4 0 0,1 12,5A4,4 0 0,1 16,9C16,9.88 15.64,10.67 15.07,11.25M13,19H11V17H13M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12C22,6.47 17.5,2 12,2Z", c = class c extends z {
   constructor() {
     super(...arguments), this.me = "", this.language = "en", this.gameTitle = "", this.drawOffers = !1, this.nameOf = (e) => e, this._loaded = /* @__PURE__ */ new Set(), this._rules = !1, this._t = w("en");
