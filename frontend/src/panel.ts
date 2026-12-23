@@ -127,12 +127,15 @@ const GAME_ICONS: Record<string, string> = {
   teamquiz: "👥",
   spy: "🔍",
   charades: "🎭",
+  makao: "🃏",
+  zsir: "🎴",
 };
 
 /** Categories of the game picker, in order; a game not listed goes last. */
 const GAME_CATEGORIES: [string, string[]][] = [
   ["board", ["tictactoe", "connect4", "reversi", "dots", "chess", "battleship"]],
   ["quick", ["rps", "dice"]],
+  ["cards", ["makao", "zsir"]],
   ["words", ["quiz", "wordguess", "whoami"]],
   ["creative", ["sketch", "story"]],
   ["team", ["teamquiz", "spy", "charades"]],

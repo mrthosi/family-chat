@@ -73,7 +73,8 @@ their phone.
   notification, at most every 10 minutes per game. Group games in any chat,
   the family wall included: quiz, word guess, dice poker, Who am I?, draw and guess, story chain, and the
   team games team quiz, Who is the spy? and Say it, draw it, act it!, with
-  English and Hungarian questions and words. Play against the computer
+  English and Hungarian questions and words, and two card games with the Hungarian pack,
+  makaó and zsírozás. Play against the computer
   (🤖 Computer, easy, medium or hard) or alone in your own computer chat. See
   [Games](#games) for how they work and for turning games off
 - Shared lists (optional): Home Assistant to-do lists, such as the shopping
@@ -275,6 +276,16 @@ someone who does not answer.
   their words) at the end, and with three or more players everyone votes for
   the funniest sentence.
 
+Card games with the 32-card Hungarian pack (the cards are drawn for this app):
+
+- **Makaó** (2 to 6 players, two packs from five): follow suit or rank and get
+  rid of your cards first. A seven makes the next player draw two (sevens add
+  up), an ace makes them miss a turn, an over goes on anything and names the
+  suit. Call *Makaó!* before your last but one card, or draw five.
+- **Zsírozás** (2 to 4 players; four play in pairs): win tricks with aces and
+  tens in them. The last card of the rank that was led takes the trick, sevens
+  stand for any rank, and the leader may go on with a trick that is being lost.
+
 Team games, which also work with an odd number of players:
 
 - **Team quiz**: the players are drawn into two teams that answer the same
@@ -302,7 +313,7 @@ Team games, which also work with an odd number of players:
   turns. 126 cards in English and Hungarian.
 
 The game picker sorts the games into categories (board games, quick and
-lucky, quiz and words, creative, team games), with a chip for each category
+lucky, card games, quiz and words, creative, team games), with a chip for each category
 at the top to show only that one.
 
 Every game screen has a **?** button with the short rules of the game, in
@@ -325,7 +336,8 @@ else sees it), where 🎲 New game starts a game at once:
 - Against the computer, at three levels (easy, medium, hard): tic-tac-toe
   (perfect play on 3×3 when hard), connect four, reversi, battleship, dots
   and boxes, chess (a small built-in engine, from beginner to casual club
-  strength) and rock, paper, scissors (the higher levels look for habits).
+  strength), rock, paper, scissors (the higher levels look for habits), makaó
+  and zsírozás.
 - Alone or with the computer: quiz (the computer knows more answers on higher
   levels) and dice poker.
 - Alone: word guess, with words picked from the bundled list.

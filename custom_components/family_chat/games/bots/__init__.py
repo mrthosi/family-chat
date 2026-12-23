@@ -48,6 +48,8 @@ BOT_LEVELS: dict[str, tuple[str, ...]] = {
     "rps": LEVELS,
     "quiz": (ALONE, *LEVELS),
     "dice": (ALONE, *LEVELS),
+    "makao": LEVELS,
+    "zsir": LEVELS,
     # The computer picks the words; nobody else guesses.
     "wordguess": (ALONE,),
 }

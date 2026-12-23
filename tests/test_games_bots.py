@@ -65,6 +65,7 @@ def test_gomoku_bot_finishes_a_game() -> None:
         ("battleship", {}),
         ("dots", {"size": 3}),
         ("dice", {}),
+        ("zsir", {}),
     ],
 )
 def test_hard_beats_easy(game: str, options: dict) -> None:
