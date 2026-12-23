@@ -1,26 +1,26 @@
-import { b as o, i as z, f as v, A as d, a as j } from "./panel-dHagnBM5.js";
+import { b as o, i as b, f as v, A as d, a as j } from "./panel-BJlsicXx.js";
 /**
  * @license
  * Copyright 2020 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const b = Symbol.for(""), x = (r) => {
-  if (r?.r === b) return r?._$litStatic$;
-}, A = (r) => ({ _$litStatic$: r, r: b }), y = /* @__PURE__ */ new Map(), T = (r) => (e, ...t) => {
+const f = Symbol.for(""), x = (r) => {
+  if (r?.r === f) return r?._$litStatic$;
+}, A = (r) => ({ _$litStatic$: r, r: f }), y = /* @__PURE__ */ new Map(), T = (r) => (e, ...t) => {
   const a = t.length;
   let s, i;
   const n = [], h = [];
-  let m, l = 0, p = !1;
+  let k, l = 0, p = !1;
   for (; l < a; ) {
-    for (m = e[l]; l < a && (i = t[l], (s = x(i)) !== void 0); ) m += s + e[++l], p = !0;
-    l !== a && h.push(i), n.push(m), l++;
+    for (k = e[l]; l < a && (i = t[l], (s = x(i)) !== void 0); ) k += s + e[++l], p = !0;
+    l !== a && h.push(i), n.push(k), l++;
   }
   if (l === a && n.push(e[a]), p) {
-    const g = n.join("$$lit$$");
-    (e = y.get(g)) === void 0 && (n.raw = n, y.set(g, e = n)), t = h;
+    const u = n.join("$$lit$$");
+    (e = y.get(u)) === void 0 && (n.raw = n, y.set(u, e = n)), t = h;
   }
   return r(e, ...t);
-}, $ = T(o), k = {
+}, $ = T(o), g = {
   tictactoe: [
     "Get your marks in a row: three on the 3×3 board, five on the 15×15 board.",
     "Players take turns to put one mark in an empty cell.",
@@ -128,8 +128,30 @@ const b = Symbol.for(""), x = (r) => {
     "Act it: for playing in one room. Only the explainer's screen shows the word; act it out without a sound, the team guesses aloud, and the explainer taps Got it!",
     "A word may be passed (no point). The other team sees the word too, to keep watch. Mixed: the three ways take turns.",
     "With uneven teams the smaller team gets more time, in proportion (three against two: 1.5 times). Most points wins."
+  ],
+  makao: [
+    "Get rid of all your cards first.",
+    "Hungarian pack of 32 cards (two packs from five players). Everyone gets 5 cards; the first card turned up is never a seven, an ace or an over.",
+    "Play a card of the same suit or the same rank as the top card.",
+    "Seven: the next player draws 2 cards, unless they answer with a seven. Each seven adds 2 more: 4, 6, 8…",
+    "Ace: the next player misses a turn, unless they answer with an ace; then the one after them does. Whoever has no ace misses the turn by itself.",
+    "Over: goes on any card, and you name the suit to follow. It is no answer to a seven or an ace. Another over may change the suit.",
+    "The other cards, the under and the king included, have no special effect.",
+    "If you cannot or do not want to play, draw 1 card. That ends your turn: the card drawn can be played next time.",
+    "Before you play your last but one card, tap Makaó! If you forget, you draw 5 cards.",
+    "When the talon runs out, the played cards are shuffled into a new one. Whoever plays their last card wins at once, whatever card it is."
+  ],
+  zsir: [
+    "Take the most fat: aces and tens are worth 10 points each, 80 in all.",
+    "Two players play against each other, four in pairs (partners sit opposite and are drawn by lot). Three play each for themselves, with two eights left out.",
+    "Hungarian pack of 32 cards. Everyone holds 4 cards; the rest is the talon.",
+    "Any card may be played, suits do not matter. The trick is taken by the last card of the rank that was led.",
+    "Sevens stand for any rank, so a seven takes every trick, until the led rank or another seven is played on it.",
+    "If the other side is winning once everyone has played, the leader may go on with another card of the led rank or a seven, and everyone plays one more card. Otherwise the trick is let go.",
+    "After the trick everyone fills their hand up to 4 from the talon, the winner first, and the winner leads. When the talon is gone, the hands are played out.",
+    "The most points win. If that is a tie (40–40), whoever took the last trick wins. With three players, if the last trick went to someone not in the tie, it is a draw."
   ]
-}, S = {
+}, M = {
   tictactoe: [
     "Rakj ki egy sort a jeleidből: a 3×3-as táblán hármat, a 15×15-ösön ötöt.",
     "Felváltva tesztek egy-egy jelet egy üres mezőre.",
@@ -237,10 +259,32 @@ const b = Symbol.for(""), x = (r) => {
     "Mutogatás: egy szobában játszva. Csak a magyarázó képernyője mutatja a szót; hang nélkül mutogatod, a csapat hangosan tippel, és a magyarázó bök a Kitalálták! gombra.",
     "Egy szót passzolni is lehet (pont nélkül). A másik csapat is látja a szót, hogy ellenőrizhesse. Vegyes: a három forma körről körre váltja egymást.",
     "Ha a csapatok nem egyformák, a kisebb csapat arányosan több időt kap (három a kettő ellen: 1,5-szer annyit). A több pont nyer."
+  ],
+  makao: [
+    "Az nyer, akinek elsőként elfogy az összes lapja.",
+    "32 lapos magyar kártya (öt főtől két pakli). Mindenki 5 lapot kap; a kezdőlap sosem hetes, ász vagy felső.",
+    "Az asztalon lévő lapra azonos színű vagy azonos értékű (figurájú) lapot tehetsz.",
+    "Hetes: a következő játékos 2 lapot húz, hacsak nem tesz rá ő is hetest. Minden újabb hetes 2-vel növeli a büntetést: 4, 6, 8…",
+    "Ász: a következő játékos kimarad, hacsak nem tesz rá ő is ászt; akkor az utána következő marad ki. Akinek nincs ásza, magától kimarad.",
+    "Felső: bármilyen lapra rátehető, és te mondod meg, milyen színnel kell folytatni. Hetesre és ászra válaszként nem jó. Egy újabb felsővel át lehet kérni a színt.",
+    "A többi lapnak, az alsónak és a királynak sincs külön szerepe.",
+    "Ha nem tudsz vagy nem akarsz tenni, húzol 1 lapot, és ezzel vége a körödnek: a húzott lapot legközelebb teheted le.",
+    "Az utolsó előtti lapod letétele előtt bökj a Makaó! gombra. Ha elfelejted, 5 lapot húzol.",
+    "Ha elfogy a talon, a letett lapokból keverünk újat. Aki leteszi az utolsó lapját, azonnal nyer, bármi is az a lap."
+  ],
+  zsir: [
+    "Gyűjtsd a legtöbb zsírt: az ász és a tízes 10-10 pontot ér, összesen 80 pont van.",
+    "Ketten egymás ellen, négyen párban játszotok (a párok egymással szemben ülnek, sorsolással). Hárman mindenki magának játszik, és két nyolcas kimarad.",
+    "32 lapos magyar kártya. Mindenkinél 4 lap van, a többi a talon.",
+    "Bármilyen lapot tehetsz, a szín nem számít. Az ütést az viszi, aki utoljára tett a hívott lappal azonos értékűt.",
+    "A hetes bármelyik lapot helyettesíti, tehát mindent üt, amíg rá nem tesznek a hívott értékből vagy egy újabb hetest.",
+    "Ha mindenki tett, és az ellenfél viszi az ütést, a hívó folytathatja a hívott értékkel vagy hetessel, és mindenki tesz még egy lapot. Ha nem folytatja, elengedi az ütést.",
+    "Az ütés után mindenki 4 lapra egészíti ki a kezét a talonból, az ütés vivője kezdi, és ő is hív. Ha elfogyott a talon, a kézben lévő lapokat játsszátok ki.",
+    "A több pont nyer. Egyenlőségnél (40–40) az nyer, aki az utolsó ütést vitte. Hárman, ha az utolsó ütést nem az egyenlők egyike vitte, döntetlen."
   ]
 };
 function H(r, e) {
-  return (e.toLowerCase().startsWith("hu") ? S : k)[r] ?? k[r] ?? [];
+  return (e.toLowerCase().startsWith("hu") ? M : g)[r] ?? g[r] ?? [];
 }
 const _ = {
   back: "Back",
@@ -470,8 +514,51 @@ const _ = {
   charades_pass: "Pass",
   charades_taboo: "{word}: forbidden word, −1 point",
   charades_passed: "{word}: passed",
-  charades_last: "{name} got {n} words found"
-}, M = {
+  charades_last: "{name} got {n} words found",
+  suit_h: "Hearts",
+  suit_b: "Bells",
+  suit_l: "Leaves",
+  suit_a: "Acorns",
+  rank_7: "seven",
+  rank_8: "eight",
+  rank_9: "nine",
+  rank_T: "ten",
+  rank_U: "under",
+  rank_O: "over",
+  rank_K: "king",
+  rank_A: "ace",
+  card_short_U: "U",
+  card_short_O: "O",
+  card_short_K: "K",
+  card_short_A: "A",
+  card_spring: "SPRING",
+  card_summer: "SUMMER",
+  card_autumn: "AUTUMN",
+  card_winter: "WINTER",
+  cards_n: "{n} cards",
+  talon: "Talon: {n}",
+  reason_cards_out: "Out of cards",
+  reason_stuck: "No cards left to draw",
+  reason_last_trick: "Tied: the last trick decides",
+  makao_asked: "Suit asked for:",
+  makao_pick_suit: "Which suit do you ask for?",
+  makao_hint_ace: "Answer with an ace, or miss your turn.",
+  makao_hint_seven: "Answer with a seven, or draw {n} cards.",
+  makao_call: "Makaó!",
+  makao_call_hint: "Tap Makaó! before you play your last but one card, or you draw 5.",
+  makao_draw: "Draw {n}",
+  makao_miss: "Miss the turn",
+  makao_log_play: "{name}: {card}",
+  makao_log_over: "{name}: {card}, asks for {suit}",
+  makao_log_draw: "{name} drew {n}",
+  makao_log_missed: "{name} missed a turn",
+  makao_log_makao: "{name}: Makaó! 📣",
+  makao_log_forgot: "{name} forgot to call makaó: {n} cards drawn",
+  zsir_last: "Last trick: {name}, {n} pts",
+  zsir_lead: "Next to lead: {name}",
+  zsir_ask: "{name} is winning. Go on with a marked card, or let it go?",
+  zsir_stop: "Let it go"
+}, S = {
   back: "Vissza",
   your_turn: "Te jössz",
   their_turn: "{name} jön",
@@ -699,10 +786,53 @@ const _ = {
   charades_pass: "Passz",
   charades_taboo: "{word}: tiltott szó, −1 pont",
   charades_passed: "{word}: passz",
-  charades_last: "{name} körében {n} szót találtak ki"
+  charades_last: "{name} körében {n} szót találtak ki",
+  suit_h: "Piros",
+  suit_b: "Tök",
+  suit_l: "Zöld",
+  suit_a: "Makk",
+  rank_7: "hetes",
+  rank_8: "nyolcas",
+  rank_9: "kilences",
+  rank_T: "tízes",
+  rank_U: "alsó",
+  rank_O: "felső",
+  rank_K: "király",
+  rank_A: "ász",
+  card_short_U: "Al",
+  card_short_O: "Fe",
+  card_short_K: "Ki",
+  card_short_A: "Ász",
+  card_spring: "TAVASZ",
+  card_summer: "NYÁR",
+  card_autumn: "ŐSZ",
+  card_winter: "TÉL",
+  cards_n: "{n} lap",
+  talon: "Talon: {n}",
+  reason_cards_out: "Elfogytak a lapok",
+  reason_stuck: "Nincs több húzható lap",
+  reason_last_trick: "Egyenlő pontszám: az utolsó ütés döntött",
+  makao_asked: "Kért szín:",
+  makao_pick_suit: "Milyen színt kérsz?",
+  makao_hint_ace: "Tegyél rá ászt, vagy kimaradsz.",
+  makao_hint_seven: "Tegyél rá hetest, vagy húzz {n} lapot.",
+  makao_call: "Makaó!",
+  makao_call_hint: "Az utolsó előtti lapod előtt bökj a Makaó! gombra, különben 5 lapot húzol.",
+  makao_draw: "Húzok {n} lapot",
+  makao_miss: "Kimaradok",
+  makao_log_play: "{name}: {card}",
+  makao_log_over: "{name}: {card}, kért szín: {suit}",
+  makao_log_draw: "{name}: {n} lap húzva",
+  makao_log_missed: "{name}: kimaradt",
+  makao_log_makao: "{name}: Makaó! 📣",
+  makao_log_forgot: "{name}: elmaradt a makaó, {n} lap büntetés",
+  zsir_last: "Előző ütés: {name}, {n} pont",
+  zsir_lead: "Hív: {name}",
+  zsir_ask: "Most {name} viszi. Folytatod egy kijelölt lappal, vagy elengeded?",
+  zsir_stop: "Elengedem"
 };
 function w(r) {
-  const e = r.toLowerCase().startsWith("hu") ? M : _;
+  const e = r.toLowerCase().startsWith("hu") ? S : _;
   return (t, a) => {
     let s = e[t] ?? _[t] ?? t;
     if (a)
@@ -710,31 +840,33 @@ function w(r) {
     return s;
   };
 }
-const f = {
-  tictactoe: () => import("./tictactoe-CtkURAhC.js"),
-  connect4: () => import("./connect4-CcHowL77.js"),
-  reversi: () => import("./reversi-ulynRIW0.js"),
-  battleship: () => import("./battleship-CapKoQx9.js"),
-  dots: () => import("./dots-CugJV_34.js"),
-  chess: () => import("./chess-B4WIraX-.js"),
-  rps: () => import("./rps-DD8xahvT.js"),
-  quiz: () => import("./quiz-DMHPr4PA.js"),
-  wordguess: () => import("./wordguess-uLetJxdi.js"),
-  dice: () => import("./dice-BFMJTWs9.js"),
-  whoami: () => import("./whoami-aI0WDUlU.js"),
-  sketch: () => import("./sketch-B3mRGDZi.js"),
-  story: () => import("./story-DheU_L1J.js"),
-  teamquiz: () => import("./teamquiz-Df48ObKe.js"),
-  spy: () => import("./spy-BZ5GTELv.js"),
-  charades: () => import("./charades-CcgLQZGB.js")
-}, K = "M20,11V13H8L13.5,18.5L12.08,19.92L4.16,12L12.08,4.08L13.5,5.5L8,11H20Z", E = "M15.07,11.25L14.17,12.17C13.45,12.89 13,13.5 13,15H11V14.5C11,13.39 11.45,12.39 12.17,11.67L13.41,10.41C13.78,10.05 14,9.55 14,9C14,7.89 13.1,7 12,7A2,2 0 0,0 10,9H8A4,4 0 0,1 12,5A4,4 0 0,1 16,9C16,9.88 15.64,10.67 15.07,11.25M13,19H11V17H13M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12C22,6.47 17.5,2 12,2Z", c = class c extends z {
+const z = {
+  tictactoe: () => import("./tictactoe-4V8U6wSq.js"),
+  connect4: () => import("./connect4-CJX8Mo6G.js"),
+  reversi: () => import("./reversi-DSFQGe31.js"),
+  battleship: () => import("./battleship-CgrQ0moi.js"),
+  dots: () => import("./dots-CjXl7rkS.js"),
+  chess: () => import("./chess-Dq0RT6xp.js"),
+  rps: () => import("./rps-Di6V6mtt.js"),
+  quiz: () => import("./quiz-BshYJ8Rv.js"),
+  wordguess: () => import("./wordguess-CAEX4D45.js"),
+  dice: () => import("./dice-DblZF8jA.js"),
+  whoami: () => import("./whoami-CInwxGgz.js"),
+  sketch: () => import("./sketch-B_8RQLCf.js"),
+  story: () => import("./story-C1l6UtHm.js"),
+  teamquiz: () => import("./teamquiz-Bhgofbzf.js"),
+  spy: () => import("./spy-BTQ51Hsw.js"),
+  charades: () => import("./charades-Jo-gFfUx.js"),
+  makao: () => import("./makao-B3QvNTYT.js"),
+  zsir: () => import("./zsir-CB7HEvYm.js")
+}, E = "M20,11V13H8L13.5,18.5L12.08,19.92L4.16,12L12.08,4.08L13.5,5.5L8,11H20Z", K = "M15.07,11.25L14.17,12.17C13.45,12.89 13,13.5 13,15H11V14.5C11,13.39 11.45,12.39 12.17,11.67L13.41,10.41C13.78,10.05 14,9.55 14,9C14,7.89 13.1,7 12,7A2,2 0 0,0 10,9H8A4,4 0 0,1 12,5A4,4 0 0,1 16,9C16,9.88 15.64,10.67 15.07,11.25M13,19H11V17H13M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12C22,6.47 17.5,2 12,2Z", c = class c extends b {
   constructor() {
     super(...arguments), this.me = "", this.language = "en", this.gameTitle = "", this.drawOffers = !1, this.nameOf = (e) => e, this._loaded = /* @__PURE__ */ new Set(), this._rules = !1, this._t = w("en");
   }
   willUpdate(e) {
     e.has("language") && (this._t = w(this.language));
     const t = this.game?.type;
-    t && !this._loaded.has(t) && f[t] && v(f[t]).then(() => this._loaded = /* @__PURE__ */ new Set([...this._loaded, t]));
+    t && !this._loaded.has(t) && z[t] && v(z[t]).then(() => this._loaded = /* @__PURE__ */ new Set([...this._loaded, t]));
   }
   _emit(e, t) {
     this.dispatchEvent(new CustomEvent("game-action", { detail: { action: e, move: t }, bubbles: !0, composed: !0 }));
@@ -832,7 +964,7 @@ const f = {
     return o`
       <header>
         <button class="icon-btn" @click=${() => this._emit("close")} aria-label=${this._t("back")}>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d=${K}></path></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d=${E}></path></svg>
         </button>
         <h1>${this.gameTitle}</h1>
         <button
@@ -842,7 +974,7 @@ const f = {
           aria-expanded=${this._rules ? "true" : "false"}
           title=${this._t("rules")}
         >
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d=${E}></path></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d=${K}></path></svg>
         </button>
       </header>
       ${this._rules ? this._rulesSheet() : d}
@@ -1004,8 +1136,8 @@ c.properties = {
       color: var(--fc-muted);
     }
   `;
-let u = c;
-customElements.get("family-chat-game") || customElements.define("family-chat-game", u);
+let m = c;
+customElements.get("family-chat-game") || customElements.define("family-chat-game", m);
 export {
-  u as FamilyChatGame
+  m as FamilyChatGame
 };

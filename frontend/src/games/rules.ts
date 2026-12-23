@@ -112,6 +112,28 @@ const en: Rules = {
     "A word may be passed (no point). The other team sees the word too, to keep watch. Mixed: the three ways take turns.",
     "With uneven teams the smaller team gets more time, in proportion (three against two: 1.5 times). Most points wins.",
   ],
+  makao: [
+    "Get rid of all your cards first.",
+    "Hungarian pack of 32 cards (two packs from five players). Everyone gets 5 cards; the first card turned up is never a seven, an ace or an over.",
+    "Play a card of the same suit or the same rank as the top card.",
+    "Seven: the next player draws 2 cards, unless they answer with a seven. Each seven adds 2 more: 4, 6, 8…",
+    "Ace: the next player misses a turn, unless they answer with an ace; then the one after them does. Whoever has no ace misses the turn by itself.",
+    "Over: goes on any card, and you name the suit to follow. It is no answer to a seven or an ace. Another over may change the suit.",
+    "The other cards, the under and the king included, have no special effect.",
+    "If you cannot or do not want to play, draw 1 card. That ends your turn: the card drawn can be played next time.",
+    "Before you play your last but one card, tap Makaó! If you forget, you draw 5 cards.",
+    "When the talon runs out, the played cards are shuffled into a new one. Whoever plays their last card wins at once, whatever card it is.",
+  ],
+  zsir: [
+    "Take the most fat: aces and tens are worth 10 points each, 80 in all.",
+    "Two players play against each other, four in pairs (partners sit opposite and are drawn by lot). Three play each for themselves, with two eights left out.",
+    "Hungarian pack of 32 cards. Everyone holds 4 cards; the rest is the talon.",
+    "Any card may be played, suits do not matter. The trick is taken by the last card of the rank that was led.",
+    "Sevens stand for any rank, so a seven takes every trick, until the led rank or another seven is played on it.",
+    "If the other side is winning once everyone has played, the leader may go on with another card of the led rank or a seven, and everyone plays one more card. Otherwise the trick is let go.",
+    "After the trick everyone fills their hand up to 4 from the talon, the winner first, and the winner leads. When the talon is gone, the hands are played out.",
+    "The most points win. If that is a tie (40–40), whoever took the last trick wins. With three players, if the last trick went to someone not in the tie, it is a draw.",
+  ],
 };
 
 const hu: Rules = {
@@ -222,6 +244,28 @@ const hu: Rules = {
     "Mutogatás: egy szobában játszva. Csak a magyarázó képernyője mutatja a szót; hang nélkül mutogatod, a csapat hangosan tippel, és a magyarázó bök a Kitalálták! gombra.",
     "Egy szót passzolni is lehet (pont nélkül). A másik csapat is látja a szót, hogy ellenőrizhesse. Vegyes: a három forma körről körre váltja egymást.",
     "Ha a csapatok nem egyformák, a kisebb csapat arányosan több időt kap (három a kettő ellen: 1,5-szer annyit). A több pont nyer.",
+  ],
+  makao: [
+    "Az nyer, akinek elsőként elfogy az összes lapja.",
+    "32 lapos magyar kártya (öt főtől két pakli). Mindenki 5 lapot kap; a kezdőlap sosem hetes, ász vagy felső.",
+    "Az asztalon lévő lapra azonos színű vagy azonos értékű (figurájú) lapot tehetsz.",
+    "Hetes: a következő játékos 2 lapot húz, hacsak nem tesz rá ő is hetest. Minden újabb hetes 2-vel növeli a büntetést: 4, 6, 8…",
+    "Ász: a következő játékos kimarad, hacsak nem tesz rá ő is ászt; akkor az utána következő marad ki. Akinek nincs ásza, magától kimarad.",
+    "Felső: bármilyen lapra rátehető, és te mondod meg, milyen színnel kell folytatni. Hetesre és ászra válaszként nem jó. Egy újabb felsővel át lehet kérni a színt.",
+    "A többi lapnak, az alsónak és a királynak sincs külön szerepe.",
+    "Ha nem tudsz vagy nem akarsz tenni, húzol 1 lapot, és ezzel vége a körödnek: a húzott lapot legközelebb teheted le.",
+    "Az utolsó előtti lapod letétele előtt bökj a Makaó! gombra. Ha elfelejted, 5 lapot húzol.",
+    "Ha elfogy a talon, a letett lapokból keverünk újat. Aki leteszi az utolsó lapját, azonnal nyer, bármi is az a lap.",
+  ],
+  zsir: [
+    "Gyűjtsd a legtöbb zsírt: az ász és a tízes 10-10 pontot ér, összesen 80 pont van.",
+    "Ketten egymás ellen, négyen párban játszotok (a párok egymással szemben ülnek, sorsolással). Hárman mindenki magának játszik, és két nyolcas kimarad.",
+    "32 lapos magyar kártya. Mindenkinél 4 lap van, a többi a talon.",
+    "Bármilyen lapot tehetsz, a szín nem számít. Az ütést az viszi, aki utoljára tett a hívott lappal azonos értékűt.",
+    "A hetes bármelyik lapot helyettesíti, tehát mindent üt, amíg rá nem tesznek a hívott értékből vagy egy újabb hetest.",
+    "Ha mindenki tett, és az ellenfél viszi az ütést, a hívó folytathatja a hívott értékkel vagy hetessel, és mindenki tesz még egy lapot. Ha nem folytatja, elengedi az ütést.",
+    "Az ütés után mindenki 4 lapra egészíti ki a kezét a talonból, az ütés vivője kezdi, és ő is hív. Ha elfogyott a talon, a kézben lévő lapokat játsszátok ki.",
+    "A több pont nyer. Egyenlőségnél (40–40) az nyer, aki az utolsó ütést vitte. Hárman, ha az utolsó ütést nem az egyenlők egyike vitte, döntetlen.",
   ],
 };
 

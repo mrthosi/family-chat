@@ -22,14 +22,14 @@ let re = class {
     return this.cssText;
   }
 };
-const Ae = (n) => new re(typeof n == "string" ? n : n + "", void 0, St), oe = (n, ...t) => {
+const Me = (n) => new re(typeof n == "string" ? n : n + "", void 0, St), oe = (n, ...t) => {
   const e = n.length === 1 ? n[0] : t.reduce((i, s, a) => i + ((r) => {
     if (r._$cssResult$ === !0) return r.cssText;
     if (typeof r == "number") return r;
     throw Error("Value passed to 'css' function must be a 'css' function result: " + r + ". Use 'unsafeCSS' to pass non-literal values, but take care to ensure page security.");
   })(s) + n[a + 1], n[0]);
   return new re(e, n, St);
-}, Me = (n, t) => {
+}, Ae = (n, t) => {
   if (kt) n.adoptedStyleSheets = t.map((e) => e instanceof CSSStyleSheet ? e : e.styleSheet);
   else for (const e of t) {
     const i = document.createElement("style"), s = J.litNonce;
@@ -38,7 +38,7 @@ const Ae = (n) => new re(typeof n == "string" ? n : n + "", void 0, St), oe = (n
 }, Ht = kt ? (n) => n : (n) => n instanceof CSSStyleSheet ? ((t) => {
   let e = "";
   for (const i of t.cssRules) e += i.cssText;
-  return Ae(e);
+  return Me(e);
 })(n) : n;
 /**
  * @license
@@ -156,7 +156,7 @@ let L = class extends HTMLElement {
   }
   createRenderRoot() {
     const t = this.shadowRoot ?? this.attachShadow(this.constructor.shadowRootOptions);
-    return Me(t, this.constructor.elementStyles), t;
+    return Ae(t, this.constructor.elementStyles), t;
   }
   connectedCallback() {
     this.renderRoot ??= this.createRenderRoot(), this.enableUpdating(!0), this._$EO?.forEach((t) => t.hostConnected?.());
@@ -262,11 +262,11 @@ L.elementStyles = [], L.shadowRootOptions = { mode: "open" }, L[O("elementProper
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const At = globalThis, Pt = (n) => n, et = At.trustedTypes, Dt = et ? et.createPolicy("lit-html", { createHTML: (n) => n }) : void 0, he = "$lit$", k = `lit$${Math.random().toFixed(9).slice(2)}$`, le = "?" + k, Ve = `<${le}>`, T = document, G = () => T.createComment(""), B = (n) => n === null || typeof n != "object" && typeof n != "function", Mt = Array.isArray, Pe = (n) => Mt(n) || typeof n?.[Symbol.iterator] == "function", ht = `[ 	
+const Mt = globalThis, Pt = (n) => n, et = Mt.trustedTypes, Dt = et ? et.createPolicy("lit-html", { createHTML: (n) => n }) : void 0, he = "$lit$", k = `lit$${Math.random().toFixed(9).slice(2)}$`, le = "?" + k, Ve = `<${le}>`, T = document, G = () => T.createComment(""), B = (n) => n === null || typeof n != "object" && typeof n != "function", At = Array.isArray, Pe = (n) => At(n) || typeof n?.[Symbol.iterator] == "function", ht = `[ 	
 \f\r]`, D = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, Nt = /-->/g, Ot = />/g, S = RegExp(`>|${ht}(?:([^\\s"'>=/]+)(${ht}*=${ht}*(?:[^ 	
 \f\r"'\`<>=]|("|')|))|$)`, "g"), Ut = /'/g, qt = /"/g, de = /^(?:script|style|textarea|title)$/i, _e = (n) => (t, ...e) => ({ _$litType$: n, strings: t, values: e }), o = _e(1), De = _e(2), C = Symbol.for("lit-noChange"), l = Symbol.for("lit-nothing"), It = /* @__PURE__ */ new WeakMap(), z = T.createTreeWalker(T, 129);
 function ue(n, t) {
-  if (!Mt(n) || !n.hasOwnProperty("raw")) throw Error("invalid template strings array");
+  if (!At(n) || !n.hasOwnProperty("raw")) throw Error("invalid template strings array");
   return Dt !== void 0 ? Dt.createHTML(t) : t;
 }
 const Ne = (n, t) => {
@@ -395,7 +395,7 @@ class V {
     return e === void 0 && It.set(t.strings, e = new F(t)), e;
   }
   k(t) {
-    Mt(this._$AH) || (this._$AH = [], this._$AR());
+    At(this._$AH) || (this._$AH = [], this._$AR());
     const e = this._$AH;
     let i, s = 0;
     for (const a of t) s === e.length ? e.push(i = new V(this.O(G()), this.O(G()), this, this.options)) : i = e[s], i._$AI(a), s++;
@@ -476,8 +476,8 @@ class Ge {
     R(this, t);
   }
 }
-const Be = { I: V }, Fe = At.litHtmlPolyfillSupport;
-Fe?.(F, V), (At.litHtmlVersions ??= []).push("3.3.3");
+const Be = { I: V }, Fe = Mt.litHtmlPolyfillSupport;
+Fe?.(F, V), (Mt.litHtmlVersions ??= []).push("3.3.3");
 const Ke = (n, t, e) => {
   const i = e?.renderBefore ?? t;
   let s = i._$litPart$;
@@ -590,7 +590,7 @@ const { I: Je } = Be, Ft = (n) => n, Kt = () => document.createComment(""), N = 
     }
   }
   return e;
-}, A = (n, t, e = n) => (n._$AI(t, e), n), ti = {}, ei = (n, t = ti) => n._$AH = t, ii = (n) => n._$AH, lt = (n) => {
+}, M = (n, t, e = n) => (n._$AI(t, e), n), ti = {}, ei = (n, t = ti) => n._$AH = t, ii = (n) => n._$AH, lt = (n) => {
   n._$AR(), n._$AA.remove();
 };
 /**
@@ -624,22 +624,22 @@ const Wt = (n, t, e) => {
     let _, d, u = 0, p = s.length - 1, m = 0, v = a.length - 1;
     for (; u <= p && m <= v; ) if (s[u] === null) u++;
     else if (s[p] === null) p--;
-    else if (h[u] === r[m]) c[m] = A(s[u], a[m]), u++, m++;
-    else if (h[p] === r[v]) c[v] = A(s[p], a[v]), p--, v--;
-    else if (h[u] === r[v]) c[v] = A(s[u], a[v]), N(n, c[v + 1], s[u]), u++, v--;
-    else if (h[p] === r[m]) c[m] = A(s[p], a[m]), N(n, s[u], s[p]), p--, m++;
+    else if (h[u] === r[m]) c[m] = M(s[u], a[m]), u++, m++;
+    else if (h[p] === r[v]) c[v] = M(s[p], a[v]), p--, v--;
+    else if (h[u] === r[v]) c[v] = M(s[u], a[v]), N(n, c[v + 1], s[u]), u++, v--;
+    else if (h[p] === r[m]) c[m] = M(s[p], a[m]), N(n, s[u], s[p]), p--, m++;
     else if (_ === void 0 && (_ = Wt(r, m, v), d = Wt(h, u, p)), _.has(h[u])) if (_.has(h[p])) {
       const f = d.get(r[m]), y = f !== void 0 ? s[f] : null;
       if (y === null) {
         const b = N(n, s[u]);
-        A(b, a[m]), c[m] = b;
-      } else c[m] = A(y, a[m]), N(n, s[u], y), s[f] = null;
+        M(b, a[m]), c[m] = b;
+      } else c[m] = M(y, a[m]), N(n, s[u], y), s[f] = null;
       m++;
     } else lt(s[p]), p--;
     else lt(s[u]), u++;
     for (; m <= v; ) {
       const f = N(n, c[v + 1]);
-      A(f, a[m]), c[m++] = f;
+      M(f, a[m]), c[m++] = f;
     }
     for (; u <= p; ) {
       const f = s[u++];
@@ -1083,6 +1083,8 @@ Call me when you can`,
   game_teamquiz: "Team quiz",
   game_spy: "Who is the spy?",
   game_charades: "Say it, draw it, act it!",
+  game_makao: "Makaó",
+  game_zsir: "Zsírozás",
   game_mode_mix: "Mixed",
   game_mode_say: "Say it",
   game_mode_draw: "Draw it",
@@ -1092,6 +1094,7 @@ Call me when you can`,
   game_cat_all: "All",
   game_cat_board: "Board games",
   game_cat_quick: "Quick and lucky",
+  game_cat_cards: "Card games",
   game_cat_words: "Quiz and words",
   game_cat_creative: "Creative",
   game_cat_team: "Team games",
@@ -1375,6 +1378,8 @@ Hívj, ha tudsz`,
   game_teamquiz: "Csapatkvíz",
   game_spy: "Ki a kém?",
   game_charades: "Mondd, rajzold, mutasd!",
+  game_makao: "Makaó",
+  game_zsir: "Zsírozás",
   game_mode_mix: "Vegyes",
   game_mode_say: "Magyarázás",
   game_mode_draw: "Rajzolás",
@@ -1384,6 +1389,7 @@ Hívj, ha tudsz`,
   game_cat_all: "Mind",
   game_cat_board: "Táblás",
   game_cat_quick: "Gyors, szerencse",
+  game_cat_cards: "Magyar kártya",
   game_cat_words: "Kvíz és szavak",
   game_cat_creative: "Kreatív",
   game_cat_team: "Csapatjáték",
@@ -2920,7 +2926,7 @@ function vt(n, t) {
 function st(n, t) {
   return Math.min(...t.map((e) => vt(n, e)));
 }
-function M(...n) {
+function A(...n) {
   const t = st(q, n);
   return t >= 3 || t >= st(I, n) ? q : I;
 }
@@ -2937,7 +2943,7 @@ function be(n) {
 function ve(n) {
   const t = be(n), e = t ? "#f5f5f7" : I, i = t ? x(n.background, "#000000", 0.35) : x(n.background, q, 0.7), s = x(i, e, 0.07), a = W(n.accent, e, 3, i, s), r = n.background, h = vt(q, r) >= vt(I, r) ? q : I;
   let c = n.out2 ?? n.out;
-  for (let p = 1; p <= 10 && st(M(n.out, c), [n.out, c]) < 3; p++)
+  for (let p = 1; p <= 10 && st(A(n.out, c), [n.out, c]) < 3; p++)
     c = x(n.out2 ?? n.out, n.out, p / 10);
   const _ = {
     none: ["none", "auto"],
@@ -2952,16 +2958,16 @@ function ve(n) {
     "--fc-bg": i,
     "--fc-surface": s,
     "--fc-header-bg": n.header,
-    "--fc-header-fg": M(n.header),
+    "--fc-header-fg": A(n.header),
     "--fc-text": e,
     "--fc-muted": W(x(e, i, 0.45), e, 4, i, s),
     "--fc-divider": x(i, e, 0.16),
     "--fc-accent": a,
-    "--fc-accent-fg": M(a),
+    "--fc-accent-fg": A(a),
     "--fc-out-bg": c === n.out ? n.out : `linear-gradient(135deg, ${n.out}, ${c})`,
-    "--fc-out-fg": M(n.out, c),
+    "--fc-out-fg": A(n.out, c),
     "--fc-in-bg": n.in,
-    "--fc-in-fg": M(n.in),
+    "--fc-in-fg": A(n.in),
     "--fc-chat-bg": n.background,
     "--fc-chat-pattern": d,
     "--fc-chat-pattern-size": u,
@@ -2969,7 +2975,7 @@ function ve(n) {
     "--fc-chat-link": W(n.accent, h, 4, n.background),
     "--fc-composer-bg": s,
     "--fc-unread": a,
-    "--fc-unread-fg": M(a)
+    "--fc-unread-fg": A(a)
   };
 }
 function ts(n) {
@@ -3209,9 +3215,9 @@ function Si(n, t) {
   const e = n.lastIndexOf(".");
   return (e > 0 ? n.slice(0, e) : n || "photo") + t;
 }
-const Ai = /* @__PURE__ */ new Set(["image/jpeg", "image/png", "image/webp", "image/gif"]);
-function Mi(n) {
-  return Ai.has(n) || n.startsWith("video/");
+const Mi = /* @__PURE__ */ new Set(["image/jpeg", "image/png", "image/webp", "image/gif"]);
+function Ai(n) {
+  return Mi.has(n) || n.startsWith("video/");
 }
 const zi = /* @__PURE__ */ new Set(["image/heic", "image/heif", "image/heic-sequence", "image/heif-sequence"]), Ti = /* @__PURE__ */ new Set(["heic", "heix", "heim", "heis", "hevc", "hevx", "mif1", "msf1"]);
 async function xe(n) {
@@ -3362,10 +3368,13 @@ const ie = "/family-chat", Ui = ["❤️", "👍", "😂", "😮", "😢", "🙏
   story: "📖",
   teamquiz: "👥",
   spy: "🔍",
-  charades: "🎭"
+  charades: "🎭",
+  makao: "🃏",
+  zsir: "🎴"
 }, tt = [
   ["board", ["tictactoe", "connect4", "reversi", "dots", "chess", "battleship"]],
   ["quick", ["rps", "dice"]],
+  ["cards", ["makao", "zsir"]],
   ["words", ["quiz", "wordguess", "whoami"]],
   ["creative", ["sketch", "story"]],
   ["team", ["teamquiz", "spy", "charades"]]
@@ -3411,7 +3420,7 @@ const Ki = {
   updated(t) {
     if (t.has("route") || t.has("_boot")) {
       const e = this._currentId;
-      te(e) ? this._listChunk || j(() => import("./lists-_pKVL48S.js")).then(() => this._listChunk = !0) : e && this._boot && !this._messages.has(e) && this._loadMessages(e), e && this._boot && this._markRead(e), this._reportViewing(), t.has("route") && (this._fitToViewport(), this._stickToBottom = !0, this._replyTo = null, this._editing && this._cancelEdit(), this._chatSearch && !this._jumping && (this._chatSearch = null));
+      te(e) ? this._listChunk || j(() => import("./lists-DohOxvUM.js")).then(() => this._listChunk = !0) : e && this._boot && !this._messages.has(e) && this._loadMessages(e), e && this._boot && this._markRead(e), this._reportViewing(), t.has("route") && (this._fitToViewport(), this._stickToBottom = !0, this._replyTo = null, this._editing && this._cancelEdit(), this._chatSearch && !this._jumping && (this._chatSearch = null));
     }
     t.has("route") && (this._listFresh = null), (t.has("route") || t.has("_todo") || t.has("_boot")) && this._markListSeen(), this._stickToBottom && this._scrollToBottom();
   }
@@ -4014,7 +4023,7 @@ const Ki = {
     }
   }
   async _playGreeting(t) {
-    await j(() => import("./fireworks-CByl9SeI.js")), this._fireworks = t;
+    await j(() => import("./fireworks-DqWnf4TH.js")), this._fireworks = t;
   }
   _greetingText(t) {
     return t.texts[this._language] ?? t.texts.en;
@@ -4140,7 +4149,7 @@ const Ki = {
   /** Open the theme editor: on one of my themes, or on a new one that starts from the current look. */
   async _editTheme(t) {
     try {
-      await j(() => import("./theme-editor-tQH6_y7q.js"));
+      await j(() => import("./theme-editor-B-lK1Gdp.js"));
     } catch {
       this._showToast(this._t("error"));
       return;
@@ -4405,7 +4414,7 @@ const Ki = {
   async _openMap(t = null, e = null) {
     this._sheet = null, this._mapView = { focusUser: t, pin: e, data: this._mapView?.data ?? null };
     try {
-      const [i] = await Promise.all([this._api.map(), j(() => import("./map-BPF2PFXI.js"))]);
+      const [i] = await Promise.all([this._api.map(), j(() => import("./map-DDZoj0J8.js"))]);
       this._mapView && (this._mapView = { ...this._mapView, data: i });
     } catch {
       this._showToast(this._t("error"));
@@ -4633,7 +4642,7 @@ const Ki = {
   }
   async _openGame(t, e) {
     try {
-      const [i] = await Promise.all([e ?? this._api.gameGet(t), j(() => import("./board-s9D0gsqa.js"))]);
+      const [i] = await Promise.all([e ?? this._api.gameGet(t), j(() => import("./board-Dt5nmw97.js"))]);
       this._game = i;
     } catch (i) {
       this._showToast(i?.message ?? this._t("error"));
@@ -5061,7 +5070,7 @@ const Ki = {
     return t.kind === "bot" ? "" : t.kind === "direct" ? i.length ? this._t("seen") : this._t("delivered") : i.length ? i.length === t.members.length - 1 ? this._t("seen") : this._t("seen_by", { names: i.map((s) => this._firstName(s.user_id)).join(", ") }) : this._t("delivered");
   }
   _renderMessage(t, e, i, s) {
-    const a = e.sender_id === this._me, r = !e.deleted && !e.attachments.length && !e.reply_to && yi(e.text), h = e.reply_to ? i.find((d) => d.id === e.reply_to) : void 0, c = e.attachments.filter((d) => Mi(d.mime)), _ = e.attachments.filter((d) => !c.includes(d));
+    const a = e.sender_id === this._me, r = !e.deleted && !e.attachments.length && !e.reply_to && yi(e.text), h = e.reply_to ? i.find((d) => d.id === e.reply_to) : void 0, c = e.attachments.filter((d) => Ai(d.mime)), _ = e.attachments.filter((d) => !c.includes(d));
     return o`
       <div
         class="msg ${a ? "out" : "in"} ${s.first ? "first" : ""} ${this._flashId === e.id ? "flash" : ""}"
@@ -5559,7 +5568,7 @@ const Ki = {
         ${(this._boot?.themes ?? []).map(
       (a) => o`<button
             class="theme-swatch ${e?.id === a.id ? "selected" : ""}"
-            style="background:${a.style.background};color:${M(a.style.background)}"
+            style="background:${a.style.background};color:${A(a.style.background)}"
             @click=${() => this._setTheme(`custom:${a.id}`)}
           >
             <div class="demo"><i style="background:${a.style.in}"></i><i style="background:${a.style.out}"></i></div>
@@ -5674,7 +5683,7 @@ export {
   pt as l,
   ss as m,
   ee as n,
-  Ae as r,
+  Me as r,
   ts as t,
   De as w
 };
