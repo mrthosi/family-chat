@@ -149,13 +149,16 @@ def _cards(state: dict, *moves: tuple[int, str]) -> dict:
     return state
 
 
-@pytest.mark.parametrize(("players", "cards"), [(2, 32), (3, 30), (4, 32)])
+@pytest.mark.parametrize(("players", "cards"), [(2, 32), (3, 30), (4, 32), (5, 60)])
 def test_zsir_deal(players: int, cards: int) -> None:
     state = ZSIR.new_state(players, {}, RNG)
     dealt = [*chain(*state["hands"]), *state["talon"]]
-    assert len(set(dealt)) == len(dealt) == cards
-    if players == 3:
-        assert sum(card[1] == "8" for card in dealt) == 2
+    assert len(dealt) == cards
+    assert len(state["talon"]) % players == 0
+    packs = 2 if players == 5 else 1
+    assert max(Counter(dealt).values()) == packs
+    assert sum(card[1] == "8" for card in dealt) == {2: 4, 3: 2, 4: 4, 5: 4}[players]
+    assert sum(card[1] in "AT" for card in dealt) == 8 * packs
 
 
 def test_zsir_last_equal_card_or_seven_takes() -> None:
@@ -208,10 +211,17 @@ def test_zsir_tie_goes_to_the_last_trick() -> None:
     }
 
 
+def test_zsir_tie_without_the_last_trick_is_a_draw() -> None:
+    state = _zsir([["hK"], ["bK"], ["l8"], ["l9"], ["a9"]])
+    state["scores"] = [60, 40, 60, 0, 0]
+    state = _cards(state, (0, "hK"), (1, "bK"), (2, "l8"), (3, "l9"), (4, "a9"))
+    assert state["result"] == {"winner": None, "reason": "score"}
+
+
 def test_zsir_quit() -> None:
     # The cards of who quits are played for them, until only one side is left.
     state = ZSIR.new_state(4, {}, RNG)
-    one, other = state["teams"][0]
+    one = state["teams"][0][0]
     state = ZSIR.drop(state, one, RNG)
     assert state["result"] is None
     while ZSIR.outcome(state) is None:
@@ -219,12 +229,14 @@ def test_zsir_quit() -> None:
         assert seat != one
         state = ZSIR.apply(state, seat, {"card": ZSIR.view(state, seat)["playable"][0]}, RNG)
     assert sum(state["scores"]) == 80
-    state = ZSIR.drop(ZSIR.drop(ZSIR.new_state(4, {}, RNG), one, RNG), other, RNG)
+    state = ZSIR.new_state(4, {}, RNG)
+    for seat in state["teams"][0]:
+        state = ZSIR.drop(state, seat, RNG)
     assert state["result"]["reason"] == "resigned"
 
 
 @pytest.mark.parametrize(
-    ("rules", "players"), [(MAKAO, 2), (MAKAO, 4), (MAKAO, 6), (ZSIR, 2), (ZSIR, 3), (ZSIR, 4)]
+    ("rules", "players"), [(MAKAO, 2), (MAKAO, 4), (MAKAO, 6), (ZSIR, 2), (ZSIR, 3), (ZSIR, 4), (ZSIR, 5)]
 )
 def test_random_games(rules, players: int) -> None:
     """Random play keeps every card in the game, hides hands, and ends."""
@@ -249,4 +261,4 @@ def test_random_games(rules, players: int) -> None:
                 assert sorted(held) == sorted(pack(2 if players >= 5 else 1))
         assert rules.outcome(state)
         if rules is ZSIR:
-            assert sum(state["scores"]) == 80
+            assert sum(state["scores"]) == (160 if players == 5 else 80)

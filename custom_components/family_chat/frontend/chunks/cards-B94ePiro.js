@@ -1,4 +1,4 @@
-import { a as u, w as a, b as p } from "./panel-BJlsicXx.js";
+import { a as u, w as a, b as p } from "./panel-Cipa_SgM.js";
 const Z = ["h", "b", "l", "a"], r = "#3b2a20", w = "#fdf6e3", f = "#f3cda6";
 function n(i, e, t, o = 1, l = 0) {
   let s;

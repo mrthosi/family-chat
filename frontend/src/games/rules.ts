@@ -125,14 +125,14 @@ const en: Rules = {
     "When the talon runs out, the played cards are shuffled into a new one. Whoever plays their last card wins at once, whatever card it is.",
   ],
   zsir: [
-    "Take the most fat: aces and tens are worth 10 points each, 80 in all.",
-    "Two players play against each other, four in pairs (partners sit opposite and are drawn by lot). Three play each for themselves, with two eights left out.",
-    "Hungarian pack of 32 cards. Everyone holds 4 cards; the rest is the talon.",
+    "Take the most fat: aces and tens are worth 10 points each, 80 in all (160 with five players).",
+    "Two players play against each other, four in pairs (partners sit opposite and are drawn by lot). Three play each for themselves, with two eights left out. Five also play each for themselves, with two packs and four eights left out.",
+    "Hungarian pack of 32 cards (two packs with five players). Everyone holds 4 cards; the rest is the talon.",
     "Any card may be played, suits do not matter. The trick is taken by the last card of the rank that was led.",
     "Sevens stand for any rank, so a seven takes every trick, until the led rank or another seven is played on it.",
     "If the other side is winning once everyone has played, the leader may go on with another card of the led rank or a seven, and everyone plays one more card. Otherwise the trick is let go.",
     "After the trick everyone fills their hand up to 4 from the talon, the winner first, and the winner leads. When the talon is gone, the hands are played out.",
-    "The most points win. If that is a tie (40–40), whoever took the last trick wins. With three players, if the last trick went to someone not in the tie, it is a draw.",
+    "The most points win. If that is a tie (40–40), whoever took the last trick wins. With three or five players, if the last trick went to someone not in the tie, it is a draw.",
   ],
 };
 
@@ -258,14 +258,14 @@ const hu: Rules = {
     "Ha elfogy a talon, a letett lapokból keverünk újat. Aki leteszi az utolsó lapját, azonnal nyer, bármi is az a lap.",
   ],
   zsir: [
-    "Gyűjtsd a legtöbb zsírt: az ász és a tízes 10-10 pontot ér, összesen 80 pont van.",
-    "Ketten egymás ellen, négyen párban játszotok (a párok egymással szemben ülnek, sorsolással). Hárman mindenki magának játszik, és két nyolcas kimarad.",
-    "32 lapos magyar kártya. Mindenkinél 4 lap van, a többi a talon.",
+    "Gyűjtsd a legtöbb zsírt: az ász és a tízes 10-10 pontot ér, összesen 80 pont van (öt fővel 160).",
+    "Ketten egymás ellen, négyen párban játszotok (a párok egymással szemben ülnek, sorsolással). Hárman mindenki magának játszik, és két nyolcas kimarad. Öten is mindenki magának játszik, két paklival, és négy nyolcas marad ki.",
+    "32 lapos magyar kártya (öt fővel két pakli). Mindenkinél 4 lap van, a többi a talon.",
     "Bármilyen lapot tehetsz, a szín nem számít. Az ütést az viszi, aki utoljára tett a hívott lappal azonos értékűt.",
     "A hetes bármelyik lapot helyettesíti, tehát mindent üt, amíg rá nem tesznek a hívott értékből vagy egy újabb hetest.",
     "Ha mindenki tett, és az ellenfél viszi az ütést, a hívó folytathatja a hívott értékkel vagy hetessel, és mindenki tesz még egy lapot. Ha nem folytatja, elengedi az ütést.",
     "Az ütés után mindenki 4 lapra egészíti ki a kezét a talonból, az ütés vivője kezdi, és ő is hív. Ha elfogyott a talon, a kézben lévő lapokat játsszátok ki.",
-    "A több pont nyer. Egyenlőségnél (40–40) az nyer, aki az utolsó ütést vitte. Hárman, ha az utolsó ütést nem az egyenlők egyike vitte, döntetlen.",
+    "A több pont nyer. Egyenlőségnél (40–40) az nyer, aki az utolsó ütést vitte. Hárman vagy öten, ha az utolsó ütést nem az egyenlők egyike vitte, döntetlen.",
   ],
 };
 

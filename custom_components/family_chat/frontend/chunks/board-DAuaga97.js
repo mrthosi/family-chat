@@ -1,12 +1,12 @@
-import { b as o, i as b, f as v, A as d, a as j } from "./panel-BJlsicXx.js";
+import { b as o, i as b, f as v, A as d, a as j } from "./panel-Cipa_SgM.js";
 /**
  * @license
  * Copyright 2020 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const f = Symbol.for(""), x = (r) => {
-  if (r?.r === f) return r?._$litStatic$;
-}, A = (r) => ({ _$litStatic$: r, r: f }), y = /* @__PURE__ */ new Map(), T = (r) => (e, ...t) => {
+const z = Symbol.for(""), x = (r) => {
+  if (r?.r === z) return r?._$litStatic$;
+}, A = (r) => ({ _$litStatic$: r, r: z }), u = /* @__PURE__ */ new Map(), T = (r) => (e, ...t) => {
   const a = t.length;
   let s, i;
   const n = [], h = [];
@@ -16,8 +16,8 @@ const f = Symbol.for(""), x = (r) => {
     l !== a && h.push(i), n.push(k), l++;
   }
   if (l === a && n.push(e[a]), p) {
-    const u = n.join("$$lit$$");
-    (e = y.get(u)) === void 0 && (n.raw = n, y.set(u, e = n)), t = h;
+    const y = n.join("$$lit$$");
+    (e = u.get(y)) === void 0 && (n.raw = n, u.set(y, e = n)), t = h;
   }
   return r(e, ...t);
 }, $ = T(o), g = {
@@ -142,14 +142,14 @@ const f = Symbol.for(""), x = (r) => {
     "When the talon runs out, the played cards are shuffled into a new one. Whoever plays their last card wins at once, whatever card it is."
   ],
   zsir: [
-    "Take the most fat: aces and tens are worth 10 points each, 80 in all.",
-    "Two players play against each other, four in pairs (partners sit opposite and are drawn by lot). Three play each for themselves, with two eights left out.",
-    "Hungarian pack of 32 cards. Everyone holds 4 cards; the rest is the talon.",
+    "Take the most fat: aces and tens are worth 10 points each, 80 in all (160 with five players).",
+    "Two players play against each other, four in pairs (partners sit opposite and are drawn by lot). Three play each for themselves, with two eights left out. Five also play each for themselves, with two packs and four eights left out.",
+    "Hungarian pack of 32 cards (two packs with five players). Everyone holds 4 cards; the rest is the talon.",
     "Any card may be played, suits do not matter. The trick is taken by the last card of the rank that was led.",
     "Sevens stand for any rank, so a seven takes every trick, until the led rank or another seven is played on it.",
     "If the other side is winning once everyone has played, the leader may go on with another card of the led rank or a seven, and everyone plays one more card. Otherwise the trick is let go.",
     "After the trick everyone fills their hand up to 4 from the talon, the winner first, and the winner leads. When the talon is gone, the hands are played out.",
-    "The most points win. If that is a tie (40–40), whoever took the last trick wins. With three players, if the last trick went to someone not in the tie, it is a draw."
+    "The most points win. If that is a tie (40–40), whoever took the last trick wins. With three or five players, if the last trick went to someone not in the tie, it is a draw."
   ]
 }, M = {
   tictactoe: [
@@ -273,14 +273,14 @@ const f = Symbol.for(""), x = (r) => {
     "Ha elfogy a talon, a letett lapokból keverünk újat. Aki leteszi az utolsó lapját, azonnal nyer, bármi is az a lap."
   ],
   zsir: [
-    "Gyűjtsd a legtöbb zsírt: az ász és a tízes 10-10 pontot ér, összesen 80 pont van.",
-    "Ketten egymás ellen, négyen párban játszotok (a párok egymással szemben ülnek, sorsolással). Hárman mindenki magának játszik, és két nyolcas kimarad.",
-    "32 lapos magyar kártya. Mindenkinél 4 lap van, a többi a talon.",
+    "Gyűjtsd a legtöbb zsírt: az ász és a tízes 10-10 pontot ér, összesen 80 pont van (öt fővel 160).",
+    "Ketten egymás ellen, négyen párban játszotok (a párok egymással szemben ülnek, sorsolással). Hárman mindenki magának játszik, és két nyolcas kimarad. Öten is mindenki magának játszik, két paklival, és négy nyolcas marad ki.",
+    "32 lapos magyar kártya (öt fővel két pakli). Mindenkinél 4 lap van, a többi a talon.",
     "Bármilyen lapot tehetsz, a szín nem számít. Az ütést az viszi, aki utoljára tett a hívott lappal azonos értékűt.",
     "A hetes bármelyik lapot helyettesíti, tehát mindent üt, amíg rá nem tesznek a hívott értékből vagy egy újabb hetest.",
     "Ha mindenki tett, és az ellenfél viszi az ütést, a hívó folytathatja a hívott értékkel vagy hetessel, és mindenki tesz még egy lapot. Ha nem folytatja, elengedi az ütést.",
     "Az ütés után mindenki 4 lapra egészíti ki a kezét a talonból, az ütés vivője kezdi, és ő is hív. Ha elfogyott a talon, a kézben lévő lapokat játsszátok ki.",
-    "A több pont nyer. Egyenlőségnél (40–40) az nyer, aki az utolsó ütést vitte. Hárman, ha az utolsó ütést nem az egyenlők egyike vitte, döntetlen."
+    "A több pont nyer. Egyenlőségnél (40–40) az nyer, aki az utolsó ütést vitte. Hárman vagy öten, ha az utolsó ütést nem az egyenlők egyike vitte, döntetlen."
   ]
 };
 function H(r, e) {
@@ -840,25 +840,25 @@ function w(r) {
     return s;
   };
 }
-const z = {
-  tictactoe: () => import("./tictactoe-4V8U6wSq.js"),
-  connect4: () => import("./connect4-CJX8Mo6G.js"),
-  reversi: () => import("./reversi-DSFQGe31.js"),
-  battleship: () => import("./battleship-CgrQ0moi.js"),
-  dots: () => import("./dots-CjXl7rkS.js"),
-  chess: () => import("./chess-Dq0RT6xp.js"),
-  rps: () => import("./rps-Di6V6mtt.js"),
-  quiz: () => import("./quiz-BshYJ8Rv.js"),
-  wordguess: () => import("./wordguess-CAEX4D45.js"),
-  dice: () => import("./dice-DblZF8jA.js"),
-  whoami: () => import("./whoami-CInwxGgz.js"),
-  sketch: () => import("./sketch-B_8RQLCf.js"),
-  story: () => import("./story-C1l6UtHm.js"),
-  teamquiz: () => import("./teamquiz-Bhgofbzf.js"),
-  spy: () => import("./spy-BTQ51Hsw.js"),
-  charades: () => import("./charades-Jo-gFfUx.js"),
-  makao: () => import("./makao-B3QvNTYT.js"),
-  zsir: () => import("./zsir-CB7HEvYm.js")
+const f = {
+  tictactoe: () => import("./tictactoe-Cz-1ggFD.js"),
+  connect4: () => import("./connect4-BRfvg4FK.js"),
+  reversi: () => import("./reversi-D6vuuE8j.js"),
+  battleship: () => import("./battleship-C2pCaQh9.js"),
+  dots: () => import("./dots-BVh0Drir.js"),
+  chess: () => import("./chess-B9y3kq3h.js"),
+  rps: () => import("./rps-Kjpy-WLD.js"),
+  quiz: () => import("./quiz-BRNVR9PD.js"),
+  wordguess: () => import("./wordguess-CeHYVT7i.js"),
+  dice: () => import("./dice-COgi6PhL.js"),
+  whoami: () => import("./whoami-DtfMa-oK.js"),
+  sketch: () => import("./sketch-qFasKIWe.js"),
+  story: () => import("./story-nxndCLt7.js"),
+  teamquiz: () => import("./teamquiz-bkBuLAsB.js"),
+  spy: () => import("./spy-fRiHeWlC.js"),
+  charades: () => import("./charades-BGBuQvKb.js"),
+  makao: () => import("./makao-C3s_SpjP.js"),
+  zsir: () => import("./zsir-R79fJjXE.js")
 }, E = "M20,11V13H8L13.5,18.5L12.08,19.92L4.16,12L12.08,4.08L13.5,5.5L8,11H20Z", K = "M15.07,11.25L14.17,12.17C13.45,12.89 13,13.5 13,15H11V14.5C11,13.39 11.45,12.39 12.17,11.67L13.41,10.41C13.78,10.05 14,9.55 14,9C14,7.89 13.1,7 12,7A2,2 0 0,0 10,9H8A4,4 0 0,1 12,5A4,4 0 0,1 16,9C16,9.88 15.64,10.67 15.07,11.25M13,19H11V17H13M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12C22,6.47 17.5,2 12,2Z", c = class c extends b {
   constructor() {
     super(...arguments), this.me = "", this.language = "en", this.gameTitle = "", this.drawOffers = !1, this.nameOf = (e) => e, this._loaded = /* @__PURE__ */ new Set(), this._rules = !1, this._t = w("en");
@@ -866,7 +866,7 @@ const z = {
   willUpdate(e) {
     e.has("language") && (this._t = w(this.language));
     const t = this.game?.type;
-    t && !this._loaded.has(t) && z[t] && v(z[t]).then(() => this._loaded = /* @__PURE__ */ new Set([...this._loaded, t]));
+    t && !this._loaded.has(t) && f[t] && v(f[t]).then(() => this._loaded = /* @__PURE__ */ new Set([...this._loaded, t]));
   }
   _emit(e, t) {
     this.dispatchEvent(new CustomEvent("game-action", { detail: { action: e, move: t }, bubbles: !0, composed: !0 }));

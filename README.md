@@ -282,7 +282,7 @@ Card games with the 32-card Hungarian pack (the cards are drawn for this app):
   rid of your cards first. A seven makes the next player draw two (sevens add
   up), an ace makes them miss a turn, an over goes on anything and names the
   suit. Call *Makaó!* before your last but one card, or draw five.
-- **Zsírozás** (2 to 4 players; four play in pairs): win tricks with aces and
+- **Zsírozás** (2 to 5 players; four play in pairs, five with two packs): win tricks with aces and
   tens in them. The last card of the rank that was led takes the trick, sevens
   stand for any rank, and the leader may go on with a trick that is being lost.
 
