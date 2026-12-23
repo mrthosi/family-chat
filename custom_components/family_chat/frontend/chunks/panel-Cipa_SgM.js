@@ -3420,7 +3420,7 @@ const Ki = {
   updated(t) {
     if (t.has("route") || t.has("_boot")) {
       const e = this._currentId;
-      te(e) ? this._listChunk || j(() => import("./lists-DohOxvUM.js")).then(() => this._listChunk = !0) : e && this._boot && !this._messages.has(e) && this._loadMessages(e), e && this._boot && this._markRead(e), this._reportViewing(), t.has("route") && (this._fitToViewport(), this._stickToBottom = !0, this._replyTo = null, this._editing && this._cancelEdit(), this._chatSearch && !this._jumping && (this._chatSearch = null));
+      te(e) ? this._listChunk || j(() => import("./lists-BeaVGjXR.js")).then(() => this._listChunk = !0) : e && this._boot && !this._messages.has(e) && this._loadMessages(e), e && this._boot && this._markRead(e), this._reportViewing(), t.has("route") && (this._fitToViewport(), this._stickToBottom = !0, this._replyTo = null, this._editing && this._cancelEdit(), this._chatSearch && !this._jumping && (this._chatSearch = null));
     }
     t.has("route") && (this._listFresh = null), (t.has("route") || t.has("_todo") || t.has("_boot")) && this._markListSeen(), this._stickToBottom && this._scrollToBottom();
   }
@@ -4023,7 +4023,7 @@ const Ki = {
     }
   }
   async _playGreeting(t) {
-    await j(() => import("./fireworks-DqWnf4TH.js")), this._fireworks = t;
+    await j(() => import("./fireworks-Dqy4fU09.js")), this._fireworks = t;
   }
   _greetingText(t) {
     return t.texts[this._language] ?? t.texts.en;
@@ -4149,7 +4149,7 @@ const Ki = {
   /** Open the theme editor: on one of my themes, or on a new one that starts from the current look. */
   async _editTheme(t) {
     try {
-      await j(() => import("./theme-editor-B-lK1Gdp.js"));
+      await j(() => import("./theme-editor-CZF20O4w.js"));
     } catch {
       this._showToast(this._t("error"));
       return;
@@ -4414,7 +4414,7 @@ const Ki = {
   async _openMap(t = null, e = null) {
     this._sheet = null, this._mapView = { focusUser: t, pin: e, data: this._mapView?.data ?? null };
     try {
-      const [i] = await Promise.all([this._api.map(), j(() => import("./map-DDZoj0J8.js"))]);
+      const [i] = await Promise.all([this._api.map(), j(() => import("./map-Cz6OVd1t.js"))]);
       this._mapView && (this._mapView = { ...this._mapView, data: i });
     } catch {
       this._showToast(this._t("error"));
@@ -4642,7 +4642,7 @@ const Ki = {
   }
   async _openGame(t, e) {
     try {
-      const [i] = await Promise.all([e ?? this._api.gameGet(t), j(() => import("./board-Dt5nmw97.js"))]);
+      const [i] = await Promise.all([e ?? this._api.gameGet(t), j(() => import("./board-DAuaga97.js"))]);
       this._game = i;
     } catch (i) {
       this._showToast(i?.message ?? this._t("error"));

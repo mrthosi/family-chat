@@ -7,7 +7,8 @@ another card of that rank or a seven, and everyone plays again. After a trick
 the hands are filled up from the talon, the winner first, and the winner leads.
 
 Two play against each other, four in pairs, three each for themselves with
-two eights left out. Aces and tens are worth 10 points, 80 in all. The most
+two eights left out, five each for themselves with two packs less four eights.
+Aces and tens are worth 10 points, 80 in a pack. The most
 points win; if that is a tie, whoever took the last trick.
 """
 
@@ -22,6 +23,7 @@ from .cards import arrange, pack, shuffled
 HAND = 4
 FAT = "AT"
 FAT_POINTS = 10
+EIGHTS_OUT = {3: 2, 5: 4}  # players -> eights left out
 
 
 def points(cards: list[str]) -> int:
@@ -42,15 +44,15 @@ def discard(hand: list[str]) -> str:
 class Zsir(GroupRules):
     """Rules of zsírozás."""
 
-    info = GameInfo(id="zsir", min_players=2, max_players=4, kinds=("direct", "group", "wall"), lobby=True)
+    info = GameInfo(id="zsir", min_players=2, max_players=5, kinds=("direct", "group", "wall"), lobby=True)
 
     def new_state(self, players: int, options: dict[str, Any], rng: random.Random) -> State:
         order = list(range(players))
         rng.shuffle(order)
-        cards = pack()
-        if players == 3:
-            for card in rng.sample([card for card in cards if card[1] == "8"], 2):
-                cards.remove(card)
+        cards = pack(2 if players == 5 else 1)
+        # Eights are left out so that everyone gets the same number of cards.
+        for card in rng.sample([card for card in cards if card[1] == "8"], EIGHTS_OUT.get(players, 0)):
+            cards.remove(card)
         talon = shuffled(cards, rng)
         # Partners sit opposite each other.
         teams = [[order[0], order[2]], [order[1], order[3]]] if players == 4 else [[seat] for seat in order]

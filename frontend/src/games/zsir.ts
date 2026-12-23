@@ -12,13 +12,15 @@ class ZsirBoard extends BoardElement {
     const rank = cards[0][1][1];
     const best = cards.reduce((at, [, card], i) => (card[1] === rank || card[1] === "7" ? i : at), 0);
     const players = this.state.order.length;
-    const size = small ? "small" : cards.length > players ? "mid" : "";
+    // A long finished trick is shown without names: the hand must stay in sight.
+    const tiny = small && cards.length > players;
+    const size = tiny ? "tiny" : small ? "small" : cards.length > Math.min(players, 4) ? "mid" : "";
     // Two players: two rounds fit in a row.
-    const columns = Math.min(cards.length, players === 2 ? 4 : players);
+    const columns = tiny ? Math.min(cards.length, 10) : Math.min(cards.length, players === 2 ? 4 : players);
     return html`<div class="trick ${size}" style="grid-template-columns: repeat(${columns}, auto)">
       ${cards.map(
         ([seat, card], i) => html`<div class="stack ${i === best ? "wins" : ""}">
-          ${cardFace(card, this.t)}<span>${this.seatName(seat)}</span>
+          ${cardFace(card, this.t)}${tiny ? nothing : html`<span>${this.seatName(seat)}</span>`}
         </div>`,
       )}
     </div>`;
@@ -47,9 +49,10 @@ class ZsirBoard extends BoardElement {
             ${this._cards(s.last.cards, true)}
           </div>`
         : nothing}
+      ${this.active && s.talon && size >= 4 ? html`<div class="note">${this.t("talon", { n: s.talon })}</div>` : nothing}
       ${this.active
         ? html`<div class="table">
-            ${s.talon ? html`<div class="stack talon">${cardBack()}${this.t("talon", { n: s.talon })}</div>` : nothing}
+            ${s.talon && size < 4 ? html`<div class="stack talon">${cardBack()}${this.t("talon", { n: s.talon })}</div>` : nothing}
             ${s.trick.length
               ? this._cards(s.trick)
               : html`<div class="empty">${this.t("zsir_lead", { name: this.seatName(s.leader) })}</div>`}
@@ -113,6 +116,17 @@ class ZsirBoard extends BoardElement {
       .trick.small .stack {
         width: 46px;
         font-size: 11px;
+      }
+      .trick.tiny {
+        gap: 2px;
+      }
+      .trick.tiny .stack {
+        width: 32px;
+        padding: 2px;
+        border-radius: 6px;
+      }
+      .trick.tiny .face {
+        margin-bottom: 0;
       }
       .last {
         margin-top: 10px;
