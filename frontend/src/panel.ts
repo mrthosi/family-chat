@@ -132,13 +132,14 @@ const GAME_ICONS: Record<string, string> = {
   huszonegy: "🪙",
   blackjack: "♠️",
   romi: "♥️",
+  holdem: "♣️",
 };
 
 /** Categories of the game picker, in order; a game not listed goes last. */
 const GAME_CATEGORIES: [string, string[]][] = [
   ["board", ["tictactoe", "connect4", "reversi", "dots", "chess", "battleship"]],
   ["quick", ["rps", "dice"]],
-  ["cards", ["makao", "zsir", "huszonegy", "blackjack", "romi"]],
+  ["cards", ["makao", "zsir", "huszonegy", "blackjack", "romi", "holdem"]],
   ["words", ["quiz", "wordguess", "whoami"]],
   ["creative", ["sketch", "story"]],
   ["team", ["teamquiz", "spy", "charades"]],
@@ -1856,6 +1857,7 @@ export class FamilyChatPanel extends LitElement {
     if (option === "genre" || option === "secret" || option === "vote" || option === "helper" || option === "mode") {
       return this._t(`game_${option}_${value}` as StringKey);
     }
+    if (option === "deals" && value === 0) return this._t("game_opt_deals_all");
     if (option === "laps" || option === "deals" || option === "time") return this._t(`game_opt_${option}` as StringKey, { n: String(value) });
     if (option === "questions" || option === "words" || option === "lives") {
       return this._t(`game_opt_${option}` as StringKey, { n: String(value) });
