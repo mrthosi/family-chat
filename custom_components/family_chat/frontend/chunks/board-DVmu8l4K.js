@@ -1,4 +1,4 @@
-import { b as n, i as b, f as v, A as d, a as j } from "./panel-C8CUrUZL.js";
+import { b as n, i as w, f as v, A as d, a as j } from "./panel-C821c0j2.js";
 /**
  * @license
  * Copyright 2020 Google LLC
@@ -10,14 +10,14 @@ const f = Symbol.for(""), A = (r) => {
   const a = t.length;
   let s, i;
   const o = [], h = [];
-  let c, l = 0, p = !1;
+  let c, l = 0, y = !1;
   for (; l < a; ) {
-    for (c = e[l]; l < a && (i = t[l], (s = A(i)) !== void 0); ) c += s + e[++l], p = !0;
+    for (c = e[l]; l < a && (i = t[l], (s = A(i)) !== void 0); ) c += s + e[++l], y = !0;
     l !== a && h.push(i), o.push(c), l++;
   }
-  if (l === a && o.push(e[a]), p) {
-    const y = o.join("$$lit$$");
-    (e = u.get(y)) === void 0 && (o.raw = o, u.set(y, e = o)), t = h;
+  if (l === a && o.push(e[a]), y) {
+    const p = o.join("$$lit$$");
+    (e = u.get(p)) === void 0 && (o.raw = o, u.set(p, e = o)), t = h;
   }
   return r(e, ...t);
 }, $ = T(n), g = {
@@ -161,6 +161,19 @@ const f = Symbol.for(""), A = (r) => {
     "Once everyone is done the bank draws: up to 16 points it must draw, from 17 it stands.",
     "Win and you get as many chips as you bet; otherwise your bet is lost. A tie goes to the bank, and two aces of the bank beat everyone but two aces.",
     "Whoever runs out of chips is out. After the last round (or when only one player has chips left) the most chips win."
+  ],
+  blackjack: [
+    "Collect more points than the bank without going over 21. The computer always holds the bank.",
+    "French cards, six packs of 52, shuffled again for every round. Two to ten count as their number, jack, queen and king are 10, and the ace is 1 or 11, whichever is better for you.",
+    "Everyone starts with 100 chips, which are only for this game and have nothing to do with money. Bet, and you get two cards; then you also see one of the bank's two cards.",
+    "You play against the bank, not against each other, so nobody waits for a turn: everyone bets and plays at the same time.",
+    "Draw as many cards as you like, or stand whenever you want. At 21 you stand by yourself; over 21 you lose your bet at once.",
+    "Black jack: an ace and a ten, jack, queen or king as your first two cards. It beats any other 21 and pays one and a half times your bet, rounded up to whole fives.",
+    "Double: with two cards you may double your bet. You get exactly one more card and then stand.",
+    "Split: if your first two cards are worth the same, you may split them into two hands with a new card each. The second hand needs the same bet again. You can split once; split aces get only one card each, and 21 after a split is not a black jack.",
+    "Once everyone is done the bank turns its other card over: up to 16 points it must draw, from 17 it stands.",
+    "Win and you get as many chips as you bet. On a tie you get your bet back. If the bank has a black jack, it beats everything but a black jack, but only takes your original bet, not what you added by doubling or splitting.",
+    "Whoever runs out of chips is out. After the last round (or when only one player has chips left) the most chips win."
   ]
 }, M = {
   tictactoe: [
@@ -302,6 +315,19 @@ const f = Symbol.for(""), A = (r) => {
     "21 fölött besokalltál, a téted azonnal elveszett. Két ász azonnal nyer, bármi van a banknál.",
     "Ha mindenki kész, a bank húz: 16 pontig köteles lapot húzni, 17-től megáll.",
     "Ha nyersz, a téteddel azonos zsetont kapsz, különben a téted elveszett. Egyenlőségnél a bank nyer, a bank két ásza pedig mindenkit megver, akinek nincs szintén két ásza.",
+    "Akinek elfogy a zsetonja, kiesik. Az utolsó kör után (vagy ha már csak egy játékosnak van zsetonja) az nyer, akinek a legtöbb zsetonja van."
+  ],
+  blackjack: [
+    "Gyűjts több pontot, mint a bank, de ne lépd túl a 21-et. A bankot mindig a gép adja.",
+    "Francia kártya, hat 52 lapos pakli, minden körben újrakeverve. A kettestől a tízesig minden lap annyit ér, amennyi rajta áll, a bubi, a dáma és a király 10, az ász pedig 1 vagy 11, amelyik neked jobb.",
+    "Mindenki 100 zsetonnal indul, ez csak a játékhoz kell, pénzhez nincs köze. Tedd meg a tétet, és kapsz két lapot; ekkor látod meg a bank két lapja közül az egyiket is.",
+    "Mindenki a bank ellen játszik, nem egymás ellen, ezért nem kell egymásra várni: egyszerre tesztek tétet és játszotok.",
+    "Annyi lapot kérsz, amennyit akarsz, és bármikor megállhatsz. 21-nél magától megállsz; 21 fölött besokalltál, a téted azonnal elveszett.",
+    "Black jack: ha az első két lapod egy ász és egy tízes, bubi, dáma vagy király. Minden más 21-et megver, és a téted másfélszeresét fizeti, ötösre felfelé kerekítve.",
+    "Duplázás: két lapnál megduplázhatod a tétet. Ekkor pontosan egy lapot kapsz még, és megállsz.",
+    "Szétosztás: ha az első két lapod ugyanannyit ér, két külön kézre oszthatod, mindkettőhöz kapsz egy új lapot. A második kézre is ugyanakkora tét kell. Egyszer lehet osztani; szétosztott ászokhoz csak egy-egy lap jár, és az osztás utáni 21 nem black jack.",
+    "Ha mindenki kész, a bank felfordítja a másik lapját: 16 pontig köteles lapot húzni, 17-től megáll.",
+    "Ha nyersz, a téteddel azonos zsetont kapsz. Egyenlőségnél visszakapod a tétet. Ha a banknak black jackje van, az a black jacken kívül mindent megver, de csak az eredeti tétedet viszi el, a duplázással vagy szétosztással hozzátettet nem.",
     "Akinek elfogy a zsetonja, kiesik. Az utolsó kör után (vagy ha már csak egy játékosnak van zsetonja) az nyer, akinek a legtöbb zsetonja van."
   ]
 };
@@ -557,6 +583,16 @@ const _ = {
   card_summer: "SUMMER",
   card_autumn: "AUTUMN",
   card_winter: "WINTER",
+  french_s: "Spades",
+  french_h: "Hearts",
+  french_d: "Diamonds",
+  french_c: "Clubs",
+  french_A: "ace",
+  french_J: "jack",
+  french_Q: "queen",
+  french_K: "king",
+  french_joker_red: "Red joker",
+  french_joker_black: "Black joker",
   cards_n: "{n} cards",
   talon: "Talon: {n}",
   reason_cards_out: "Out of cards",
@@ -601,7 +637,17 @@ const _ = {
   h21_state_bust: "over 21",
   h21_state_aces: "two aces",
   h21_state_sat_out: "sits out",
-  h21_state_broke: "out of chips"
+  h21_state_broke: "out of chips",
+  bj_hand: "Your hand: {n} points, bet: {bet}",
+  bj_hand_of: "Hand {i}: {n} points, bet: {bet}",
+  bj_open: "The bank's open card",
+  bj_draw: "Hit",
+  bj_double: "Double",
+  bj_split: "Split",
+  bj_blackjack: "Black jack!",
+  bj_push: "Tie",
+  bj_state_play: "playing",
+  bj_state_done: "done"
 }, S = {
   back: "Vissza",
   your_turn: "Te jössz",
@@ -851,6 +897,16 @@ const _ = {
   card_summer: "NYÁR",
   card_autumn: "ŐSZ",
   card_winter: "TÉL",
+  french_s: "Pikk",
+  french_h: "Kőr",
+  french_d: "Káró",
+  french_c: "Treff",
+  french_A: "ász",
+  french_J: "bubi",
+  french_Q: "dáma",
+  french_K: "király",
+  french_joker_red: "Piros dzsóker",
+  french_joker_black: "Fekete dzsóker",
   cards_n: "{n} lap",
   talon: "Talon: {n}",
   reason_cards_out: "Elfogytak a lapok",
@@ -895,7 +951,17 @@ const _ = {
   h21_state_bust: "besokallt",
   h21_state_aces: "két ász",
   h21_state_sat_out: "kimarad",
-  h21_state_broke: "elfogyott a zsetonja"
+  h21_state_broke: "elfogyott a zsetonja",
+  bj_hand: "A lapjaid: {n} pont, tét: {bet}",
+  bj_hand_of: "{i}. kéz: {n} pont, tét: {bet}",
+  bj_open: "A bank nyitott lapja",
+  bj_draw: "Lapot kérek",
+  bj_double: "Duplázok",
+  bj_split: "Szétosztom",
+  bj_blackjack: "Black jack!",
+  bj_push: "Döntetlen",
+  bj_state_play: "játszik",
+  bj_state_done: "kész"
 };
 function z(r) {
   const e = r.toLowerCase().startsWith("hu") ? S : _;
@@ -906,34 +972,35 @@ function z(r) {
     return s;
   };
 }
-const w = {
-  tictactoe: () => import("./tictactoe-B67HvGKB.js"),
-  connect4: () => import("./connect4-Bz1jk5fI.js"),
-  reversi: () => import("./reversi-DAOkkC0G.js"),
-  battleship: () => import("./battleship-sRyGr-kB.js"),
-  dots: () => import("./dots-7_WxinR9.js"),
-  chess: () => import("./chess-BltUXpZf.js"),
-  rps: () => import("./rps-Dig6SJFQ.js"),
-  quiz: () => import("./quiz-BbN3XUJl.js"),
-  wordguess: () => import("./wordguess-Q1EVKVY9.js"),
-  dice: () => import("./dice-B6y31Znl.js"),
-  whoami: () => import("./whoami-rBxBndZw.js"),
-  sketch: () => import("./sketch-DdH-5psF.js"),
-  story: () => import("./story-CxDjQwq0.js"),
-  teamquiz: () => import("./teamquiz-CLJHd5TV.js"),
-  spy: () => import("./spy-Dul0wo97.js"),
-  charades: () => import("./charades-BYS7JChS.js"),
-  makao: () => import("./makao-BjjfuUWO.js"),
-  zsir: () => import("./zsir-6qi54LmO.js"),
-  huszonegy: () => import("./huszonegy-X3_eC9U6.js")
-}, E = "M20,11V13H8L13.5,18.5L12.08,19.92L4.16,12L12.08,4.08L13.5,5.5L8,11H20Z", K = "M15.07,11.25L14.17,12.17C13.45,12.89 13,13.5 13,15H11V14.5C11,13.39 11.45,12.39 12.17,11.67L13.41,10.41C13.78,10.05 14,9.55 14,9C14,7.89 13.1,7 12,7A2,2 0 0,0 10,9H8A4,4 0 0,1 12,5A4,4 0 0,1 16,9C16,9.88 15.64,10.67 15.07,11.25M13,19H11V17H13M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12C22,6.47 17.5,2 12,2Z", k = class k extends b {
+const b = {
+  tictactoe: () => import("./tictactoe-f0mwze9T.js"),
+  connect4: () => import("./connect4-UPdtYI7d.js"),
+  reversi: () => import("./reversi-VK-C5L0E.js"),
+  battleship: () => import("./battleship-BTZi_2AY.js"),
+  dots: () => import("./dots-EF1Xtwsr.js"),
+  chess: () => import("./chess-BdED3xwF.js"),
+  rps: () => import("./rps-qM0fKzDv.js"),
+  quiz: () => import("./quiz-D-n7lZhx.js"),
+  wordguess: () => import("./wordguess-S3TzFc_v.js"),
+  dice: () => import("./dice-DoC3tFlk.js"),
+  whoami: () => import("./whoami-CEfFiSB4.js"),
+  sketch: () => import("./sketch-DWOiU9Wg.js"),
+  story: () => import("./story-DcC1Q7a7.js"),
+  teamquiz: () => import("./teamquiz-Cnhajw-Q.js"),
+  spy: () => import("./spy-BCV7fqRK.js"),
+  charades: () => import("./charades-Bxd3kZYK.js"),
+  makao: () => import("./makao-GJjO7zCQ.js"),
+  zsir: () => import("./zsir-BPgpI9yI.js"),
+  huszonegy: () => import("./huszonegy-YzyABYwV.js"),
+  blackjack: () => import("./blackjack-D0E5Evgp.js")
+}, E = "M20,11V13H8L13.5,18.5L12.08,19.92L4.16,12L12.08,4.08L13.5,5.5L8,11H20Z", K = "M15.07,11.25L14.17,12.17C13.45,12.89 13,13.5 13,15H11V14.5C11,13.39 11.45,12.39 12.17,11.67L13.41,10.41C13.78,10.05 14,9.55 14,9C14,7.89 13.1,7 12,7A2,2 0 0,0 10,9H8A4,4 0 0,1 12,5A4,4 0 0,1 16,9C16,9.88 15.64,10.67 15.07,11.25M13,19H11V17H13M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12C22,6.47 17.5,2 12,2Z", k = class k extends w {
   constructor() {
     super(...arguments), this.me = "", this.language = "en", this.gameTitle = "", this.drawOffers = !1, this.nameOf = (e) => e, this._loaded = /* @__PURE__ */ new Set(), this._rules = !1, this._t = z("en");
   }
   willUpdate(e) {
     e.has("language") && (this._t = z(this.language));
     const t = this.game?.type;
-    t && !this._loaded.has(t) && w[t] && v(w[t]).then(() => this._loaded = /* @__PURE__ */ new Set([...this._loaded, t]));
+    t && !this._loaded.has(t) && b[t] && v(b[t]).then(() => this._loaded = /* @__PURE__ */ new Set([...this._loaded, t]));
   }
   _emit(e, t) {
     this.dispatchEvent(new CustomEvent("game-action", { detail: { action: e, move: t }, bubbles: !0, composed: !0 }));

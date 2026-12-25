@@ -3,7 +3,7 @@
  * Copyright 2019 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const J = globalThis, kt = J.ShadowRoot && (J.ShadyCSS === void 0 || J.ShadyCSS.nativeShadow) && "adoptedStyleSheets" in Document.prototype && "replace" in CSSStyleSheet.prototype, St = Symbol(), Ht = /* @__PURE__ */ new WeakMap();
+const J = globalThis, kt = J.ShadowRoot && (J.ShadyCSS === void 0 || J.ShadyCSS.nativeShadow) && "adoptedStyleSheets" in Document.prototype && "replace" in CSSStyleSheet.prototype, St = Symbol(), jt = /* @__PURE__ */ new WeakMap();
 let re = class {
   constructor(t, e, i) {
     if (this._$cssResult$ = !0, i !== St) throw Error("CSSResult is not constructable. Use `unsafeCSS` or `css` instead.");
@@ -14,7 +14,7 @@ let re = class {
     const e = this.t;
     if (kt && t === void 0) {
       const i = e !== void 0 && e.length === 1;
-      i && (t = Ht.get(e)), t === void 0 && ((this.o = t = new CSSStyleSheet()).replaceSync(this.cssText), i && Ht.set(e, t));
+      i && (t = jt.get(e)), t === void 0 && ((this.o = t = new CSSStyleSheet()).replaceSync(this.cssText), i && jt.set(e, t));
     }
     return t;
   }
@@ -35,7 +35,7 @@ const Me = (n) => new re(typeof n == "string" ? n : n + "", void 0, St), oe = (n
     const i = document.createElement("style"), s = J.litNonce;
     s !== void 0 && i.setAttribute("nonce", s), i.textContent = e.cssText, n.appendChild(i);
   }
-}, jt = kt ? (n) => n : (n) => n instanceof CSSStyleSheet ? ((t) => {
+}, Ht = kt ? (n) => n : (n) => n instanceof CSSStyleSheet ? ((t) => {
   let e = "";
   for (const i of t.cssRules) e += i.cssText;
   return Me(e);
@@ -45,10 +45,10 @@ const Me = (n) => new re(typeof n == "string" ? n : n + "", void 0, St), oe = (n
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const { is: ze, defineProperty: Te, getOwnPropertyDescriptor: Ce, getOwnPropertyNames: Ee, getOwnPropertySymbols: Le, getPrototypeOf: He } = Object, rt = globalThis, Rt = rt.trustedTypes, je = Rt ? Rt.emptyScript : "", Re = rt.reactiveElementPolyfillSupport, O = (n, t) => n, ft = { toAttribute(n, t) {
+const { is: ze, defineProperty: Te, getOwnPropertyDescriptor: Ce, getOwnPropertyNames: Ee, getOwnPropertySymbols: Le, getPrototypeOf: je } = Object, rt = globalThis, Rt = rt.trustedTypes, He = Rt ? Rt.emptyScript : "", Re = rt.reactiveElementPolyfillSupport, O = (n, t) => n, ft = { toAttribute(n, t) {
   switch (t) {
     case Boolean:
-      n = n ? je : null;
+      n = n ? He : null;
       break;
     case Object:
     case Array:
@@ -104,7 +104,7 @@ let L = class extends HTMLElement {
   }
   static _$Ei() {
     if (this.hasOwnProperty(O("elementProperties"))) return;
-    const t = He(this);
+    const t = je(this);
     t.finalize(), t.l !== void 0 && (this.l = [...t.l]), this.elementProperties = new Map(t.elementProperties);
   }
   static finalize() {
@@ -129,8 +129,8 @@ let L = class extends HTMLElement {
     const e = [];
     if (Array.isArray(t)) {
       const i = new Set(t.flat(1 / 0).reverse());
-      for (const s of i) e.unshift(jt(s));
-    } else t !== void 0 && e.push(jt(t));
+      for (const s of i) e.unshift(Ht(s));
+    } else t !== void 0 && e.push(Ht(t));
     return e;
   }
   static _$Eu(t, e) {
@@ -526,7 +526,7 @@ function Ze(n) {
     t
   );
 }
-async function H(n) {
+async function j(n) {
   try {
     return await n();
   } catch (t) {
@@ -1086,6 +1086,7 @@ Call me when you can`,
   game_makao: "Makaó",
   game_zsir: "Zsírozás",
   game_huszonegy: "Twenty-one",
+  game_blackjack: "Black jack",
   game_mode_mix: "Mixed",
   game_mode_say: "Say it",
   game_mode_draw: "Draw it",
@@ -1382,6 +1383,7 @@ Hívj, ha tudsz`,
   game_makao: "Makaó",
   game_zsir: "Zsírozás",
   game_huszonegy: "Huszonegy",
+  game_blackjack: "Black jack",
   game_mode_mix: "Vegyes",
   game_mode_say: "Magyarázás",
   game_mode_draw: "Rajzolás",
@@ -3165,7 +3167,7 @@ function _t(n) {
   for (const e of n) t = t * 31 + e.charCodeAt(0) >>> 0;
   return Qt[t % Qt.length];
 }
-function j(n, t) {
+function H(n, t) {
   const e = new Date(n * 1e3), i = new Date(t * 1e3);
   return e.getFullYear() === i.getFullYear() && e.getMonth() === i.getMonth() && e.getDate() === i.getDate();
 }
@@ -3174,10 +3176,10 @@ function yt(n, t) {
 }
 function ut(n, t, e = Date.now()) {
   const i = new Date(n * 1e3), s = (e - i.getTime()) / 864e5;
-  return j(n, e / 1e3) ? yt(n, t) : s < 6 ? new Intl.DateTimeFormat(t, { weekday: "short" }).format(i) : new Intl.DateTimeFormat(t, { month: "short", day: "numeric" }).format(i);
+  return H(n, e / 1e3) ? yt(n, t) : s < 6 ? new Intl.DateTimeFormat(t, { weekday: "short" }).format(i) : new Intl.DateTimeFormat(t, { month: "short", day: "numeric" }).format(i);
 }
 function wi(n, t, e, i, s = Date.now()) {
-  return j(n, s / 1e3) ? e : j(n, s / 1e3 - 86400) ? i : new Intl.DateTimeFormat(t, { weekday: "long", month: "long", day: "numeric" }).format(new Date(n * 1e3));
+  return H(n, s / 1e3) ? e : H(n, s / 1e3 - 86400) ? i : new Intl.DateTimeFormat(t, { weekday: "long", month: "long", day: "numeric" }).format(new Date(n * 1e3));
 }
 function $i(n) {
   return n < 1024 ? `${n} B` : n < 1024 * 1024 ? `${(n / 1024).toFixed(0)} KB` : `${(n / 1024 / 1024).toFixed(1)} MB`;
@@ -3236,7 +3238,7 @@ async function Ei(n) {
     return await createImageBitmap(n, t);
   } catch (e) {
     if (!await xe(n)) throw e;
-    const { heicTo: i } = await H(() => import("./heic-to-BM7GTSNe.js"));
+    const { heicTo: i } = await j(() => import("./heic-to-BM7GTSNe.js"));
     return i({ blob: n, type: "bitmap", options: t });
   }
 }
@@ -3268,13 +3270,13 @@ async function Li(n, { keepExif: t = !1 } = {}) {
     }
   if (n.type.startsWith("video/"))
     try {
-      return { file: n, filename: n.name, ...await Hi(n) };
+      return { file: n, filename: n.name, ...await ji(n) };
     } catch {
       return { file: n, filename: n.name };
     }
   return { file: n, filename: n.name };
 }
-function Hi(n) {
+function ji(n) {
   return new Promise((t, e) => {
     const i = URL.createObjectURL(n), s = document.createElement("video");
     s.muted = !0, s.playsInline = !0, s.preload = "metadata";
@@ -3304,7 +3306,7 @@ function Hi(n) {
     }, s.src = i;
   });
 }
-const ji = {
+const Hi = {
   silent: "silent",
   csendes: "silent",
   halk: "silent",
@@ -3314,7 +3316,7 @@ const ji = {
   sürgős: "urgent"
 };
 function Jt(n) {
-  const t = /^\/(\p{L}+)(?:\s+|$)/u.exec(n.trimStart()), e = t ? ji[t[1].toLowerCase()] : void 0;
+  const t = /^\/(\p{L}+)(?:\s+|$)/u.exec(n.trimStart()), e = t ? Hi[t[1].toLowerCase()] : void 0;
   return !t || !e ? { delivery: "normal", text: n } : { delivery: e, text: n.trimStart().slice(t[0].length) };
 }
 function Ri(n) {
@@ -3373,11 +3375,12 @@ const ie = "/family-chat", Ui = ["❤️", "👍", "😂", "😮", "😢", "🙏
   charades: "🎭",
   makao: "🃏",
   zsir: "🎴",
-  huszonegy: "🪙"
+  huszonegy: "🪙",
+  blackjack: "♠️"
 }, tt = [
   ["board", ["tictactoe", "connect4", "reversi", "dots", "chess", "battleship"]],
   ["quick", ["rps", "dice"]],
-  ["cards", ["makao", "zsir", "huszonegy"]],
+  ["cards", ["makao", "zsir", "huszonegy", "blackjack"]],
   ["words", ["quiz", "wordguess", "whoami"]],
   ["creative", ["sketch", "story"]],
   ["team", ["teamquiz", "spy", "charades"]]
@@ -3423,7 +3426,7 @@ const Ki = {
   updated(t) {
     if (t.has("route") || t.has("_boot")) {
       const e = this._currentId;
-      te(e) ? this._listChunk || H(() => import("./lists-D_KfFRuY.js")).then(() => this._listChunk = !0) : e && this._boot && !this._messages.has(e) && this._loadMessages(e), e && this._boot && this._markRead(e), this._reportViewing(), t.has("route") && (this._fitToViewport(), this._stickToBottom = !0, this._replyTo = null, this._editing && this._cancelEdit(), this._chatSearch && !this._jumping && (this._chatSearch = null));
+      te(e) ? this._listChunk || j(() => import("./lists-DqzsO246.js")).then(() => this._listChunk = !0) : e && this._boot && !this._messages.has(e) && this._loadMessages(e), e && this._boot && this._markRead(e), this._reportViewing(), t.has("route") && (this._fitToViewport(), this._stickToBottom = !0, this._replyTo = null, this._editing && this._cancelEdit(), this._chatSearch && !this._jumping && (this._chatSearch = null));
     }
     t.has("route") && (this._listFresh = null), (t.has("route") || t.has("_todo") || t.has("_boot")) && this._markListSeen(), this._stickToBottom && this._scrollToBottom();
   }
@@ -4026,7 +4029,7 @@ const Ki = {
     }
   }
   async _playGreeting(t) {
-    await H(() => import("./fireworks-Bs9KCBLK.js")), this._fireworks = t;
+    await j(() => import("./fireworks-UIU4y76T.js")), this._fireworks = t;
   }
   _greetingText(t) {
     return t.texts[this._language] ?? t.texts.en;
@@ -4152,7 +4155,7 @@ const Ki = {
   /** Open the theme editor: on one of my themes, or on a new one that starts from the current look. */
   async _editTheme(t) {
     try {
-      await H(() => import("./theme-editor-BqAMcclz.js"));
+      await j(() => import("./theme-editor-Jgn3QeWd.js"));
     } catch {
       this._showToast(this._t("error"));
       return;
@@ -4417,7 +4420,7 @@ const Ki = {
   async _openMap(t = null, e = null) {
     this._sheet = null, this._mapView = { focusUser: t, pin: e, data: this._mapView?.data ?? null };
     try {
-      const [i] = await Promise.all([this._api.map(), H(() => import("./map-BNc3uEy-.js"))]);
+      const [i] = await Promise.all([this._api.map(), j(() => import("./map-DsK1guyV.js"))]);
       this._mapView && (this._mapView = { ...this._mapView, data: i });
     } catch {
       this._showToast(this._t("error"));
@@ -4645,7 +4648,7 @@ const Ki = {
   }
   async _openGame(t, e) {
     try {
-      const [i] = await Promise.all([e ?? this._api.gameGet(t), H(() => import("./board-D59z1LkF.js"))]);
+      const [i] = await Promise.all([e ?? this._api.gameGet(t), j(() => import("./board-DVmu8l4K.js"))]);
       this._game = i;
     } catch (i) {
       this._showToast(i?.message ?? this._t("error"));
@@ -5053,7 +5056,7 @@ const Ki = {
     const i = [], s = t.kind !== "direct" && t.kind !== "system", a = [...e].reverse().find((r) => r.sender_id === this._me && !this._isEvent(r));
     return e.forEach((r, h) => {
       const c = e[h - 1], _ = e[h + 1];
-      if ((!c || !j(c.created_at, r.created_at)) && i.push(
+      if ((!c || !H(c.created_at, r.created_at)) && i.push(
         o`<div class="day">
             <span>${wi(r.created_at, this._language, this._t("today"), this._t("yesterday"))}</span>
           </div>`
@@ -5061,7 +5064,7 @@ const Ki = {
         i.push(this._renderEvent(r, e));
         return;
       }
-      const d = !c || this._isEvent(c) || c.sender_id !== r.sender_id || r.created_at - c.created_at > 300 || !j(c.created_at, r.created_at), u = !_ || this._isEvent(_) || _.sender_id !== r.sender_id || _.created_at - r.created_at > 300 || !j(_.created_at, r.created_at);
+      const d = !c || this._isEvent(c) || c.sender_id !== r.sender_id || r.created_at - c.created_at > 300 || !H(c.created_at, r.created_at), u = !_ || this._isEvent(_) || _.sender_id !== r.sender_id || _.created_at - r.created_at > 300 || !H(_.created_at, r.created_at);
       if (i.push(this._renderMessage(t, r, e, { first: d, last: u, showNames: s })), r === a) {
         const p = this._receipt(t, r);
         p && i.push(o`<div class="receipt" style="text-align:right">${p}</div>`);
@@ -5680,7 +5683,7 @@ export {
   si as c,
   is as d,
   Xi as e,
-  H as f,
+  j as f,
   es as h,
   U as i,
   pt as l,

@@ -1,6 +1,7 @@
-import { A as e, b as s, a as x } from "./panel-C8CUrUZL.js";
-import { b as $, a as k, d as u } from "./cards-Dr_S6lPK.js";
-import { B as g, b } from "./common-CFi1qDP_.js";
+import { A as e, b as s, a as x } from "./panel-C821c0j2.js";
+import { b as $, a as k } from "./cards-2QRP-KiG.js";
+import { c as u } from "./card-styles-yTg8LPfK.js";
+import { B as g, b as f } from "./common-DfaxGL6h.js";
 const v = class v extends g {
   _teamName(t) {
     return t.map((n) => this.seatName(n)).join(" + ");
@@ -57,7 +58,7 @@ const v = class v extends g {
   }
 };
 v.styles = [
-  b,
+  f,
   u,
   x`
       .seat .wide {
