@@ -41,6 +41,7 @@ GAMES: dict[str, dict[str, str]] = {
     "huszonegy": {"en": "Twenty-one", "hu": "Huszonegy"},
     "blackjack": {"en": "Black jack", "hu": "Black jack"},
     "romi": {"en": "Rummy", "hu": "Römi"},
+    "tarka": {"en": "Tarka", "hu": "Tarka"},
     "holdem": {"en": "Texas Hold'em poker", "hu": "Texas Hold'em póker"},
 }
 

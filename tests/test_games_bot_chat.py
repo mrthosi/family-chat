@@ -206,7 +206,7 @@ async def test_broken_bot_gives_up(hass: HomeAssistant, setup_chat, hass_admin_u
     assert game["winner"] == hass_admin_user.id
 
 
-@pytest.mark.parametrize("game_type", ["makao", "zsir"])
+@pytest.mark.parametrize("game_type", ["makao", "zsir", "tarka"])
 async def test_card_games_against_bot(
     hass: HomeAssistant, setup_chat, hass_admin_user, game_type: str
 ) -> None:
@@ -218,7 +218,7 @@ async def test_card_games_against_bot(
 
     def play(state: dict[str, Any]) -> dict[str, Any]:
         if state["playable"]:
-            return {"card": state["playable"][0], "suit": "h", "call": True}
+            return {"card": state["playable"][0], "suit": "h", "colour": "r", "call": True}
         return {"draw": True}
 
     game = await _play_out(hass, hass_admin_user, game, play)
