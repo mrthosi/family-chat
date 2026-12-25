@@ -240,3 +240,21 @@ async def test_twenty_one_alone_against_the_bank(hass: HomeAssistant, setup_chat
     game = await _play_out(hass, hass_admin_user, game, play)
     assert game["status"] == "finished"
     assert game["reason"] == "score"
+
+
+async def test_black_jack_alone_against_the_bank(hass: HomeAssistant, setup_chat, hass_admin_user) -> None:
+    games = get_data(hass).games
+    chat = await _bot_chat(hass, hass_admin_user)
+    game = await games.async_create(hass_admin_user.id, chat, "blackjack", {"laps": 5})
+    assert game["players"] == [hass_admin_user.id]
+    assert "talon" not in game["state"]
+    assert "bank" not in game["state"]
+
+    def play(state: dict[str, Any]) -> dict[str, Any]:
+        if state["current"] is None:
+            return {"bet": 5}
+        return {"stand": True} if state["hands"][state["current"]]["points"] >= 17 else {"draw": True}
+
+    game = await _play_out(hass, hass_admin_user, game, play)
+    assert game["status"] == "finished"
+    assert game["reason"] == "score"

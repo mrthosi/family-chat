@@ -74,7 +74,7 @@ their phone.
   the family wall included: quiz, word guess, dice poker, Who am I?, draw and guess, story chain, and the
   team games team quiz, Who is the spy? and Say it, draw it, act it!, with
   English and Hungarian questions and words, and three card games with the Hungarian pack,
-  makaó, zsírozás and twenty-one (huszonegy). Play against the computer
+  makaó, zsírozás and twenty-one (huszonegy), and black jack with French cards. Play against the computer
   (🤖 Computer, easy, medium or hard) or alone in your own computer chat. See
   [Games](#games) for how they work and for turning games off
 - Shared lists (optional): Home Assistant to-do lists, such as the shopping
@@ -291,6 +291,15 @@ Card games with the 32-card Hungarian pack (the cards are drawn for this app):
   15 points you may stand, over 21 you lose, two aces win at once. The bank
   draws up to 16 and wins ties. Most chips after 5, 10 or 15 rounds wins.
 
+Card games with the 52-card French pack (also drawn for this app):
+
+- **Black jack** (2 to 10 players, six packs): like twenty-one, everyone plays
+  at the same time against the bank held by the computer, with 100 chips and no
+  money involved. You see one of the bank's cards once you have bet. Hit,
+  stand, double, or split a pair once. A black jack pays 3 to 2 (rounded up),
+  a tie gives the bet back, and the bank draws up to 16 and stands from 17.
+  There is no insurance.
+
 Team games, which also work with an odd number of players:
 
 - **Team quiz**: the players are drawn into two teams that answer the same
@@ -346,7 +355,7 @@ else sees it), where 🎲 New game starts a game at once:
 - Alone or with the computer: quiz (the computer knows more answers on higher
   levels) and dice poker.
 - Alone: word guess, with words picked from the bundled list, and twenty-one
-  against the bank.
+  and black jack against the bank.
 
 The computer plays on the server, sees only what a person in its seat would
 see (never your ships or your pick), and its moves are checked by the same

@@ -1,5 +1,6 @@
 import { css, html, nothing, type TemplateResult } from "lit";
-import { cardBack, cardFace, cardStyles } from "./cards";
+import { cardBack, cardFace } from "./cards";
+import { cardStyles } from "./card-styles";
 import { BoardElement, boardStyles } from "./common";
 
 class ZsirBoard extends BoardElement {
