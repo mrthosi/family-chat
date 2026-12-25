@@ -74,7 +74,7 @@ their phone.
   the family wall included: quiz, word guess, dice poker, Who am I?, draw and guess, story chain, and the
   team games team quiz, Who is the spy? and Say it, draw it, act it!, with
   English and Hungarian questions and words, and three card games with the Hungarian pack,
-  makaó, zsírozás and twenty-one (huszonegy), black jack and rummy (römi) with French cards, and Tarka with a colourful pack of its own. Play against the computer
+  makaó, zsírozás and twenty-one (huszonegy), black jack, rummy (römi) and Texas Hold'em poker with French cards, and Tarka with a colourful pack of its own. Play against the computer
   (🤖 Computer, easy, medium or hard) or alone in your own computer chat. See
   [Games](#games) for how they work and for turning games off
 - Shared lists (optional): Home Assistant to-do lists, such as the shopping
@@ -307,6 +307,12 @@ Card games with the 52-card French pack (also drawn for this app):
   who has put nothing down); the fewest after 1, 3 or 5 deals win. Tap cards to
   select them, drag them sideways to sort your hand, and take back what you put
   down until you discard.
+- **Texas Hold'em poker** (2 to 10 players, one pack): no-limit Hold'em with
+  1000 chips each and no money involved. Blinds start at 10/20 and double
+  after every 5 deals. All-in bets, side pots and split pots are handled by
+  the server, and the screen names the hand you hold. The most chips after 10
+  or 20 deals win, or play until one player has them all. The result of a deal
+  stays on your screen until you go on; the others do not wait for that.
 
 And one with a pack of its own, 108 cards in four colours:
 
@@ -370,7 +376,8 @@ else sees it), where 🎲 New game starts a game at once:
   (perfect play on 3×3 when hard), connect four, reversi, battleship, dots
   and boxes, chess (a small built-in engine, from beginner to casual club
   strength), rock, paper, scissors (the higher levels look for habits), makaó,
-  zsírozás, rummy and Tarka.
+  zsírozás, rummy, Tarka and Texas Hold'em poker (the hard one also bluffs more and
+  reads your bets).
 - Alone or with the computer: quiz (the computer knows more answers on higher
   levels) and dice poker.
 - Alone: word guess, with words picked from the bundled list, and twenty-one

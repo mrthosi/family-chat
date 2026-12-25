@@ -276,3 +276,20 @@ async def test_romi_against_the_computer(hass: HomeAssistant, setup_chat, hass_a
     game = await _play_out(hass, hass_admin_user, game, play)
     assert game["status"] == "finished"
     assert game["reason"] == "penalty"
+
+
+async def test_holdem_against_the_computer(hass: HomeAssistant, setup_chat, hass_admin_user) -> None:
+    data = get_data(hass)
+    games = data.games
+    chat = await _bot_chat(hass, hass_admin_user)
+    game = await games.async_create(hass_admin_user.id, chat, "holdem", {"level": "easy"})
+    assert game["status"] == "active"
+    assert not {"hands", "deck"} & game["state"].keys()
+
+    # All in every time, so that it does not take long.
+    def play(state: dict[str, Any]) -> dict[str, Any]:
+        return {"raise": state["raise_to"]} if state["can_raise"] else {"call": True}
+
+    game = await _play_out(hass, hass_admin_user, game, play)
+    assert game["status"] == "finished"
+    assert game["reason"] in ("chips", "score")

@@ -52,6 +52,7 @@ BOT_LEVELS: dict[str, tuple[str, ...]] = {
     "zsir": LEVELS,
     "romi": LEVELS,
     "tarka": LEVELS,
+    "holdem": LEVELS,
     # The computer picks the words; nobody else guesses.
     "wordguess": (ALONE,),
     # The computer holds the bank in these, so there is no other seat for it.
