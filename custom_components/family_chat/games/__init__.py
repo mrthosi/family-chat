@@ -39,6 +39,7 @@ GAMES: dict[str, dict[str, str]] = {
     "makao": {"en": "Makaó", "hu": "Makaó"},
     "zsir": {"en": "Zsírozás", "hu": "Zsírozás"},
     "huszonegy": {"en": "Twenty-one", "hu": "Huszonegy"},
+    "romi": {"en": "Rummy", "hu": "Römi"},
 }
 
 # Games of the releases before the options remembered which games they
