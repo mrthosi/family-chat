@@ -74,7 +74,7 @@ their phone.
   the family wall included: quiz, word guess, dice poker, Who am I?, draw and guess, story chain, and the
   team games team quiz, Who is the spy? and Say it, draw it, act it!, with
   English and Hungarian questions and words, and three card games with the Hungarian pack,
-  makaó, zsírozás and twenty-one (huszonegy), and black jack and rummy (römi) with French cards. Play against the computer
+  makaó, zsírozás and twenty-one (huszonegy), black jack and rummy (römi) with French cards, and Tarka with a colourful pack of its own. Play against the computer
   (🤖 Computer, easy, medium or hard) or alone in your own computer chat. See
   [Games](#games) for how they work and for turning games off
 - Shared lists (optional): Home Assistant to-do lists, such as the shopping
@@ -308,6 +308,17 @@ Card games with the 52-card French pack (also drawn for this app):
   select them, drag them sideways to sort your hand, and take back what you put
   down until you discard.
 
+And one with a pack of its own, 108 cards in four colours:
+
+- **Tarka** (2 to 10 players): follow colour, number or sign and get rid of
+  your cards first. There are skip, reverse, +2, colour change and +4 cards. A
+  +2 is passed on with a +2 and a +4 with a +4, and the cards to draw add up. If
+  you cannot play, draw a card, which you may play at once. Call *Tarka!*
+  before your last but one card, or draw two. Who plays their last card can be
+  called back by the next player with a reverse of the colour to follow: they
+  draw two and it is their turn again. Play a single deal, or to 200 or 500
+  points.
+
 Team games, which also work with an odd number of players:
 
 - **Team quiz**: the players are drawn into two teams that answer the same
@@ -359,7 +370,7 @@ else sees it), where 🎲 New game starts a game at once:
   (perfect play on 3×3 when hard), connect four, reversi, battleship, dots
   and boxes, chess (a small built-in engine, from beginner to casual club
   strength), rock, paper, scissors (the higher levels look for habits), makaó,
-  zsírozás and rummy.
+  zsírozás, rummy and Tarka.
 - Alone or with the computer: quiz (the computer knows more answers on higher
   levels) and dice poker.
 - Alone: word guess, with words picked from the bundled list, and twenty-one
