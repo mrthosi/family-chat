@@ -1,5 +1,6 @@
 import { css, html, nothing, type PropertyValues, type TemplateResult } from "lit";
-import { SUITS, cardBack, cardFace, cardName, cardStyles, suitSign } from "./cards";
+import { SUITS, cardBack, cardFace, cardName, suitSign } from "./cards";
+import { cardStyles } from "./card-styles";
 import { BoardElement, boardStyles } from "./common";
 import type { GameStringKey } from "./strings";
 
