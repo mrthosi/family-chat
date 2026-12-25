@@ -158,6 +158,19 @@ const en: Rules = {
     "Win and you get as many chips as you bet; otherwise your bet is lost. A tie goes to the bank, and two aces of the bank beat everyone but two aces.",
     "Whoever runs out of chips is out. After the last round (or when only one player has chips left) the most chips win.",
   ],
+  blackjack: [
+    "Collect more points than the bank without going over 21. The computer always holds the bank.",
+    "French cards, six packs of 52, shuffled again for every round. Two to ten count as their number, jack, queen and king are 10, and the ace is 1 or 11, whichever is better for you.",
+    "Everyone starts with 100 chips, which are only for this game and have nothing to do with money. Bet, and you get two cards; then you also see one of the bank's two cards.",
+    "You play against the bank, not against each other, so nobody waits for a turn: everyone bets and plays at the same time.",
+    "Draw as many cards as you like, or stand whenever you want. At 21 you stand by yourself; over 21 you lose your bet at once.",
+    "Black jack: an ace and a ten, jack, queen or king as your first two cards. It beats any other 21 and pays one and a half times your bet, rounded up to whole fives.",
+    "Double: with two cards you may double your bet. You get exactly one more card and then stand.",
+    "Split: if your first two cards are worth the same, you may split them into two hands with a new card each. The second hand needs the same bet again. You can split once; split aces get only one card each, and 21 after a split is not a black jack.",
+    "Once everyone is done the bank turns its other card over: up to 16 points it must draw, from 17 it stands.",
+    "Win and you get as many chips as you bet. On a tie you get your bet back. If the bank has a black jack, it beats everything but a black jack, but only takes your original bet, not what you added by doubling or splitting.",
+    "Whoever runs out of chips is out. After the last round (or when only one player has chips left) the most chips win.",
+  ],
 };
 
 const hu: Rules = {
@@ -313,6 +326,19 @@ const hu: Rules = {
     "21 fölött besokalltál, a téted azonnal elveszett. Két ász azonnal nyer, bármi van a banknál.",
     "Ha mindenki kész, a bank húz: 16 pontig köteles lapot húzni, 17-től megáll.",
     "Ha nyersz, a téteddel azonos zsetont kapsz, különben a téted elveszett. Egyenlőségnél a bank nyer, a bank két ásza pedig mindenkit megver, akinek nincs szintén két ásza.",
+    "Akinek elfogy a zsetonja, kiesik. Az utolsó kör után (vagy ha már csak egy játékosnak van zsetonja) az nyer, akinek a legtöbb zsetonja van.",
+  ],
+  blackjack: [
+    "Gyűjts több pontot, mint a bank, de ne lépd túl a 21-et. A bankot mindig a gép adja.",
+    "Francia kártya, hat 52 lapos pakli, minden körben újrakeverve. A kettestől a tízesig minden lap annyit ér, amennyi rajta áll, a bubi, a dáma és a király 10, az ász pedig 1 vagy 11, amelyik neked jobb.",
+    "Mindenki 100 zsetonnal indul, ez csak a játékhoz kell, pénzhez nincs köze. Tedd meg a tétet, és kapsz két lapot; ekkor látod meg a bank két lapja közül az egyiket is.",
+    "Mindenki a bank ellen játszik, nem egymás ellen, ezért nem kell egymásra várni: egyszerre tesztek tétet és játszotok.",
+    "Annyi lapot kérsz, amennyit akarsz, és bármikor megállhatsz. 21-nél magától megállsz; 21 fölött besokalltál, a téted azonnal elveszett.",
+    "Black jack: ha az első két lapod egy ász és egy tízes, bubi, dáma vagy király. Minden más 21-et megver, és a téted másfélszeresét fizeti, ötösre felfelé kerekítve.",
+    "Duplázás: két lapnál megduplázhatod a tétet. Ekkor pontosan egy lapot kapsz még, és megállsz.",
+    "Szétosztás: ha az első két lapod ugyanannyit ér, két külön kézre oszthatod, mindkettőhöz kapsz egy új lapot. A második kézre is ugyanakkora tét kell. Egyszer lehet osztani; szétosztott ászokhoz csak egy-egy lap jár, és az osztás utáni 21 nem black jack.",
+    "Ha mindenki kész, a bank felfordítja a másik lapját: 16 pontig köteles lapot húzni, 17-től megáll.",
+    "Ha nyersz, a téteddel azonos zsetont kapsz. Egyenlőségnél visszakapod a tétet. Ha a banknak black jackje van, az a black jacken kívül mindent megver, de csak az eredeti tétedet viszi el, a duplázással vagy szétosztással hozzátettet nem.",
     "Akinek elfogy a zsetonja, kiesik. Az utolsó kör után (vagy ha már csak egy játékosnak van zsetonja) az nyer, akinek a legtöbb zsetonja van.",
   ],
 };

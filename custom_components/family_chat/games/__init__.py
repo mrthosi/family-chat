@@ -39,6 +39,7 @@ GAMES: dict[str, dict[str, str]] = {
     "makao": {"en": "Makaó", "hu": "Makaó"},
     "zsir": {"en": "Zsírozás", "hu": "Zsírozás"},
     "huszonegy": {"en": "Twenty-one", "hu": "Huszonegy"},
+    "blackjack": {"en": "Black jack", "hu": "Black jack"},
     "romi": {"en": "Rummy", "hu": "Römi"},
 }
 

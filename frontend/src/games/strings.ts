@@ -339,6 +339,16 @@ const en = {
   h21_state_aces: "two aces",
   h21_state_sat_out: "sits out",
   h21_state_broke: "out of chips",
+  bj_hand: "Your hand: {n} points, bet: {bet}",
+  bj_hand_of: "Hand {i}: {n} points, bet: {bet}",
+  bj_open: "The bank's open card",
+  bj_draw: "Hit",
+  bj_double: "Double",
+  bj_split: "Split",
+  bj_blackjack: "Black jack!",
+  bj_push: "Tie",
+  bj_state_play: "playing",
+  bj_state_done: "done",
 } as const;
 
 export type GameStringKey = keyof typeof en;
@@ -682,6 +692,16 @@ const hu: Record<GameStringKey, string> = {
   h21_state_aces: "két ász",
   h21_state_sat_out: "kimarad",
   h21_state_broke: "elfogyott a zsetonja",
+  bj_hand: "A lapjaid: {n} pont, tét: {bet}",
+  bj_hand_of: "{i}. kéz: {n} pont, tét: {bet}",
+  bj_open: "A bank nyitott lapja",
+  bj_draw: "Lapot kérek",
+  bj_double: "Duplázok",
+  bj_split: "Szétosztom",
+  bj_blackjack: "Black jack!",
+  bj_push: "Döntetlen",
+  bj_state_play: "játszik",
+  bj_state_done: "kész",
 };
 
 export type GameTranslate = (key: GameStringKey, vars?: Record<string, string | number>) => string;

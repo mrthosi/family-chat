@@ -1,7 +1,7 @@
-import { i as c, b as o, a as p } from "./panel-C8CUrUZL.js";
+import { i as c, b as o, a as p } from "./panel-BxOQVzuP.js";
 const r = class r extends c {
   constructor() {
-    super(...arguments), this.state = null, this.seat = null, this.myTurn = !1, this.active = !1, this.players = [], this.nameOf = (t) => t;
+    super(...arguments), this.gameId = "", this.state = null, this.seat = null, this.myTurn = !1, this.active = !1, this.players = [], this.nameOf = (t) => t;
   }
   /** Display name of a seat ("You" for me). */
   seatName(t) {
@@ -24,6 +24,7 @@ const r = class r extends c {
   }
 };
 r.properties = {
+  gameId: { attribute: !1 },
   state: { attribute: !1 },
   seat: { attribute: !1 },
   myTurn: { attribute: !1 },

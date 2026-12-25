@@ -1,5 +1,5 @@
-import { b as s, a as m } from "./panel-C8CUrUZL.js";
-import { B as u, b as f } from "./common-CFi1qDP_.js";
+import { b as s, a as m } from "./panel-BxOQVzuP.js";
+import { B as u, b as f } from "./common-D-NdXhoV.js";
 const e = class e extends u {
   render() {
     const r = this.state.board, c = new Set((this.state.moves ?? []).map((t) => t.join(","))), p = new Set((this.state.flipped ?? []).map((t) => t.join(","))), h = this.state.last?.join(","), b = this.state.counts ?? [0, 0];

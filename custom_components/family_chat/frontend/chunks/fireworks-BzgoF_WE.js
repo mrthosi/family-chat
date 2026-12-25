@@ -1,4 +1,4 @@
-import { i as A, a as E, A as y, b as m } from "./panel-C8CUrUZL.js";
+import { i as A, a as E, A as y, b as m } from "./panel-BxOQVzuP.js";
 const w = 14, v = 1.2, R = 2.4, g = 4.6, M = [9.2, 11.2], z = 9e3, L = 1600, T = 420, C = 90, P = 0.04, b = 0.35, k = ["#ff5c8a", "#ffc457", "#62e0ff", "#9d7bff", "#6dffb0", "#ff8a4c", "#ffffff"], p = "#ffd98a", r = (_, i) => _ + Math.random() * (i - _), x = (_) => _[Math.floor(Math.random() * _.length)], d = class d extends A {
   constructor() {
     super(...arguments), this._still = window.matchMedia("(prefers-reduced-motion: reduce)").matches, this._ctx = null, this._width = 0, this._height = 0, this._frame = 0, this._last = 0, this._time = 0, this._nextRocket = 0.3, this._yearSent = !1, this._rockets = [], this._sparks = [], this._flashes = [], this._stars = Array.from({ length: 70 }, () => ({ x: Math.random(), y: Math.random() * 0.75, r: r(0.4, 1.3) })), this._scale = 1, this._frameTime = 0.016, this._finish = () => {

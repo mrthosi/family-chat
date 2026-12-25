@@ -26,6 +26,7 @@ const BOARDS: Record<string, () => Promise<unknown>> = {
   makao: () => import("./makao"),
   zsir: () => import("./zsir"),
   huszonegy: () => import("./huszonegy"),
+  blackjack: () => import("./blackjack"),
   romi: () => import("./romi"),
 };
 

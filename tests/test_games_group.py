@@ -35,6 +35,7 @@ def test_enabled_games() -> None:
         "makao",
         "zsir",
         "huszonegy",
+        "blackjack",
         "romi",
     ]
     # Saved by this version: exactly what was ticked.

@@ -1,6 +1,7 @@
-import { b as i, A as l, a as m } from "./panel-C8CUrUZL.js";
-import { c as _, a as h, b as r, s as v, S as b, d as g } from "./cards-Dr_S6lPK.js";
-import { B as p, b as k } from "./common-CFi1qDP_.js";
+import { b as i, A as l, a as $ } from "./panel-BxOQVzuP.js";
+import { c as _, a as d, b as r, s as v, S as b } from "./cards-pLOyxNC0.js";
+import { c as g } from "./card-styles-Cy5UZUl4.js";
+import { B as p, b as f } from "./common-D-NdXhoV.js";
 const c = class c extends p {
   constructor() {
     super(...arguments), this._call = !1, this._over = null;
@@ -20,19 +21,19 @@ const c = class c extends p {
     return i`<div>${this.t(`makao_log_${t.kind}`, { name: a, card: e, suit: n, n: t.n ?? 0 })}</div>`;
   }
   render() {
-    const t = this.state, a = t.hand, e = t.playable, n = this.myTurn, u = t.top[1] === "O", $ = this.active ? t.order[t.turn] : -1;
+    const t = this.state, a = t.hand, e = t.playable, n = this.myTurn, u = t.top[1] === "O", m = this.active ? t.order[t.turn] : -1;
     return i`<div class="panel">
       <div class="seats">
         ${t.order.map(
-      (s) => i`<div class="seat ${s === $ ? "on" : ""} ${t.left.includes(s) ? "gone" : ""}">
+      (s) => i`<div class="seat ${s === m ? "on" : ""} ${t.left.includes(s) ? "gone" : ""}">
             <span class="name">${this.seatName(s)}</span>
-            <span class="mini">${h()}</span>
+            <span class="mini">${d()}</span>
             <b title=${this.t("cards_n", { n: t.counts[s] })}>${t.counts[s]}</b>
           </div>`
     )}
       </div>
       <div class="table">
-        <div class="stack">${h()}${this.t("talon", { n: t.talon })}</div>
+        <div class="stack">${d()}${this.t("talon", { n: t.talon })}</div>
         <div class="stack">${r(t.top, this.t)}</div>
       </div>
       ${u && this.active ? i`<div class="row asked">${this.t("makao_asked")} ${v(t.suit, 28)} <b>${this.t(`suit_${t.suit}`)}</b></div>` : l}
@@ -66,8 +67,8 @@ const c = class c extends p {
             ${a.length === 2 && e.length && !this._call ? i`<div class="note">${this.t("makao_call_hint")}</div>` : l}` : l}
       ${this.seat === null ? l : i`<div class="hand ${a.length > 8 ? "many" : ""}">
             ${a.map((s) => {
-      const d = n && e.includes(s);
-      return i`<button class="${d ? "can" : n ? "no" : ""}" ?disabled=${!d} @click=${() => this._play(s)}>
+      const h = n && e.includes(s);
+      return i`<button class="${h ? "can" : n ? "no" : ""}" ?disabled=${!h} @click=${() => this._play(s)}>
                 ${r(s, this.t)}
               </button>`;
     })}
@@ -76,9 +77,9 @@ const c = class c extends p {
   }
 };
 c.properties = { ...p.properties, _call: { state: !0 }, _over: { state: !0 } }, c.styles = [
-  k,
+  f,
   g,
-  m`
+  $`
       .log {
         min-height: 54px;
         text-align: center;
