@@ -7,6 +7,7 @@ import type { GameTranslate } from "./strings";
  */
 export class BoardElement extends LitElement {
   static properties = {
+    gameId: { attribute: false },
     state: { attribute: false },
     seat: { attribute: false },
     myTurn: { attribute: false },
@@ -16,6 +17,7 @@ export class BoardElement extends LitElement {
     nameOf: { attribute: false },
   };
 
+  gameId = "";
   // Shape depends on the game.
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   state: any = null;

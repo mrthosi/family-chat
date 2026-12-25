@@ -27,6 +27,7 @@ const BOARDS: Record<string, () => Promise<unknown>> = {
   zsir: () => import("./zsir"),
   huszonegy: () => import("./huszonegy"),
   blackjack: () => import("./blackjack"),
+  romi: () => import("./romi"),
 };
 
 const BACK = "M20,11V13H8L13.5,18.5L12.08,19.92L4.16,12L12.08,4.08L13.5,5.5L8,11H20Z";
@@ -175,6 +176,7 @@ export class FamilyChatGame extends LitElement {
     if (!this._loaded.has(g.type)) return html`<div class="loading">…</div>`;
     const tag = unsafeStatic(`family-chat-board-${g.type}`);
     return staticHtml`<${tag}
+      .gameId=${g.id}
       .state=${g.state}
       .seat=${g.seat}
       .myTurn=${g.status === "active" && g.turn.includes(this.me)}

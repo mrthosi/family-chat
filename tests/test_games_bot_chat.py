@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import random
 from typing import Any
 
 from homeassistant.core import HomeAssistant
@@ -258,3 +259,20 @@ async def test_black_jack_alone_against_the_bank(hass: HomeAssistant, setup_chat
     game = await _play_out(hass, hass_admin_user, game, play)
     assert game["status"] == "finished"
     assert game["reason"] == "score"
+
+
+async def test_romi_against_the_computer(hass: HomeAssistant, setup_chat, hass_admin_user) -> None:
+    data = get_data(hass)
+    games = data.games
+    chat = await _bot_chat(hass, hass_admin_user)
+    game = await games.async_create(hass_admin_user.id, chat, "romi", {"level": "medium"})
+    assert game["status"] == "active"
+    assert not {"hands", "pile"} & game["state"].keys()
+
+    # The person plays as the computer would.
+    def play(state: dict[str, Any]) -> dict[str, Any]:
+        return games.bots["romi"].choose(state, 0, "hard", random.Random(1))
+
+    game = await _play_out(hass, hass_admin_user, game, play)
+    assert game["status"] == "finished"
+    assert game["reason"] == "penalty"

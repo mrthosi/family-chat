@@ -36,6 +36,7 @@ def test_enabled_games() -> None:
         "zsir",
         "huszonegy",
         "blackjack",
+        "romi",
     ]
     # Saved by this version: exactly what was ticked.
     assert enabled_games(["rps", "quiz"], list(GAMES)) == ["rps", "quiz"]

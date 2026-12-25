@@ -40,6 +40,7 @@ GAMES: dict[str, dict[str, str]] = {
     "zsir": {"en": "Zsírozás", "hu": "Zsírozás"},
     "huszonegy": {"en": "Twenty-one", "hu": "Huszonegy"},
     "blackjack": {"en": "Black jack", "hu": "Black jack"},
+    "romi": {"en": "Rummy", "hu": "Römi"},
 }
 
 # Games of the releases before the options remembered which games they
