@@ -134,6 +134,17 @@ const en: Rules = {
     "After the trick everyone fills their hand up to 4 from the talon, the winner first, and the winner leads. When the talon is gone, the hands are played out.",
     "The most points win. If that is a tie (40–40), whoever took the last trick wins. With three or five players, if the last trick went to someone not in the tie, it is a draw.",
   ],
+  huszonegy: [
+    "Collect more points than the bank without going over 21. The computer always holds the bank.",
+    "Hungarian pack of 32 cards (two packs from six players), shuffled again for every round. Ace 11, king 4, over 3, under 2; seven, eight, nine and ten count as their number. The ace is always 11.",
+    "Everyone starts with 100 chips, which are only for this game and have nothing to do with money. Bet, and you get two cards.",
+    "You play against the bank, not against each other, so nobody waits for a turn: everyone bets and draws at the same time.",
+    "Draw as many cards as you like, or stand. You can only stand from 15 points; at exactly 21 you stand by yourself.",
+    "Over 21 you lose your bet at once. Two aces win at once, whatever the bank has.",
+    "Once everyone is done the bank draws: up to 16 points it must draw, from 17 it stands.",
+    "Win and you get as many chips as you bet; otherwise your bet is lost. A tie goes to the bank, and two aces of the bank beat everyone but two aces.",
+    "Whoever runs out of chips is out. After the last round (or when only one player has chips left) the most chips win.",
+  ],
 };
 
 const hu: Rules = {
@@ -266,6 +277,17 @@ const hu: Rules = {
     "Ha mindenki tett, és az ellenfél viszi az ütést, a hívó folytathatja a hívott értékkel vagy hetessel, és mindenki tesz még egy lapot. Ha nem folytatja, elengedi az ütést.",
     "Az ütés után mindenki 4 lapra egészíti ki a kezét a talonból, az ütés vivője kezdi, és ő is hív. Ha elfogyott a talon, a kézben lévő lapokat játsszátok ki.",
     "A több pont nyer. Egyenlőségnél (40–40) az nyer, aki az utolsó ütést vitte. Hárman vagy öten, ha az utolsó ütést nem az egyenlők egyike vitte, döntetlen.",
+  ],
+  huszonegy: [
+    "Gyűjts több pontot, mint a bank, de ne lépd túl a 21-et. A bankot mindig a gép adja.",
+    "32 lapos magyar kártya (hat főtől két pakli), minden körben újrakeverve. Az ász 11, a király 4, a felső 3, az alsó 2 pont; a hetes, nyolcas, kilences és tízes annyi, amennyi rajta áll. Az ász mindig 11.",
+    "Mindenki 100 zsetonnal indul, ez csak a játékhoz kell, pénzhez nincs köze. Tedd meg a tétet, és kapsz két lapot.",
+    "Mindenki a bank ellen játszik, nem egymás ellen, ezért nem kell egymásra várni: egyszerre tesztek tétet és kértek lapot.",
+    "Annyi lapot kérsz, amennyit akarsz, vagy megállsz. Megállni csak 15 ponttól lehet; pontosan 21-nél magától megállsz.",
+    "21 fölött besokalltál, a téted azonnal elveszett. Két ász azonnal nyer, bármi van a banknál.",
+    "Ha mindenki kész, a bank húz: 16 pontig köteles lapot húzni, 17-től megáll.",
+    "Ha nyersz, a téteddel azonos zsetont kapsz, különben a téted elveszett. Egyenlőségnél a bank nyer, a bank két ásza pedig mindenkit megver, akinek nincs szintén két ásza.",
+    "Akinek elfogy a zsetonja, kiesik. Az utolsó kör után (vagy ha már csak egy játékosnak van zsetonja) az nyer, akinek a legtöbb zsetonja van.",
   ],
 };
 

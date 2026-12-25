@@ -73,8 +73,8 @@ their phone.
   notification, at most every 10 minutes per game. Group games in any chat,
   the family wall included: quiz, word guess, dice poker, Who am I?, draw and guess, story chain, and the
   team games team quiz, Who is the spy? and Say it, draw it, act it!, with
-  English and Hungarian questions and words, and two card games with the Hungarian pack,
-  makaó and zsírozás. Play against the computer
+  English and Hungarian questions and words, and three card games with the Hungarian pack,
+  makaó, zsírozás and twenty-one (huszonegy). Play against the computer
   (🤖 Computer, easy, medium or hard) or alone in your own computer chat. See
   [Games](#games) for how they work and for turning games off
 - Shared lists (optional): Home Assistant to-do lists, such as the shopping
@@ -285,6 +285,11 @@ Card games with the 32-card Hungarian pack (the cards are drawn for this app):
 - **Zsírozás** (2 to 5 players; four play in pairs, five with two packs): win tricks with aces and
   tens in them. The last card of the rank that was led takes the trick, sevens
   stand for any rank, and the leader may go on with a trick that is being lost.
+- **Twenty-one** (huszonegy, 2 to 10 players, two packs from six): everyone
+  plays against the bank, which the computer always holds, and all at the same
+  time. Bet some of your 100 chips (no money involved), then draw or stand: from
+  15 points you may stand, over 21 you lose, two aces win at once. The bank
+  draws up to 16 and wins ties. Most chips after 5, 10 or 15 rounds wins.
 
 Team games, which also work with an odd number of players:
 
@@ -340,7 +345,8 @@ else sees it), where 🎲 New game starts a game at once:
   and zsírozás.
 - Alone or with the computer: quiz (the computer knows more answers on higher
   levels) and dice poker.
-- Alone: word guess, with words picked from the bundled list.
+- Alone: word guess, with words picked from the bundled list, and twenty-one
+  against the bank.
 
 The computer plays on the server, sees only what a person in its seat would
 see (never your ships or your pick), and its moves are checked by the same
