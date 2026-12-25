@@ -1,6 +1,6 @@
-import { A as e, b as s, a as x } from "./panel-Cipa_SgM.js";
-import { b as $, a as k, d as u } from "./cards-B94ePiro.js";
-import { B as g, b } from "./common-CWCT6z1k.js";
+import { A as e, b as s, a as x } from "./panel-C8CUrUZL.js";
+import { b as $, a as k, d as u } from "./cards-Dr_S6lPK.js";
+import { B as g, b } from "./common-CFi1qDP_.js";
 const v = class v extends g {
   _teamName(t) {
     return t.map((n) => this.seatName(n)).join(" + ");

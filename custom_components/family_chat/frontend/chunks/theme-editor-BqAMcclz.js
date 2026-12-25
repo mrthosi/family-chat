@@ -1,4 +1,4 @@
-import { i as x, h as d, d as n, M as m, e as g, A as c, b as i, t as _, a as v } from "./panel-Cipa_SgM.js";
+import { i as x, h as d, d as n, M as m, e as g, A as c, b as i, t as _, a as v } from "./panel-C8CUrUZL.js";
 const $ = "M20,11V13H8L13.5,18.5L12.08,19.92L4.16,12L12.08,4.08L13.5,5.5L8,11H20Z", k = [
   { id: "background", label: "theme_background" },
   { id: "out", label: "theme_out" },

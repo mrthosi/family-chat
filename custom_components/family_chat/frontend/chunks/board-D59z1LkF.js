@@ -1,26 +1,26 @@
-import { b as o, i as b, f as v, A as d, a as j } from "./panel-Cipa_SgM.js";
+import { b as n, i as b, f as v, A as d, a as j } from "./panel-C8CUrUZL.js";
 /**
  * @license
  * Copyright 2020 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const z = Symbol.for(""), x = (r) => {
-  if (r?.r === z) return r?._$litStatic$;
-}, A = (r) => ({ _$litStatic$: r, r: z }), u = /* @__PURE__ */ new Map(), T = (r) => (e, ...t) => {
+const f = Symbol.for(""), A = (r) => {
+  if (r?.r === f) return r?._$litStatic$;
+}, x = (r) => ({ _$litStatic$: r, r: f }), u = /* @__PURE__ */ new Map(), T = (r) => (e, ...t) => {
   const a = t.length;
   let s, i;
-  const n = [], h = [];
-  let k, l = 0, p = !1;
+  const o = [], h = [];
+  let c, l = 0, p = !1;
   for (; l < a; ) {
-    for (k = e[l]; l < a && (i = t[l], (s = x(i)) !== void 0); ) k += s + e[++l], p = !0;
-    l !== a && h.push(i), n.push(k), l++;
+    for (c = e[l]; l < a && (i = t[l], (s = A(i)) !== void 0); ) c += s + e[++l], p = !0;
+    l !== a && h.push(i), o.push(c), l++;
   }
-  if (l === a && n.push(e[a]), p) {
-    const y = n.join("$$lit$$");
-    (e = u.get(y)) === void 0 && (n.raw = n, u.set(y, e = n)), t = h;
+  if (l === a && o.push(e[a]), p) {
+    const y = o.join("$$lit$$");
+    (e = u.get(y)) === void 0 && (o.raw = o, u.set(y, e = o)), t = h;
   }
   return r(e, ...t);
-}, $ = T(o), g = {
+}, $ = T(n), g = {
   tictactoe: [
     "Get your marks in a row: three on the 3×3 board, five on the 15×15 board.",
     "Players take turns to put one mark in an empty cell.",
@@ -150,6 +150,17 @@ const z = Symbol.for(""), x = (r) => {
     "If the other side is winning once everyone has played, the leader may go on with another card of the led rank or a seven, and everyone plays one more card. Otherwise the trick is let go.",
     "After the trick everyone fills their hand up to 4 from the talon, the winner first, and the winner leads. When the talon is gone, the hands are played out.",
     "The most points win. If that is a tie (40–40), whoever took the last trick wins. With three or five players, if the last trick went to someone not in the tie, it is a draw."
+  ],
+  huszonegy: [
+    "Collect more points than the bank without going over 21. The computer always holds the bank.",
+    "Hungarian pack of 32 cards (two packs from six players), shuffled again for every round. Ace 11, king 4, over 3, under 2; seven, eight, nine and ten count as their number. The ace is always 11.",
+    "Everyone starts with 100 chips, which are only for this game and have nothing to do with money. Bet, and you get two cards.",
+    "You play against the bank, not against each other, so nobody waits for a turn: everyone bets and draws at the same time.",
+    "Draw as many cards as you like, or stand. You can only stand from 15 points; at exactly 21 you stand by yourself.",
+    "Over 21 you lose your bet at once. Two aces win at once, whatever the bank has.",
+    "Once everyone is done the bank draws: up to 16 points it must draw, from 17 it stands.",
+    "Win and you get as many chips as you bet; otherwise your bet is lost. A tie goes to the bank, and two aces of the bank beat everyone but two aces.",
+    "Whoever runs out of chips is out. After the last round (or when only one player has chips left) the most chips win."
   ]
 }, M = {
   tictactoe: [
@@ -281,6 +292,17 @@ const z = Symbol.for(""), x = (r) => {
     "Ha mindenki tett, és az ellenfél viszi az ütést, a hívó folytathatja a hívott értékkel vagy hetessel, és mindenki tesz még egy lapot. Ha nem folytatja, elengedi az ütést.",
     "Az ütés után mindenki 4 lapra egészíti ki a kezét a talonból, az ütés vivője kezdi, és ő is hív. Ha elfogyott a talon, a kézben lévő lapokat játsszátok ki.",
     "A több pont nyer. Egyenlőségnél (40–40) az nyer, aki az utolsó ütést vitte. Hárman vagy öten, ha az utolsó ütést nem az egyenlők egyike vitte, döntetlen."
+  ],
+  huszonegy: [
+    "Gyűjts több pontot, mint a bank, de ne lépd túl a 21-et. A bankot mindig a gép adja.",
+    "32 lapos magyar kártya (hat főtől két pakli), minden körben újrakeverve. Az ász 11, a király 4, a felső 3, az alsó 2 pont; a hetes, nyolcas, kilences és tízes annyi, amennyi rajta áll. Az ász mindig 11.",
+    "Mindenki 100 zsetonnal indul, ez csak a játékhoz kell, pénzhez nincs köze. Tedd meg a tétet, és kapsz két lapot.",
+    "Mindenki a bank ellen játszik, nem egymás ellen, ezért nem kell egymásra várni: egyszerre tesztek tétet és kértek lapot.",
+    "Annyi lapot kérsz, amennyit akarsz, vagy megállsz. Megállni csak 15 ponttól lehet; pontosan 21-nél magától megállsz.",
+    "21 fölött besokalltál, a téted azonnal elveszett. Két ász azonnal nyer, bármi van a banknál.",
+    "Ha mindenki kész, a bank húz: 16 pontig köteles lapot húzni, 17-től megáll.",
+    "Ha nyersz, a téteddel azonos zsetont kapsz, különben a téted elveszett. Egyenlőségnél a bank nyer, a bank két ásza pedig mindenkit megver, akinek nincs szintén két ásza.",
+    "Akinek elfogy a zsetonja, kiesik. Az utolsó kör után (vagy ha már csak egy játékosnak van zsetonja) az nyer, akinek a legtöbb zsetonja van."
   ]
 };
 function H(r, e) {
@@ -557,7 +579,29 @@ const _ = {
   zsir_last: "Last trick: {name}, {n} pts",
   zsir_lead: "Next to lead: {name}",
   zsir_ask: "{name} is winning. Go on with a marked card, or let it go?",
-  zsir_stop: "Let it go"
+  zsir_stop: "Let it go",
+  reason_bank: "The bank won every chip",
+  h21_round: "Round {n} of {total}",
+  h21_bet: "How many chips do you bet?",
+  h21_all_in: "All in ({n})",
+  h21_draw: "Draw a card",
+  h21_stand: "Stand",
+  h21_stand_from: "You can stand from {n} points.",
+  h21_hand: "Your hand: {n} points, bet: {bet}",
+  h21_wait: "The bank draws once everyone is done.",
+  h21_bank: "Bank",
+  h21_bank_idle: "The bank did not have to draw.",
+  h21_result: "Result of round {n}",
+  h21_points: "{n} points",
+  h21_aces: "Two aces!",
+  h21_bust: "Over 21",
+  h21_state_bet: "betting",
+  h21_state_play: "drawing",
+  h21_state_stand: "stands",
+  h21_state_bust: "over 21",
+  h21_state_aces: "two aces",
+  h21_state_sat_out: "sits out",
+  h21_state_broke: "out of chips"
 }, S = {
   back: "Vissza",
   your_turn: "Te jössz",
@@ -829,44 +873,67 @@ const _ = {
   zsir_last: "Előző ütés: {name}, {n} pont",
   zsir_lead: "Hív: {name}",
   zsir_ask: "Most {name} viszi. Folytatod egy kijelölt lappal, vagy elengeded?",
-  zsir_stop: "Elengedem"
+  zsir_stop: "Elengedem",
+  reason_bank: "A bank minden zsetont elnyert",
+  h21_round: "{n}. kör ({total} közül)",
+  h21_bet: "Mennyi zsetont teszel fel?",
+  h21_all_in: "Mindet ({n})",
+  h21_draw: "Lapot kérek",
+  h21_stand: "Megállok",
+  h21_stand_from: "Megállni {n} ponttól lehet.",
+  h21_hand: "A lapjaid: {n} pont, tét: {bet}",
+  h21_wait: "Ha mindenki kész, a bank húz.",
+  h21_bank: "Bank",
+  h21_bank_idle: "A banknak nem kellett húznia.",
+  h21_result: "{n}. kör eredménye",
+  h21_points: "{n} pont",
+  h21_aces: "Két ász!",
+  h21_bust: "Besokallt",
+  h21_state_bet: "tétet tesz",
+  h21_state_play: "lapot kér",
+  h21_state_stand: "megállt",
+  h21_state_bust: "besokallt",
+  h21_state_aces: "két ász",
+  h21_state_sat_out: "kimarad",
+  h21_state_broke: "elfogyott a zsetonja"
 };
-function w(r) {
+function z(r) {
   const e = r.toLowerCase().startsWith("hu") ? S : _;
   return (t, a) => {
     let s = e[t] ?? _[t] ?? t;
     if (a)
-      for (const [i, n] of Object.entries(a)) s = s.replaceAll(`{${i}}`, String(n));
+      for (const [i, o] of Object.entries(a)) s = s.replaceAll(`{${i}}`, String(o));
     return s;
   };
 }
-const f = {
-  tictactoe: () => import("./tictactoe-Cz-1ggFD.js"),
-  connect4: () => import("./connect4-BRfvg4FK.js"),
-  reversi: () => import("./reversi-D6vuuE8j.js"),
-  battleship: () => import("./battleship-C2pCaQh9.js"),
-  dots: () => import("./dots-BVh0Drir.js"),
-  chess: () => import("./chess-B9y3kq3h.js"),
-  rps: () => import("./rps-Kjpy-WLD.js"),
-  quiz: () => import("./quiz-BRNVR9PD.js"),
-  wordguess: () => import("./wordguess-CeHYVT7i.js"),
-  dice: () => import("./dice-COgi6PhL.js"),
-  whoami: () => import("./whoami-DtfMa-oK.js"),
-  sketch: () => import("./sketch-qFasKIWe.js"),
-  story: () => import("./story-nxndCLt7.js"),
-  teamquiz: () => import("./teamquiz-bkBuLAsB.js"),
-  spy: () => import("./spy-fRiHeWlC.js"),
-  charades: () => import("./charades-BGBuQvKb.js"),
-  makao: () => import("./makao-C3s_SpjP.js"),
-  zsir: () => import("./zsir-R79fJjXE.js")
-}, E = "M20,11V13H8L13.5,18.5L12.08,19.92L4.16,12L12.08,4.08L13.5,5.5L8,11H20Z", K = "M15.07,11.25L14.17,12.17C13.45,12.89 13,13.5 13,15H11V14.5C11,13.39 11.45,12.39 12.17,11.67L13.41,10.41C13.78,10.05 14,9.55 14,9C14,7.89 13.1,7 12,7A2,2 0 0,0 10,9H8A4,4 0 0,1 12,5A4,4 0 0,1 16,9C16,9.88 15.64,10.67 15.07,11.25M13,19H11V17H13M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12C22,6.47 17.5,2 12,2Z", c = class c extends b {
+const w = {
+  tictactoe: () => import("./tictactoe-B67HvGKB.js"),
+  connect4: () => import("./connect4-Bz1jk5fI.js"),
+  reversi: () => import("./reversi-DAOkkC0G.js"),
+  battleship: () => import("./battleship-sRyGr-kB.js"),
+  dots: () => import("./dots-7_WxinR9.js"),
+  chess: () => import("./chess-BltUXpZf.js"),
+  rps: () => import("./rps-Dig6SJFQ.js"),
+  quiz: () => import("./quiz-BbN3XUJl.js"),
+  wordguess: () => import("./wordguess-Q1EVKVY9.js"),
+  dice: () => import("./dice-B6y31Znl.js"),
+  whoami: () => import("./whoami-rBxBndZw.js"),
+  sketch: () => import("./sketch-DdH-5psF.js"),
+  story: () => import("./story-CxDjQwq0.js"),
+  teamquiz: () => import("./teamquiz-CLJHd5TV.js"),
+  spy: () => import("./spy-Dul0wo97.js"),
+  charades: () => import("./charades-BYS7JChS.js"),
+  makao: () => import("./makao-BjjfuUWO.js"),
+  zsir: () => import("./zsir-6qi54LmO.js"),
+  huszonegy: () => import("./huszonegy-X3_eC9U6.js")
+}, E = "M20,11V13H8L13.5,18.5L12.08,19.92L4.16,12L12.08,4.08L13.5,5.5L8,11H20Z", K = "M15.07,11.25L14.17,12.17C13.45,12.89 13,13.5 13,15H11V14.5C11,13.39 11.45,12.39 12.17,11.67L13.41,10.41C13.78,10.05 14,9.55 14,9C14,7.89 13.1,7 12,7A2,2 0 0,0 10,9H8A4,4 0 0,1 12,5A4,4 0 0,1 16,9C16,9.88 15.64,10.67 15.07,11.25M13,19H11V17H13M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12C22,6.47 17.5,2 12,2Z", k = class k extends b {
   constructor() {
-    super(...arguments), this.me = "", this.language = "en", this.gameTitle = "", this.drawOffers = !1, this.nameOf = (e) => e, this._loaded = /* @__PURE__ */ new Set(), this._rules = !1, this._t = w("en");
+    super(...arguments), this.me = "", this.language = "en", this.gameTitle = "", this.drawOffers = !1, this.nameOf = (e) => e, this._loaded = /* @__PURE__ */ new Set(), this._rules = !1, this._t = z("en");
   }
   willUpdate(e) {
-    e.has("language") && (this._t = w(this.language));
+    e.has("language") && (this._t = z(this.language));
     const t = this.game?.type;
-    t && !this._loaded.has(t) && f[t] && v(f[t]).then(() => this._loaded = /* @__PURE__ */ new Set([...this._loaded, t]));
+    t && !this._loaded.has(t) && w[t] && v(w[t]).then(() => this._loaded = /* @__PURE__ */ new Set([...this._loaded, t]));
   }
   _emit(e, t) {
     this.dispatchEvent(new CustomEvent("game-action", { detail: { action: e, move: t }, bubbles: !0, composed: !0 }));
@@ -881,7 +948,7 @@ const f = {
       case "cancelled":
         return t("cancelled");
       case "finished": {
-        const s = e.players.length === 1 ? t("solo_over") : e.reason === "story" ? t("story_done") : e.winners && e.winners.length > 1 ? e.winners.includes(this.me) ? t("you_won") : t("they_won", { name: e.winners.map((n) => this.nameOf(n)).join(", ") }) : e.winner ? e.winner === this.me ? t("you_won") : t("they_won", { name: this.nameOf(e.winner) }) : t("draw"), i = e.reason ? t(`reason_${e.reason}`) : "";
+        const s = e.players.length === 1 ? t("solo_over") : e.reason === "story" ? t("story_done") : e.winners && e.winners.length > 1 ? e.winners.includes(this.me) ? t("you_won") : t("they_won", { name: e.winners.map((o) => this.nameOf(o)).join(", ") }) : e.winner ? e.winner === this.me ? t("you_won") : t("they_won", { name: this.nameOf(e.winner) }) : t("draw"), i = e.reason ? t(`reason_${e.reason}`) : "";
         return i && !i.startsWith("reason_") ? `${s} · ${i}` : s;
       }
       default:
@@ -891,26 +958,26 @@ const f = {
   _actions() {
     const e = this.game, t = this._t, a = e.seat !== null;
     if (e.status === "invited")
-      return e.invited_by === this.me ? o`<button class="btn" @click=${() => this._emit("cancel")}>${t("cancel")}</button>` : d;
+      return e.invited_by === this.me ? n`<button class="btn" @click=${() => this._emit("cancel")}>${t("cancel")}</button>` : d;
     if (e.status === "finished")
-      return a ? o`<button class="btn primary" @click=${() => this._emit("rematch")}>${t("rematch")}</button>` : d;
+      return a ? n`<button class="btn primary" @click=${() => this._emit("rematch")}>${t("rematch")}</button>` : d;
     if (e.status !== "active" || !a) return d;
     let s = d;
-    if (this.drawOffers && (e.draw_offer && e.draw_offer !== this.me ? s = o`<div class="offer">
+    if (this.drawOffers && (e.draw_offer && e.draw_offer !== this.me ? s = n`<div class="offer">
           <span>${t("draw_offered_by", { name: this.nameOf(e.draw_offer) })}</span>
           <button class="btn" @click=${() => this._emit("draw_decline")}>${t("decline_draw")}</button>
           <button class="btn primary" @click=${() => this._emit("draw_accept")}>${t("accept_draw")}</button>
-        </div>` : e.draw_offer === this.me ? s = o`<span class="muted">${t("draw_offered")}</span>` : s = o`<button class="btn" @click=${() => this._emit("draw_offer")}>${t("offer_draw")}</button>`), e.lobby) {
-      const i = e.seat === 0 && e.turn.length && !e.turn.includes(this.me) ? o`<button
+        </div>` : e.draw_offer === this.me ? s = n`<span class="muted">${t("draw_offered")}</span>` : s = n`<button class="btn" @click=${() => this._emit("draw_offer")}>${t("offer_draw")}</button>`), e.lobby) {
+      const i = e.seat === 0 && e.turn.length && !e.turn.includes(this.me) ? n`<button
               class="btn"
               @click=${() => {
-        const n = e.turn.map((h) => this.nameOf(h)).join(", ");
-        window.confirm(t("confirm_skip", { names: n })) && this._emit("move", { skip: !0 });
+        const o = e.turn.map((h) => this.nameOf(h)).join(", ");
+        window.confirm(t("confirm_skip", { names: o })) && this._emit("move", { skip: !0 });
       }}
             >
               ${t("skip")}
             </button>` : d;
-      return o`${i}
+      return n`${i}
         <button
           class="btn danger"
           @click=${() => {
@@ -920,7 +987,7 @@ const f = {
           ${t("quit")}
         </button>`;
     }
-    return o`${s}
+    return n`${s}
       <button
         class="btn danger"
         @click=${() => {
@@ -932,9 +999,9 @@ const f = {
   }
   _board() {
     const e = this.game;
-    if (!e.state) return o``;
-    if (!this._loaded.has(e.type)) return o`<div class="loading">…</div>`;
-    const t = A(`family-chat-board-${e.type}`);
+    if (!e.state) return n``;
+    if (!this._loaded.has(e.type)) return n`<div class="loading">…</div>`;
+    const t = x(`family-chat-board-${e.type}`);
     return $`<${t}
       .state=${e.state}
       .seat=${e.seat}
@@ -948,20 +1015,20 @@ const f = {
   }
   _rulesSheet() {
     const [e, ...t] = H(this.game.type, this.language);
-    return o`<section class="rules" role="region" aria-label=${this._t("rules")}>
+    return n`<section class="rules" role="region" aria-label=${this._t("rules")}>
       <div class="rules-head">
         <b>${this._t("rules")}</b>
         <button class="btn" @click=${() => this._rules = !1}>${this._t("close")}</button>
       </div>
       <p class="goal">${e}</p>
       <ul>
-        ${t.map((a) => o`<li>${a}</li>`)}
+        ${t.map((a) => n`<li>${a}</li>`)}
       </ul>
     </section>`;
   }
   render() {
     const e = this.game, t = e.status === "active" && e.turn.includes(this.me);
-    return o`
+    return n`
       <header>
         <button class="icon-btn" @click=${() => this._emit("close")} aria-label=${this._t("back")}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d=${E}></path></svg>
@@ -986,7 +1053,7 @@ const f = {
     `;
   }
 };
-c.properties = {
+k.properties = {
   game: { attribute: !1 },
   me: { attribute: !1 },
   language: { attribute: !1 },
@@ -995,7 +1062,7 @@ c.properties = {
   nameOf: { attribute: !1 },
   _loaded: { state: !0 },
   _rules: { state: !0 }
-}, c.styles = j`
+}, k.styles = j`
     :host {
       display: flex;
       flex-direction: column;
@@ -1136,7 +1203,7 @@ c.properties = {
       color: var(--fc-muted);
     }
   `;
-let m = c;
+let m = k;
 customElements.get("family-chat-game") || customElements.define("family-chat-game", m);
 export {
   m as FamilyChatGame
