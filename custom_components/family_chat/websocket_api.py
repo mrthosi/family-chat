@@ -39,6 +39,7 @@ from .greetings import next_greeting
 from .manager import ChatError
 from .media import url_filename
 from .models import FamilyChatData, get_data
+from .phones import async_open_webview_settings, async_user_phones
 
 _COLOR = vol.Match(r"^#[0-9a-f]{6}\Z")
 
@@ -162,6 +163,8 @@ def async_register_commands(hass: HomeAssistant) -> None:
         ws_set_prefs,
         ws_save_theme,
         ws_delete_theme,
+        ws_list_phones,
+        ws_open_webview_settings,
     ):
         websocket_api.async_register_command(hass, command)
 
@@ -675,6 +678,36 @@ async def ws_set_prefs(hass, connection, msg, data: FamilyChatData) -> None:
     changes = {k: v for k, v in msg.items() if k in keys}
     prefs = await data.manager.async_update_prefs(connection.user.id, changes)
     connection.send_result(msg["id"], prefs)
+
+
+@websocket_api.websocket_command({vol.Required("type"): "family_chat/phones/list"})
+@websocket_api.async_response
+@_chat_command
+async def ws_list_phones(hass, connection, msg, data: FamilyChatData) -> None:
+    """List the caller's own Android phones."""
+    data.manager.ensure_participant(connection.user.id)
+    connection.send_result(
+        msg["id"],
+        [
+            {key: phone[key] for key in ("id", "name", "model")}
+            for phone in async_user_phones(hass, connection.user.id)
+        ],
+    )
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "family_chat/phones/webview_settings",
+        vol.Required("phone_id"): str,
+    }
+)
+@websocket_api.async_response
+@_chat_command
+async def ws_open_webview_settings(hass, connection, msg, data: FamilyChatData) -> None:
+    """Open Android's WebView settings on one of the caller's own phones."""
+    data.manager.ensure_participant(connection.user.id)
+    await async_open_webview_settings(hass, connection.user.id, msg["phone_id"])
+    connection.send_result(msg["id"])
 
 
 @websocket_api.websocket_command(

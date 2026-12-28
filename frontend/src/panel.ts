@@ -31,6 +31,7 @@ import type {
   MapData,
   Message,
   Participant,
+  Phone,
   SearchResult,
   Share,
   Theme,
@@ -97,6 +98,7 @@ type Sheet =
   | { kind: "info"; addSelected: Set<string> | null; rename: string | null }
   | { kind: "settings"; quickDraft?: string }
   | { kind: "quick" }
+  | { kind: "keyboard"; phones: Phone[] | null; busy?: boolean; sentTo?: string }
   | { kind: "details"; message: Message }
   | { kind: "forward"; message: Message }
   | { kind: "share"; share: Share; text: string }
@@ -3006,6 +3008,9 @@ export class FamilyChatPanel extends LitElement {
       case "quick":
         body = this._renderQuickSheet();
         break;
+      case "keyboard":
+        body = this._renderKeyboardSheet(sheet);
+        break;
       case "details":
         body = this._renderDetailsSheet(sheet.message);
         break;
@@ -3296,6 +3301,67 @@ export class FamilyChatPanel extends LitElement {
     `;
   }
 
+  /** Whether this page runs on the given phone (the app names its model). */
+  private _isThisPhone(phone: Phone): boolean {
+    return !!phone.model && navigator.userAgent.includes(phone.model);
+  }
+
+  private async _openKeyboardSetup(): Promise<void> {
+    this._sheet = { kind: "keyboard", phones: null };
+    try {
+      const phones = await this._api.phones();
+      phones.sort((a, b) => Number(this._isThisPhone(b)) - Number(this._isThisPhone(a)));
+      if (this._sheet?.kind === "keyboard") this._sheet = { kind: "keyboard", phones };
+    } catch {
+      if (this._sheet?.kind === "keyboard") this._sheet = { kind: "settings" };
+      this._showToast(this._t("error"));
+    }
+  }
+
+  private async _sendKeyboardSetup(phones: Phone[], phone: Phone): Promise<void> {
+    this._sheet = { kind: "keyboard", phones, busy: true };
+    let sentTo: string | undefined;
+    try {
+      await this._api.openWebviewSettings(phone.id);
+      sentTo = phone.name;
+    } catch {
+      this._showToast(this._t("keyboard_media_failed"));
+    }
+    if (this._sheet?.kind === "keyboard") this._sheet = { kind: "keyboard", phones, sentTo };
+  }
+
+  private _renderKeyboardSheet(sheet: Extract<Sheet, { kind: "keyboard" }>): TemplateResult {
+    const { phones } = sheet;
+    return html`
+      <h2>${this._t("keyboard_media")}</h2>
+      <p class="hint">${this._t("keyboard_media_hint")}</p>
+      ${phones && !phones.length ? html`<p>${this._t("keyboard_media_none")}</p>` : nothing}
+      ${phones?.length
+        ? html`<h3>${this._t("keyboard_media_pick")}</h3>
+            ${phones.map(
+              (phone) => html`<button
+                class="option quick-option"
+                ?disabled=${sheet.busy}
+                @click=${() => this._sendKeyboardSetup(phones, phone)}
+              >
+                📱 ${phone.name}${this._isThisPhone(phone) ? ` (${this._t("keyboard_media_this")})` : ""}
+              </button>`,
+            )}
+            ${sheet.sentTo ? html`<p class="sent-to">✓ ${this._t("keyboard_media_sent", { name: sheet.sentTo })}</p>` : nothing}
+            <h3>${this._t("keyboard_media_steps")}</h3>
+            <ol class="steps">
+              <li>${this._t("keyboard_media_step_flags")}</li>
+              <li>${this._t("keyboard_media_step_enable")}</li>
+              <li>${this._t("keyboard_media_step_restart")}</li>
+              <li>${this._t("keyboard_media_step_try")}</li>
+            </ol>`
+        : nothing}
+      <div class="actions">
+        <button class="btn" @click=${() => (this._sheet = { kind: "settings" })}>${this._t("settings")}</button>
+      </div>
+    `;
+  }
+
   private _renderQuickSheet(): TemplateResult {
     return html`
       <h2>${this._t("quick_messages")}</h2>
@@ -3369,6 +3435,9 @@ export class FamilyChatPanel extends LitElement {
         ${this._t("keep_exif")}
       </label>
       <p class="hint">${this._t("keep_exif_hint")}</p>
+      <h3>${this._t("keyboard_media")}</h3>
+      <p class="hint">${this._t("keyboard_media_hint")}</p>
+      <button class="btn keyboard-setup" @click=${() => this._openKeyboardSetup()}>${this._t("keyboard_media_setup")}</button>
       <h3>${this._t("quick_messages")}</h3>
       <p class="hint">${this._t("quick_messages_hint")}</p>
       <textarea

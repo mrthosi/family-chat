@@ -28,7 +28,9 @@ their phone.
 - GIFs and stickers from the Android keyboard (Gboard, Samsung Keyboard), sent
   as pictures that stay animated and transparent. Android's web view has this
   turned off for now (Chromium feature `AndroidMediaInsertion`, listed in the
-  WebView DevTools flags since version 145), so keyboards do not offer them until it is enabled
+  WebView DevTools flags since version 145), so keyboards do not offer them until it is enabled.
+  Settings → *GIFs and stickers from the keyboard* lists the user's own Android
+  phones, opens that screen on the chosen one and shows the steps
 - Location: the other person's zone (from their `person` entity) next to their
   name in the chat header; each message stores the sender's zone and GPS
   position, shown under *Details* when you long-press it. On by default

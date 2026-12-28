@@ -11,6 +11,7 @@ import type {
   LiveEvent,
   MapData,
   Message,
+  Phone,
   SearchResult,
   Theme,
   ThemeStyle,
@@ -254,6 +255,16 @@ export class ChatApi {
   /** Remember that the fireworks of a greeting were shown. */
   setGreetingSeen(messageId: number): Promise<void> {
     return this.call("prefs/set", { greeting_seen: messageId });
+  }
+
+  /** My own Android phones. */
+  phones(): Promise<Phone[]> {
+    return this.call("phones/list");
+  }
+
+  /** Open Android's WebView settings on one of my phones. */
+  openWebviewSettings(phoneId: string): Promise<void> {
+    return this.call("phones/webview_settings", { phone_id: phoneId });
   }
 
   /** Save the quick-send list; null restores the defaults. */

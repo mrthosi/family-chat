@@ -125,6 +125,13 @@ export interface Bootstrap {
   list_seen?: Record<string, string[]>;
 }
 
+/** One of my own Android devices with the companion app. */
+export interface Phone {
+  id: string;
+  name: string;
+  model: string | null;
+}
+
 /** A Home Assistant to-do list shared in the chat. */
 export interface ListInfo {
   entity_id: string;

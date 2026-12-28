@@ -1034,6 +1034,17 @@ export const layoutStyles = css`
     font-size: 13px;
     color: var(--fc-muted);
   }
+  .sheet .steps {
+    margin: 0;
+    padding-left: 22px;
+    line-height: 1.45;
+  }
+  .sheet .steps li {
+    margin-bottom: 6px;
+  }
+  .btn.keyboard-setup {
+    background: rgba(127, 127, 127, 0.16);
+  }
   .sheet textarea.share-edit {
     margin-bottom: 8px;
   }
