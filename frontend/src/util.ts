@@ -2,6 +2,7 @@
 
 import { loadChunk } from "./chunk";
 import { readExif, uprightExif, withExif } from "./exif";
+import { isAnimated, stripMetadata } from "./sticker";
 import type { HomeAssistant } from "./types";
 
 const URL_RE = /\bhttps?:\/\/[^\s<>"']+[^\s<>"'.,;:!?)\]]/gi;
@@ -79,6 +80,30 @@ export function formatDuration(seconds: number | null): string {
   if (!seconds) return "";
   const s = Math.round(seconds);
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+}
+
+/**
+ * Read the plain text of a contenteditable field. Browsers write line breaks
+ * as "\n", <br> or a <div> per line; innerText doubles empty <div><br></div>
+ * lines. The last break of a line only gives an empty line its height.
+ */
+export function editableText(root: Node): string {
+  const lines: string[] = [];
+  let run = "";
+  const flush = () => {
+    if (run) lines.push(run.replace(/\n$/, ""));
+    run = "";
+  };
+  for (const node of root.childNodes) {
+    if (node.nodeName === "#text") run += (node as Text).data;
+    else if (node.nodeName === "BR") run += "\n";
+    else if (node.nodeName === "DIV" || node.nodeName === "P") {
+      flush();
+      if (node.childNodes.length) lines.push(editableText(node));
+    } else run += editableText(node);
+  }
+  flush();
+  return lines.join("\n").replace(/\u00a0/g, " ");
 }
 
 /**
@@ -186,11 +211,52 @@ async function decodeImage(file: File): Promise<ImageBitmap> {
   }
 }
 
+// Larger pictures are photos or screenshots, not stickers.
+const MAX_STICKER_EDGE = 1024;
+
+function hasTransparency(canvas: HTMLCanvasElement): boolean {
+  const { data } = canvas.getContext("2d")!.getImageData(0, 0, canvas.width, canvas.height);
+  for (let i = 3; i < data.length; i += 4) if (data[i] < 250) return true;
+  return false;
+}
+
+/**
+ * Keep GIFs and stickers as they are, so they stay animated or transparent.
+ * They get no JPEG thumbnail: the chat shows the original. Returns null for
+ * any other picture.
+ */
+async function prepareSticker(file: File): Promise<PreparedFile | null> {
+  if (!["image/gif", "image/png", "image/webp"].includes(file.type)) return null;
+  const bitmap = await createImageBitmap(file);
+  const { width, height } = bitmap;
+  const canvas = drawScaled(bitmap, width, height, THUMB_EDGE);
+  bitmap.close();
+  let content: Blob = file;
+  if (file.type !== "image/gif") {
+    if (Math.max(width, height) > MAX_STICKER_EDGE) return null;
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    if (!isAnimated(bytes) && !hasTransparency(canvas)) return null;
+    content = new Blob([stripMetadata(bytes) as BlobPart], { type: file.type });
+  }
+  return {
+    file: content,
+    filename: file.name || `image.${file.type.slice(6)}`,
+    width,
+    height,
+    previewUrl: URL.createObjectURL(content),
+  };
+}
+
 /**
  * Downscale photos to keep uploads fast; make a poster frame for videos.
  * Photo metadata (EXIF: camera, time, GPS) is removed unless `keepExif`.
+ * With `stickers`, GIFs and stickers are recognised and sent unchanged.
  */
-export async function prepareFile(file: File, { keepExif = false } = {}): Promise<PreparedFile> {
+export async function prepareFile(file: File, { keepExif = false, stickers = false } = {}): Promise<PreparedFile> {
+  if (stickers) {
+    const sticker = await prepareSticker(file).catch(() => null);
+    if (sticker) return sticker;
+  }
   const heif = await isHeif(file);
   if ((file.type.startsWith("image/") && file.type !== "image/gif") || heif) {
     try {

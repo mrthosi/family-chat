@@ -1,7 +1,10 @@
 import { LitElement, html, nothing, type PropertyValues, type TemplateResult } from "lit";
 import { loadChunk } from "./chunk";
+import { live } from "lit/directives/live.js";
 import { repeat } from "lit/directives/repeat.js";
 import { ChatApi } from "./api";
+import "./composer-input";
+import type { FamilyChatComposerInput } from "./composer-input";
 import { translator, resolveLanguage, type StringKey, type Translate } from "./i18n";
 import { icon } from "./icons";
 import type { ListAction } from "./lists";
@@ -947,8 +950,6 @@ export class FamilyChatPanel extends LitElement {
         return;
       }
       this._draft = "";
-      const textarea = this.renderRoot.querySelector("textarea");
-      if (textarea) textarea.style.height = "";
       this._addToList(listText);
       return;
     }
@@ -969,8 +970,6 @@ export class FamilyChatPanel extends LitElement {
     this._pending = [];
     this._replyTo = null;
     this._stickToBottom = true;
-    const textarea = this.renderRoot.querySelector("textarea");
-    if (textarea) textarea.style.height = "";
     try {
       const message = await this._api.send(id, text, replyTo, attachmentIds, delivery);
       this._addMessage(message);
@@ -1026,20 +1025,12 @@ export class FamilyChatPanel extends LitElement {
     this._replyTo = null;
     this._editing = message;
     this._draft = message.text;
-    void this.updateComplete.then(() => {
-      const textarea = this.renderRoot.querySelector("textarea");
-      if (!textarea) return;
-      textarea.focus();
-      textarea.style.height = "auto";
-      textarea.style.height = `${Math.min(textarea.scrollHeight, 140)}px`;
-    });
+    this._focusComposer();
   }
 
   private _cancelEdit(): void {
     this._editing = null;
     this._draft = "";
-    const textarea = this.renderRoot.querySelector("textarea");
-    if (textarea) textarea.style.height = "";
   }
 
   private async _saveEdit(): Promise<void> {
@@ -1115,19 +1106,13 @@ export class FamilyChatPanel extends LitElement {
     }
   }
 
-  /** Paste images or files from the clipboard straight into the composer. */
-  private _onPaste(ev: ClipboardEvent): void {
-    const files = [...(ev.clipboardData?.files ?? [])];
-    if (!files.length || this._editing) return;
-    ev.preventDefault();
-    void this._addFiles(files);
+  /** Pictures or files from the clipboard, or a GIF or sticker from the keyboard. */
+  private _onPasteFiles(ev: CustomEvent<File[]>): void {
+    void this._addFiles(ev.detail, { stickers: true });
   }
 
   private _onInput(ev: Event): void {
-    const textarea = ev.target as HTMLTextAreaElement;
-    this._draft = textarea.value;
-    textarea.style.height = "auto";
-    textarea.style.height = `${Math.min(textarea.scrollHeight, 140)}px`;
+    this._draft = (ev.currentTarget as FamilyChatComposerInput).value;
     const id = this._currentId;
     const now = Date.now();
     if (id && this._draft && now - this._lastTypingSent > TYPING_SEND_INTERVAL) {
@@ -1151,12 +1136,12 @@ export class FamilyChatPanel extends LitElement {
     await this._addFiles(files);
   }
 
-  private async _addFiles(files: File[]): Promise<void> {
+  private async _addFiles(files: File[], { stickers = false } = {}): Promise<void> {
     const id = this._currentId;
     if (!id) return;
     for (const file of files) {
       const key = ++this._pendingKey;
-      const prepared = await prepareFile(file, { keepExif: this._keepsExif() });
+      const prepared = await prepareFile(file, { keepExif: this._keepsExif(), stickers });
       const item: PendingUpload = { key, prepared, state: "uploading" };
       this._pending = [...this._pending, item];
       this._api
@@ -1200,7 +1185,13 @@ export class FamilyChatPanel extends LitElement {
     this._context = null;
     if (this._editing) this._cancelEdit();
     this._replyTo = message;
-    void this.updateComplete.then(() => this.renderRoot.querySelector("textarea")?.focus());
+    this._focusComposer();
+  }
+
+  private _focusComposer(): void {
+    void this.updateComplete.then(() =>
+      this.renderRoot.querySelector<FamilyChatComposerInput>("family-chat-composer-input")?.focus(),
+    );
   }
 
   /** Nudges and "here I am" answers are shown as small event lines. */
@@ -2895,14 +2886,14 @@ export class FamilyChatPanel extends LitElement {
           >
             ${icon("bolt")}
           </button>`}
-          <textarea
-            rows="1"
-            .value=${this._draft}
-            placeholder=${this._t("message_placeholder")}
+          <family-chat-composer-input
+            .value=${live(this._draft)}
+            .placeholder=${this._t("message_placeholder")}
+            .textOnly=${!!this._editing}
             @input=${this._onInput}
             @keydown=${this._onKeyDown}
-            @paste=${this._onPaste}
-          ></textarea>
+            @paste-files=${this._onPasteFiles}
+          ></family-chat-composer-input>
           <button
             class="icon-btn send ${draftDelivery}"
             ?disabled=${!canSend}
