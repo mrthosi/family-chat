@@ -5,6 +5,7 @@ import { ChatApi } from "./api";
 import { translator, resolveLanguage, type StringKey, type Translate } from "./i18n";
 import { icon } from "./icons";
 import type { ListAction } from "./lists";
+import { LongPress } from "./long-press";
 import type { MapPerson, MapPin } from "./map";
 import { layoutStyles, themeStyles } from "./styles";
 import type { ThemeAction, ThemeDraft } from "./theme-editor";
@@ -61,7 +62,6 @@ const PANEL_PATH = "/family-chat";
 const QUICK_REACTIONS = ["❤️", "👍", "😂", "😮", "😢", "🙏"];
 const TYPING_SEND_INTERVAL = 3000;
 const TYPING_SHOW_MS = 6000;
-const LONG_PRESS_MS = 450;
 const PAGE_SIZE = 40;
 const SEARCH_DELAY_MS = 250;
 const SEARCH_MIN_LENGTH = 2;
@@ -277,7 +277,7 @@ export class FamilyChatPanel extends LitElement {
   private _lastTypingSent = 0;
   private _pendingKey = 0;
   private _stickToBottom = true;
-  private _longPressTimer?: number;
+  private _longPress = new LongPress();
   private _toastTimer?: number;
   private _nudgeTimer?: number;
   private _typingTimer?: number;
@@ -304,6 +304,7 @@ export class FamilyChatPanel extends LitElement {
     this._detachConnection();
     this._dropSubscription();
     this._dropListSubscriptions();
+    this._longPress.cancel();
     window.clearTimeout(this._retryTimer);
     window.clearInterval(this._typingTimer);
     this._started = false;
@@ -990,12 +991,11 @@ export class FamilyChatPanel extends LitElement {
   private _sendPressStart(ev: PointerEvent): void {
     if (ev.button > 0 || this._editing) return;
     this._suppressSendClick = false;
-    window.clearTimeout(this._longPressTimer);
-    this._longPressTimer = window.setTimeout(() => {
+    this._longPress.start(ev, () => {
       this._suppressSendClick = true;
       this._sendMenu = true;
       navigator.vibrate?.(10);
-    }, LONG_PRESS_MS);
+    });
   }
 
   private _sendClick(): void {
@@ -1334,27 +1334,21 @@ export class FamilyChatPanel extends LitElement {
 
   private _pressStart(message: Message, ev: PointerEvent): void {
     if (message.deleted || ev.button > 0) return;
-    window.clearTimeout(this._longPressTimer);
-    this._longPressTimer = window.setTimeout(() => {
+    this._longPress.start(ev, () => {
       window.getSelection()?.removeAllRanges();
       this._context = message;
       navigator.vibrate?.(10);
-    }, LONG_PRESS_MS);
-  }
-
-  private _pressEnd(): void {
-    window.clearTimeout(this._longPressTimer);
+    });
   }
 
   private _rowPressStart(conversation: Conversation, ev: PointerEvent): void {
     if (ev.button > 0) return;
     this._suppressRowClick = false;
-    window.clearTimeout(this._longPressTimer);
-    this._longPressTimer = window.setTimeout(() => {
+    this._longPress.start(ev, () => {
       this._suppressRowClick = true;
       this._convMenu = conversation;
       navigator.vibrate?.(10);
-    }, LONG_PRESS_MS);
+    });
   }
 
   private _rowClick(conversation: Conversation): void {
@@ -2505,14 +2499,8 @@ export class FamilyChatPanel extends LitElement {
         class="conv ${conversation.unread ? "unread" : ""} ${active ? "active" : ""}"
         @click=${() => this._rowClick(conversation)}
         @pointerdown=${(ev: PointerEvent) => this._rowPressStart(conversation, ev)}
-        @pointerup=${this._pressEnd}
-        @pointerleave=${this._pressEnd}
-        @pointercancel=${this._pressEnd}
-        @contextmenu=${(ev: Event) => {
-          ev.preventDefault();
-          this._pressEnd();
-          this._convMenu = conversation;
-        }}
+        @pointerleave=${this._longPress.release}
+        @contextmenu=${(ev: Event) => this._longPress.contextMenu(ev, () => (this._convMenu = conversation))}
       >
         ${this._conversationAvatar(conversation, 50)}
         <div class="body">
@@ -2740,13 +2728,12 @@ export class FamilyChatPanel extends LitElement {
         class="msg ${out ? "out" : "in"} ${opts.first ? "first" : ""} ${this._flashId === message.id ? "flash" : ""}"
         data-id=${message.id}
         @pointerdown=${(ev: PointerEvent) => this._pressStart(message, ev)}
-        @pointerup=${this._pressEnd}
-        @pointerleave=${this._pressEnd}
-        @pointercancel=${this._pressEnd}
-        @contextmenu=${(ev: Event) => {
-          ev.preventDefault();
-          if (!message.deleted) this._context = message;
-        }}
+        @pointerleave=${this._longPress.release}
+        @dragstart=${this._longPress.dragStart}
+        @contextmenu=${(ev: Event) =>
+          this._longPress.contextMenu(ev, () => {
+            if (!message.deleted) this._context = message;
+          })}
       >
         ${!out && conversation.kind !== "direct"
           ? html`<div class="avatar-slot">${opts.last ? this._avatar(message.sender_id, 28) : nothing}</div>`
@@ -2908,13 +2895,11 @@ export class FamilyChatPanel extends LitElement {
             ?disabled=${!canSend}
             @click=${this._sendClick}
             @pointerdown=${this._sendPressStart}
-            @pointerup=${this._pressEnd}
-            @pointerleave=${this._pressEnd}
-            @pointercancel=${this._pressEnd}
-            @contextmenu=${(ev: Event) => {
-              ev.preventDefault();
-              if (canSend && !this._editing) this._sendMenu = true;
-            }}
+            @pointerleave=${this._longPress.release}
+            @contextmenu=${(ev: Event) =>
+              this._longPress.contextMenu(ev, () => {
+                if (canSend && !this._editing) this._sendMenu = true;
+              })}
             aria-label=${this._t("send")}
           >
             ${draftDelivery === "silent" ? "🔕" : draftDelivery === "urgent" ? "🚨" : icon("send")}

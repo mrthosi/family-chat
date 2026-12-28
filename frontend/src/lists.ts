@@ -1,12 +1,12 @@
 import { LitElement, css, html, nothing, type PropertyValues, type TemplateResult } from "lit";
 import { repeat } from "lit/directives/repeat.js";
 import type { Translate } from "./i18n";
+import { LongPress } from "./long-press";
 import type { ListInfo, TodoItem } from "./types";
 import { listIcon, matchItems, normalizeItem } from "./util";
 
 const BACK = "M20,11V13H8L13.5,18.5L12.08,19.92L4.16,12L12.08,4.08L13.5,5.5L8,11H20Z";
 const SEND = "M2,21L23,12L2,3V10L17,12L2,14V21Z";
-const LONG_PRESS_MS = 450;
 /** A row dragged sideways this far (part of its width) is deleted. */
 const SWIPE_DELETE = 0.35;
 const UNDO_MS = 6000;
@@ -63,13 +63,13 @@ export class FamilyChatList extends LitElement {
   private _swipe: Swipe | null = null;
   private _undo: TodoItem[] | null = null;
   private _undoTimer?: number;
-  private _pressTimer?: number;
+  private _longPress = new LongPress();
   private _suppressClick = false;
 
   disconnectedCallback(): void {
     super.disconnectedCallback();
     window.clearTimeout(this._undoTimer);
-    window.clearTimeout(this._pressTimer);
+    this._longPress.cancel();
   }
 
   protected willUpdate(changed: PropertyValues): void {
@@ -196,14 +196,14 @@ export class FamilyChatList extends LitElement {
 
   private _pointerDown(item: TodoItem, ev: PointerEvent): void {
     if (ev.button > 0 || this._renaming) return;
-    window.clearTimeout(this._pressTimer);
+    this._longPress.cancel();
     if (this.info.can_update || this.info.can_delete) {
-      this._pressTimer = window.setTimeout(() => {
+      this._longPress.start(ev, () => {
         this._suppressClick = true;
         this._swipe = null;
         this._menu = item;
         navigator.vibrate?.(10);
-      }, LONG_PRESS_MS);
+      });
     }
     if (this.info.can_delete) {
       const row = ev.currentTarget as HTMLElement;
@@ -220,18 +220,18 @@ export class FamilyChatList extends LitElement {
       if (Math.abs(dy) > 12) {
         // Scrolling the list, not swiping.
         this._swipe = null;
-        window.clearTimeout(this._pressTimer);
+        this._longPress.cancel();
         return;
       }
       if (Math.abs(dx) < 12) return;
-      window.clearTimeout(this._pressTimer);
+      this._longPress.cancel();
       (ev.currentTarget as HTMLElement).setPointerCapture?.(ev.pointerId);
     }
     this._swipe = { ...swipe, dx, active: true };
   }
 
   private _pointerUp(item: TodoItem): void {
-    window.clearTimeout(this._pressTimer);
+    this._longPress.cancel();
     const swipe = this._swipe;
     this._swipe = null;
     if (!swipe?.active) return;
@@ -242,7 +242,6 @@ export class FamilyChatList extends LitElement {
   }
 
   private _pointerCancel(): void {
-    window.clearTimeout(this._pressTimer);
     this._swipe = null;
   }
 
@@ -275,12 +274,11 @@ export class FamilyChatList extends LitElement {
         @pointermove=${this._pointerMove}
         @pointerup=${() => this._pointerUp(item)}
         @pointercancel=${this._pointerCancel}
-        @pointerleave=${() => !this._swipe?.active && window.clearTimeout(this._pressTimer)}
-        @contextmenu=${(ev: Event) => {
-          ev.preventDefault();
-          window.clearTimeout(this._pressTimer);
-          if (this.info.can_update || this.info.can_delete) this._menu = item;
-        }}
+        @pointerleave=${this._longPress.release}
+        @contextmenu=${(ev: Event) =>
+          this._longPress.contextMenu(ev, () => {
+            if (this.info.can_update || this.info.can_delete) this._menu = item;
+          })}
       >
         <span class="box">${done ? "✓" : ""}</span>
         ${renaming
