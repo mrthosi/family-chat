@@ -25,6 +25,10 @@ their phone.
   metadata (EXIF) by default* changes the default, and everyone can choose for
   themselves under Settings → Photos (remembered per person)
 - Edit, delete and forward messages; paste images from the clipboard
+- GIFs and stickers from the Android keyboard (Gboard, Samsung Keyboard), sent
+  as pictures that stay animated and transparent. Android's web view has this
+  turned off for now (Chromium feature `AndroidMediaInsertion`, listed in the
+  WebView DevTools flags since version 145), so keyboards do not offer them until it is enabled
 - Location: the other person's zone (from their `person` entity) next to their
   name in the chat header; each message stores the sender's zone and GPS
   position, shown under *Details* when you long-press it. On by default

@@ -840,8 +840,15 @@ export const layoutStyles = css`
     align-items: flex-end;
     gap: 4px;
   }
-  .composer textarea {
+  family-chat-composer-input {
+    display: flex;
     flex: 1;
+    min-width: 0;
+  }
+  .composer .field {
+    flex: 1;
+    min-width: 0;
+    box-sizing: border-box;
     resize: none;
     border: 1px solid var(--fc-divider);
     border-radius: 20px;
@@ -853,6 +860,22 @@ export const layoutStyles = css`
     background: var(--fc-bg);
     color: var(--fc-text);
     outline: none;
+  }
+  .composer div.field {
+    overflow-y: auto;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    cursor: text;
+  }
+  .composer div.field.empty::before {
+    content: attr(data-placeholder);
+    float: left;
+    height: 0;
+    width: 100%;
+    overflow: visible;
+    white-space: nowrap;
+    color: var(--fc-muted);
+    pointer-events: none;
   }
   .composer .send {
     background: var(--fc-accent);
