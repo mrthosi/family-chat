@@ -83,6 +83,9 @@ their phone.
   makaó, zsírozás and twenty-one (huszonegy), black jack, rummy (römi) and Texas Hold'em poker with French cards, and Tarka with a colourful pack of its own. Play against the computer
   (🤖 Computer, easy, medium or hard) or alone in your own computer chat. See
   [Games](#games) for how they work and for turning games off
+- Polls: everyone grades a list of ideas (😋 sounds good, 😐 if I must, 🚫 I
+  don't eat this) or picks one or several options, right on a chat card. Open
+  polls stay in sight until everyone is done. See [Polls](#polls)
 - Shared lists (optional): Home Assistant to-do lists, such as the shopping
   list, pinned under the family wall for everyone. Tick items off, put them
   back, rename or delete them; add from any chat with `/list milk, bread`
@@ -402,6 +405,38 @@ retention. Adding a game means a rule module in
 `custom_components/family_chat/games/` (see `base.py`) and a board in
 `frontend/src/games/`; each game declares its player count and the chat
 kinds it can be played in; group games derive from `GroupRules`.
+
+## Polls
+
+Tap the chart icon in the header of a group or the family wall, or send
+`/poll Lunches next week` (`/szavazás`) in any chat with people. Give a title
+and the options, one per line, and choose how to vote:
+
+- **Rate dishes** / **Rate ideas**: everyone gives every option one of three
+  grades. The ranking puts first what nobody refused, then what got the most
+  good grades.
+- **One choice** / **Several choices**: a plain poll.
+
+Votes are not secret: the card shows who chose what and whose vote is missing.
+Tap your choice again to take it back. Anyone can add options while the poll is
+open (repeated ones are refused). Whoever added an option, the poll's creator
+and administrators can remove it.
+
+- The chat shows a line on top as long as a poll is open: whether you still have
+  to vote, how many new options wait for you, or how many people are missing. Tap
+  it to jump to the poll. The chat list shows 🗳️ on the chat until you voted,
+  even if its messages are read.
+- Notifications: one when the poll starts and one with the result when it
+  closes. Votes and new options are silent. **Remind** notifies only the
+  people whose vote is missing (at most every 10 minutes, also if they muted the
+  chat).
+- Deadline (optional, up to 90 days): the poll closes by itself, and reminds
+  the missing people once before that (a quarter of the time before the end,
+  between 15 minutes and 3 hours; not for polls shorter than 30 minutes).
+  Without a deadline its creator or an administrator closes it, and they can
+  reopen it.
+- Closed poll: **Add to a list** puts the ticked options on a
+  [shared list](#shared-lists), if there is one.
 
 ## Shared lists
 

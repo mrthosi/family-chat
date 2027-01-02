@@ -74,6 +74,7 @@ from .manager import ChatError, ChatManager
 from .media import LinkSigner, MediaStore, clean_filename, sniff_image
 from .models import FamilyChatData
 from .notify import Notifier
+from .polls import PollService, async_register_poll_commands
 from .store import ChatStore
 from .websocket_api import async_register_commands
 
@@ -175,12 +176,14 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         media=media,
         signer=signer,
         notifier=notifier,
+        polls=PollService(manager, notifier),
         max_upload_bytes=int(options[CONF_MAX_UPLOAD_MB]) * 1024 * 1024,
         options=options,
     )
 
     await manager.async_start()
     notifier.async_start()
+    hass.data[DOMAIN].polls.async_start()
     if options[CONF_GAMES]:
         await _async_setup_games(hass, hass.data[DOMAIN], options[CONF_GAMES])
     if options[CONF_TODO_LISTS]:
@@ -194,6 +197,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         hass.data[_GLOBALS_REGISTERED] = True
         async_register_views(hass)
         async_register_commands(hass)
+        async_register_poll_commands(hass)
         await hass.http.async_register_static_paths(
             [StaticPathConfig(STATIC_URL, str(Path(__file__).parent / "frontend"), False)]
         )
@@ -497,6 +501,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     if data is not None:
         if data.games is not None:
             data.games.async_stop()
+        data.polls.async_stop()
         data.notifier.async_stop()
         data.manager.async_stop()
         await hass.async_add_executor_job(data.manager.store.close)

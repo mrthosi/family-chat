@@ -15,7 +15,6 @@ import logging
 import re
 import time
 from typing import Any
-import unicodedata
 
 from homeassistant.components import websocket_api
 from homeassistant.const import ATTR_FRIENDLY_NAME, ATTR_SUPPORTED_FEATURES
@@ -34,6 +33,7 @@ from .const import (
 from .manager import ChatError, ChatManager, Forbidden, InvalidInput, NotFound
 from .models import FamilyChatData, get_data
 from .notify import Notifier, recipient_name
+from .text import clean_item, normalize
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -57,8 +57,6 @@ SEEN_STORAGE_VERSION = 1
 SEEN_SAVE_DELAY = 10
 MAX_SEEN_UIDS = 1000
 
-# "- milk", "• milk", "* milk", "1. milk", "[ ] milk"
-_BULLET = re.compile(r"^\s*(?:[-–•*·]+|\d+[.)]|\[\s?[xX]?\s?\])\s*")
 _SEPARATORS = re.compile(r"[\n,;]+")
 _SHOPPING = re.compile(r"shop|bevás|bevas|grocer|einkauf", re.IGNORECASE)
 
@@ -66,19 +64,6 @@ NOTIFY_STRINGS: dict[str, dict[str, str]] = {
     "en": {"added": "{name} added: {items}"},
     "hu": {"added": "{name} felírta: {items}"},
 }
-
-
-def normalize(text: str) -> str:
-    """Return the form two items are compared in: no case, accents or extra spaces."""
-    decomposed = unicodedata.normalize("NFKD", text)
-    stripped = "".join(char for char in decomposed if not unicodedata.combining(char))
-    return " ".join(stripped.casefold().split())
-
-
-def clean_item(text: str) -> str:
-    """Tidy one item as typed: no bullet, single spaces, limited length."""
-    text = _BULLET.sub("", text, count=1)
-    return " ".join(text.split())[:MAX_LIST_ITEM_LENGTH].strip()
 
 
 def split_items(text: str) -> list[str]:
@@ -212,17 +197,20 @@ class ListService:
 
     # -- changing ---------------------------------------------------------
 
-    async def async_add(self, user_id: str, entity_id: str, texts: list[str]) -> list[dict[str, Any]]:
+    async def async_add(
+        self, user_id: str, entity_id: str, texts: list[str], split: bool = True
+    ) -> list[dict[str, Any]]:
         """Add items, never twice.
 
         An item that is already on the list (ignoring case, accents and extra
         spaces) is not added again: a completed one is put back on the list,
-        an open one is reported as already there.
+        an open one is reported as already there. Without ``split`` every text
+        is one item, commas included.
         """
         self._check(user_id, entity_id, FEATURE_CREATE)
         wanted: list[str] = []
         for text in texts:
-            wanted.extend(split_items(text))
+            wanted.extend(split_items(text) if split else filter(None, [clean_item(text)]))
         if not wanted:
             raise InvalidInput("nothing to add")
         if len(wanted) > MAX_LIST_ITEMS_PER_ADD:
@@ -363,13 +351,15 @@ _ITEM_TEXT = vol.All(str, vol.Length(min=1, max=MAX_LIST_ITEM_LENGTH * MAX_LIST_
         vol.Required("type"): "family_chat/lists/add",
         vol.Required("entity_id"): str,
         vol.Required("items"): vol.All([_ITEM_TEXT], vol.Length(min=1, max=MAX_LIST_ITEMS_PER_ADD)),
+        # False: every text is one item, even with a comma in it.
+        vol.Optional("split", default=True): bool,
     }
 )
 @websocket_api.async_response
 @_list_command
 async def ws_add(hass, connection, msg, lists: ListService) -> None:
     """Add items to a list, skipping duplicates."""
-    results = await lists.async_add(connection.user.id, msg["entity_id"], msg["items"])
+    results = await lists.async_add(connection.user.id, msg["entity_id"], msg["items"], msg["split"])
     connection.send_result(msg["id"], {"results": results})
 
 

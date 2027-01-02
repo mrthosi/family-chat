@@ -16,7 +16,11 @@ import type {
   Theme,
   ThemeStyle,
   TodoItem,
+  PollMode,
+  PollVote,
 } from "./types";
+
+const pollRef = (poll: Message) => ({ conversation_id: poll.conversation_id, message_id: poll.id });
 
 /** Thin typed wrapper around the family_chat WebSocket commands. */
 export class ChatApi {
@@ -100,6 +104,39 @@ export class ChatApi {
 
   nudgeAck(conversationId: string, messageId: number): Promise<Message | null> {
     return this.call("nudge/ack", { conversation_id: conversationId, message_id: messageId });
+  }
+
+  /** `closesAt` in seconds; null: the poll stays open until someone closes it. */
+  pollCreate(
+    conversationId: string,
+    title: string,
+    mode: PollMode,
+    options: string[],
+    closesAt: number | null,
+  ): Promise<Message> {
+    return this.call("poll/create", { conversation_id: conversationId, title, mode, options, closes_at: closesAt });
+  }
+
+  /** Grade or pick an option; null takes the vote back. */
+  pollVote(poll: Message, optionId: number, value: PollVote | null): Promise<Message> {
+    return this.call("poll/vote", { ...pollRef(poll), option_id: optionId, value });
+  }
+
+  pollAdd(poll: Message, text: string): Promise<Message> {
+    return this.call("poll/add", { ...pollRef(poll), text });
+  }
+
+  pollRemove(poll: Message, optionId: number): Promise<Message> {
+    return this.call("poll/remove", { ...pollRef(poll), option_id: optionId });
+  }
+
+  pollClose(poll: Message, closed: boolean): Promise<Message> {
+    return this.call("poll/close", { ...pollRef(poll), closed });
+  }
+
+  /** Notify the people whose vote is missing; returns who they are. */
+  pollRemind(poll: Message): Promise<{ user_ids: string[] }> {
+    return this.call("poll/remind", pollRef(poll));
   }
 
   sendShare(shareId: string, conversationId: string, text: string): Promise<Message> {
@@ -315,8 +352,9 @@ export class ChatApi {
     );
   }
 
-  listAdd(entityId: string, items: string[]): Promise<{ results: ListAddResult[] }> {
-    return this.call("lists/add", { entity_id: entityId, items });
+  /** Without `split` every text is one item, even with a comma in it. */
+  listAdd(entityId: string, items: string[], split = true): Promise<{ results: ListAddResult[] }> {
+    return this.call("lists/add", { entity_id: entityId, items, split });
   }
 
   listSetDone(entityId: string, uid: string, done: boolean): Promise<void> {

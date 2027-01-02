@@ -149,6 +149,21 @@ async def test_add_without_duplicates(
     assert len(announce_calls) == calls
 
 
+async def test_add_without_splitting(hass: HomeAssistant, setup_lists, hass_ws_client) -> None:
+    """Poll results are moved over as they are, with their commas."""
+    client = await hass_ws_client(hass)
+    result = await _cmd(
+        client,
+        {
+            "type": "family_chat/lists/add",
+            "entity_id": LIST,
+            "items": ["Rántott hús, rizs", "Pizza"],
+            "split": False,
+        },
+    )
+    assert [r["item"] for r in result["result"]["results"]] == ["Rántott hús, rizs", "Pizza"]
+
+
 async def test_rename_remove_and_clear(hass: HomeAssistant, setup_lists, hass_ws_client) -> None:
     """Rename refuses an existing name; remove and clear completed delete."""
     client = await hass_ws_client(hass)

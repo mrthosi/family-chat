@@ -982,6 +982,8 @@ class ChatManager:
             raise Forbidden("a game cannot be edited")
         if extra.get("nudge") or extra.get("nudge_ack"):
             raise Forbidden("a nudge cannot be edited")
+        if extra.get("poll"):
+            raise Forbidden("a poll cannot be edited")
         if time.time() - message["created_at"] > EDIT_WINDOW_SECONDS:
             raise Forbidden("the message can no longer be edited")
         text = (text or "").strip()
@@ -1035,7 +1037,9 @@ class ChatManager:
             or message["created_at"] < member.visible_from
         ):
             raise NotFound("message")
-        if any(key in (message.get("extra") or {}) for key in ("game", "nudge", "nudge_ack", "greeting")):
+        if any(
+            key in (message.get("extra") or {}) for key in ("game", "nudge", "nudge_ack", "greeting", "poll")
+        ):
             raise Forbidden("this message cannot be forwarded")
         copies: list[str] = []
         for attachment in message["attachments"]:
