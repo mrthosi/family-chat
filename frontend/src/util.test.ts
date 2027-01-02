@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { hassChanged, initials, isEmojiOnly, isFireworksCommand, isHeif, isHeifHeader, isListId, isVisualMedia, linkify, matchItems, normalizeItem, parseDelivery, parseListCommand, splitSnippet } from "./util";
+import { hassChanged, initials, isEmojiOnly, isFireworksCommand, isHeif, isHeifHeader, isListId, isVisualMedia, linkify, matchItems, normalizeItem, parseDelivery, parseListCommand, parsePollCommand, splitSnippet } from "./util";
 import { resolveLanguage, translator } from "./i18n";
 
 describe("linkify", () => {
@@ -93,6 +93,16 @@ describe("parseListCommand", () => {
     expect(isListId("todo.shopping_list")).toBe(true);
     expect(isListId("wall")).toBe(false);
     expect(isListId(null)).toBe(false);
+  });
+});
+
+describe("parsePollCommand", () => {
+  it("reads /szavazás and /poll with an optional title", () => {
+    expect(parsePollCommand("/szavazás Jövő heti ebédek")).toBe("Jövő heti ebédek");
+    expect(parsePollCommand("/Szavazas")).toBe("");
+    expect(parsePollCommand("/poll Movie?")).toBe("Movie?");
+    expect(parsePollCommand("/polls")).toBeNull();
+    expect(parsePollCommand("szavazás")).toBeNull();
   });
 });
 

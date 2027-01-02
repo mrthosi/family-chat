@@ -175,6 +175,8 @@ def async_register_commands(hass: HomeAssistant) -> None:
 async def ws_bootstrap(hass, connection, msg, data: FamilyChatData) -> None:
     """Return the initial state for the panel."""
     result = await data.manager.async_bootstrap(connection.user.id)
+    # Open polls stay in sight until they are closed.
+    result["polls"] = await data.polls.async_open_for(connection.user.id, result["conversations"])
     result["conversations"] = [_sign_conversation(hass, connection, c) for c in result["conversations"]]
     result["games"] = data.games.catalog() if data.games is not None else []
     result["lists"] = data.lists.lists() if data.lists is not None else []

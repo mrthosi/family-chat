@@ -1299,6 +1299,67 @@ export const layoutStyles = css`
     font-size: 12px;
   }
 
+  .poll-bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    padding: 8px 14px;
+    font-size: 14px;
+    text-align: left;
+    color: var(--fc-header-fg);
+    background: var(--fc-header-bg);
+    border-bottom: 1px solid var(--fc-divider);
+    position: relative;
+    z-index: 1;
+  }
+  .poll-bar:not(.mine) > * {
+    opacity: 0.6;
+  }
+  .poll-bar.mine {
+    border-left: 4px solid var(--fc-accent);
+    padding-left: 10px;
+  }
+  .poll-bar-title {
+    font-weight: 600;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .poll-bar-status {
+    flex: none;
+  }
+  .poll-bar-more {
+    margin-left: auto;
+    font-weight: 600;
+  }
+  .poll-mark {
+    flex: none;
+    font-size: 16px;
+    line-height: 1;
+  }
+  .sheet input.poll-deadline {
+    width: 100%;
+    padding: 10px 12px;
+    font: inherit;
+    border-radius: 10px;
+    border: 1px solid var(--fc-divider);
+    background: var(--fc-surface);
+    color: var(--fc-text);
+  }
+  :host([dark]) .sheet input.poll-deadline {
+    color-scheme: dark;
+  }
+  .chips.poll-modes {
+    margin: 10px 0;
+  }
+  /* A poll needs the room of the whole row for its buttons and names. */
+  .stack:has(family-chat-poll) {
+    width: min(88%, 420px);
+    max-width: none;
+  }
+
   /* games (the boards themselves live in games/) */
   .game-card {
     display: flex;

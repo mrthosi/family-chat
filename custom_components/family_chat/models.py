@@ -13,6 +13,7 @@ if TYPE_CHECKING:
     from .manager import ChatManager
     from .media import LinkSigner, MediaStore
     from .notify import Notifier
+    from .polls import PollService
 
 
 @dataclass(slots=True)
@@ -23,6 +24,7 @@ class FamilyChatData:
     media: MediaStore
     signer: LinkSigner
     notifier: Notifier
+    polls: PollService
     max_upload_bytes: int
     options: dict[str, Any] = field(default_factory=dict)
     # games.service.GameService when games are enabled, otherwise None.

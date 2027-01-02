@@ -64,6 +64,7 @@ export interface Message {
     location?: MessageLocation;
     delivery?: "silent" | "urgent";
     game?: GameSummary;
+    poll?: Poll;
     /** A holiday greeting card (no text of its own). */
     greeting?: Greeting;
     /** A nudge (vibration, no text) for one member. */
@@ -73,6 +74,29 @@ export interface Message {
   } | null;
   reactions: Record<string, string>;
   attachments: Attachment[];
+}
+
+/** "food" and "rate" grade every option, "single" and "multi" pick. */
+export type PollMode = "food" | "rate" | "single" | "multi";
+export type PollVote = "good" | "ok" | "no" | "yes";
+
+/** A poll card; its title is the message text. */
+export interface Poll {
+  mode: PollMode;
+  options: PollOption[];
+  /** user id -> option id -> vote */
+  votes: Record<string, Record<string, PollVote>>;
+  created_by: string;
+  /** Closes by itself then. */
+  closes_at?: number | null;
+  closed_at: number | null;
+}
+
+export interface PollOption {
+  id: number;
+  text: string;
+  /** Who added it. */
+  by: string;
 }
 
 /** A greeting posted at midnight, with its text in every language. */
@@ -109,6 +133,8 @@ export interface Bootstrap {
   prefs: { theme?: Theme; language?: string; quick_messages?: string[] | null; share_location?: boolean | null; keep_exif?: boolean | null };
   /** My own themes and those the others shared. */
   themes?: CustomTheme[];
+  /** The open polls of my chats. */
+  polls?: Message[];
   /** A recent greeting whose fireworks I have not seen yet. */
   greeting?: Message | null;
   share_location_default?: boolean;

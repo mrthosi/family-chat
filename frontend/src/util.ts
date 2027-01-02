@@ -394,6 +394,15 @@ export function parseListCommand(text: string): string | null {
   return text.trimStart().slice(match[0].length).trim();
 }
 
+const POLL_COMMAND = /^\/(szavazás|szavazas|poll)(?:\s+|$)/i;
+
+/** Read a "/szavazás title" command (English: /poll): the title (maybe empty), or null for other text. */
+export function parsePollCommand(text: string): string | null {
+  const trimmed = text.trim().normalize("NFC");
+  const match = POLL_COMMAND.exec(trimmed);
+  return match ? trimmed.slice(match[0].length) : null;
+}
+
 const FIREWORKS_COMMAND = /^\/(tűzijáték|tuzijatek|fireworks)$/i;
 
 /** Whether the text is the hidden command that plays the fireworks just for me. */

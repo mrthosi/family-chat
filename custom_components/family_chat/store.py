@@ -737,6 +737,18 @@ class ChatStore:
             ).fetchone()
             return self._hydrate([row])[0] if row is not None else None
 
+    def open_polls(self) -> list[dict[str, Any]]:
+        """Return the messages with a poll that is not closed, oldest first."""
+        query = (
+            "SELECT m.* FROM messages m JOIN conversations c ON c.id = m.conversation_id"
+            " WHERE c.deleted_at IS NULL AND m.deleted_at IS NULL"
+            # The cheap text match spares parsing the JSON of every other message.
+            " AND m.extra LIKE '%\"poll\"%' AND json_extract(m.extra, '$.poll') IS NOT NULL"
+            " AND json_extract(m.extra, '$.poll.closed_at') IS NULL"
+        )
+        with self._lock:
+            return self._hydrate(self._db.execute(f"{query} ORDER BY m.id").fetchall())
+
     def unread_counts(self, user_id: str) -> dict[str, int]:
         """Return unread message counts per conversation for a user.
 

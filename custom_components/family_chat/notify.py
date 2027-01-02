@@ -60,6 +60,10 @@ STRINGS: dict[str, dict[str, str]] = {
         "other_chat": "Other chat…",
         "game_invite": "🎲 {game}: let's play!",
         "game_join": "🎲 {game}: who's in? Tap to join",
+        "poll": "🗳️ Poll: {title}",
+        "poll_closed": "🗳️ {title} – result: {result}",
+        "poll_no_result": "nothing that suits everyone",
+        "poll_reminder": "🗳️ Your vote is missing: {title}",
         "nudge": "👋 nudged you",
         "nudge_ack": "👍 Here I am",
     },
@@ -74,6 +78,10 @@ STRINGS: dict[str, dict[str, str]] = {
         "other_chat": "Másik chat…",
         "game_invite": "🎲 {game}: játsszunk!",
         "game_join": "🎲 {game}: ki játszik? Csatlakozz!",
+        "poll": "🗳️ Szavazás: {title}",
+        "poll_closed": "🗳️ {title} – eredmény: {result}",
+        "poll_no_result": "nincs olyan, ami mindenkinek jó",
+        "poll_reminder": "🗳️ Még hiányzik a szavazatod: {title}",
         "nudge": "👋 megbökött",
         "nudge_ack": "👍 Itt vagyok",
     },
@@ -253,6 +261,8 @@ class Notifier:
         elif game := (message.get("extra") or {}).get("game"):
             key = "game_join" if game.get("lobby") else "game_invite"
             text = strings[key].format(game=game_name(game["type"], language))
+        elif (message.get("extra") or {}).get("poll"):
+            text = strings["poll"].format(title=message["text"])
         elif message["text"] and message["attachments"]:
             text = f"{describe_attachments(message['attachments'], strings)} {text}"
         key = (recipient_id, conversation.id)
@@ -372,6 +382,41 @@ class Notifier:
             "url": f"/{PANEL_URL_PATH}/{conversation.id}",
             "tag": f"{NOTIFICATION_TAG_PREFIX}{tag}",
             "silent": True,
+        }
+        await self._call(script, payload)
+        return True
+
+    async def async_notify_poll(
+        self,
+        conversation: Conversation,
+        message: dict[str, Any],
+        recipient_id: str,
+        sender_id: str,
+        result: list[str] | None = None,
+    ) -> bool:
+        """Ask someone to vote, or tell the result; the notification opens the poll.
+
+        ``result`` holds the winning options of a closed poll (maybe none).
+        """
+        script = self._script
+        participant = self.manager.participants.get(recipient_id)
+        if script is None or participant is None or not self.hass.services.has_service(*script):
+            return False
+        strings = strings_for(await self.manager.async_language_for(recipient_id))
+        if result is None:
+            text = strings["poll_reminder"].format(title=message["text"])
+        else:
+            winners = ", ".join(result) or strings["poll_no_result"]
+            text = strings["poll_closed"].format(title=message["text"], result=winners)
+        payload: dict[str, Any] = {
+            "message": f"{self._title(conversation, sender_id, strings)}: {text}",
+            "notification_type": "chat_private" if conversation.kind == KIND_DIRECT else "chat_group",
+            "to": [recipient_name(participant.person_entity_id)],
+            "speaker": False,
+            "url": f"/{PANEL_URL_PATH}/{conversation.id}/{message['id']}",
+            # The result replaces a reminder that is still on the phone.
+            "tag": f"{NOTIFICATION_TAG_PREFIX}poll_{message['id']}",
+            "alert_once": False,
         }
         await self._call(script, payload)
         return True

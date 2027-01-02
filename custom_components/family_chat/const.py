@@ -103,6 +103,26 @@ NUDGE_VIBRATION: Final = "0, 500, 200, 500, 200, 500"
 MAX_LIST_ITEM_LENGTH: Final = 255
 MAX_LIST_ITEMS_PER_ADD: Final = 50
 
+# Polls. "food" and "rate" grade every option (they differ in wording only),
+# "single" and "multi" pick one or several options.
+POLL_MODES_RATED: Final = ("food", "rate")
+POLL_MODES: Final = (*POLL_MODES_RATED, "single", "multi")
+POLL_RATINGS: Final = ("good", "ok", "no")
+# The vote stored for a picked option of a "single" or "multi" poll.
+POLL_PICK: Final = "yes"
+MAX_POLL_TITLE_LENGTH: Final = 200
+MAX_POLL_OPTION_LENGTH: Final = 100
+MAX_POLL_OPTIONS: Final = 30
+# A poll with a deadline reminds by itself once: a quarter of its length before
+# the end, within these limits (seconds). Shorter polls than twice the minimum do not.
+POLL_AUTO_REMIND_MIN_SECONDS: Final = 15 * 60
+POLL_AUTO_REMIND_MAX_SECONDS: Final = 3 * 3600
+MAX_POLL_DURATION_SECONDS: Final = 90 * 24 * 3600
+# Most options named in the notification about the result.
+MAX_POLL_RESULT_OPTIONS: Final = 5
+# One manual reminder per poll in this many seconds.
+POLL_REMIND_COOLDOWN_SECONDS: Final = 600
+
 # People who open the chat this long after a greeting still get its animation.
 GREETING_TTL_SECONDS: Final = 7 * 24 * 3600
 

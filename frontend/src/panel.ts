@@ -10,6 +10,8 @@ import { icon } from "./icons";
 import type { ListAction } from "./lists";
 import { LongPress } from "./long-press";
 import type { MapPerson, MapPin } from "./map";
+import "./poll";
+import { isRated, missingVotes, waitingFor, type PollAction } from "./poll-logic";
 import { layoutStyles, themeStyles } from "./styles";
 import type { ThemeAction, ThemeDraft } from "./theme-editor";
 import { CUSTOM_THEME_PREFIX, builtinStyle, isDarkStyle, textOn, themeVars } from "./themes";
@@ -36,6 +38,7 @@ import type {
   Share,
   Theme,
   TodoItem,
+  PollMode,
 } from "./types";
 import {
   avatarColor,
@@ -55,6 +58,7 @@ import {
   listIcon,
   parseDelivery,
   parseListCommand,
+  parsePollCommand,
   prepareFile,
   sameDay,
   splitSnippet,
@@ -102,7 +106,8 @@ type Sheet =
   | { kind: "details"; message: Message }
   | { kind: "forward"; message: Message }
   | { kind: "share"; share: Share; text: string }
-  | { kind: "list_pick"; text: string }
+  | { kind: "list_pick"; items: string[]; split: boolean }
+  | { kind: "poll"; title: string; mode: PollMode; options: string; deadline: PollDeadline; customDeadline: string; busy?: boolean }
   | {
       kind: "games";
       options: Record<string, Record<string, number | string>>;
@@ -154,6 +159,20 @@ const GAME_CATEGORIES: [string, string[]][] = [
 function gameCategory(id: string): string {
   return GAME_CATEGORIES.find(([, ids]) => ids.includes(id))?.[0] ?? "other";
 }
+
+/** Quick deadlines of a new poll, in hours; "custom" asks for the time. */
+const POLL_DEADLINES = { none: 0, "1h": 1, "1d": 24, "3d": 72, custom: 0 } as const;
+type PollDeadline = keyof typeof POLL_DEADLINES;
+const POLL_MODES: PollMode[] = ["food", "rate", "single", "multi"];
+const MAX_POLL_OPTIONS = 30;
+const POLL_ERRORS: Record<string, StringKey> = {
+  closed: "poll_closed",
+  exists: "poll_exists",
+  too_many: "poll_full",
+  bad_deadline: "poll_deadline_bad",
+  rate_limited: "poll_remind_wait",
+  unavailable: "poll_remind_failed",
+};
 
 /** Labels of the setup fields in the game picker. */
 const SETUP_LABELS: Record<string, StringKey> = {
@@ -210,6 +229,7 @@ export class FamilyChatPanel extends LitElement {
     _listResults: { state: true },
     _chatSearch: { state: true },
     _flashId: { state: true },
+    _openPolls: { state: true },
     _shares: { state: true },
     _mapView: { state: true },
     _game: { state: true },
@@ -250,6 +270,10 @@ export class FamilyChatPanel extends LitElement {
   private _listResults: SearchResult[] | null = null;
   private _chatSearch: ChatSearch | null = null;
   private _flashId: number | null = null;
+  /** Messages with an open poll in my chats, also those not loaded (id -> message). */
+  private _openPolls = new Map<number, Message>();
+  /** The poll the bar above the chat showed last, so that the next tap shows another one. */
+  private _pollShown = 0;
   private _shares: Share[] = [];
   private _mapView: { focusUser: string | null; pin: MapPin | null; data: MapData | null } | null = null;
   /** The game shown full screen; its board code is loaded on demand. */
@@ -366,6 +390,7 @@ export class FamilyChatPanel extends LitElement {
         if (this._chatSearch && !this._jumping) this._chatSearch = null;
       }
     }
+    if (changed.has("route") || changed.has("_boot")) this._jumpToRouteMessage();
     if (changed.has("route")) this._listFresh = null;
     if (changed.has("route") || changed.has("_todo") || changed.has("_boot")) this._markListSeen();
     if (this._stickToBottom) this._scrollToBottom();
@@ -454,6 +479,7 @@ export class FamilyChatPanel extends LitElement {
     this._boot = boot;
     this._applyTheme();
     this._error = null;
+    this._openPolls = new Map((boot.polls ?? []).map((m) => [m.id, m]));
     this._shares = boot.shares ?? [];
     this._listSeen = new Map(Object.entries(boot.list_seen ?? {}).map(([id, uids]) => [id, new Set(uids)]));
     this._offerShare();
@@ -505,6 +531,23 @@ export class FamilyChatPanel extends LitElement {
     const path = this.route?.path ?? "";
     const id = path.replace(/^\//, "").split("/")[0];
     return id || null;
+  }
+
+  /** A poll reminder links to /family-chat/<chat>/<message>: show that message, then drop it from the URL. */
+  private _jumpToRouteMessage(): void {
+    const [id, message] = (this.route?.path ?? "").replace(/^\//, "").split("/");
+    if (!this._boot || !/^\d+$/.test(message ?? "") || !this._conversations.has(id)) return;
+    window.history.replaceState(null, "", `${PANEL_PATH}/${id}`);
+    window.dispatchEvent(new CustomEvent("location-changed", { detail: { replace: true } }));
+    void this._jumpOnceRouted(id, Number(message)).catch(() => undefined);
+  }
+
+  /** Jump after the cleaned route arrived, as a route change scrolls to the bottom. */
+  private async _jumpOnceRouted(id: string, messageId: number): Promise<void> {
+    for (let i = 0; i < 30 && /\/\d+$/.test(this.route?.path ?? ""); i++) {
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+    }
+    await this._jumpTo(id, messageId);
   }
 
   /** The shared list open in place of a conversation, if any. */
@@ -641,6 +684,7 @@ export class FamilyChatPanel extends LitElement {
     const next = new Map(this._conversations);
     next.delete(id);
     this._conversations = next;
+    this._dropPolls(id);
     if (this._currentId === id) this._navigate(null);
   }
 
@@ -649,6 +693,7 @@ export class FamilyChatPanel extends LitElement {
     const messages = new Map(this._messages);
     messages.delete(id);
     this._messages = messages;
+    this._dropPolls(id);
     const hasOlder = new Map(this._hasOlder);
     hasOlder.delete(id);
     this._hasOlder = hasOlder;
@@ -675,11 +720,13 @@ export class FamilyChatPanel extends LitElement {
   private _onEvent(event: LiveEvent): void {
     switch (event.type) {
       case "message":
+        this._trackPoll(event.message);
         this._addMessage(event.message);
         this._maybeFeelNudge(event.message);
         if (event.message.extra?.greeting) this._offerGreeting(event.message);
         break;
       case "message_updated":
+        this._trackPoll(event.message);
         this._maybeOpenAcceptedGame(event.message);
         this._replaceMessage(event.message);
         break;
@@ -953,7 +1000,13 @@ export class FamilyChatPanel extends LitElement {
         return;
       }
       this._draft = "";
-      this._addToList(listText);
+      this._addToList([listText]);
+      return;
+    }
+    const pollTitle = this._pending.length ? null : parsePollCommand(this._draft);
+    if (pollTitle !== null) {
+      this._draft = "";
+      this._newPoll(pollTitle);
       return;
     }
     const parsed = parseDelivery(this._draft);
@@ -1054,6 +1107,7 @@ export class FamilyChatPanel extends LitElement {
       message.sender_id === this._me &&
       !message.deleted &&
       !message.extra?.game &&
+      !message.extra?.poll &&
       (!!message.text || message.attachments.length > 0) &&
       Date.now() / 1000 - message.created_at < EDIT_WINDOW_S
     );
@@ -1530,6 +1584,7 @@ export class FamilyChatPanel extends LitElement {
     if (!message) return "";
     if (message.deleted) return this._t("deleted_message");
     if (message.extra?.game) return `🎲 ${this._gameName(message.extra.game.type)}`;
+    if (message.extra?.poll) return `🗳️ ${message.text}`;
     if (message.extra?.greeting) return `🎆 ${this._greetingText(message.extra.greeting).title}`;
     if (message.extra?.nudge) return this._t("nudge_preview");
     if (message.extra?.nudge_ack) return this._t("nudge_ack");
@@ -1709,11 +1764,11 @@ export class FamilyChatPanel extends LitElement {
     ></family-chat-list>`;
   }
 
-  private _renderListPickSheet(text: string): TemplateResult {
+  private _renderListPickSheet(items: string[], split: boolean): TemplateResult {
     return html`
       <h2>${this._t("list_pick")}</h2>
       ${this._addableLists().map(
-        (list) => html`<button class="option" @click=${() => this._addToList(text, list.entity_id)}>
+        (list) => html`<button class="option" @click=${() => this._addToList(items, list.entity_id, { split })}>
           <span class="avatar list-avatar" style="width:40px;height:40px">${listIcon(list)}</span> ${list.name}
         </button>`,
       )}
@@ -1728,9 +1783,10 @@ export class FamilyChatPanel extends LitElement {
 
   /**
    * Add items to a list (from /lista, a message's menu or the list itself).
-   * With several lists, asks which one first.
+   * With several lists, asks which one first. Without `split` every text is
+   * one item, commas included (poll options).
    */
-  private _addToList(text: string, entityId?: string, fromList = false): void {
+  private _addToList(items: string[], entityId?: string, { fromList = false, split = true } = {}): void {
     const lists = this._addableLists();
     if (!lists.length) {
       this._showToast(this._t("list_none"));
@@ -1738,14 +1794,14 @@ export class FamilyChatPanel extends LitElement {
     }
     if (!entityId) {
       if (lists.length > 1) {
-        this._sheet = { kind: "list_pick", text };
+        this._sheet = { kind: "list_pick", items, split };
         return;
       }
       entityId = lists[0].entity_id;
     }
     if (this._sheet?.kind === "list_pick") this._sheet = null;
     void this._api
-      .listAdd(entityId, [text])
+      .listAdd(entityId, items, split)
       .then(({ results }) => {
         const summary = this._listResultText(results, !fromList);
         if (summary) this._showToast(summary);
@@ -1774,7 +1830,7 @@ export class FamilyChatPanel extends LitElement {
         this._navigate(null);
         break;
       case "add":
-        this._addToList(action.text, id, true);
+        this._addToList([action.text], id, { fromList: true });
         break;
       case "toggle":
         this._patchTodo(id, (items) =>
@@ -1800,6 +1856,207 @@ export class FamilyChatPanel extends LitElement {
         this._patchTodo(id, (items) => items.filter((i) => i.status !== "completed"));
         void this._api.listClearCompleted(id).catch(failed);
         break;
+    }
+  }
+
+  // -- polls ------------------------------------------------------------------
+
+  /** Keep the open polls in step with live updates. */
+  private _trackPoll(message: Message): void {
+    const open = !message.deleted && message.extra?.poll?.closed_at === null;
+    if (!open && !this._openPolls.has(message.id)) return;
+    const polls = new Map(this._openPolls);
+    if (open) polls.set(message.id, message);
+    else polls.delete(message.id);
+    this._openPolls = polls;
+  }
+
+  private _dropPolls(conversationId: string): void {
+    this._openPolls = new Map([...this._openPolls].filter(([, m]) => m.conversation_id !== conversationId));
+  }
+
+  /** Open polls of a chat: those that miss my vote first, the one shown last at the end. */
+  private _pollsOf(conversation: Conversation): Message[] {
+    const order = (m: Message) =>
+      (missingVotes(m.extra!.poll!, this._me) ? 0 : 2) + (m.id === this._pollShown ? 1 : 0);
+    return [...this._openPolls.values()]
+      .filter((m) => m.conversation_id === conversation.id)
+      .sort((a, b) => order(a) - order(b) || a.id - b.id);
+  }
+
+  private _missesMyVote(conversation: Conversation): boolean {
+    return [...this._openPolls.values()].some(
+      (m) => m.conversation_id === conversation.id && missingVotes(m.extra!.poll!, this._me) > 0,
+    );
+  }
+
+  /** The line above the messages that keeps an open poll in sight. */
+  private _renderPollBar(conversation: Conversation): TemplateResult | typeof nothing {
+    const polls = this._pollsOf(conversation);
+    if (!polls.length) return nothing;
+    const [message] = polls;
+    const poll = message.extra!.poll!;
+    const missing = missingVotes(poll, this._me);
+    const waiting = waitingFor(poll, conversation.members.map((m) => m.user_id)).length;
+    const status = missing
+      ? poll.votes[this._me]
+        ? this._t("poll_bar_new", { n: String(missing) })
+        : this._t("poll_bar_vote")
+      : waiting
+        ? this._t("poll_bar_waiting", { n: String(waiting) })
+        : this._t("poll_all_voted");
+    return html`<button
+      class="poll-bar ${missing ? "mine" : ""}"
+      @click=${() => {
+        this._pollShown = message.id;
+        void this._jumpTo(conversation.id, message.id).catch(() => this._showToast(this._t("error")));
+      }}
+    >
+      <span>🗳️</span>
+      <span class="poll-bar-title">${message.text}</span>
+      <span class="poll-bar-status">· ${status}</span>
+      ${polls.length > 1 ? html`<span class="poll-bar-more">+${polls.length - 1}</span>` : nothing}
+    </button>`;
+  }
+
+  private _pollDeadline(sheet: Extract<Sheet, { kind: "poll" }>): number | null {
+    if (sheet.deadline === "none") return null;
+    if (sheet.deadline === "custom") return new Date(sheet.customDeadline).getTime() / 1000;
+    return Date.now() / 1000 + POLL_DEADLINES[sheet.deadline] * 3600;
+  }
+
+  private _newPoll(title = ""): void {
+    const kind = this._current?.kind;
+    if (!kind || kind === "system" || kind === "bot") return;
+    this._sheet = { kind: "poll", title, mode: "food", options: "", deadline: "none", customDeadline: "" };
+  }
+
+  private _renderPollSheet(sheet: Extract<Sheet, { kind: "poll" }>): TemplateResult {
+    const options = sheet.options.split("\n").filter((line) => line.trim());
+    const rated = isRated(sheet.mode);
+    const valid = !!sheet.title.trim() && options.length >= (rated ? 1 : 2) && options.length <= MAX_POLL_OPTIONS &&
+      (sheet.deadline !== "custom" || !!sheet.customDeadline);
+    return html`
+      <h2>🗳️ ${this._t("poll_new")}</h2>
+      <input
+        type="text"
+        maxlength="200"
+        placeholder=${this._t("poll_title")}
+        aria-label=${this._t("poll_title")}
+        .value=${sheet.title}
+        @input=${(ev: Event) => (this._sheet = { ...sheet, title: (ev.target as HTMLInputElement).value })}
+      />
+      <div class="chips poll-modes">
+        ${POLL_MODES.map(
+          (mode) => html`<button
+            class="chip ${sheet.mode === mode ? "on" : ""}"
+            @click=${() => (this._sheet = { ...sheet, mode })}
+          >
+            ${this._t(`poll_mode_${mode}`)}
+          </button>`,
+        )}
+      </div>
+      <p class="hint">${this._t(rated ? "poll_hint_rated" : "poll_hint_pick")}</p>
+      <textarea
+        class="quick-edit"
+        rows="7"
+        placeholder=${this._t("poll_options")}
+        aria-label=${this._t("poll_options")}
+        .value=${sheet.options}
+        @input=${(ev: Event) => (this._sheet = { ...sheet, options: (ev.target as HTMLTextAreaElement).value })}
+      ></textarea>
+      <h3>${this._t("poll_deadline")}</h3>
+      <div class="chips poll-modes">
+        ${(Object.keys(POLL_DEADLINES) as PollDeadline[]).map(
+          (deadline) => html`<button
+            class="chip ${sheet.deadline === deadline ? "on" : ""}"
+            @click=${() => (this._sheet = { ...sheet, deadline })}
+          >
+            ${this._t(`poll_deadline_${deadline}`)}
+          </button>`,
+        )}
+      </div>
+      ${sheet.deadline === "custom"
+        ? html`<input
+            type="datetime-local"
+            class="poll-deadline"
+            aria-label=${this._t("poll_deadline")}
+            .value=${sheet.customDeadline}
+            @input=${(ev: Event) => (this._sheet = { ...sheet, customDeadline: (ev.target as HTMLInputElement).value })}
+          />`
+        : nothing}
+      <div class="actions">
+        <button class="btn" @click=${() => (this._sheet = null)}>${this._t("cancel")}</button>
+        <button
+          class="btn primary"
+          ?disabled=${!valid || sheet.busy}
+          @click=${() => this._createPoll(sheet, options)}
+        >
+          ${this._t("poll_start")}
+        </button>
+      </div>
+    `;
+  }
+
+  private async _createPoll(sheet: Extract<Sheet, { kind: "poll" }>, options: string[]): Promise<void> {
+    const id = this._currentId;
+    if (!id) return;
+    this._sheet = { ...sheet, busy: true };
+    try {
+      this._addMessage(
+        await this._api.pollCreate(id, sheet.title.trim(), sheet.mode, options.map((o) => o.trim().slice(0, 100)), this._pollDeadline(sheet)),
+      );
+      this._sheet = null;
+    } catch (err) {
+      this._sheet = sheet;
+      this._showToast(this._t(POLL_ERRORS[(err as { code?: string } | null)?.code ?? ""] ?? "error"));
+    }
+  }
+
+  private _renderPollCard(conversation: Conversation, message: Message): TemplateResult {
+    return html`<family-chat-poll
+      .poll=${message.extra!.poll}
+      .heading=${message.text}
+      .language=${this._language}
+      .me=${this._me}
+      .canManage=${message.extra!.poll!.created_by === this._me || !!this._boot?.is_admin}
+      .canList=${this._addableLists().length > 0}
+      .members=${conversation.members.map((m) => m.user_id)}
+      .names=${(userId: string) => this._firstName(userId)}
+      .t=${this._t}
+      @poll-action=${(ev: CustomEvent<PollAction>) => this._onPollAction(message, ev.detail)}
+    ></family-chat-poll>`;
+  }
+
+  private async _onPollAction(message: Message, action: PollAction): Promise<void> {
+    try {
+      // The card itself follows the live update that every change sends.
+      switch (action.action) {
+        case "vote":
+          await this._api.pollVote(message, action.option, action.value);
+          break;
+        case "add":
+          await this._api.pollAdd(message, action.text);
+          break;
+        case "remove":
+          await this._api.pollRemove(message, action.option);
+          break;
+        case "close":
+          await this._api.pollClose(message, action.closed);
+          break;
+        case "remind": {
+          const { user_ids } = await this._api.pollRemind(message);
+          const names = user_ids.map((u) => this._firstName(u)).join(", ");
+          this._showToast(names ? this._t("poll_reminded", { names }) : this._t("poll_all_voted"));
+          break;
+        }
+        case "list":
+          this._addToList(action.items, undefined, { split: false });
+          break;
+      }
+    } catch (err) {
+      const code = (err as { code?: string } | null)?.code ?? "";
+      this._showToast(this._t(POLL_ERRORS[code] ?? "error"));
     }
   }
 
@@ -2504,6 +2761,9 @@ export class FamilyChatPanel extends LitElement {
           </div>
           <div class="row">
             <span class="preview">${preview}</span>
+            ${this._missesMyVote(conversation)
+              ? html`<span class="poll-mark" title=${this._t("poll_bar_vote")} aria-label=${this._t("poll_bar_vote")}>🗳️</span>`
+              : nothing}
             ${conversation.unread
               ? html`<span
                   class="badge ${conversation.marked_unread && conversation.unread === 1 ? "dot" : ""} ${muted
@@ -2586,11 +2846,21 @@ export class FamilyChatPanel extends LitElement {
               ${icon("dice")}
             </button>`
           : nothing}
+        ${conversation.kind === "group" || conversation.kind === "wall"
+          ? html`<button
+              class="icon-btn"
+              @click=${() => this._newPoll()}
+              aria-label=${this._t("poll_new")}
+              title=${this._t("poll_new")}
+            >
+              ${icon("poll")}
+            </button>`
+          : nothing}
         <button class="icon-btn" @click=${this._openChatSearch} aria-label=${this._t("search")} title=${this._t("search")}>
           ${icon("search")}
         </button>
       </header>
-      ${this._chatSearch ? this._renderChatSearch(this._chatSearch) : nothing}
+      ${this._chatSearch ? this._renderChatSearch(this._chatSearch) : this._renderPollBar(conversation)}
       <div class="messages" @scroll=${this._onScroll} @selectstart=${(ev: Event) => ev.preventDefault()}>
         ${this._hasOlder.get(conversation.id)
           ? html`<button class="load-older" @click=${this._loadOlder}>${this._t("load_older")}</button>`
@@ -2736,6 +3006,8 @@ export class FamilyChatPanel extends LitElement {
           ${media.length ? this._renderMedia(media) : nothing}
           ${message.extra?.game && !message.deleted
             ? this._renderGameCard(message.extra.game)
+            : message.extra?.poll && !message.deleted
+            ? this._renderPollCard(conversation, message)
             : message.extra?.greeting && !message.deleted
             ? this._renderGreetingCard(message.extra.greeting)
             : message.deleted
@@ -2936,17 +3208,17 @@ export class FamilyChatPanel extends LitElement {
         >
           ${this._t("details")}
         </button>
-        ${message.text && !message.extra?.game && this._addableLists().length
+        ${message.text && !message.extra?.game && !message.extra?.poll && this._addableLists().length
           ? html`<button
               @click=${() => {
                 this._context = null;
-                this._addToList(message.text);
+                this._addToList([message.text]);
               }}
             >
               ${listIcon(this._addableLists()[0])} ${this._t("list_add_to")}
             </button>`
           : nothing}
-        ${message.extra?.game || message.extra?.greeting
+        ${message.extra?.game || message.extra?.greeting || message.extra?.poll
           ? nothing
           : html`<button
               @click=${() => {
@@ -3017,8 +3289,11 @@ export class FamilyChatPanel extends LitElement {
       case "games":
         body = this._renderGamesSheet(sheet);
         break;
+      case "poll":
+        body = this._renderPollSheet(sheet);
+        break;
       case "list_pick":
-        body = this._renderListPickSheet(sheet.text);
+        body = this._renderListPickSheet(sheet.items, sheet.split);
         break;
     }
     return html`<div class="scrim" @click=${() => (this._sheet = null)}>
